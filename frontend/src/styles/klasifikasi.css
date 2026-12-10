@@ -1,0 +1,5242 @@
+/* =========================================================
+   SCIQUEST 7
+   KLASIFIKASI MAKHLUK HIDUP
+   NATURAL HISTORY SPECIMEN ARCHIVE
+
+1. World Variables
+2. Page Foundation
+3. Hero Section
+4. Hero Decorations
+5. Hero Typography
+6. Specimen Board
+7. Learning Objectives
+8. Atlas Section
+9. Classification Filter
+10. Search Component
+11. Organism Collection
+12. Organism Cards
+13. Organism Artwork
+14. Organism Detail
+15. Taxonomy Information
+16. Classification Challenge
+17. Challenge Questions
+18. Answer Options
+19. Feedback
+20. Result Screen
+21. Empty States
+22. Animations
+23. Responsive Design
+24. Reduced Motion
+========================================================= */
+
+
+/* =========================================================
+1. WORLD VARIABLES
+========================================================= */
+
+.sq-world--klasifikasi {
+
+  --klasifikasi-sage: #829875;
+  --klasifikasi-sage-dark: #637C59;
+  --klasifikasi-sage-light: #CBD8BF;
+
+  --klasifikasi-olive: #A5AD83;
+
+  --klasifikasi-beige: #D7C6A6;
+  --klasifikasi-beige-dark: #9B8465;
+
+  --klasifikasi-cream: #F5F0E5;
+
+  --klasifikasi-paper: #FBF9F3;
+
+  --klasifikasi-ink: #343B32;
+
+  --klasifikasi-muted: #7F8276;
+
+  --klasifikasi-border:
+    rgba(112, 129, 99, 0.17);
+
+  --klasifikasi-shadow:
+    0 18px 45px rgba(72, 84, 62, 0.075);
+
+  --klasifikasi-radius: 24px;
+
+}
+
+
+/* =========================================================
+02. PAGE FOUNDATION
+========================================================= */
+
+.sq-klasifikasi-page {
+
+  position: relative;
+
+  width: 100%;
+
+  overflow: hidden;
+
+  color: var(--klasifikasi-ink);
+
+  background: #F8F7F1;
+
+}
+
+
+.sq-klasifikasi-page section {
+
+  position: relative;
+
+}
+
+
+.sq-klasifikasi-page .sq-container {
+
+  position: relative;
+
+  z-index: 2;
+
+}
+
+
+.sq-klasifikasi-page button {
+
+  font-family: var(--sq-font-body);
+
+}
+
+
+.sq-klasifikasi-page button:focus-visible,
+.sq-klasifikasi-page a:focus-visible,
+.sq-klasifikasi-page input:focus-visible {
+
+  outline: 3px solid rgba(130, 152, 117, 0.55);
+
+  outline-offset: 4px;
+
+}
+
+
+/* =========================================================
+03. HERO SECTION
+========================================================= */
+
+.sq-klasifikasi-hero {
+
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  min-height: 660px;
+
+  padding:
+    35px 0
+    85px;
+
+  overflow: hidden;
+
+  isolation: isolate;
+
+  background:
+
+    radial-gradient(
+      ellipse at 88% 27%,
+      rgba(180, 198, 160, 0.34),
+      transparent 35%
+    ),
+
+    radial-gradient(
+      ellipse at 12% 100%,
+      rgba(226, 214, 184, 0.35),
+      transparent 40%
+    ),
+
+    linear-gradient(
+      120deg,
+      #F3F0E6 0%,
+      #EDF0E7 51%,
+      #E9EFE3 100%
+    );
+
+}
+
+
+.sq-klasifikasi-hero::before {
+
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: -1;
+
+  opacity: 0.38;
+
+  pointer-events: none;
+
+  background-image:
+
+    radial-gradient(
+      circle,
+      rgba(121, 139, 103, 0.27) 1px,
+      transparent 1.6px
+    );
+
+  background-size: 39px 39px;
+
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      black 45%,
+      black
+    );
+
+}
+
+
+.sq-klasifikasi-hero::after {
+
+  content: "";
+
+  position: absolute;
+
+  right: -220px;
+  bottom: -350px;
+
+  width: 550px;
+  height: 550px;
+
+  z-index: -1;
+
+  border: 1px solid rgba(130, 152, 117, 0.17);
+
+  border-radius: 50%;
+
+  box-shadow:
+
+    0 0 0 40px rgba(130, 152, 117, 0.04),
+
+    0 0 0 90px rgba(130, 152, 117, 0.025);
+
+}
+
+
+/* =========================================================
+04. HERO DECORATIONS
+========================================================= */
+
+.sq-klasifikasi-hero-background {
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: -1;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+}
+
+
+.sq-klasifikasi-glow {
+
+  position: absolute;
+
+  display: block;
+
+  border-radius: 50%;
+
+  filter: blur(6px);
+
+  animation:
+    sq-klasifikasi-glow-drift 11s ease-in-out infinite alternate;
+
+}
+
+
+.sq-klasifikasi-glow--one {
+
+  top: 9%;
+  right: 12%;
+
+  width: 340px;
+  height: 340px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(155, 177, 137, 0.24),
+      transparent 72%
+    );
+
+}
+
+
+.sq-klasifikasi-glow--two {
+
+  bottom: 1%;
+  left: 5%;
+
+  width: 280px;
+  height: 280px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(202, 179, 143, 0.22),
+      transparent 72%
+    );
+
+  animation-delay: -5s;
+
+}
+
+
+.sq-klasifikasi-orbit {
+
+  position: absolute;
+
+  display: block;
+
+  border: 1px solid rgba(119, 143, 104, 0.19);
+
+  border-radius: 50%;
+
+  transform: rotate(-24deg);
+
+}
+
+
+.sq-klasifikasi-orbit--one {
+
+  top: 19%;
+  right: 2%;
+
+  width: 460px;
+  height: 200px;
+
+  animation:
+    sq-klasifikasi-orbit 38s linear infinite;
+
+}
+
+
+.sq-klasifikasi-orbit--two {
+
+  top: 14%;
+  right: -6%;
+
+  width: 540px;
+  height: 250px;
+
+  border-color: rgba(168, 145, 112, 0.19);
+
+  animation:
+    sq-klasifikasi-orbit 48s linear infinite reverse;
+
+}
+
+
+/* =========================================================
+05. HERO BREADCRUMB
+========================================================= */
+
+.sq-klasifikasi-breadcrumb {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 62px;
+
+  color: #969686;
+
+  font-size: 0.75rem;
+
+}
+
+
+.sq-klasifikasi-breadcrumb a {
+
+  color: #77866C;
+
+  text-decoration: none;
+
+  transition: color 0.2s ease;
+
+}
+
+
+.sq-klasifikasi-breadcrumb a:hover {
+
+  color: var(--klasifikasi-sage-dark);
+
+}
+
+
+.sq-klasifikasi-breadcrumb [aria-current="page"] {
+
+  color: #53594D;
+
+  font-weight: 600;
+
+}
+
+
+/* =========================================================
+06. HERO CONTENT
+========================================================= */
+
+.sq-klasifikasi-hero-content {
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.05fr)
+    minmax(320px, 0.95fr);
+
+  align-items: center;
+
+  gap: clamp(35px, 6vw, 80px);
+
+}
+
+
+.sq-klasifikasi-hero-copy {
+
+  position: relative;
+
+  z-index: 3;
+
+  max-width: 650px;
+
+  animation:
+    sq-klasifikasi-content-enter 0.9s ease both;
+
+}
+
+
+.sq-klasifikasi-eyebrow {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 11px;
+
+  margin-bottom: 20px;
+
+  color: var(--klasifikasi-sage-dark);
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.68rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.13em;
+
+  line-height: 1.7;
+
+}
+
+
+.sq-klasifikasi-eyebrow::before {
+
+  content: "";
+
+  width: 27px;
+  height: 1px;
+
+  background: var(--klasifikasi-sage);
+
+}
+
+
+.sq-klasifikasi-hero-title {
+
+  margin: 0;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: clamp(3.7rem, 7vw, 6.1rem);
+
+  font-weight: 600;
+
+  line-height: 1.02;
+
+  letter-spacing: -0.055em;
+
+}
+
+
+.sq-klasifikasi-hero-title span {
+
+  display: block;
+
+  color: var(--klasifikasi-sage-dark);
+
+  font-style: italic;
+
+}
+
+
+.sq-klasifikasi-hero-subtitle {
+
+  margin: 23px 0 0;
+
+  color: #656B5C;
+
+  font-family: var(--sq-font-display);
+
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+
+  font-weight: 500;
+
+  line-height: 1.4;
+
+}
+
+
+.sq-klasifikasi-hero-description {
+
+  max-width: 530px;
+
+  margin: 17px 0 0;
+
+  color: var(--klasifikasi-muted);
+
+  font-size: 0.92rem;
+
+  line-height: 1.95;
+
+}
+
+
+/* =========================================================
+07. HERO ACTION
+========================================================= */
+
+.sq-klasifikasi-start-button {
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  min-height: 51px;
+
+  margin-top: 29px;
+
+  padding: 13px 23px;
+
+  border: 1px solid rgba(255,255,255,0.75);
+
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #91A584,
+      #6F8967
+    );
+
+  box-shadow:
+    0 12px 27px rgba(91, 117, 82, 0.20);
+
+  color: white;
+
+  font-size: 0.84rem;
+
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+
+}
+
+
+.sq-klasifikasi-start-button:hover {
+
+  color: white;
+
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 18px 35px rgba(91, 117, 82, 0.27);
+
+}
+
+
+.sq-klasifikasi-start-button > span {
+
+  font-size: 1.1rem;
+
+  transition: transform 0.25s ease;
+
+}
+
+
+.sq-klasifikasi-start-button:hover > span {
+
+  transform: translateY(3px);
+
+}
+
+
+/* =========================================================
+08. SPECIMEN BOARD
+========================================================= */
+
+.sq-klasifikasi-hero-visual {
+
+  position: relative;
+
+  display: flex;
+
+  justify-content: center;
+  align-items: center;
+
+  min-height: 425px;
+
+  perspective: 1000px;
+
+  animation:
+    sq-klasifikasi-visual-enter 1.1s ease both;
+
+}
+
+
+.sq-klasifikasi-specimen-board {
+
+  position: relative;
+
+  width: min(100%, 435px);
+
+  aspect-ratio: 1.03 / 1;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  transform-style: preserve-3d;
+
+}
+
+
+.sq-klasifikasi-specimen-frame {
+
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 69%;
+  height: 90%;
+
+  padding: 17px;
+
+  border: 1px solid rgba(255,255,255,0.85);
+
+  outline: 1px solid rgba(137, 131, 111, 0.19);
+
+  outline-offset: -10px;
+
+  border-radius: 15px;
+
+  background:
+
+    linear-gradient(
+      145deg,
+      rgba(250, 247, 235, 0.95),
+      rgba(230, 233, 215, 0.93)
+    );
+
+  box-shadow:
+
+    0 30px 65px rgba(76, 90, 68, 0.13),
+
+    inset 0 0 35px rgba(255,255,255,0.48);
+
+  transform:
+    rotateY(-7deg)
+    rotateX(2deg);
+
+  animation:
+    sq-klasifikasi-board-float 8s ease-in-out infinite;
+
+}
+
+
+.sq-klasifikasi-frame-number {
+
+  position: absolute;
+
+  top: 24px;
+  left: 25px;
+
+  color: #89917C;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.58rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.1em;
+
+}
+
+
+.sq-klasifikasi-specimen-plant {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 100%;
+  height: 76%;
+
+}
+
+
+.sq-klasifikasi-specimen-plant svg {
+
+  display: block;
+
+  width: 100%;
+
+  max-width: 220px;
+
+  max-height: 270px;
+
+  overflow: visible;
+
+  filter:
+    drop-shadow(0 13px 16px rgba(66, 84, 57, 0.12));
+
+}
+
+
+.sq-klasifikasi-specimen-caption {
+
+  position: absolute;
+
+  bottom: 24px;
+
+  color: #849078;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.57rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.09em;
+
+}
+
+
+/* =========================================================
+09. FLOATING SPECIMEN
+========================================================= */
+
+.sq-klasifikasi-floating-specimen {
+
+  position: absolute;
+
+  right: -2%;
+  bottom: 12%;
+
+  z-index: 3;
+
+  width: 145px;
+
+  padding: 13px;
+
+  border: 1px solid rgba(255,255,255,0.83);
+
+  border-radius: 15px;
+
+  background: rgba(255,255,255,0.72);
+
+  box-shadow:
+    0 15px 35px rgba(74, 84, 65, 0.12);
+
+  backdrop-filter: blur(13px);
+
+  animation:
+    sq-klasifikasi-floating 6s ease-in-out infinite;
+
+}
+
+
+.sq-klasifikasi-floating-specimen svg {
+
+  display: block;
+
+  width: 100%;
+
+  height: auto;
+
+}
+
+
+.sq-klasifikasi-floating-label {
+
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #8C907F;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.49rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.07em;
+
+}
+
+
+.sq-klasifikasi-hero-note {
+
+  position: absolute;
+
+  top: 16%;
+  left: -2%;
+
+  padding: 11px 14px;
+
+  border: 1px solid rgba(255,255,255,0.82);
+
+  border-radius: 12px;
+
+  background: rgba(255,255,255,0.72);
+
+  box-shadow:
+    0 10px 25px rgba(74, 84, 65, 0.08);
+
+  backdrop-filter: blur(12px);
+
+  color: #77836C;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.56rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.07em;
+
+  animation:
+    sq-klasifikasi-floating 7s ease-in-out infinite reverse;
+
+}
+
+
+/* =========================================================
+10. LEARNING OBJECTIVES
+========================================================= */
+
+.sq-klasifikasi-objectives {
+
+  padding:
+    95px 0
+    105px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #FBF9F3,
+      #F6F6EF
+    );
+
+}
+
+
+.sq-klasifikasi-section-heading {
+
+  max-width: 740px;
+
+  margin-bottom: 43px;
+
+}
+
+
+.sq-klasifikasi-section-heading h2 {
+
+  margin: 0;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: clamp(2.4rem, 4.3vw, 3.5rem);
+
+  font-weight: 600;
+
+  letter-spacing: -0.04em;
+
+  line-height: 1.16;
+
+}
+
+
+.sq-klasifikasi-section-heading > p {
+
+  max-width: 630px;
+
+  margin: 16px 0 0;
+
+  color: var(--klasifikasi-muted);
+
+  font-size: 0.9rem;
+
+  line-height: 1.9;
+
+}
+
+
+/* =========================================================
+11. OBJECTIVE CARDS
+========================================================= */
+
+.sq-klasifikasi-objectives-grid {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 20px;
+
+}
+
+
+.sq-klasifikasi-objective-card {
+
+  position: relative;
+
+  min-height: 225px;
+
+  padding: 27px;
+
+  overflow: hidden;
+
+  border: 1px solid var(--klasifikasi-border);
+
+  border-radius: var(--klasifikasi-radius);
+
+  background: rgba(255,255,255,0.82);
+
+  box-shadow:
+    0 10px 28px rgba(72, 83, 62, 0.045);
+
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+
+}
+
+
+.sq-klasifikasi-objective-card:hover {
+
+  transform: translateY(-7px);
+
+  box-shadow:
+    0 19px 38px rgba(72, 83, 62, 0.095);
+
+}
+
+
+.sq-klasifikasi-objective-number {
+
+  position: absolute;
+
+  top: 20px;
+  right: 22px;
+
+  color: rgba(130,152,117,0.45);
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.72rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-klasifikasi-objective-icon {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 48px;
+  height: 48px;
+
+  margin-bottom: 21px;
+
+  border-radius: 16px;
+
+  background: #EDF1E6;
+
+  color: var(--klasifikasi-sage-dark);
+
+  font-size: 1.6rem;
+
+}
+
+
+.sq-klasifikasi-objective-card:nth-child(2)
+.sq-klasifikasi-objective-icon {
+
+  background: #F2EBDD;
+
+  color: #9A8062;
+
+}
+
+
+.sq-klasifikasi-objective-card:nth-child(3)
+.sq-klasifikasi-objective-icon {
+
+  background: #E9EFEB;
+
+  color: #6D9485;
+
+}
+
+
+.sq-klasifikasi-objective-card h3 {
+
+  margin: 0;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.35rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-klasifikasi-objective-card p {
+
+  margin: 10px 0 0;
+
+  color: var(--klasifikasi-muted);
+
+  font-size: 0.82rem;
+
+  line-height: 1.8;
+
+}
+
+
+/* =========================================================
+12. ORGANISM ATLAS
+========================================================= */
+
+.sq-klasifikasi-atlas {
+
+  padding:
+    100px 0
+    110px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #EDF0E6 0%,
+      #F4F1E7 52%,
+      #EAF0E8 100%
+    );
+
+}
+
+
+.sq-klasifikasi-atlas .sq-klasifikasi-section-heading {
+
+  max-width: 730px;
+
+}
+
+
+.sq-klasifikasi-atlas-intro {
+
+  display: flex;
+
+  align-items: flex-end;
+
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin: 45px 0 22px;
+
+  padding-bottom: 17px;
+
+  border-bottom: 1px solid rgba(112,129,99,0.20);
+
+}
+
+
+.sq-klasifikasi-atlas-index {
+
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: var(--klasifikasi-sage-dark);
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.6rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.1em;
+
+}
+
+
+.sq-klasifikasi-atlas-intro h3 {
+
+  margin: 0;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.9rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-klasifikasi-atlas-count {
+
+  flex-shrink: 0;
+
+  padding: 9px 12px;
+
+  border: 1px solid rgba(130,152,117,0.16);
+
+  border-radius: 9px;
+
+  background: rgba(255,255,255,0.59);
+
+  color: #77876C;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.6rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.07em;
+
+}
+
+
+/* =========================================================
+13. CLASSIFICATION FILTER
+========================================================= */
+
+.sq-klasifikasi-filter {
+
+  padding: 24px;
+
+  border: 1px solid rgba(255,255,255,0.88);
+
+  border-radius: 22px;
+
+  background: rgba(255,255,255,0.79);
+
+  box-shadow:
+    0 12px 30px rgba(75, 85, 65, 0.055);
+
+  backdrop-filter: blur(12px);
+
+}
+
+
+.sq-klasifikasi-filter-heading {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 18px;
+
+  margin-bottom: 20px;
+
+}
+
+
+.sq-klasifikasi-filter-eyebrow {
+
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #829272;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.57rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.09em;
+
+}
+
+
+.sq-klasifikasi-filter-heading h3 {
+
+  margin: 0;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.55rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-klasifikasi-filter-total {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-end;
+
+  gap: 4px;
+
+}
+
+
+.sq-klasifikasi-filter-total strong {
+
+  color: var(--klasifikasi-sage-dark);
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 1.4rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-klasifikasi-filter-total span {
+
+  color: #999687;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.52rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.07em;
+
+}
+
+
+/* =========================================================
+14. SEARCH COMPONENT
+========================================================= */
+
+.sq-klasifikasi-search {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  min-height: 50px;
+
+  padding: 0 14px;
+
+  border: 1px solid rgba(125,143,110,0.17);
+
+  border-radius: 13px;
+
+  background: #F9F9F4;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+
+}
+
+
+.sq-klasifikasi-search:focus-within {
+
+  border-color: rgba(130,152,117,0.56);
+
+  box-shadow:
+    0 0 0 4px rgba(130,152,117,0.09);
+
+}
+
+
+.sq-klasifikasi-search-icon {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  color: #8C9783;
+
+}
+
+
+.sq-klasifikasi-search-input {
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: 46px;
+
+  padding: 0;
+
+  border: 0;
+
+  outline: none;
+
+  background: transparent;
+
+  color: var(--klasifikasi-ink);
+
+  font-size: 0.79rem;
+
+}
+
+
+.sq-klasifikasi-search-input::placeholder {
+
+  color: #AAA99A;
+
+}
+
+
+.sq-klasifikasi-search-clear {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 27px;
+  height: 27px;
+
+  flex-shrink: 0;
+
+  border: 0;
+
+  border-radius: 50%;
+
+  background: #EAECE3;
+
+  color: #77836C;
+
+  font-size: 1.2rem;
+
+  cursor: pointer;
+
+}
+
+
+.sq-klasifikasi-search-clear[hidden] {
+
+  display: none;
+
+}
+
+
+/* =========================================================
+15. FILTER BUTTONS
+========================================================= */
+
+.sq-klasifikasi-filter-list {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 19px;
+
+}
+
+
+.sq-klasifikasi-filter-button {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  min-height: 42px;
+
+  padding: 9px 13px;
+
+  border: 1px solid rgba(125,143,110,0.17);
+
+  border-radius: 999px;
+
+  background: #FBFAF6;
+
+  color: #797E70;
+
+  font-size: 0.73rem;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+
+}
+
+
+.sq-klasifikasi-filter-button:hover {
+
+  transform: translateY(-2px);
+
+  border-color: rgba(130,152,117,0.42);
+
+}
+
+
+.sq-klasifikasi-filter-button.is-active,
+.sq-klasifikasi-filter-button[aria-pressed="true"] {
+
+  border-color: var(--klasifikasi-sage);
+
+  background: #EAF0E4;
+
+  color: var(--klasifikasi-sage-dark);
+
+  box-shadow:
+    0 5px 14px rgba(96, 124, 83, 0.08);
+
+}
+
+
+.sq-klasifikasi-filter-icon {
+
+  font-size: 1rem;
+
+}
+
+
+.sq-klasifikasi-filter-count {
+
+  display: grid;
+
+  place-items: center;
+
+  min-width: 21px;
+  height: 21px;
+
+  padding: 0 5px;
+
+  border-radius: 999px;
+
+  background: rgba(130,152,117,0.12);
+
+  color: inherit;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.57rem;
+
+}
+
+
+.sq-klasifikasi-filter-result {
+
+  margin-top: 17px;
+
+  color: #939385;
+
+  font-size: 0.68rem;
+
+}
+
+
+/* =========================================================
+16. ORGANISM COLLECTION
+========================================================= */
+
+.sq-klasifikasi-organism-container {
+
+  margin-top: 23px;
+
+}
+
+
+.sq-organism-card-grid {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 20px;
+
+}
+
+
+/* =========================================================
+17. ORGANISM CARDS
+========================================================= */
+
+.sq-organism-card {
+
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  min-width: 0;
+
+  min-height: 390px;
+
+  padding: 13px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(121,136,107,0.16);
+
+  border-radius: 22px;
+
+  background: rgba(255,255,255,0.91);
+
+  color: var(--klasifikasi-ink);
+
+  text-align: left;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 9px 25px rgba(69, 80, 59, 0.045);
+
+  transition:
+    transform 0.35s cubic-bezier(0.2,0.75,0.25,1),
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+
+  animation:
+    sq-klasifikasi-card-enter 0.6s ease both;
+
+}
+
+
+.sq-organism-card:hover {
+
+  transform: translateY(-7px);
+
+  border-color: rgba(130,152,117,0.42);
+
+  box-shadow:
+    0 20px 40px rgba(69, 80, 59, 0.11);
+
+}
+
+
+.sq-organism-card.is-active,
+.sq-organism-card[aria-pressed="true"] {
+
+  border-color: var(--klasifikasi-sage);
+
+  box-shadow:
+    0 13px 32px rgba(96, 124, 83, 0.12);
+
+}
+
+
+.sq-organism-card-stamp {
+
+  position: absolute;
+
+  top: 25px;
+  left: 25px;
+
+  z-index: 3;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+
+  padding: 7px 9px;
+
+  border: 1px solid rgba(255,255,255,0.78);
+
+  border-radius: 9px;
+
+  background: rgba(255,255,255,0.72);
+
+  backdrop-filter: blur(10px);
+
+}
+
+
+.sq-organism-card-stamp span {
+
+  color: #929484;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.43rem;
+
+  letter-spacing: 0.07em;
+
+}
+
+
+.sq-organism-card-stamp strong {
+
+  color: #73866A;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.7rem;
+
+}
+
+
+/* =========================================================
+18. ORGANISM ARTWORK
+========================================================= */
+
+.sq-organism-card-art {
+
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-height: 220px;
+
+  overflow: hidden;
+
+  border-radius: 16px;
+
+  background:
+    var(--organism-art-background, #E8EDDF);
+
+  isolation: isolate;
+
+}
+
+
+.sq-organism-card-art::before {
+
+  content: "";
+
+  position: absolute;
+
+  width: 180px;
+  height: 180px;
+
+  border: 1px solid rgba(255,255,255,0.45);
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 26px rgba(255,255,255,0.12);
+
+}
+
+
+.sq-organism-card-art-label,
+.sq-organism-art-label {
+
+  position: absolute;
+
+  top: 14px;
+  right: 13px;
+
+  z-index: 2;
+
+  color: rgba(87, 100, 74, 0.65);
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.48rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.07em;
+
+}
+
+
+.sq-organism-art-frame {
+
+  position: relative;
+
+  z-index: 2;
+
+  display: grid;
+
+  place-items: center;
+
+  width: 100%;
+  height: 180px;
+
+  padding: 14px;
+
+  transition: transform 0.55s ease;
+
+}
+
+
+.sq-organism-artwork {
+
+  display: block;
+
+  width: 100%;
+
+  max-width: 220px;
+
+  max-height: 180px;
+
+  overflow: visible;
+
+  filter:
+    drop-shadow(0 12px 14px rgba(69, 80, 59, 0.10));
+
+}
+
+
+.sq-organism-card:hover .sq-organism-art-frame {
+
+  transform:
+    translateY(-5px)
+    scale(1.055);
+
+}
+
+
+.sq-organism-art-decoration {
+
+  position: absolute;
+
+  width: 90px;
+  height: 90px;
+
+  right: -40px;
+  bottom: -45px;
+
+  z-index: 1;
+
+  border-radius: 50%;
+
+  background: rgba(255,255,255,0.29);
+
+}
+
+
+/* =========================================================
+19. ORGANISM CARD CONTENT
+========================================================= */
+
+.sq-organism-card-content {
+
+  display: flex;
+
+  flex-direction: column;
+
+  flex: 1;
+
+  padding: 18px 10px 10px;
+
+}
+
+
+.sq-organism-card-category {
+
+  color: #7D9271;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.55rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.08em;
+
+}
+
+
+.sq-organism-card-name {
+
+  margin-top: 8px;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.4rem;
+
+  font-weight: 600;
+
+  line-height: 1.2;
+
+}
+
+
+.sq-organism-card-scientific {
+
+  margin-top: 5px;
+
+  color: #979485;
+
+  font-size: 0.72rem;
+
+}
+
+
+.sq-organism-card-description {
+
+  display: -webkit-box;
+
+  margin-top: 11px;
+
+  overflow: hidden;
+
+  color: #858577;
+
+  font-size: 0.74rem;
+
+  line-height: 1.75;
+
+  -webkit-box-orient: vertical;
+
+  -webkit-line-clamp: 3;
+
+}
+
+
+.sq-organism-card-meta {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  margin-top: auto;
+
+  padding-top: 16px;
+
+}
+
+
+.sq-organism-card-meta > span {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+
+}
+
+
+.sq-organism-meta-label {
+
+  color: #A09D8E;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.48rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.055em;
+
+}
+
+
+.sq-organism-card-meta strong {
+
+  color: #727D67;
+
+  font-size: 0.68rem;
+
+  font-weight: 700;
+
+}
+
+
+/* Card Footer */
+
+.sq-organism-card-footer {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin: 10px 10px 5px;
+
+  padding-top: 13px;
+
+  border-top: 1px solid rgba(121,136,107,0.13);
+
+}
+
+
+.sq-organism-card-action {
+
+  color: var(--klasifikasi-sage-dark);
+
+  font-size: 0.72rem;
+
+  font-weight: 700;
+
+}
+
+
+.sq-organism-card-arrow {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 29px;
+  height: 29px;
+
+  border-radius: 50%;
+
+  background: #EDF1E7;
+
+  color: #6F8964;
+
+  font-size: 0.85rem;
+
+  transition: transform 0.3s ease;
+
+}
+
+
+.sq-organism-card:hover .sq-organism-card-arrow {
+
+  transform: rotate(45deg);
+
+}
+
+
+/* =========================================================
+20. ORGANISM DETAIL SECTION
+========================================================= */
+
+.sq-klasifikasi-detail-section {
+
+  padding:
+    100px 0
+    110px;
+
+  background:
+    linear-gradient(
+      180deg,
+      #FBF9F3,
+      #F5F3EA
+    );
+
+}
+
+
+.sq-klasifikasi-detail-section .sq-klasifikasi-section-heading {
+
+  margin-bottom: 38px;
+
+}
+
+
+.sq-klasifikasi-detail-container {
+
+  width: 100%;
+
+}
+
+
+/* =========================================================
+21. ORGANISM DETAIL PANEL
+========================================================= */
+
+.sq-organism-detail-panel {
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 0.85fr)
+    minmax(0, 1.15fr);
+
+  align-items: stretch;
+
+  gap: 30px;
+
+  padding: 28px;
+
+  border: 1px solid rgba(137,148,120,0.15);
+
+  border-radius: 26px;
+
+  background: rgba(255,255,255,0.89);
+
+  box-shadow: var(--klasifikasi-shadow);
+
+  animation:
+    sq-klasifikasi-detail-enter 0.45s ease both;
+
+}
+
+
+/* =========================================================
+22. DETAIL VISUAL
+========================================================= */
+
+.sq-organism-detail-visual {
+
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  min-height: 420px;
+
+  padding: 21px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(255,255,255,0.75);
+
+  border-radius: 20px;
+
+  background:
+    var(--organism-detail-background, #E8EDDF);
+
+  isolation: isolate;
+
+}
+
+
+.sq-organism-detail-visual::before {
+
+  content: "";
+
+  position: absolute;
+
+  inset: 32px;
+
+  z-index: -1;
+
+  border: 1px solid rgba(100,118,85,0.14);
+
+}
+
+
+.sq-organism-detail-visual::after {
+
+  content: "";
+
+  position: absolute;
+
+  width: 300px;
+  height: 300px;
+
+  top: 50%;
+  left: 50%;
+
+  z-index: -1;
+
+  border: 1px solid rgba(255,255,255,0.48);
+
+  border-radius: 50%;
+
+  transform: translate(-50%, -50%);
+
+  box-shadow:
+    0 0 0 35px rgba(255,255,255,0.09);
+
+}
+
+
+.sq-organism-detail-visual-header,
+.sq-organism-detail-visual-footer {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  width: 100%;
+
+  gap: 10px;
+
+  color: #6F8065;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.53rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.06em;
+
+}
+
+
+.sq-organism-detail-visual-header strong {
+
+  color: #7C8C70;
+
+}
+
+
+.sq-organism-detail-art-frame {
+
+  position: relative;
+
+  display: grid;
+
+  place-items: center;
+
+  flex: 1;
+
+  width: 100%;
+
+  padding: 18px;
+
+}
+
+
+.sq-organism-detail-artwork {
+
+  display: block;
+
+  width: 100%;
+
+  max-width: 330px;
+
+  max-height: 300px;
+
+  overflow: visible;
+
+  filter:
+    drop-shadow(0 17px 20px rgba(67, 78, 57, 0.11));
+
+  animation:
+    sq-organism-detail-float 7s ease-in-out infinite;
+
+}
+
+
+.sq-organism-detail-visual-footer {
+
+  color: #849078;
+
+}
+
+
+.sq-organism-detail-visual-footer > span:last-child {
+
+  font-size: 1.1rem;
+
+}
+
+
+/* =========================================================
+23. DETAIL CONTENT
+========================================================= */
+
+.sq-organism-detail-content {
+
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+}
+
+
+.sq-organism-detail-category {
+
+  display: inline-block;
+
+  color: var(--klasifikasi-sage-dark);
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.58rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.1em;
+
+}
+
+
+.sq-organism-detail-heading h3 {
+
+  margin: 9px 0 0;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+
+  font-weight: 600;
+
+  line-height: 1.15;
+
+}
+
+
+.sq-organism-detail-scientific {
+
+  margin: 7px 0 0;
+
+  color: #908E80;
+
+  font-size: 0.83rem;
+
+}
+
+
+.sq-organism-detail-description {
+
+  margin: 15px 0 0;
+
+  color: #797C70;
+
+  font-size: 0.81rem;
+
+  line-height: 1.9;
+
+}
+
+
+/* =========================================================
+24. DETAIL METADATA
+========================================================= */
+
+.sq-organism-detail-meta {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 13px;
+
+  margin-top: 20px;
+
+}
+
+
+.sq-organism-meta-item {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  padding: 14px;
+
+  border: 1px solid rgba(130,152,117,0.13);
+
+  border-radius: 13px;
+
+  background: #F5F6EF;
+
+}
+
+
+.sq-organism-meta-item > span {
+
+  color: #9A9B8C;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.53rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.07em;
+
+}
+
+
+.sq-organism-meta-item strong {
+
+  color: #64775B;
+
+  font-size: 0.74rem;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+/* =========================================================
+25. DETAIL INNER SECTIONS
+========================================================= */
+
+.sq-organism-detail-section-inner {
+
+  margin-top: 23px;
+
+}
+
+
+.sq-organism-detail-section-heading {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 11px;
+
+  margin-bottom: 13px;
+
+  padding-bottom: 11px;
+
+  border-bottom: 1px solid rgba(130,152,117,0.16);
+
+}
+
+
+.sq-organism-detail-section-number {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+
+  flex-shrink: 0;
+
+  border-radius: 9px;
+
+  background: #EDF1E7;
+
+  color: #75876B;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.58rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-organism-detail-section-heading h4 {
+
+  margin: 0;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.2rem;
+
+  font-weight: 600;
+
+}
+
+
+/* =========================================================
+26. CHARACTERISTICS LIST
+========================================================= */
+
+.sq-organism-characteristics-list {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+
+  margin: 0;
+
+  padding: 0;
+
+  list-style: none;
+
+}
+
+
+.sq-organism-characteristics-list li {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 10px;
+
+  color: #767A6F;
+
+  font-size: 0.77rem;
+
+  line-height: 1.75;
+
+}
+
+
+.sq-organism-characteristics-list li > span {
+
+  flex-shrink: 0;
+
+  margin-top: 1px;
+
+  color: var(--klasifikasi-sage);
+
+  font-size: 0.82rem;
+
+}
+
+
+/* =========================================================
+27. TAXONOMY INFORMATION
+========================================================= */
+
+.sq-organism-taxonomy-grid {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 9px;
+
+}
+
+
+.sq-organism-taxonomy-item {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  min-width: 0;
+
+  padding: 12px;
+
+  border: 1px solid rgba(130,152,117,0.13);
+
+  border-radius: 12px;
+
+  background: #F7F7F1;
+
+}
+
+
+.sq-organism-taxonomy-item > span {
+
+  color: #9A9C8F;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.53rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.055em;
+
+}
+
+
+.sq-organism-taxonomy-item strong {
+
+  color: #66765E;
+
+  font-size: 0.73rem;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+/* =========================================================
+28. ADDITIONAL INFORMATION
+========================================================= */
+
+.sq-organism-additional-info {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+
+  margin-top: 21px;
+
+}
+
+
+.sq-organism-additional-item {
+
+  padding: 13px;
+
+  border-radius: 12px;
+
+  background: #F1F2E9;
+
+}
+
+
+.sq-organism-additional-item > span {
+
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #859079;
+
+  font-size: 0.61rem;
+
+  font-weight: 700;
+
+}
+
+
+.sq-organism-additional-item p {
+
+  margin: 0;
+
+  color: #7B7F72;
+
+  font-size: 0.71rem;
+
+  line-height: 1.75;
+
+}
+
+
+/* Detail Footer */
+
+.sq-organism-detail-footer {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-top: auto;
+
+  padding-top: 20px;
+
+  border-top: 1px solid rgba(130,152,117,0.14);
+
+}
+
+
+.sq-organism-detail-footer span {
+
+  color: #A09F90;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.51rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.06em;
+
+}
+
+
+.sq-organism-detail-footer strong {
+
+  color: #78876D;
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1rem;
+
+  font-weight: 600;
+
+}
+
+
+/* =========================================================
+29. CLASSIFICATION CHALLENGE SECTION
+========================================================= */
+
+.sq-klasifikasi-challenge-section {
+
+  padding:
+    90px 0
+    105px;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      130deg,
+      #EAEFE3,
+      #F2EEDF 52%,
+      #E9EFE6
+    );
+
+  isolation: isolate;
+
+}
+
+
+.sq-klasifikasi-challenge-section::before {
+
+  content: "";
+
+  position: absolute;
+
+  top: -180px;
+  right: -140px;
+
+  width: 370px;
+  height: 370px;
+
+  z-index: -1;
+
+  border-radius: 50%;
+
+  background: rgba(255,255,255,0.37);
+
+}
+
+
+.sq-klasifikasi-challenge-wrapper {
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 0.8fr)
+    minmax(0, 1.2fr);
+
+  align-items: center;
+
+  gap: 35px;
+
+  padding: clamp(25px, 4vw, 43px);
+
+  border: 1px solid rgba(255,255,255,0.8);
+
+  border-radius: 27px;
+
+  background: rgba(255,255,255,0.48);
+
+  box-shadow:
+    0 18px 50px rgba(79, 89, 67, 0.065);
+
+  backdrop-filter: blur(15px);
+
+}
+
+
+/* =========================================================
+30. CHALLENGE INTRO
+========================================================= */
+
+.sq-klasifikasi-challenge-copy {
+
+  max-width: 450px;
+
+}
+
+
+.sq-klasifikasi-challenge-eyebrow {
+
+  display: inline-block;
+
+  margin-bottom: 15px;
+
+  color: #718968;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.6rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.1em;
+
+}
+
+
+.sq-klasifikasi-challenge-copy h2 {
+
+  margin: 0;
+
+  color: var(--klasifikasi-ink);
+
+  font-family: var(--sq-font-display);
+
+  font-size: clamp(2.2rem, 3.8vw, 3.3rem);
+
+  font-weight: 600;
+
+  line-height: 1.18;
+
+  letter-spacing: -0.035em;
+
+}
+
+
+.sq-klasifikasi-challenge-copy > p {
+
+  margin: 17px 0 0;
+
+  color: #7B8174;
+
+  font-size: 0.83rem;
+
+  line-height: 1.9;
+
+}
+
+
+.sq-klasifikasi-challenge-meta {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  margin-top: 22px;
+
+}
+
+
+.sq-klasifikasi-challenge-meta > span {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  color: #75886A;
+
+  font-size: 0.65rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-klasifikasi-challenge-meta > span > span {
+
+  color: var(--klasifikasi-sage);
+
+}
+
+
+/* =========================================================
+31. CHALLENGE CARD
+========================================================= */
+
+.sq-klasifikasi-challenge-container {
+
+  min-width: 0;
+
+}
+
+
+.sq-classification-challenge {
+
+  padding: 22px;
+
+  border: 1px solid rgba(130,152,117,0.17);
+
+  border-radius: 21px;
+
+  background: rgba(255,255,255,0.88);
+
+  box-shadow:
+    0 12px 32px rgba(77, 87, 64, 0.065);
+
+  animation:
+    sq-klasifikasi-detail-enter 0.4s ease both;
+
+}
+
+
+.sq-classification-challenge-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-bottom: 20px;
+
+}
+
+
+.sq-classification-challenge-index {
+
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #829575;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.54rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.1em;
+
+}
+
+
+.sq-classification-challenge-header h3 {
+
+  margin: 0;
+
+  color: #343B32;
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.5rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-classification-challenge-score {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 3px;
+
+  min-width: 62px;
+
+  padding: 9px;
+
+  border-radius: 12px;
+
+  background: #EDF1E8;
+
+}
+
+
+.sq-classification-challenge-score > span {
+
+  color: #87937C;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.49rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.08em;
+
+}
+
+
+.sq-classification-challenge-score strong {
+
+  color: #677F5E;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 1.1rem;
+
+  font-weight: 600;
+
+}
+
+
+/* =========================================================
+32. CHALLENGE PROGRESS
+========================================================= */
+
+.sq-classification-progress {
+
+  margin-bottom: 19px;
+
+}
+
+
+.sq-classification-progress-meta {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-bottom: 9px;
+
+  color: #969687;
+
+  font-size: 0.63rem;
+
+}
+
+
+.sq-classification-progress-track {
+
+  height: 6px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background: #EDEDE5;
+
+}
+
+
+.sq-classification-progress-fill {
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      #95AA83,
+      #B7C49F
+    );
+
+  transition: width 0.4s ease;
+
+}
+
+
+/* =========================================================
+33. QUESTION CARD
+========================================================= */
+
+.sq-classification-question-card {
+
+  padding: 17px;
+
+  border: 1px solid rgba(130,152,117,0.13);
+
+  border-radius: 15px;
+
+  background: #F4F5EE;
+
+}
+
+
+.sq-classification-question-eyebrow {
+
+  color: #89947E;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.53rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.09em;
+
+}
+
+
+.sq-classification-question-specimen {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  margin-top: 14px;
+
+}
+
+
+.sq-classification-question-symbol {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 52px;
+  height: 52px;
+
+  flex-shrink: 0;
+
+  border-radius: 16px;
+
+  background: #E5EBDD;
+
+  color: #738D68;
+
+  font-size: 1.7rem;
+
+}
+
+
+.sq-classification-question-specimen h4 {
+
+  margin: 0;
+
+  color: #3F463A;
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.25rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-classification-question-specimen p {
+
+  margin: 5px 0 0;
+
+  color: #969586;
+
+  font-size: 0.69rem;
+
+}
+
+
+.sq-classification-question-description {
+
+  margin: 13px 0 0;
+
+  color: #7E8176;
+
+  font-size: 0.74rem;
+
+  line-height: 1.8;
+
+}
+
+
+.sq-classification-question-prompt {
+
+  margin-top: 16px;
+
+  padding-top: 13px;
+
+  border-top: 1px solid rgba(130,152,117,0.15);
+
+  color: #626B58;
+
+  font-size: 0.8rem;
+
+  font-weight: 700;
+
+  line-height: 1.6;
+
+}
+
+
+/* =========================================================
+34. ANSWER OPTIONS
+========================================================= */
+
+.sq-classification-question-options {
+
+  margin-top: 19px;
+
+}
+
+
+.sq-classification-options-label {
+
+  display: block;
+
+  margin-bottom: 11px;
+
+  color: #929484;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.55rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.08em;
+
+}
+
+
+.sq-classification-options-grid {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 9px;
+
+}
+
+
+.sq-classification-answer {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  min-width: 0;
+
+  min-height: 64px;
+
+  padding: 10px;
+
+  border: 1px solid rgba(130,152,117,0.16);
+
+  border-radius: 12px;
+
+  background: #FCFBF7;
+
+  color: #68705E;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+
+}
+
+
+.sq-classification-answer:hover:not(:disabled) {
+
+  transform: translateY(-2px);
+
+  border-color: rgba(130,152,117,0.48);
+
+  background: #F3F5EC;
+
+}
+
+
+.sq-classification-answer:disabled {
+
+  cursor: default;
+
+}
+
+
+.sq-classification-answer-icon {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 31px;
+  height: 31px;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  background: #EDF1E7;
+
+  color: #75896A;
+
+  font-size: 1rem;
+
+}
+
+
+.sq-classification-answer-content {
+
+  display: flex;
+
+  flex-direction: column;
+
+  flex: 1;
+
+  min-width: 0;
+
+  gap: 4px;
+
+}
+
+
+.sq-classification-answer-content strong {
+
+  color: #59664F;
+
+  font-size: 0.7rem;
+
+}
+
+
+.sq-classification-answer-content > span {
+
+  color: #98998D;
+
+  font-size: 0.56rem;
+
+  line-height: 1.5;
+
+}
+
+
+.sq-classification-answer-status {
+
+  flex-shrink: 0;
+
+  color: #A2A394;
+
+  font-size: 0.84rem;
+
+}
+
+
+/* Correct Answer */
+
+.sq-classification-answer.is-correct {
+
+  border-color: #85A980;
+
+  background: #EAF3E7;
+
+}
+
+
+.sq-classification-answer.is-correct
+.sq-classification-answer-status {
+
+  color: #5F9A60;
+
+  font-weight: 800;
+
+}
+
+
+/* Wrong Answer */
+
+.sq-classification-answer.is-wrong {
+
+  border-color: #C98F84;
+
+  background: #F8EDE9;
+
+}
+
+
+.sq-classification-answer.is-wrong
+.sq-classification-answer-status {
+
+  color: #BB796C;
+
+  font-weight: 800;
+
+}
+
+
+/* =========================================================
+35. ANSWER FEEDBACK
+========================================================= */
+
+.sq-classification-feedback {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 13px;
+
+  margin-top: 16px;
+
+  padding: 15px;
+
+  border: 1px solid;
+
+  border-radius: 14px;
+
+  animation:
+    sq-klasifikasi-feedback-enter 0.35s ease both;
+
+}
+
+
+.sq-classification-feedback.is-correct {
+
+  border-color: rgba(117,161,112,0.30);
+
+  background: #EDF5E9;
+
+  color: #65865C;
+
+}
+
+
+.sq-classification-feedback.is-wrong {
+
+  border-color: rgba(193,136,123,0.29);
+
+  background: #F8EEEA;
+
+  color: #A9776D;
+
+}
+
+
+.sq-classification-feedback-icon {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 31px;
+  height: 31px;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  background: rgba(255,255,255,0.72);
+
+  font-size: 1rem;
+
+  font-weight: 800;
+
+}
+
+
+.sq-classification-feedback-content {
+
+  min-width: 0;
+
+}
+
+
+.sq-classification-feedback-content h4 {
+
+  margin: 1px 0 6px;
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.1rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-classification-feedback-content p {
+
+  margin: 5px 0 0;
+
+  font-size: 0.68rem;
+
+  line-height: 1.75;
+
+}
+
+
+/* =========================================================
+36. QUESTION ACTIONS
+========================================================= */
+
+.sq-classification-question-actions {
+
+  display: flex;
+
+  justify-content: flex-end;
+
+  margin-top: 17px;
+
+}
+
+
+.sq-classification-answer-hint {
+
+  margin: 0;
+
+  color: #99998C;
+
+  font-size: 0.66rem;
+
+  line-height: 1.7;
+
+}
+
+
+.sq-classification-next-button {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 43px;
+
+  padding: 11px 16px;
+
+  border: 0;
+
+  border-radius: 11px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #8FA481,
+      #6F8967
+    );
+
+  box-shadow:
+    0 7px 18px rgba(94, 123, 83, 0.17);
+
+  color: white;
+
+  font-size: 0.7rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+}
+
+
+.sq-classification-next-button:hover {
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 12px 25px rgba(94, 123, 83, 0.23);
+
+}
+
+
+.sq-classification-next-button > span {
+
+  font-size: 1rem;
+
+}
+
+
+/* =========================================================
+37. CHALLENGE RESULT
+========================================================= */
+
+.sq-classification-result {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  padding: 29px 19px;
+
+  border: 1px solid rgba(130,152,117,0.17);
+
+  border-radius: 20px;
+
+  background: rgba(255,255,255,0.89);
+
+  text-align: center;
+
+  animation:
+    sq-klasifikasi-detail-enter 0.45s ease both;
+
+}
+
+
+.sq-classification-result-symbol {
+
+  display: grid;
+
+  place-items: center;
+
+  width: 74px;
+  height: 74px;
+
+  margin-bottom: 18px;
+
+  border: 1px solid rgba(130,152,117,0.13);
+
+  border-radius: 23px;
+
+  background: #EAF0E4;
+
+  color: #718967;
+
+  font-size: 2rem;
+
+  animation:
+    sq-klasifikasi-result-float 4s ease-in-out infinite;
+
+}
+
+
+.sq-classification-result-eyebrow {
+
+  color: #839375;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.58rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.12em;
+
+}
+
+
+.sq-classification-result h3 {
+
+  margin: 10px 0 0;
+
+  color: #3D4538;
+
+  font-family: var(--sq-font-display);
+
+  font-size: 2.1rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-classification-result-description {
+
+  max-width: 390px;
+
+  margin: 9px 0 0;
+
+  color: #838576;
+
+  font-size: 0.77rem;
+
+  line-height: 1.8;
+
+}
+
+
+/* Result Score */
+
+.sq-classification-result-score {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 8px;
+
+  width: 100%;
+
+  margin-top: 23px;
+
+  padding: 20px;
+
+  border-radius: 16px;
+
+  background: #EFF2E8;
+
+}
+
+
+.sq-classification-result-score > span:first-child {
+
+  color: #8A947E;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 0.58rem;
+
+  font-weight: 600;
+
+  letter-spacing: 0.09em;
+
+}
+
+
+.sq-classification-result-score > strong {
+
+  color: #687D5D;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 2.3rem;
+
+  font-weight: 600;
+
+}
+
+
+.sq-classification-result-score .sq-classification-result-percentage {
+
+  color: #8A977D;
+
+  font-size: 0.79rem;
+
+  font-weight: 700;
+
+}
+
+
+/* Result Summary */
+
+.sq-classification-result-summary {
+
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 11px;
+
+  width: 100%;
+
+  margin-top: 16px;
+
+}
+
+
+.sq-classification-result-summary > div {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  padding: 12px 6px;
+
+  border: 1px solid rgba(130,152,117,0.12);
+
+  border-radius: 12px;
+
+  background: #FCFBF7;
+
+}
+
+
+.sq-classification-result-summary span {
+
+  color: #959587;
+
+  font-size: 0.6rem;
+
+  line-height: 1.5;
+
+}
+
+
+.sq-classification-result-summary strong {
+
+  color: #667C5B;
+
+  font-family: var(--sq-font-mono);
+
+  font-size: 1.05rem;
+
+}
+
+
+/* Restart */
+
+.sq-classification-restart-button {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height: 45px;
+
+  margin-top: 20px;
+
+  padding: 12px 18px;
+
+  border: 1px solid rgba(130,152,117,0.22);
+
+  border-radius: 999px;
+
+  background: #EDF2E8;
+
+  color: #687E5E;
+
+  font-size: 0.74rem;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease;
+
+}
+
+
+.sq-classification-restart-button:hover {
+
+  transform: translateY(-3px);
+
+  background: #E1EBD9;
+
+}
+
+
+/* =========================================================
+38. EMPTY STATES
+========================================================= */
+
+.sq-klasifikasi-empty,
+.sq-organism-empty,
+.sq-organism-detail-empty,
+.sq-classification-empty-challenge {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-height: 220px;
+
+  padding: 30px;
+
+  border: 1px dashed rgba(130,152,117,0.32);
+
+  border-radius: 19px;
+
+  background: rgba(255,255,255,0.55);
+
+  text-align: center;
+
+}
+
+
+.sq-klasifikasi-empty > span,
+.sq-organism-empty > span,
+.sq-organism-detail-empty > span,
+.sq-classification-empty-challenge > span {
+
+  color: #8EA282;
+
+  font-size: 2rem;
+
+}
+
+
+.sq-klasifikasi-empty h3,
+.sq-organism-empty h3,
+.sq-organism-detail-empty h3,
+.sq-classification-empty-challenge h3 {
+
+  margin: 12px 0 0;
+
+  color: #555E4F;
+
+  font-family: var(--sq-font-display);
+
+  font-size: 1.4rem;
+
+}
+
+
+.sq-klasifikasi-empty p,
+.sq-organism-empty p,
+.sq-organism-detail-empty p,
+.sq-classification-empty-challenge p {
+
+  max-width: 450px;
+
+  margin: 8px 0 0;
+
+  color: #929486;
+
+  font-size: 0.75rem;
+
+  line-height: 1.8;
+
+}
+
+
+.sq-organism-detail-empty-note {
+
+  margin: 0;
+
+  padding: 13px;
+
+  border-radius: 11px;
+
+  background: #F4F5EE;
+
+  color: #909486;
+
+  font-size: 0.72rem;
+
+  line-height: 1.7;
+
+}
+
+
+/* =========================================================
+38B. 3D DEPTH, SURFACE & MOTION UTILITIES
+========================================================= */
+
+.sq-klasifikasi-page .sq-3d-scene {
+
+  perspective: 1100px;
+
+  transform-style: preserve-3d;
+
+}
+
+
+.sq-klasifikasi-page .sq-3d-card {
+
+  transform-style: preserve-3d;
+
+  will-change: transform, box-shadow;
+
+}
+
+
+.sq-klasifikasi-page .sq-3d-depth-1 {
+
+  transform: translateZ(8px);
+
+  transform-style: preserve-3d;
+
+}
+
+
+.sq-klasifikasi-page .sq-3d-depth-2 {
+
+  transform: translateZ(18px);
+
+  transform-style: preserve-3d;
+
+}
+
+
+.sq-klasifikasi-page .sq-surface-3d {
+
+  background-image:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.72),
+      rgba(247, 244, 234, 0.32)
+    );
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 10px 24px rgba(72, 84, 62, 0.06);
+
+}
+
+
+.sq-klasifikasi-page .sq-interactive {
+
+  transition:
+    transform 0.28s cubic-bezier(0.22, 0.78, 0.25, 1),
+    box-shadow 0.28s ease,
+    border-color 0.25s ease;
+
+}
+
+
+.sq-klasifikasi-page .sq-interactive-ripple {
+
+  position: relative;
+
+  overflow: hidden;
+
+}
+
+
+.sq-klasifikasi-page .sq-interactive-ripple::after {
+
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background:
+    radial-gradient(
+      circle at var(--sq-ripple-x, 50%) var(--sq-ripple-y, 50%),
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(203, 216, 191, 0.22) 38%,
+      transparent 72%
+    );
+
+  opacity: 0;
+
+  transform: scale(0.85);
+
+  pointer-events: none;
+
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.2, 0.75, 0.25, 1);
+
+}
+
+
+.sq-klasifikasi-page .sq-interactive-ripple:active::after {
+
+  opacity: 1;
+
+  transform: scale(1.15);
+
+  transition: none;
+
+}
+
+
+.sq-klasifikasi-page .sq-float-gentle {
+
+  animation: sq-specimen-float-gentle 5.2s ease-in-out infinite;
+
+}
+
+
+.sq-klasifikasi-page .sq-float-delay-1 {
+
+  animation-delay: -1.4s;
+
+}
+
+
+.sq-klasifikasi-page .sq-float-delay-2 {
+
+  animation-delay: -2.8s;
+
+}
+
+
+.sq-klasifikasi-page .sq-anim-breathe {
+
+  transform-origin: center;
+
+  animation: sq-specimen-breathe 4.6s ease-in-out infinite;
+
+}
+
+
+.sq-klasifikasi-page .sq-star-sparkle {
+
+  display: inline-block;
+
+  transform-origin: center;
+
+  animation: sq-specimen-sparkle 3.6s ease-in-out infinite;
+
+}
+
+
+.sq-klasifikasi-page .sq-water-flow {
+
+  transform-origin: center;
+
+  animation: sq-specimen-water-flow 5.5s ease-in-out infinite;
+
+}
+
+
+.sq-klasifikasi-page .sq-glow-beacon {
+
+  animation: sq-specimen-glow-beacon 3.8s ease-in-out infinite;
+
+}
+
+
+.sq-klasifikasi-page .sq-stage-transition {
+
+  animation: sq-klasifikasi-detail-enter 0.42s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+
+}
+
+
+.sq-klasifikasi-page .sq-stagger > * {
+
+  animation: sq-klasifikasi-card-enter 0.5s ease both;
+
+}
+
+
+.sq-klasifikasi-page .sq-stagger > *:nth-child(2) {
+
+  animation-delay: 0.05s;
+
+}
+
+
+.sq-klasifikasi-page .sq-stagger > *:nth-child(3) {
+
+  animation-delay: 0.1s;
+
+}
+
+
+.sq-klasifikasi-page .sq-stagger > *:nth-child(4) {
+
+  animation-delay: 0.15s;
+
+}
+
+
+.sq-klasifikasi-page .sq-stagger > *:nth-child(5) {
+
+  animation-delay: 0.2s;
+
+}
+
+
+/* =========================================================
+39. ANIMATIONS
+========================================================= */
+
+@keyframes sq-klasifikasi-content-enter {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(23px);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-visual-enter {
+
+  from {
+
+    opacity: 0;
+
+    transform:
+      translateY(22px)
+      scale(0.96);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-board-float {
+
+  0%,
+  100% {
+
+    transform:
+      translateY(0)
+      rotateY(-7deg)
+      rotateX(2deg);
+
+  }
+
+  50% {
+
+    transform:
+      translateY(-11px)
+      rotateY(-3deg)
+      rotateX(1deg);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-floating {
+
+  0%,
+  100% {
+
+    transform: translateY(0);
+
+  }
+
+  50% {
+
+    transform: translateY(-9px);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-glow-drift {
+
+  from {
+
+    transform:
+      translate3d(0,0,0)
+      scale(1);
+
+  }
+
+  to {
+
+    transform:
+      translate3d(20px,-17px,0)
+      scale(1.08);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-orbit {
+
+  from {
+
+    transform: rotate(-24deg);
+
+  }
+
+  to {
+
+    transform: rotate(336deg);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-card-enter {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(17px);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-detail-enter {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(10px);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+  }
+
+}
+
+
+@keyframes sq-organism-detail-float {
+
+  0%,
+  100% {
+
+    transform: translateY(0);
+
+  }
+
+  50% {
+
+    transform: translateY(-7px);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-feedback-enter {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(7px);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+  }
+
+}
+
+
+@keyframes sq-klasifikasi-result-float {
+
+  0%,
+  100% {
+
+    transform: translateY(0) rotate(-3deg);
+
+  }
+
+  50% {
+
+    transform: translateY(-7px) rotate(3deg);
+
+  }
+
+}
+
+
+@keyframes sq-specimen-float-gentle {
+
+  0%,
+  100% {
+
+    transform: translateY(0);
+
+  }
+
+  50% {
+
+    transform: translateY(-5px);
+
+  }
+
+}
+
+
+@keyframes sq-specimen-breathe {
+
+  0%,
+  100% {
+
+    transform: scale(1);
+
+  }
+
+  50% {
+
+    transform: scale(1.035);
+
+  }
+
+}
+
+
+@keyframes sq-specimen-sparkle {
+
+  0%,
+  100% {
+
+    opacity: 0.78;
+
+    transform: scale(1) rotate(0deg);
+
+  }
+
+  50% {
+
+    opacity: 1;
+
+    transform: scale(1.14) rotate(8deg);
+
+  }
+
+}
+
+
+@keyframes sq-specimen-water-flow {
+
+  0%,
+  100% {
+
+    transform: translateX(0) rotate(0deg);
+
+  }
+
+  50% {
+
+    transform: translateX(3px) rotate(1.2deg);
+
+  }
+
+}
+
+
+@keyframes sq-specimen-glow-beacon {
+
+  0%,
+  100% {
+
+    box-shadow: 0 0 0 0 rgba(130, 152, 117, 0);
+
+  }
+
+  50% {
+
+    box-shadow: 0 0 0 7px rgba(130, 152, 117, 0.14);
+
+  }
+
+}
+
+
+/* =========================================================
+40. RESPONSIVE — TABLET
+========================================================= */
+
+@media (max-width: 1050px) {
+
+  .sq-klasifikasi-hero-content {
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(270px, 0.8fr);
+
+    gap: 25px;
+
+  }
+
+
+  .sq-organism-card-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
+
+  .sq-organism-detail-panel {
+
+    gap: 20px;
+
+    padding: 21px;
+
+  }
+
+
+  .sq-klasifikasi-challenge-wrapper {
+
+    gap: 22px;
+
+    padding: 27px;
+
+  }
+
+}
+
+
+/* =========================================================
+41. RESPONSIVE — SMALL TABLET
+========================================================= */
+
+@media (max-width: 800px) {
+
+  .sq-klasifikasi-hero {
+
+    min-height: auto;
+
+    padding:
+      30px 0
+      75px;
+
+  }
+
+
+  .sq-klasifikasi-breadcrumb {
+
+    margin-bottom: 43px;
+
+  }
+
+
+  .sq-klasifikasi-hero-content {
+
+    grid-template-columns: 1fr;
+
+    text-align: center;
+
+  }
+
+
+  .sq-klasifikasi-hero-copy {
+
+    margin: 0 auto;
+
+  }
+
+
+  .sq-klasifikasi-eyebrow {
+
+    justify-content: center;
+
+  }
+
+
+  .sq-klasifikasi-hero-title span {
+
+    display: inline;
+
+  }
+
+
+  .sq-klasifikasi-hero-description {
+
+    margin-left: auto;
+    margin-right: auto;
+
+  }
+
+
+  .sq-klasifikasi-hero-visual {
+
+    min-height: 370px;
+
+    margin-top: 10px;
+
+  }
+
+
+  .sq-klasifikasi-specimen-board {
+
+    width: min(85%, 400px);
+
+  }
+
+
+  .sq-klasifikasi-objectives-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
+
+  .sq-klasifikasi-organism-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
+
+  .sq-organism-card-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
+
+  .sq-organism-detail-panel {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .sq-organism-detail-visual {
+
+    min-height: 330px;
+
+  }
+
+
+  .sq-organism-detail-artwork {
+
+    max-height: 260px;
+
+  }
+
+
+  .sq-klasifikasi-challenge-wrapper {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .sq-klasifikasi-challenge-copy {
+
+    max-width: 680px;
+
+  }
+
+}
+
+
+/* =========================================================
+42. RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 560px) {
+
+  .sq-klasifikasi-hero {
+
+    padding:
+      23px 0
+      55px;
+
+  }
+
+
+  .sq-klasifikasi-breadcrumb {
+
+    gap: 7px;
+
+    margin-bottom: 34px;
+
+    font-size: 0.65rem;
+
+  }
+
+
+  .sq-klasifikasi-hero-title {
+
+    font-size: clamp(3.2rem, 13vw, 4.5rem);
+
+  }
+
+
+  .sq-klasifikasi-hero-subtitle {
+
+    margin-top: 17px;
+
+    font-size: 1.2rem;
+
+  }
+
+
+  .sq-klasifikasi-hero-description {
+
+    font-size: 0.84rem;
+
+    line-height: 1.85;
+
+  }
+
+
+  .sq-klasifikasi-hero-visual {
+
+    min-height: 295px;
+
+  }
+
+
+  .sq-klasifikasi-specimen-board {
+
+    width: 95%;
+
+  }
+
+
+  .sq-klasifikasi-specimen-frame {
+
+    width: 70%;
+
+    height: 85%;
+
+  }
+
+
+  .sq-klasifikasi-floating-specimen {
+
+    right: -1%;
+
+    bottom: 10%;
+
+    width: 110px;
+
+    padding: 10px;
+
+  }
+
+
+  .sq-klasifikasi-hero-note {
+
+    top: 12%;
+
+    left: 0;
+
+    padding: 9px;
+
+    font-size: 0.47rem;
+
+  }
+
+
+  .sq-klasifikasi-objectives,
+  .sq-klasifikasi-atlas,
+  .sq-klasifikasi-detail-section,
+  .sq-klasifikasi-challenge-section {
+
+    padding:
+      65px 0
+      75px;
+
+  }
+
+
+  .sq-klasifikasi-section-heading {
+
+    margin-bottom: 30px;
+
+  }
+
+
+  .sq-klasifikasi-section-heading h2 {
+
+    font-size: 2.4rem;
+
+  }
+
+
+  .sq-klasifikasi-section-heading > p {
+
+    font-size: 0.83rem;
+
+  }
+
+
+  .sq-klasifikasi-objectives-grid {
+
+    grid-template-columns: 1fr;
+
+    gap: 13px;
+
+  }
+
+
+  .sq-klasifikasi-objective-card {
+
+    min-height: auto;
+
+    padding: 22px;
+
+  }
+
+
+  .sq-klasifikasi-atlas-intro {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+    margin-top: 30px;
+
+  }
+
+
+  .sq-klasifikasi-filter {
+
+    padding: 17px;
+
+    border-radius: 18px;
+
+  }
+
+
+  .sq-klasifikasi-filter-heading h3 {
+
+    font-size: 1.35rem;
+
+  }
+
+
+  .sq-klasifikasi-filter-list {
+
+    gap: 8px;
+
+  }
+
+
+  .sq-klasifikasi-filter-button {
+
+    min-height: 38px;
+
+    gap: 6px;
+
+    padding: 8px 10px;
+
+    font-size: 0.64rem;
+
+  }
+
+
+  .sq-klasifikasi-filter-count {
+
+    min-width: 18px;
+
+    height: 18px;
+
+    font-size: 0.5rem;
+
+  }
+
+
+  .sq-organism-card-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 11px;
+
+  }
+
+
+  .sq-organism-card {
+
+    min-height: 350px;
+
+    padding: 9px;
+
+    border-radius: 17px;
+
+  }
+
+
+  .sq-organism-card-stamp {
+
+    top: 18px;
+
+    left: 17px;
+
+    padding: 5px 7px;
+
+  }
+
+
+  .sq-organism-card-stamp span {
+
+    font-size: 0.38rem;
+
+  }
+
+
+  .sq-organism-card-stamp strong {
+
+    font-size: 0.62rem;
+
+  }
+
+
+  .sq-organism-card-art {
+
+    min-height: 160px;
+
+  }
+
+
+  .sq-organism-art-frame {
+
+    height: 145px;
+
+    padding: 7px;
+
+  }
+
+
+  .sq-organism-artwork {
+
+    max-height: 145px;
+
+  }
+
+
+  .sq-organism-card-art-label,
+  .sq-organism-art-label {
+
+    top: 10px;
+
+    right: 8px;
+
+    font-size: 0.4rem;
+
+  }
+
+
+  .sq-organism-card-content {
+
+    padding: 13px 5px 8px;
+
+  }
+
+
+  .sq-organism-card-category {
+
+    font-size: 0.47rem;
+
+  }
+
+
+  .sq-organism-card-name {
+
+    font-size: 1.05rem;
+
+  }
+
+
+  .sq-organism-card-scientific {
+
+    font-size: 0.61rem;
+
+    overflow-wrap: anywhere;
+
+  }
+
+
+  .sq-organism-card-description {
+
+    font-size: 0.65rem;
+
+    line-height: 1.7;
+
+    -webkit-line-clamp: 3;
+
+  }
+
+
+  .sq-organism-card-meta {
+
+    flex-direction: column;
+
+    gap: 8px;
+
+  }
+
+
+  .sq-organism-card-meta strong {
+
+    font-size: 0.62rem;
+
+  }
+
+
+  .sq-organism-card-footer {
+
+    margin: 9px 5px 4px;
+
+    padding-top: 10px;
+
+  }
+
+
+  .sq-organism-card-action {
+
+    font-size: 0.63rem;
+
+  }
+
+
+  .sq-organism-card-arrow {
+
+    width: 24px;
+
+    height: 24px;
+
+  }
+
+
+  .sq-organism-detail-panel {
+
+    padding: 14px;
+
+    border-radius: 19px;
+
+  }
+
+
+  .sq-organism-detail-visual {
+
+    min-height: 260px;
+
+    padding: 15px;
+
+  }
+
+
+  .sq-organism-detail-visual::before {
+
+    inset: 22px;
+
+  }
+
+
+  .sq-organism-detail-artwork {
+
+    max-height: 220px;
+
+  }
+
+
+  .sq-organism-detail-heading h3 {
+
+    font-size: 2rem;
+
+  }
+
+
+  .sq-organism-detail-description {
+
+    font-size: 0.76rem;
+
+  }
+
+
+  .sq-organism-detail-meta {
+
+    gap: 9px;
+
+  }
+
+
+  .sq-organism-meta-item {
+
+    padding: 11px;
+
+  }
+
+
+  .sq-organism-taxonomy-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 7px;
+
+  }
+
+
+  .sq-organism-taxonomy-item {
+
+    padding: 10px;
+
+  }
+
+
+  .sq-organism-taxonomy-item strong {
+
+    font-size: 0.65rem;
+
+  }
+
+
+  .sq-klasifikasi-challenge-wrapper {
+
+    padding: 18px;
+
+    border-radius: 21px;
+
+  }
+
+
+  .sq-klasifikasi-challenge-copy h2 {
+
+    font-size: 2.25rem;
+
+  }
+
+
+  .sq-classification-challenge {
+
+    padding: 15px;
+
+    border-radius: 17px;
+
+  }
+
+
+  .sq-classification-challenge-header h3 {
+
+    font-size: 1.3rem;
+
+  }
+
+
+  .sq-classification-options-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .sq-classification-answer {
+
+    min-height: 59px;
+
+  }
+
+
+  .sq-classification-result {
+
+    padding: 22px 13px;
+
+  }
+
+
+  .sq-classification-result h3 {
+
+    font-size: 1.8rem;
+
+  }
+
+}
+
+
+/* =========================================================
+43. RESPONSIVE — VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 360px) {
+
+  .sq-klasifikasi-hero-title {
+
+    font-size: 3rem;
+
+  }
+
+
+  .sq-organism-card-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .sq-organism-card {
+
+    min-height: 350px;
+
+  }
+
+
+  .sq-organism-card-art {
+
+    min-height: 195px;
+
+  }
+
+
+  .sq-organism-art-frame {
+
+    height: 180px;
+
+  }
+
+
+  .sq-organism-artwork {
+
+    max-height: 175px;
+
+  }
+
+
+  .sq-organism-card-name {
+
+    font-size: 1.25rem;
+
+  }
+
+
+  .sq-organism-card-meta {
+
+    flex-direction: row;
+
+  }
+
+
+  .sq-organism-detail-meta {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .sq-organism-taxonomy-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .sq-classification-result-summary {
+
+    gap: 6px;
+
+  }
+
+}
+
+
+/* =========================================================
+44. REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sq-klasifikasi-page *,
+  .sq-klasifikasi-page *::before,
+  .sq-klasifikasi-page *::after {
+
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+
+    scroll-behavior: auto !important;
+
+  }
+
+}
+
+
+/* =========================================================
+   END OF SCIQUEST 7 KLASIFIKASI STYLES
+========================================================= */

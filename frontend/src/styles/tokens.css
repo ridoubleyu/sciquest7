@@ -1,0 +1,804 @@
+/* =========================================================
+   SCIQUEST 7
+   DESIGN SYSTEM — GLOBAL DESIGN TOKENS
+
+1. Global Color Palette
+2. Material Color Palettes
+3. Typography System
+4. Typography Scale
+5. Spacing System
+6. Layout Dimensions
+7. Border Radius
+8. Shadow System
+9. Gradient Collection
+10. Animation Timing
+11. Z-Index Management
+12. Interaction Tokens
+13. Component Size Tokens
+14. Default Material Context & Alias Compatibility
+15. Extended Motion, 3D Depth & Micro-Animation Tokens
+16. Dynamic World Context & Keyframe Library
+========================================================= */
+
+
+/* =========================================================
+1. GLOBAL COLOR PALETTE
+========================================================= */
+
+:root {
+
+  /* -----------------------------------------
+     Brand Identity
+  ----------------------------------------- */
+
+  --sq-brand-primary: #9182CF;
+  --sq-brand-primary-dark: #7263B5;
+  --sq-brand-primary-light: #C5B9F0;
+
+  --sq-brand-secondary: #79B9D1;
+  --sq-brand-secondary-dark: #508EAC;
+  --sq-brand-secondary-light: #B9E4ED;
+
+  --sq-brand-accent: #B8A2DD;
+
+
+  /* -----------------------------------------
+     Background Colors
+  ----------------------------------------- */
+
+  --sq-bg-primary: #F7F6FC;
+  --sq-bg-secondary: #F0EFF8;
+  --sq-bg-tertiary: #E9E8F2;
+
+  --sq-bg-white: #FFFFFF;
+  --sq-bg-warm: #FBF9F6;
+
+  --sq-bg-dark: #252638;
+  --sq-bg-dark-soft: #34364A;
+
+
+  /* -----------------------------------------
+     Surface Colors
+  ----------------------------------------- */
+
+  --sq-surface: #FFFFFF;
+  --sq-surface-soft: #F9F8FD;
+  --sq-surface-muted: #F0EFF6;
+  --sq-surface-glass: rgba(255, 255, 255, 0.72);
+
+  --sq-surface-hover: #F1EFFA;
+
+
+  /* -----------------------------------------
+     Text Colors
+  ----------------------------------------- */
+
+  --sq-text-primary: #292A3B;
+  --sq-text-secondary: #686A7D;
+  --sq-text-muted: #9293A4;
+  --sq-text-light: #FFFFFF;
+
+  --sq-text-accent: #786AB9;
+  --sq-text-link: #657EBF;
+
+
+  /* -----------------------------------------
+     Border Colors
+  ----------------------------------------- */
+
+  --sq-border: #E7E5EF;
+  --sq-border-soft: #EFEDF5;
+  --sq-border-strong: #D7D3E7;
+
+  --sq-border-accent: rgba(145, 130, 207, 0.35);
+
+
+  /* -----------------------------------------
+     Status Colors
+  ----------------------------------------- */
+
+  --sq-success: #649B7B;
+  --sq-success-soft: #E7F3EA;
+
+  --sq-warning: #D6A35D;
+  --sq-warning-soft: #FBF1DD;
+
+  --sq-danger: #D77779;
+  --sq-danger-soft: #FCEBEC;
+
+  --sq-info: #6B9FCA;
+  --sq-info-soft: #EAF3FB;
+
+
+  /* =====================================================
+02. MATERIAL COLOR PALETTES
+  ===================================================== */
+
+
+  /* -----------------------------------------
+     MATERIAL 1
+     Zat dan Perubahannya
+
+     Lavender Laboratory
+     Blue / Cyan / Molecular
+  ----------------------------------------- */
+
+  --sq-zat-primary: #9A88DB;
+  --sq-zat-primary-dark: #6E64B4;
+  --sq-zat-primary-light: #DCD3FA;
+
+  --sq-zat-secondary: #779DE8;
+  --sq-zat-accent: #6CCBDD;
+
+  --sq-zat-bg: #F3F0FF;
+  --sq-zat-bg-soft: #EAEFFF;
+  --sq-zat-surface: #FFFFFF;
+
+  --sq-zat-text: #353B5B;
+  --sq-zat-text-muted: #777F9E;
+
+  --sq-zat-border: rgba(154, 136, 219, 0.25);
+
+  --sq-zat-gradient:
+    linear-gradient(
+      135deg,
+      #F3F0FF 0%,
+      #E7EAFF 48%,
+      #DDF5FA 100%
+    );
+
+  --sq-zat-glow:
+    rgba(132, 139, 231, 0.28);
+
+
+  /* -----------------------------------------
+     MATERIAL 2
+     Klasifikasi Makhluk Hidup
+
+     Botanical Atlas
+     Parchment / Sage / Terracotta
+  ----------------------------------------- */
+
+  --sq-klasifikasi-primary: #788A6C;
+  --sq-klasifikasi-primary-dark: #4D624D;
+  --sq-klasifikasi-primary-light: #C4D0B5;
+
+  --sq-klasifikasi-secondary: #B99D72;
+  --sq-klasifikasi-accent: #BC8162;
+
+  --sq-klasifikasi-bg: #F5F0E4;
+  --sq-klasifikasi-bg-soft: #EAE4D3;
+  --sq-klasifikasi-surface: #FFFCF5;
+
+  --sq-klasifikasi-text: #41483B;
+  --sq-klasifikasi-text-muted: #85806F;
+
+  --sq-klasifikasi-border:
+    rgba(120, 138, 108, 0.25);
+
+  --sq-klasifikasi-gradient:
+    linear-gradient(
+      135deg,
+      #F5F0E4 0%,
+      #EAE7D8 50%,
+      #DDE6D4 100%
+    );
+
+  --sq-klasifikasi-glow:
+    rgba(139, 160, 118, 0.24);
+
+
+  /* -----------------------------------------
+     MATERIAL 3
+     Ekologi dan Keanekaragaman Hayati
+
+     Living Ecosystem
+     Forest / Teal / Sky
+  ----------------------------------------- */
+
+  --sq-ekologi-primary: #578B75;
+  --sq-ekologi-primary-dark: #315E50;
+  --sq-ekologi-primary-light: #B9DCC4;
+
+  --sq-ekologi-secondary: #529A9B;
+  --sq-ekologi-accent: #86BBD1;
+
+  --sq-ekologi-bg: #EDF5EE;
+  --sq-ekologi-bg-soft: #E0EFE7;
+  --sq-ekologi-surface: #FAFFF9;
+
+  --sq-ekologi-text: #304C42;
+  --sq-ekologi-text-muted: #748D80;
+
+  --sq-ekologi-border:
+    rgba(87, 139, 117, 0.25);
+
+  --sq-ekologi-gradient:
+    linear-gradient(
+      135deg,
+      #EDF5EE 0%,
+      #DCECE5 48%,
+      #DCEEF4 100%
+    );
+
+  --sq-ekologi-glow:
+    rgba(83, 161, 146, 0.24);
+
+
+  /* =====================================================
+03. TYPOGRAPHY SYSTEM
+  ===================================================== */
+
+  /* Editorial Serif */
+
+  --sq-font-editorial:
+    'Cormorant Garamond',
+    Georgia,
+    serif;
+
+
+  /* Main Interface Sans Serif */
+
+  --sq-font-sans:
+    'DM Sans',
+    'Segoe UI',
+    sans-serif;
+
+
+  /* Scientific Monospace */
+
+  --sq-font-mono:
+    'IBM Plex Mono',
+    Consolas,
+    monospace;
+
+
+  /* Semantic Font Assignments */
+
+  --sq-font-display: var(--sq-font-editorial);
+
+  --sq-font-heading: var(--sq-font-editorial);
+
+  --sq-font-body: var(--sq-font-sans);
+
+  --sq-font-navigation: var(--sq-font-sans);
+
+  --sq-font-data: var(--sq-font-mono);
+
+
+  /* =====================================================
+04. TYPOGRAPHY SCALE
+  ===================================================== */
+
+  --sq-text-2xs: 0.6875rem;
+  --sq-text-xs: 0.75rem;
+  --sq-text-sm: 0.875rem;
+  --sq-text-base: 1rem;
+  --sq-text-lg: 1.125rem;
+  --sq-text-xl: 1.25rem;
+  --sq-text-2xl: 1.5rem;
+  --sq-text-3xl: 1.875rem;
+  --sq-text-4xl: 2.25rem;
+  --sq-text-5xl: 3rem;
+  --sq-text-6xl: 3.75rem;
+  --sq-text-7xl: 4.5rem;
+
+
+  /* Fluid Typography */
+
+  --sq-display-size:
+    clamp(3.25rem, 7vw, 6.5rem);
+
+  --sq-heading-xl:
+    clamp(2.5rem, 5vw, 4.75rem);
+
+  --sq-heading-lg:
+    clamp(2rem, 3.5vw, 3.5rem);
+
+  --sq-heading-md:
+    clamp(1.5rem, 2.5vw, 2.25rem);
+
+
+  /* Font Weights */
+
+  --sq-weight-regular: 400;
+  --sq-weight-medium: 500;
+  --sq-weight-semibold: 600;
+  --sq-weight-bold: 700;
+  --sq-weight-extrabold: 800;
+
+
+  /* Line Heights */
+
+  --sq-leading-tight: 1.05;
+  --sq-leading-heading: 1.15;
+  --sq-leading-normal: 1.5;
+  --sq-leading-relaxed: 1.75;
+
+
+  /* Letter Spacing */
+
+  --sq-tracking-tight: -0.045em;
+  --sq-tracking-normal: 0;
+  --sq-tracking-wide: 0.08em;
+  --sq-tracking-editorial: -0.025em;
+
+
+  /* =====================================================
+05. SPACING SYSTEM
+  ===================================================== */
+
+  --sq-space-0: 0;
+  --sq-space-1: 0.25rem;
+  --sq-space-2: 0.5rem;
+  --sq-space-3: 0.75rem;
+  --sq-space-4: 1rem;
+  --sq-space-5: 1.25rem;
+  --sq-space-6: 1.5rem;
+  --sq-space-8: 2rem;
+  --sq-space-10: 2.5rem;
+  --sq-space-12: 3rem;
+  --sq-space-16: 4rem;
+  --sq-space-20: 5rem;
+  --sq-space-24: 6rem;
+  --sq-space-32: 8rem;
+
+
+  /* Fluid Spacing */
+
+  --sq-section-space:
+    clamp(4rem, 8vw, 8rem);
+
+  --sq-section-space-sm:
+    clamp(2.5rem, 5vw, 4.5rem);
+
+  --sq-card-gap:
+    clamp(1rem, 2vw, 1.75rem);
+
+
+  /* =====================================================
+06. LAYOUT DIMENSIONS
+  ===================================================== */
+
+  --sq-container-width: 1440px;
+  --sq-container-reading: 780px;
+
+  --sq-content-gutter:
+    clamp(1.25rem, 5vw, 5rem);
+
+  --sq-navbar-height: 84px;
+  --sq-navbar-height-mobile: 72px;
+
+  --sq-sidebar-width: 280px;
+
+  --sq-card-min-height: 220px;
+
+
+  /* =====================================================
+07. BORDER RADIUS
+  ===================================================== */
+
+  --sq-radius-xs: 6px;
+  --sq-radius-sm: 10px;
+  --sq-radius-md: 16px;
+  --sq-radius-lg: 22px;
+  --sq-radius-xl: 30px;
+  --sq-radius-2xl: 40px;
+
+  --sq-radius-pill: 999px;
+
+  --sq-radius-card: 26px;
+  --sq-radius-feature: 34px;
+
+
+  /* =====================================================
+08. SHADOW SYSTEM
+  ===================================================== */
+
+  --sq-shadow-xs:
+    0 2px 8px rgba(44, 40, 73, 0.04);
+
+  --sq-shadow-sm:
+    0 5px 16px rgba(44, 40, 73, 0.06);
+
+  --sq-shadow-md:
+    0 12px 32px rgba(44, 40, 73, 0.08);
+
+  --sq-shadow-lg:
+    0 20px 50px rgba(44, 40, 73, 0.12);
+
+  --sq-shadow-xl:
+    0 30px 80px rgba(44, 40, 73, 0.16);
+
+  --sq-shadow-card:
+    0 12px 35px rgba(75, 67, 115, 0.08);
+
+  --sq-shadow-floating:
+    0 24px 60px rgba(67, 75, 120, 0.13);
+
+  --sq-shadow-glass:
+    0 12px 36px rgba(43, 47, 79, 0.08);
+
+
+  /* =====================================================
+09. GRADIENT COLLECTION
+  ===================================================== */
+
+  --sq-gradient-brand:
+    linear-gradient(
+      135deg,
+      #9A89D8 0%,
+      #789EDB 55%,
+      #79C7D5 100%
+    );
+
+  --sq-gradient-lavender:
+    linear-gradient(
+      135deg,
+      #EEE9FF 0%,
+      #DCD8F7 55%,
+      #DDEBF9 100%
+    );
+
+  --sq-gradient-hero:
+    radial-gradient(
+      ellipse at 80% 20%,
+      rgba(181, 170, 233, 0.22),
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 10% 85%,
+      rgba(132, 209, 219, 0.15),
+      transparent 45%
+    );
+
+  --sq-gradient-dark:
+    linear-gradient(
+      145deg,
+      #26283B,
+      #3B3A57
+    );
+
+
+  /* =====================================================
+10. ANIMATION TIMING
+  ===================================================== */
+
+  --sq-duration-instant: 120ms;
+  --sq-duration-fast: 220ms;
+  --sq-duration-normal: 380ms;
+  --sq-duration-slow: 650ms;
+  --sq-duration-cinematic: 1000ms;
+
+  --sq-ease-standard:
+    cubic-bezier(0.2, 0.65, 0.3, 1);
+
+  --sq-ease-smooth:
+    cubic-bezier(0.22, 1, 0.36, 1);
+
+  --sq-ease-elastic:
+    cubic-bezier(0.34, 1.56, 0.64, 1);
+
+
+  /* =====================================================
+11. Z-INDEX MANAGEMENT
+  ===================================================== */
+
+  --sq-z-base: 1;
+  --sq-z-floating: 10;
+  --sq-z-header: 100;
+  --sq-z-dropdown: 200;
+  --sq-z-overlay: 300;
+  --sq-z-modal: 400;
+  --sq-z-toast: 500;
+  --sq-z-tooltip: 600;
+
+
+  /* =====================================================
+12. INTERACTION TOKENS
+  ===================================================== */
+
+  --sq-focus-ring:
+    0 0 0 4px rgba(145, 130, 207, 0.24);
+
+  --sq-hover-lift: -5px;
+
+  --sq-hover-scale: 1.025;
+
+  --sq-active-scale: 0.975;
+
+  --sq-blur-glass: 18px;
+
+
+  /* =====================================================
+13. COMPONENT SIZE TOKENS
+  ===================================================== */
+
+  --sq-button-height: 48px;
+  --sq-button-height-lg: 56px;
+
+  --sq-input-height: 52px;
+
+  --sq-icon-sm: 16px;
+  --sq-icon-md: 22px;
+  --sq-icon-lg: 30px;
+  --sq-icon-xl: 42px;
+
+
+  /* =====================================================
+14. DEFAULT MATERIAL CONTEXT & ALIAS COMPATIBILITY
+  ===================================================== */
+
+  --sq-current-primary: var(--sq-brand-primary);
+  --sq-current-secondary: var(--sq-brand-secondary);
+  --sq-current-background: var(--sq-bg-primary);
+  --sq-current-surface: var(--sq-surface);
+  --sq-current-text: var(--sq-text-primary);
+  --sq-current-border: var(--sq-border);
+
+  /* Alias kompatibilitas untuk kelas komponen umum */
+  --accent-primary: var(--sq-current-primary);
+  --accent-secondary: var(--sq-current-secondary);
+  --accent-soft: rgba(145, 130, 207, 0.14);
+  --ink-primary: var(--sq-current-text);
+  --text-secondary-custom: var(--sq-text-secondary);
+  --text-muted-custom: var(--sq-text-muted);
+  --border-subtle: var(--sq-current-border);
+
+
+  /* =====================================================
+15. EXTENDED MOTION, 3D DEPTH & MICRO-ANIMATION TOKENS
+  ===================================================== */
+
+  /* Durasi gerak lanjutan */
+  --sq-duration-drift: 7500ms;
+  --sq-master-drift-duration: 12000ms;
+  --sq-duration-orbit: 11000ms;
+  --sq-duration-pulse: 3400ms;
+  --sq-duration-shimmer: 2600ms;
+
+  /* Kurva gerak ekspresif */
+  --sq-ease-decel: cubic-bezier(0.16, 1, 0.3, 1);
+  --sq-ease-spring-soft: cubic-bezier(0.28, 1.35, 0.52, 1);
+  --sq-ease-float: ease-in-out;
+
+  /* Kedalaman 3D & perspektif */
+  --sq-perspective-stage: 1200px;
+  --sq-perspective-card: 960px;
+  --sq-depth-z-low: 14px;
+  --sq-depth-z-mid: 28px;
+  --sq-depth-z-high: 48px;
+  --sq-tilt-max-deg: 8deg;
+
+  /* Variabel gerak dinamis per elemen (dapat diubah via JS/inline style) */
+  --sq-motion-x: 12px;
+  --sq-motion-y: -12px;
+  --sq-motion-rot: 6deg;
+  --sq-motion-scale: 1.04;
+
+  /* Aksen & cahaya aktif bawaan */
+  --sq-current-accent: var(--sq-brand-accent);
+  --sq-current-gradient: var(--sq-gradient-hero);
+  --sq-current-glow: rgba(145, 130, 207, 0.24);
+  --sq-current-ring: var(--sq-focus-ring);
+
+}
+
+
+/* =====================================================
+16. DYNAMIC WORLD CONTEXT & KEYFRAME LIBRARY
+===================================================== */
+
+/* Sinkronisasi otomatis 3 materi inti berdasarkan [data-world] */
+:root[data-world='matter-lab'],
+[data-world='matter-lab'] {
+  --sq-current-primary: var(--sq-zat-primary);
+  --sq-current-secondary: var(--sq-zat-secondary);
+  --sq-current-accent: var(--sq-zat-accent);
+  --sq-current-background: var(--sq-zat-bg);
+  --sq-current-surface: var(--sq-zat-surface);
+  --sq-current-text: var(--sq-zat-text);
+  --sq-current-border: var(--sq-zat-border);
+  --sq-current-gradient: var(--sq-zat-gradient);
+  --sq-current-glow: var(--sq-zat-glow);
+  --accent-primary: var(--sq-zat-primary);
+  --accent-secondary: var(--sq-zat-secondary);
+  --accent-soft: var(--sq-zat-glow);
+}
+
+:root[data-world='biology-archive'],
+[data-world='biology-archive'] {
+  --sq-current-primary: var(--sq-klasifikasi-primary);
+  --sq-current-secondary: var(--sq-klasifikasi-secondary);
+  --sq-current-accent: var(--sq-klasifikasi-accent);
+  --sq-current-background: var(--sq-klasifikasi-bg);
+  --sq-current-surface: var(--sq-klasifikasi-surface);
+  --sq-current-text: var(--sq-klasifikasi-text);
+  --sq-current-border: var(--sq-klasifikasi-border);
+  --sq-current-gradient: var(--sq-klasifikasi-gradient);
+  --sq-current-glow: var(--sq-klasifikasi-glow);
+  --accent-primary: var(--sq-klasifikasi-primary);
+  --accent-secondary: var(--sq-klasifikasi-secondary);
+  --accent-soft: var(--sq-klasifikasi-glow);
+}
+
+:root[data-world='ecology-universe'],
+[data-world='ecology-universe'] {
+  --sq-current-primary: var(--sq-ekologi-primary);
+  --sq-current-secondary: var(--sq-ekologi-secondary);
+  --sq-current-accent: var(--sq-ekologi-accent);
+  --sq-current-background: var(--sq-ekologi-bg);
+  --sq-current-surface: var(--sq-ekologi-surface);
+  --sq-current-text: var(--sq-ekologi-text);
+  --sq-current-border: var(--sq-ekologi-border);
+  --sq-current-gradient: var(--sq-ekologi-gradient);
+  --sq-current-glow: var(--sq-ekologi-glow);
+  --accent-primary: var(--sq-ekologi-primary);
+  --accent-secondary: var(--sq-ekologi-secondary);
+  --accent-soft: var(--sq-ekologi-glow);
+}
+
+/* Gerakan melayang & bernapas */
+@keyframes sqFloatDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--sq-motion-x), var(--sq-motion-y), 0) rotate(var(--sq-motion-rot));
+  }
+}
+
+@keyframes sqBreatheScale {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(var(--sq-motion-scale));
+  }
+}
+
+@keyframes sqOrbitSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sqOrbitReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes sqGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--sq-current-glow);
+  }
+  50% {
+    box-shadow: 0 0 28px 6px var(--sq-current-glow);
+  }
+}
+
+@keyframes sqShimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes sqPopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sqRippleRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Kelas utilitas animasi & kedalaman siap pakai */
+.sq-anim-float {
+  animation: sqFloatDrift var(--sq-duration-drift) var(--sq-ease-float) infinite;
+  will-change: transform;
+}
+
+.sq-anim-breathe {
+  animation: sqBreatheScale var(--sq-duration-pulse) var(--sq-ease-smooth) infinite;
+  will-change: transform;
+}
+
+.sq-anim-orbit {
+  animation: sqOrbitSpin var(--sq-duration-orbit) linear infinite;
+  will-change: transform;
+}
+
+.sq-anim-orbit-reverse {
+  animation: sqOrbitReverse var(--sq-duration-orbit) linear infinite;
+  will-change: transform;
+}
+
+.sq-anim-pulse-glow {
+  animation: sqGlowPulse var(--sq-duration-pulse) var(--sq-ease-smooth) infinite;
+}
+
+.sq-anim-pop-in {
+  animation: sqPopIn var(--sq-duration-normal) var(--sq-ease-decel) both;
+}
+
+.sq-surface-3d {
+  perspective: var(--sq-perspective-card);
+  transform-style: preserve-3d;
+  transition:
+    transform var(--sq-duration-fast) var(--sq-ease-spring-soft),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+.sq-surface-3d:hover {
+  transform: translate3d(0, var(--sq-hover-lift), var(--sq-depth-z-low)) scale(var(--sq-hover-scale));
+  box-shadow: var(--sq-shadow-floating);
+}
+
+.sq-surface-3d:active {
+  transform: translate3d(0, -1px, 0) scale(var(--sq-active-scale));
+}
+
+.sq-shimmer-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.sq-shimmer-host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.34),
+    transparent
+  );
+  animation: sqShimmerSweep var(--sq-duration-shimmer) var(--sq-ease-smooth) infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-anim-float,
+  .sq-anim-breathe,
+  .sq-anim-orbit,
+  .sq-anim-orbit-reverse,
+  .sq-anim-pulse-glow,
+  .sq-anim-pop-in,
+  .sq-shimmer-host::after {
+    animation: none !important;
+  }
+
+  .sq-surface-3d {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* =========================================================
+   END OF SCIQUEST 7 DESIGN TOKENS
+========================================================= */

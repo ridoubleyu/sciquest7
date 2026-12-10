@@ -1,0 +1,1701 @@
+/* =========================================================
+   SCIQUEST 7
+   GLOBAL MOTION & ANIMATION SYSTEM
+
+1. Motion Foundations
+2. Page Transitions
+3. Entrance Animations
+4. Scroll Reveal System
+5. Stagger Animations
+6. Floating Objects
+7. 3D Hover & Depth
+8. Ambient Background Effects
+9. Light, Glow & Shimmer
+10. Scientific Particles
+11. Material 1 - Zat
+12. Material 2 - Klasifikasi
+13. Material 3 - Ekologi
+14. Gamification & Progress
+15. Interaction Feedback
+16. Loading Animations
+17. Reduced Motion Accessibility
+18. Extended 3D Parallax & Tactile Micro-Motions
+19. World-Specific Kinetic Keyframes & Interactive States
+========================================================= */
+
+
+/* =========================================================
+1. MOTION FOUNDATIONS
+========================================================= */
+
+:root {
+  --sq-motion-distance-sm: 12px;
+  --sq-motion-distance-md: 28px;
+  --sq-motion-distance-lg: 52px;
+
+  --sq-motion-rotate: 4deg;
+
+  --sq-motion-perspective: 1200px;
+
+  --sq-motion-float-duration: 6s;
+  --sq-motion-ambient-duration: 18s;
+
+  --sq-motion-tilt-x: 3deg;
+  --sq-motion-tilt-y: -4deg;
+  --sq-motion-depth-z: 24px;
+}
+
+
+/* Smooth animation compositing */
+
+.sq-animated {
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+
+/* =========================================================
+02. PAGE TRANSITIONS
+========================================================= */
+
+@keyframes sq-page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+
+@keyframes sq-page-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+
+@keyframes sq-page-soft-enter {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translate3d(0, 8px, 0);
+  }
+
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+
+@keyframes sq-page-depth-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, -24px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+
+.sq-page-enter {
+  animation:
+    sq-page-enter
+    var(--sq-duration-normal)
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-page-enter-soft {
+  animation:
+    sq-page-soft-enter
+    var(--sq-duration-slow)
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-page-enter-depth {
+  animation:
+    sq-page-depth-enter
+    var(--sq-duration-slow)
+    var(--sq-ease-decel)
+    both;
+}
+
+
+/* =========================================================
+03. ENTRANCE ANIMATIONS
+========================================================= */
+
+@keyframes sq-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+
+@keyframes sq-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--sq-motion-distance-md), 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+
+@keyframes sq-fade-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--sq-motion-distance-md) * -1), 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+
+@keyframes sq-fade-left {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--sq-motion-distance-md), 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+
+@keyframes sq-fade-right {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(var(--sq-motion-distance-md) * -1), 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+
+@keyframes sq-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+@keyframes sq-scale-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+
+  65% {
+    opacity: 1;
+    transform: scale(1.035);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+/* Entrance utility classes */
+
+.sq-animate-fade {
+  animation:
+    sq-fade-in
+    var(--sq-duration-slow)
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-animate-up {
+  animation:
+    sq-fade-up
+    var(--sq-duration-slow)
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-animate-down {
+  animation:
+    sq-fade-down
+    var(--sq-duration-slow)
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-animate-left {
+  animation:
+    sq-fade-left
+    var(--sq-duration-slow)
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-animate-right {
+  animation:
+    sq-fade-right
+    var(--sq-duration-slow)
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-animate-scale {
+  animation:
+    sq-scale-in
+    var(--sq-duration-slow)
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-animate-pop {
+  animation:
+    sq-scale-pop
+    650ms
+    var(--sq-ease-elastic)
+    both;
+}
+
+
+/* =========================================================
+04. SCROLL REVEAL SYSTEM
+========================================================= */
+
+/*
+  Elemen baru akan terlihat setelah JavaScript
+  menambahkan class .is-visible.
+
+  Sistem pemicunya akan dibuat pada utils/animation.js.
+*/
+
+
+.sq-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+
+.sq-reveal[data-sq-reveal]:not(.is-visible) {
+  opacity: 0;
+
+  transform: translate3d(0, 24px, 0);
+}
+
+
+.sq-reveal[data-sq-reveal].is-visible {
+  animation:
+    sq-fade-up
+    750ms
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-reveal--left[data-sq-reveal]:not(.is-visible) {
+  transform: translate3d(-24px, 0, 0);
+}
+
+
+.sq-reveal--right[data-sq-reveal]:not(.is-visible) {
+  transform: translate3d(24px, 0, 0);
+}
+
+
+.sq-reveal--scale[data-sq-reveal]:not(.is-visible) {
+  transform: scale(0.94);
+}
+
+
+.sq-reveal--fade[data-sq-reveal]:not(.is-visible) {
+  transform: none;
+}
+
+
+.sq-reveal--fade[data-sq-reveal].is-visible {
+  animation:
+    sq-fade-in
+    850ms
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+/* =========================================================
+05. STAGGER ANIMATIONS
+========================================================= */
+
+.sq-stagger > * {
+  animation:
+    sq-fade-up
+    650ms
+    var(--sq-ease-smooth)
+    both;
+}
+
+
+.sq-stagger > *:nth-child(1) {
+  animation-delay: 80ms;
+}
+
+
+.sq-stagger > *:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+
+.sq-stagger > *:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+
+.sq-stagger > *:nth-child(4) {
+  animation-delay: 320ms;
+}
+
+
+.sq-stagger > *:nth-child(5) {
+  animation-delay: 400ms;
+}
+
+
+.sq-stagger > *:nth-child(6) {
+  animation-delay: 480ms;
+}
+
+
+.sq-stagger > *:nth-child(n + 7) {
+  animation-delay: 560ms;
+}
+
+
+/* =========================================================
+06. FLOATING OBJECTS
+========================================================= */
+
+@keyframes sq-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -15px, 0);
+  }
+}
+
+
+@keyframes sq-float-gentle {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+
+@keyframes sq-float-wide {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translate3d(8px, -18px, 0) rotate(2deg);
+  }
+}
+
+
+@keyframes sq-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  25% {
+    transform: translate3d(12px, -10px, 0);
+  }
+
+  50% {
+    transform: translate3d(20px, 2px, 0);
+  }
+
+  75% {
+    transform: translate3d(7px, 12px, 0);
+  }
+}
+
+
+@keyframes sq-rotate-slow {
+  from {
+    transform: rotate(0);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+@keyframes sq-rotate-counter {
+  from {
+    transform: rotate(360deg);
+  }
+
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+
+.sq-float {
+  animation:
+    sq-float
+    var(--sq-motion-float-duration)
+    ease-in-out
+    infinite;
+}
+
+
+.sq-float-gentle {
+  animation:
+    sq-float-gentle
+    7s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-float-wide {
+  animation:
+    sq-float-wide
+    9s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-drift {
+  animation:
+    sq-drift
+    14s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-rotate-slow {
+  animation:
+    sq-rotate-slow
+    24s
+    linear
+    infinite;
+}
+
+
+.sq-rotate-counter {
+  animation:
+    sq-rotate-counter
+    28s
+    linear
+    infinite;
+}
+
+
+/* Different timing for decorative elements */
+
+.sq-float-delay-1 {
+  animation-delay: -1.5s;
+}
+
+
+.sq-float-delay-2 {
+  animation-delay: -3s;
+}
+
+
+.sq-float-delay-3 {
+  animation-delay: -4.5s;
+}
+
+
+/* =========================================================
+07. 3D HOVER & DEPTH INTERACTION
+========================================================= */
+
+.sq-3d-scene {
+  perspective: var(--sq-motion-perspective);
+
+  perspective-origin: center;
+}
+
+
+.sq-3d-card {
+  position: relative;
+
+  transform-style: preserve-3d;
+
+  transition:
+    transform 500ms var(--sq-ease-smooth),
+    box-shadow 500ms ease;
+}
+
+
+.sq-3d-card:hover {
+  transform:
+    perspective(1200px)
+    rotateX(var(--sq-motion-tilt-x))
+    rotateY(var(--sq-motion-tilt-y))
+    translate3d(0, -6px, 12px);
+}
+
+
+.sq-3d-card:active {
+  transform:
+    perspective(1200px)
+    scale(var(--sq-active-scale, 0.975));
+}
+
+
+.sq-3d-card > * {
+  transform: translateZ(0);
+}
+
+
+.sq-3d-card .sq-3d-depth-1 {
+  transform: translateZ(10px);
+}
+
+
+.sq-3d-card .sq-3d-depth-2 {
+  transform: translateZ(24px);
+}
+
+
+.sq-3d-card .sq-3d-depth-3 {
+  transform: translateZ(42px);
+}
+
+
+/* Floating visual within card */
+
+.sq-card-visual-3d {
+  transform-style: preserve-3d;
+
+  transition:
+    transform 650ms var(--sq-ease-smooth);
+}
+
+
+.sq-3d-card:hover .sq-card-visual-3d {
+  transform: translateZ(30px) scale(1.04);
+}
+
+
+/* Tilt interaction base */
+
+.sq-tilt {
+  transform-style: preserve-3d;
+
+  will-change: transform;
+
+  transition: transform var(--sq-duration-normal) var(--sq-ease-spring-soft);
+}
+
+
+/* =========================================================
+08. AMBIENT BACKGROUND EFFECTS
+========================================================= */
+
+@keyframes sq-ambient-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.65;
+    transform: scale(1.12);
+  }
+}
+
+
+@keyframes sq-ambient-shift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(3%, -2%, 0);
+  }
+}
+
+
+.sq-ambient {
+  position: absolute;
+
+  z-index: -1;
+
+  pointer-events: none;
+
+  border-radius: 50%;
+
+  filter: blur(2px);
+
+  animation:
+    sq-ambient-pulse
+    9s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-ambient--lavender {
+  background: rgba(160, 137, 222, 0.18);
+}
+
+
+.sq-ambient--blue {
+  background: rgba(115, 157, 222, 0.16);
+}
+
+
+.sq-ambient--cyan {
+  background: rgba(108, 203, 221, 0.17);
+}
+
+
+.sq-ambient--sage {
+  background: rgba(119, 153, 111, 0.17);
+}
+
+
+.sq-ambient--teal {
+  background: rgba(82, 154, 155, 0.16);
+}
+
+
+.sq-ambient-shift {
+  animation:
+    sq-ambient-shift
+    20s
+    ease-in-out
+    infinite;
+}
+
+
+/* =========================================================
+09. LIGHT, GLOW & SHIMMER
+========================================================= */
+
+@keyframes sq-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+
+    filter: blur(18px);
+  }
+
+  50% {
+    opacity: 0.8;
+
+    filter: blur(28px);
+  }
+}
+
+
+@keyframes sq-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+
+  100% {
+    background-position: 200% center;
+  }
+}
+
+
+@keyframes sq-aura-breath {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.4;
+  }
+
+  50% {
+    transform: scale(1.08);
+    opacity: 0.78;
+  }
+}
+
+
+.sq-glow {
+  position: relative;
+
+  isolation: isolate;
+}
+
+
+.sq-glow::before {
+  content: '';
+
+  position: absolute;
+
+  inset: -15px;
+
+  z-index: -1;
+
+  border-radius: inherit;
+
+  background: var(--sq-current-primary, var(--sq-brand-primary));
+
+  filter: blur(26px);
+
+  opacity: 0.18;
+
+  animation:
+    sq-glow-pulse
+    5s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-shimmer {
+  background:
+    linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 80%
+    );
+
+  background-size: 200% 100%;
+
+  animation:
+    sq-shimmer
+    3.5s
+    linear
+    infinite;
+}
+
+
+/* =========================================================
+10. SCIENTIFIC PARTICLES
+========================================================= */
+
+@keyframes sq-particle-rise {
+  0% {
+    opacity: 0;
+
+    transform: translate3d(0, 22px, 0) scale(0.7);
+  }
+
+  20% {
+    opacity: 0.75;
+  }
+
+  80% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0;
+
+    transform: translate3d(12px, -95px, 0) scale(1.2);
+  }
+}
+
+
+@keyframes sq-particle-orbit {
+  from {
+    transform: rotate(0) translateX(var(--sq-orbit-radius, 45px)) rotate(0);
+  }
+
+  to {
+    transform: rotate(360deg) translateX(var(--sq-orbit-radius, 45px)) rotate(-360deg);
+  }
+}
+
+
+@keyframes sq-orbit-rotate {
+  from {
+    transform: rotate(0);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+@keyframes sq-molecular-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.055);
+  }
+}
+
+
+.sq-particle-field {
+  position: absolute;
+
+  inset: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  contain: layout paint;
+}
+
+
+.sq-particle {
+  position: absolute;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+
+  opacity: 0;
+
+  animation:
+    sq-particle-rise
+    7s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-particle--small {
+  width: 3px;
+  height: 3px;
+}
+
+
+.sq-particle--medium {
+  width: 8px;
+  height: 8px;
+}
+
+
+.sq-particle--large {
+  width: 12px;
+  height: 12px;
+}
+
+
+.sq-molecule {
+  position: relative;
+
+  transform-style: preserve-3d;
+
+  animation:
+    sq-molecular-breathe
+    6s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-molecule-orbit {
+  position: absolute;
+
+  inset: -35%;
+
+  border: 1px solid currentColor;
+
+  border-radius: 50%;
+
+  opacity: 0.28;
+
+  animation:
+    sq-orbit-rotate
+    15s
+    linear
+    infinite;
+}
+
+
+/* =========================================================
+11. MATERIAL 1
+   ZAT DAN PERUBAHANNYA
+========================================================= */
+
+@keyframes sq-water-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(3deg);
+  }
+}
+
+
+@keyframes sq-droplet-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(5px, -16px, 0);
+  }
+}
+
+
+@keyframes sq-ice-crystal {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+
+  50% {
+    transform: rotate(8deg) scale(1.05);
+  }
+}
+
+
+@keyframes sq-steam-rise {
+  0% {
+    opacity: 0;
+
+    transform: translate3d(0, 20px, 0) scale(0.8);
+  }
+
+  40% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0;
+
+    transform: translate3d(0, -65px, 0) scale(1.4);
+  }
+}
+
+
+@keyframes sq-heat-wave {
+  0%,
+  100% {
+    transform: translateX(-3px) skewX(-3deg);
+
+    opacity: 0.35;
+  }
+
+  50% {
+    transform: translateX(3px) skewX(3deg);
+
+    opacity: 0.7;
+  }
+}
+
+
+@keyframes sq-particle-vibrate {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  25% {
+    transform: translate3d(2px, -2px, 0);
+  }
+
+  50% {
+    transform: translate3d(-2px, 2px, 0);
+  }
+
+  75% {
+    transform: translate3d(2px, 1px, 0);
+  }
+}
+
+
+.sq-world--zat .sq-floating-particle {
+  color: var(--sq-zat-secondary);
+
+  animation:
+    sq-particle-rise
+    7s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--zat .sq-water-droplet {
+  animation:
+    sq-droplet-float
+    5s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--zat .sq-water-object {
+  animation:
+    sq-water-float
+    7s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--zat .sq-ice-object {
+  animation:
+    sq-ice-crystal
+    8s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--zat .sq-steam {
+  animation:
+    sq-steam-rise
+    3s
+    ease-out
+    infinite;
+}
+
+
+.sq-world--zat .sq-heat-wave {
+  animation:
+    sq-heat-wave
+    3.5s
+    ease-in-out
+    infinite;
+}
+
+
+/* Temperature visual effects */
+
+.sq-world--zat .sq-temperature-cold {
+  --sq-temperature-color: #71B9EA;
+}
+
+
+.sq-world--zat .sq-temperature-normal {
+  --sq-temperature-color: #8F9DDB;
+}
+
+
+.sq-world--zat .sq-temperature-hot {
+  --sq-temperature-color: #E9A17A;
+}
+
+
+/* =========================================================
+12. MATERIAL 2
+   KLASIFIKASI MAKHLUK HIDUP
+========================================================= */
+
+@keyframes sq-leaf-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+
+@keyframes sq-butterfly-flutter {
+  0%,
+  100% {
+    transform: rotateY(0deg) translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: rotateY(32deg) translate3d(0, -5px, 6px);
+  }
+}
+
+
+@keyframes sq-specimen-hover {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -8px, 8px);
+  }
+}
+
+
+@keyframes sq-pollen-drift {
+  0% {
+    opacity: 0;
+
+    transform: translate3d(0, 0, 0);
+  }
+
+  20% {
+    opacity: 0.7;
+  }
+
+  100% {
+    opacity: 0;
+
+    transform: translate3d(35px, -50px, 0);
+  }
+}
+
+
+.sq-world--klasifikasi .sq-leaf {
+  transform-origin: bottom center;
+
+  animation:
+    sq-leaf-sway
+    6s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--klasifikasi .sq-butterfly {
+  transform-style: preserve-3d;
+
+  animation:
+    sq-butterfly-flutter
+    750ms
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--klasifikasi .sq-organism-floating {
+  animation:
+    sq-specimen-hover
+    7s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--klasifikasi .sq-pollen {
+  animation:
+    sq-pollen-drift
+    6s
+    ease-in-out
+    infinite;
+}
+
+
+/* =========================================================
+13. MATERIAL 3
+   EKOLOGI DAN KEANEKARAGAMAN HAYATI
+========================================================= */
+
+@keyframes sq-cloud-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(26px, 0, 0);
+  }
+}
+
+
+@keyframes sq-water-flow {
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: 180px 0;
+  }
+}
+
+
+@keyframes sq-grass-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+
+@keyframes sq-sun-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 25px rgba(238, 194, 117, 0.22),
+      0 0 55px rgba(238, 194, 117, 0.14);
+  }
+
+  50% {
+    box-shadow:
+      0 0 42px rgba(238, 194, 117, 0.38),
+      0 0 85px rgba(238, 194, 117, 0.23);
+  }
+}
+
+
+@keyframes sq-canopy-breathe {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: scale(1.03) translate3d(4px, -4px, 0);
+  }
+}
+
+
+.sq-world--ekologi .sq-cloud {
+  animation:
+    sq-cloud-drift
+    24s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--ekologi .sq-water-flow {
+  background-repeat: repeat-x;
+
+  animation:
+    sq-water-flow
+    9s
+    linear
+    infinite;
+}
+
+
+.sq-world--ekologi .sq-grass {
+  transform-origin: bottom center;
+
+  animation:
+    sq-grass-sway
+    5s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-world--ekologi .sq-sun {
+  animation:
+    sq-sun-glow
+    7s
+    ease-in-out
+    infinite;
+}
+
+
+/* =========================================================
+14. GAMIFICATION & PROGRESS
+========================================================= */
+
+@keyframes sq-xp-gain {
+  0% {
+    opacity: 0;
+
+    transform: translate3d(0, 10px, 0) scale(0.85);
+  }
+
+  35% {
+    opacity: 1;
+
+    transform: translate3d(0, -5px, 0) scale(1.15);
+  }
+
+  100% {
+    opacity: 1;
+
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+
+@keyframes sq-success-pop {
+  0% {
+    transform: scale(0.7);
+
+    opacity: 0;
+  }
+
+  65% {
+    transform: scale(1.12);
+
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+
+    opacity: 1;
+  }
+}
+
+
+@keyframes sq-star-sparkle {
+  0%,
+  100% {
+    opacity: 0.5;
+
+    transform: scale(0.8) rotate(0);
+  }
+
+  50% {
+    opacity: 1;
+
+    transform: scale(1.15) rotate(18deg);
+  }
+}
+
+
+@keyframes sq-progress-glow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.18);
+  }
+}
+
+
+.sq-xp-gain {
+  animation:
+    sq-xp-gain
+    600ms
+    var(--sq-ease-elastic)
+    both;
+}
+
+
+.sq-success-pop {
+  animation:
+    sq-success-pop
+    600ms
+    var(--sq-ease-elastic)
+    both;
+}
+
+
+.sq-star-sparkle {
+  animation:
+    sq-star-sparkle
+    2.5s
+    ease-in-out
+    infinite;
+}
+
+
+.sq-progress-bar--animated {
+  animation:
+    sq-progress-glow
+    3s
+    ease-in-out
+    infinite;
+}
+
+
+/* =========================================================
+15. INTERACTION FEEDBACK
+========================================================= */
+
+@keyframes sq-button-pulse {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(145, 130, 207, 0.28);
+  }
+
+  100% {
+    box-shadow:
+      0 0 0 12px rgba(145, 130, 207, 0);
+  }
+}
+
+
+@keyframes sq-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+
+@keyframes sq-ripple-expand {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+
+.sq-button-pulse {
+  animation:
+    sq-button-pulse
+    800ms
+    ease-out;
+}
+
+
+.sq-shake {
+  animation:
+    sq-shake
+    420ms
+    ease-in-out;
+}
+
+
+/* =========================================================
+16. LOADING ANIMATIONS
+========================================================= */
+
+@keyframes sq-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+@keyframes sq-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.65;
+  }
+}
+
+
+@keyframes sq-skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+
+.sq-spin {
+  animation:
+    sq-spin
+    900ms
+    linear
+    infinite;
+}
+
+
+.sq-spin-slow {
+  animation:
+    sq-spin
+    6s
+    linear
+    infinite;
+}
+
+
+/* =========================================================
+17. REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+  }
+
+  .sq-reveal[data-sq-reveal]:not(.is-visible) {
+    opacity: 1;
+
+    transform: none;
+  }
+
+  .sq-3d-card:hover,
+  .sq-3d-card:active,
+  .sq-interactive-card:hover {
+    transform: none;
+  }
+
+  .sq-animated {
+    transform: none;
+  }
+
+}
+
+
+/* =========================================================
+18. EXTENDED 3D PARALLAX & TACTILE MICRO-MOTIONS
+========================================================= */
+
+.sq-parallax-layer {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+.sq-parallax-layer--deep {
+  transform: translate3d(0, 0, -16px) scale(1.02);
+}
+
+.sq-parallax-layer--mid {
+  transform: translate3d(0, 0, var(--sq-depth-z-low, 14px));
+}
+
+.sq-parallax-layer--front {
+  transform: translate3d(0, 0, var(--sq-depth-z-mid, 28px));
+}
+
+.sq-interactive-ripple {
+  position: relative;
+  overflow: hidden;
+}
+
+.sq-interactive-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.35) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity var(--sq-duration-fast) ease,
+    transform var(--sq-duration-normal) var(--sq-ease-smooth);
+  pointer-events: none;
+}
+
+.sq-interactive-ripple:active::after {
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+
+/* =========================================================
+19. WORLD-SPECIFIC KINETIC KEYFRAMES & INTERACTIVE STATES
+========================================================= */
+
+.sq-world--zat .sq-state-solid {
+  animation: sq-particle-vibrate 1.8s ease-in-out infinite;
+}
+
+.sq-world--zat .sq-state-liquid {
+  animation: sq-water-float 5.2s var(--sq-ease-smooth) infinite;
+}
+
+.sq-world--zat .sq-state-gas {
+  animation: sq-drift 8.5s var(--sq-ease-smooth) infinite;
+}
+
+.sq-world--klasifikasi .sq-specimen-float {
+  animation: sq-specimen-hover 6.4s var(--sq-ease-smooth) infinite;
+}
+
+.sq-world--klasifikasi .sq-specimen-selected {
+  transform: translate3d(0, -6px, 18px) scale(1.03);
+  box-shadow: var(--sq-shadow-floating);
+}
+
+.sq-world--ekologi .sq-canopy-motion {
+  animation: sq-canopy-breathe 8.5s var(--sq-ease-smooth) infinite;
+}
+
+.sq-world--ekologi .sq-node-active {
+  transform: translate3d(0, -4px, 16px) scale(1.03);
+  box-shadow: 0 14px 32px var(--sq-ekologi-glow, rgba(83, 161, 146, 0.3));
+}
+
+
+/* =========================================================
+   END OF SCIQUEST 7 MOTION SYSTEM
+========================================================= */

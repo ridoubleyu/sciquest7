@@ -1,4 +1,8 @@
 
+CREATE DATABASE IF NOT EXISTS sciquest_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
 USE sciquest_db;
 
 -- 1. Tabel akun pengguna
@@ -87,10 +91,14 @@ CREATE TABLE IF NOT EXISTS chapter_quizzes (
 CREATE TABLE IF NOT EXISTS quiz_questions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     quiz_id INT NOT NULL,
+    question_type ENUM('single_select', 'multi_select') NOT NULL DEFAULT 'single_select',
     question TEXT NOT NULL,
     options JSON NOT NULL,
     correct_answer VARCHAR(255) NOT NULL,
+    explanation TEXT NULL,
+    hint TEXT NULL,
     question_order INT NOT NULL,
+    INDEX idx_quiz_questions_quiz_order (quiz_id, question_order),
     FOREIGN KEY (quiz_id) REFERENCES chapter_quizzes(id)
         ON DELETE CASCADE
 );

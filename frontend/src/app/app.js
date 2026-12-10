@@ -1,0 +1,852 @@
+/* =========================================================
+   SCIQUEST 7
+   APPLICATION INITIALIZATION
+
+   Main application controller:
+- Application shell & ambient motion layer
+- Navigation & world theme sync
+- Router with smooth view transitions
+- Global state & interactive notifications
+- Authentication session restoration
+- Backend profile, progress & XP synchronization
+- Accessibility regions & clean teardown
+========================================================= */
+
+import { createAppState } from './state.js';
+import { createRouter } from './router.js';
+import { mountNavigation } from './navigation.js';
+
+import {
+  isAuthenticated,
+  getCurrentUser
+} from '../services/auth-service.js';
+
+import {
+  getMyProgress,
+  getXPOverview
+} from '../services/progres-service.js';
+
+
+/* =========================================================
+   APPLICATION CONFIGURATION
+========================================================= */
+
+const APP_CONFIG = {
+  name: 'SciQuest 7',
+  language: 'id',
+  rootSelector: '#app',
+  version: '2026.7'
+};
+
+const WORLD_MAP = {
+  hub: {
+    themeColor: '#e6dcc6',
+    title: 'SciQuest 7 — Jelajahi Dunia IPA'
+  },
+
+  'matter-lab': {
+    themeColor: '#d9e4ea',
+    title: 'Zat dan Perubahannya — SciQuest 7'
+  },
+
+  'biology-archive': {
+    themeColor: '#e3d8c1',
+    title: 'Klasifikasi Makhluk Hidup — SciQuest 7'
+  },
+
+  'ecology-universe': {
+    themeColor: '#d6e2dc',
+    title: 'Ekologi dan Keanekaragaman Hayati — SciQuest 7'
+  }
+};
+
+const MATERIAL_TO_WORLD = {
+  'zat-dan-perubahannya': 'matter-lab',
+  'klasifikasi-makhluk-hidup': 'biology-archive',
+  'ekologi-dan-keanekaragaman-hayati': 'ecology-universe'
+};
+
+let worldTransitionTimer = null;
+
+
+/* =========================================================
+   APPLICATION SHELL
+========================================================= */
+
+function createAppShell() {
+  return `
+    <div class="sq-app sq-shell" data-sq-app>
+
+      <!-- Skip Link untuk Navigasi Keyboard & Screen Reader -->
+      <a class="sq-skip-link sq-sr-only" href="#sq-main">
+        Langsung ke konten utama
+      </a>
+
+      <!-- Lapisan Gerak & Kedalaman Latar -->
+      <div class="sq-ambient-layer" data-sq-ambient aria-hidden="true">
+        <div class="sq-orb sq-orb--one"></div>
+        <div class="sq-orb sq-orb--two"></div>
+        <div class="sq-grid-overlay"></div>
+      </div>
+
+      <!-- Main Navigation -->
+      <header
+        class="sq-header sq-navbar"
+        data-sq-navigation
+        id="sq-header"
+        role="banner"
+      ></header>
+
+      <!-- Main Page Content -->
+      <main
+        class="sq-main"
+        data-sq-outlet
+        id="sq-main"
+        role="main"
+        tabindex="-1"
+      >
+        <div class="sq-page-content sq-page-enter"></div>
+      </main>
+
+      <!-- Global Footer -->
+      <footer
+        class="sq-footer"
+        data-sq-footer
+        id="sq-footer"
+        role="contentinfo"
+      >
+        <div class="container py-4">
+          <div class="sq-panel p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+
+            <div>
+              <span class="font-display fw-bold">SciQuest 7</span>
+
+              <span class="text-muted-custom small ms-2">
+                Eksplorasi IPA Kelas VII · 3 Materi Inti Interaktif
+              </span>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+
+              <button
+                type="button"
+                class="sq-chip"
+                data-sq-quick-route="home"
+                data-sq-world="hub"
+              >
+                Beranda
+              </button>
+
+              <button
+                type="button"
+                class="sq-chip"
+                data-sq-quick-route="materials"
+              >
+                Materi
+              </button>
+
+              <button
+                type="button"
+                class="sq-chip"
+                data-sq-quick-route="quiz"
+              >
+                Quiz
+              </button>
+
+              <button
+                type="button"
+                class="sq-chip"
+                data-sq-quick-route="profile"
+              >
+                Profil
+              </button>
+
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Notification Region -->
+      <div
+        class="sq-notification-region"
+        data-sq-notifications
+        id="sq-notifications"
+        aria-live="polite"
+        aria-atomic="false"
+      ></div>
+
+      <!-- Accessibility Announcements -->
+      <div
+        class="sq-sr-only"
+        data-sq-announcements
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
+
+    </div>
+  `;
+}
+
+
+/* =========================================================
+   APPLICATION VALIDATION
+========================================================= */
+
+function validateApplicationRoot(root) {
+  if (!(root instanceof HTMLElement)) {
+    throw new TypeError(
+      'SciQuest 7: Root aplikasi harus berupa elemen HTML.'
+    );
+  }
+
+  return true;
+}
+
+
+/* =========================================================
+   WORLD SYNC
+========================================================= */
+
+function resolveWorldFromState(state) {
+  const snapshot =
+    typeof state?.getState === 'function'
+      ? state.getState()
+      : state;
+
+  const activeMaterial =
+    snapshot?.learning?.activeMaterial ??
+    snapshot?.activeMaterial ??
+    null;
+
+  if (
+    activeMaterial &&
+    MATERIAL_TO_WORLD[activeMaterial]
+  ) {
+    return MATERIAL_TO_WORLD[activeMaterial];
+  }
+
+  const declaredWorld =
+    snapshot?.navigation?.world;
+
+  if (
+    declaredWorld &&
+    WORLD_MAP[declaredWorld]
+  ) {
+    return declaredWorld;
+  }
+
+  const route = String(
+    [
+      snapshot?.navigation?.currentPath ?? '',
+      snapshot?.navigation?.currentPage ?? '',
+      window.location.hash ?? '',
+      window.location.pathname ?? ''
+    ].join(' ')
+  ).toLowerCase();
+
+  if (
+    route.includes('matter') ||
+    route.includes('zat')
+  ) {
+    return 'matter-lab';
+  }
+
+  if (
+    route.includes('biology') ||
+    route.includes('klasifikasi')
+  ) {
+    return 'biology-archive';
+  }
+
+  if (
+    route.includes('ecology') ||
+    route.includes('ekologi')
+  ) {
+    return 'ecology-universe';
+  }
+
+  return 'hub';
+}
+
+
+function applyWorldAtmosphere(worldKey, { emitEvent = false } = {}) {
+  const key = WORLD_MAP[worldKey]
+    ? worldKey
+    : 'hub';
+
+  const info = WORLD_MAP[key];
+  const rootEl = document.documentElement;
+  const previousWorld = rootEl.getAttribute('data-world');
+
+  rootEl.setAttribute('data-world', key);
+  rootEl.dataset.worldTransition = 'active';
+  document.title = info.title;
+
+  const themeMeta = document.getElementById('meta-theme-color');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', info.themeColor);
+  }
+
+  try {
+    sessionStorage.setItem('sciquest:world', key);
+  } catch {
+    // Abaikan jika penyimpanan dibatasi.
+  }
+
+  window.clearTimeout(worldTransitionTimer);
+  worldTransitionTimer = window.setTimeout(() => {
+    delete rootEl.dataset.worldTransition;
+  }, 520);
+
+  if (emitEvent && previousWorld !== key) {
+    window.dispatchEvent(
+      new CustomEvent('sciquest:world-change', {
+        detail: { world: key }
+      })
+    );
+  }
+}
+
+
+/* =========================================================
+   NOTIFICATION & ACCESSIBILITY HELPERS
+========================================================= */
+
+function createNotifier(
+  notificationRoot,
+  announcementsRoot
+) {
+  let toastCounter = 0;
+  const activeTimers = new Set();
+
+  function announce(message) {
+    if (!announcementsRoot || !message) {
+      return;
+    }
+
+    announcementsRoot.textContent = '';
+
+    requestAnimationFrame(() => {
+      announcementsRoot.textContent = message;
+    });
+  }
+
+  function notify(message, tone = 'info') {
+    if (!message) {
+      return;
+    }
+
+    announce(message);
+
+    if (!notificationRoot) {
+      return;
+    }
+
+    toastCounter += 1;
+
+    const id = `sq-toast-${toastCounter}`;
+    const toast = document.createElement('div');
+
+    toast.id = id;
+    toast.className = 'sq-panel px-3 py-2 mb-2 small fw-semibold sq-page-enter';
+    toast.setAttribute('role', 'status');
+    toast.style.cssText =
+      'pointer-events:auto; border-left: 4px solid var(--accent-primary); max-width: 340px;';
+    toast.dataset.tone = tone;
+    toast.textContent = message;
+
+    notificationRoot.appendChild(toast);
+
+    const dismissTimer = window.setTimeout(() => {
+      activeTimers.delete(dismissTimer);
+
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(6px)';
+      toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+
+      const removeTimer = window.setTimeout(() => {
+        activeTimers.delete(removeTimer);
+        toast.remove();
+      }, 260);
+
+      activeTimers.add(removeTimer);
+    }, 2800);
+
+    activeTimers.add(dismissTimer);
+  }
+
+  function destroy() {
+    activeTimers.forEach((timerId) => {
+      window.clearTimeout(timerId);
+    });
+
+    activeTimers.clear();
+    notificationRoot?.replaceChildren();
+  }
+
+  return {
+    notify,
+    announce,
+    destroy
+  };
+}
+
+
+/* =========================================================
+   PAGE TRANSITION HELPER
+========================================================= */
+
+function attachOutletMotion(pageOutlet) {
+  const contentContainer =
+    pageOutlet.querySelector('.sq-page-content') ||
+    pageOutlet;
+
+  const triggerPageEnter = () => {
+    contentContainer.classList.remove('sq-page-enter');
+    void contentContainer.offsetWidth;
+    contentContainer.classList.add('sq-page-enter');
+  };
+
+  const observer = new MutationObserver((mutations) => {
+    const hasAddedNodes = mutations.some(
+      (mutation) => mutation.addedNodes.length > 0
+    );
+
+    if (hasAddedNodes) {
+      triggerPageEnter();
+    }
+  });
+
+  observer.observe(contentContainer, {
+    childList: true,
+    subtree: false
+  });
+
+  return () => observer.disconnect();
+}
+
+
+/* =========================================================
+   AUTHENTICATION & BACKEND SYNCHRONIZATION
+========================================================= */
+
+async function restoreAuthenticatedSession({
+  state,
+  notify,
+  announce
+}) {
+  if (!isAuthenticated()) {
+    state.setGuest();
+    return {
+      authenticated: false,
+      reason: 'no-token'
+    };
+  }
+
+  let user;
+
+  try {
+    user = await getCurrentUser();
+  } catch (error) {
+    if (error?.status === 401) {
+      state.setGuest();
+
+      notify(
+        'Sesi login sudah berakhir. Silakan login kembali.',
+        'warning'
+      );
+
+      return {
+        authenticated: false,
+        reason: 'invalid-token'
+      };
+    }
+
+    state.setAuthUnavailable?.('Sesi belum dapat diverifikasi karena server tidak tersedia.');
+
+    console.warn(
+      '[SciQuest 7] Gagal memverifikasi sesi:',
+      error
+    );
+
+    notify(
+      'Sesi belum dapat diverifikasi. Periksa koneksi backend.',
+      'warning'
+    );
+
+    return {
+      authenticated: false,
+      reason: 'session-verification-failed'
+    };
+  }
+
+  if (!user) {
+    state.setGuest();
+
+    return {
+      authenticated: false,
+      reason: 'user-not-found'
+    };
+  }
+
+  const normalizedUserXp =
+    user.totalXp ??
+    user.totalXP ??
+    user.total_xp ??
+    0;
+
+  try {
+    state.setUser({
+      ...user,
+      totalXp: normalizedUserXp
+    });
+  } catch (error) {
+    console.error(
+      '[SciQuest 7] Gagal memasukkan data pengguna ke state:',
+      error
+    );
+
+    notify(
+      'Data akun tidak dapat dimuat dengan benar.',
+      'error'
+    );
+
+    return {
+      authenticated: false,
+      reason: 'user-state-failed'
+    };
+  }
+
+  const [
+    progressResult,
+    xpResult
+  ] = await Promise.allSettled([
+    getMyProgress(),
+    getXPOverview()
+  ]);
+
+  if (progressResult.status === 'fulfilled') {
+    try {
+      state.setLearningProgress(
+        progressResult.value
+      );
+    } catch (error) {
+      console.error(
+        '[SciQuest 7] Gagal menyinkronkan progres:',
+        error
+      );
+
+      notify(
+        'Data progres belajar belum dapat disinkronkan.',
+        'warning'
+      );
+    }
+  } else {
+    console.warn(
+      '[SciQuest 7] Pengambilan progres gagal:',
+      progressResult.reason
+    );
+
+    notify(
+      'Progres belajar belum dapat dimuat dari server.',
+      'warning'
+    );
+  }
+
+  if (xpResult.status === 'fulfilled') {
+    try {
+      const xpPayload = xpResult.value || {};
+      const syncedXp =
+        xpPayload.totalXP ??
+        xpPayload.totalXp ??
+        xpPayload.total_xp ??
+        normalizedUserXp;
+
+      state.setGamificationData({
+        totalXp: syncedXp
+      });
+    } catch (error) {
+      console.error(
+        '[SciQuest 7] Gagal menyinkronkan XP:',
+        error
+      );
+    }
+  } else {
+    console.warn(
+      '[SciQuest 7] Pengambilan XP gagal:',
+      xpResult.reason
+    );
+
+    notify(
+      'Informasi XP belum dapat diperbarui.',
+      'warning'
+    );
+  }
+
+  announce(
+    `Selamat datang kembali, ${user.name || 'Penjelajah SciQuest'}.`
+  );
+
+  console.info(
+    '[SciQuest 7] Sesi pengguna berhasil dipulihkan.'
+  );
+
+  return {
+    authenticated: true,
+    user,
+    progressLoaded:
+      progressResult.status === 'fulfilled',
+    xpLoaded:
+      xpResult.status === 'fulfilled'
+  };
+}
+
+
+/* =========================================================
+   INITIALIZE APPLICATION
+========================================================= */
+
+export function initApp(root) {
+  validateApplicationRoot(root);
+
+  document.documentElement.lang = APP_CONFIG.language;
+  document.documentElement.dataset.application = 'sciquest7';
+  document.documentElement.dataset.appVersion = APP_CONFIG.version;
+
+  root.innerHTML = createAppShell();
+
+  const navigationRoot = root.querySelector('[data-sq-navigation]');
+  const pageOutlet = root.querySelector('[data-sq-outlet]');
+  const footerRoot = root.querySelector('[data-sq-footer]');
+  const notificationsRoot = root.querySelector('[data-sq-notifications]');
+  const announcementsRoot = root.querySelector('[data-sq-announcements]');
+
+  if (
+    !navigationRoot ||
+    !pageOutlet ||
+    !footerRoot
+  ) {
+    throw new Error(
+      'SciQuest 7: Struktur aplikasi gagal dibuat.'
+    );
+  }
+
+  const state = createAppState();
+  pageOutlet.innerHTML = `
+    <div class="sq-page-content">
+      <section class="sq-loading-page py-5 d-flex align-items-center justify-content-center" style="min-height:60vh" role="status" aria-live="polite" aria-busy="true">
+        <div class="sq-panel p-4 text-center"><div class="sq-atom-rig mx-auto mb-3" style="width:72px;height:72px" aria-hidden="true"><div class="sq-orbit-ring sq-orbit-ring--a"></div><div class="sq-atom-core">SQ7</div></div><p class="mb-0">Memeriksa sesi SciQuest 7…</p></div>
+      </section>
+    </div>`;
+
+  const {
+    notify,
+    announce,
+    destroy: destroyNotifier
+  } = createNotifier(
+    notificationsRoot,
+    announcementsRoot
+  );
+
+  applyWorldAtmosphere(
+    resolveWorldFromState(state)
+  );
+
+  const router = createRouter({
+    outlet: pageOutlet,
+    state
+  });
+
+  const baseNavigate = router.navigate?.bind(router);
+
+  if (typeof baseNavigate === 'function') {
+    router.navigate = async (target, options) => {
+      const result = await baseNavigate(target, options);
+
+      applyWorldAtmosphere(
+        resolveWorldFromState(state),
+        { emitEvent: true }
+      );
+
+      announce(
+        `Berpindah ke tampilan ${String(target || 'halaman')}`
+      );
+
+      return result;
+    };
+  }
+
+  const navigation = mountNavigation({
+    container: navigationRoot,
+    navigate: router.navigate,
+    state
+  });
+
+  const disconnectOutletMotion = attachOutletMotion(pageOutlet);
+
+  const unsubscribeState =
+    typeof state.subscribe === 'function'
+      ? state.subscribe(() => {
+          if (destroyed) {
+            return;
+          }
+
+          applyWorldAtmosphere(
+            resolveWorldFromState(state),
+            { emitEvent: true }
+          );
+        })
+      : null;
+
+  const handleShellClick = (event) => {
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : null;
+
+    if (!target) {
+      return;
+    }
+
+    const quickRouteBtn = target.closest('[data-sq-quick-route]');
+    const worldTrigger = target.closest('[data-sq-world]');
+
+    if (worldTrigger) {
+      const worldKey = worldTrigger.getAttribute('data-sq-world');
+      applyWorldAtmosphere(worldKey, { emitEvent: true });
+    }
+
+    if (
+      quickRouteBtn &&
+      typeof router.navigate === 'function'
+    ) {
+      const routeName = quickRouteBtn.getAttribute('data-sq-quick-route');
+      router.navigate(routeName);
+    }
+  };
+
+  const handleWorldEvent = (event) => {
+    const nextWorld =
+      event.detail?.world ||
+      resolveWorldFromState(state);
+
+    applyWorldAtmosphere(nextWorld);
+
+    if (event.detail?.message) {
+      notify(
+        event.detail.message,
+        event.detail.tone || 'info'
+      );
+    }
+  };
+
+  const handleHashChange = () => {
+    applyWorldAtmosphere(
+      resolveWorldFromState(state),
+      { emitEvent: true }
+    );
+  };
+
+  root.addEventListener('click', handleShellClick);
+  window.addEventListener('sciquest:world-change', handleWorldEvent);
+  window.addEventListener('hashchange', handleHashChange);
+
+  const handleLogout = () => {
+    state.setGuest();
+    router.navigate('/', { replace: true });
+    notify('Kamu sudah keluar dari akun SciQuest 7.', 'info');
+  };
+
+  const handleStorageChange = (event) => {
+    if (event.key === 'sq_access_token' && event.newValue === null) {
+      handleLogout();
+    }
+  };
+
+  window.addEventListener('sciquest:logout', handleLogout);
+  window.addEventListener('storage', handleStorageChange);
+
+  let destroyed = false;
+
+  const ready = restoreAuthenticatedSession({
+    state,
+    notify,
+    announce
+  })
+    .catch((error) => {
+      console.error(
+        '[SciQuest 7] Application initialization error:',
+        error
+      );
+
+      notify(
+        'Terjadi kendala saat menyiapkan aplikasi.',
+        'error'
+      );
+
+      return {
+        authenticated: false,
+        reason: 'initialization-error'
+      };
+    })
+    .finally(() => {
+      if (destroyed) {
+        return;
+      }
+
+      router.start();
+
+      applyWorldAtmosphere(
+        resolveWorldFromState(state),
+        { emitEvent: true }
+      );
+    });
+
+  const application = {
+    name: APP_CONFIG.name,
+    root,
+    state,
+    router,
+    navigation,
+    notify,
+    announce,
+    setWorld: (worldKey) => applyWorldAtmosphere(worldKey, { emitEvent: true }),
+    ready,
+
+    destroy() {
+      if (destroyed) {
+        return;
+      }
+
+      destroyed = true;
+
+      unsubscribeState?.();
+      disconnectOutletMotion();
+
+      root.removeEventListener('click', handleShellClick);
+      window.removeEventListener('sciquest:world-change', handleWorldEvent);
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('sciquest:logout', handleLogout);
+      window.removeEventListener('storage', handleStorageChange);
+
+      navigation.destroy?.();
+      router.destroy?.();
+      state.destroy?.();
+      destroyNotifier();
+
+      window.clearTimeout(worldTransitionTimer);
+
+      root.replaceChildren();
+
+      delete document.documentElement.dataset.application;
+      delete document.documentElement.dataset.appVersion;
+      delete document.documentElement.dataset.world;
+    }
+  };
+
+  console.info(
+    `${APP_CONFIG.name}: Application initialization started.`
+  );
+
+  return application;
+}

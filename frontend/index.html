@@ -1,13 +1,255 @@
 <!doctype html>
-<html lang="en">
+<html lang="id" data-world="hub">
   <head>
+    <!-- Informasi dasar dokumen -->
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+
+    <!-- Responsivitas & dukungan layar penuh perangkat modern -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+
+    <!-- Identitas website -->
+    <title>SciQuest 7 — Jelajahi Dunia IPA</title>
+    <meta
+      name="description"
+      content="SciQuest 7 adalah platform pembelajaran IPA interaktif untuk siswa SMP kelas VII. Jelajahi dunia sains melalui materi, simulasi, tantangan, dan kuis interaktif."
+    />
+    <meta name="application-name" content="SciQuest 7" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Theme color dinamis per dunia materi (diperbarui via JS saat pindah materi) -->
+    <meta id="meta-theme-color" name="theme-color" content="#f5f1e8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="SciQuest 7" />
+
+    <!-- Open Graph / Preview ketika dibagikan -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SciQuest 7" />
+    <meta property="og:title" content="SciQuest 7 — Jelajahi Dunia IPA" />
+    <meta
+      property="og:description"
+      content="Jelajahi dunia IPA kelas VII melalui simulasi interaktif, arsip spesimen, dan eksplorasi ekosistem."
+    />
+    <meta property="og:locale" content="id_ID" />
+
+    <!-- Favicon vektor tajam (ikon atom/kompas sains) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2317241f'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(-28 32 32)' fill='none' stroke='%23d8b46c' stroke-width='2.6'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(28 32 32)' fill='none' stroke='%2379b499' stroke-width='2.6'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' transform='rotate(90 32 32)' fill='none' stroke='%23efe9dc' stroke-width='2.2'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23d8b46c'/%3E%3C/svg%3E"
+    />
+
+    <!-- Optimasi koneksi Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Tipografi berlapis: Editorial Serif, Classic Serif, Geometric Sans, dan Mono -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,500&family=IBM+Plex+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap awal sebelum JS render: cegah kedipan layar & sinkronkan world/preferensi gerak -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var validWorlds = new Set([
+          'hub',
+          'matter-lab',
+          'biology-archive',
+          'ecology-universe'
+        ]);
+        var themeColors = {
+          hub: '#f5f1e8',
+          'matter-lab': '#eef3f7',
+          'biology-archive': '#f4efe4',
+          'ecology-universe': '#121c18'
+        };
+
+        try {
+          var savedWorld = sessionStorage.getItem('sciquest:world');
+          if (savedWorld && validWorlds.has(savedWorld)) {
+            root.setAttribute('data-world', savedWorld);
+            var metaTheme = document.getElementById('meta-theme-color');
+            if (metaTheme && themeColors[savedWorld]) {
+              metaTheme.setAttribute('content', themeColors[savedWorld]);
+            }
+          }
+        } catch (_) {
+          // Abaikan jika akses sessionStorage dibatasi browser
+        }
+
+        if (
+          window.matchMedia &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          root.classList.add('reduce-motion');
+        }
+      })();
+    </script>
+
+    <!-- Critical styling awal agar transisi dunia dan layar boot halus sebelum CSS bundle termuat -->
+    <style>
+      :root {
+        --sq-bg: #f5f1e8;
+        --sq-surface: rgba(255, 252, 246, 0.78);
+        --sq-ink: #1a211e;
+        --sq-accent: #2c5e4f;
+        --sq-gold: #c69c53;
+        --sq-border: rgba(26, 33, 30, 0.12);
+      }
+
+      html[data-world='matter-lab'] {
+        --sq-bg: #eef3f7;
+        --sq-surface: rgba(255, 255, 255, 0.76);
+        --sq-ink: #132232;
+        --sq-accent: #2b6cb0;
+        --sq-border: rgba(19, 34, 50, 0.12);
+      }
+
+      html[data-world='biology-archive'] {
+        --sq-bg: #f4efe4;
+        --sq-surface: rgba(251, 246, 235, 0.82);
+        --sq-ink: #241d15;
+        --sq-accent: #4c6444;
+        --sq-border: rgba(36, 29, 21, 0.13);
+      }
+
+      html[data-world='ecology-universe'] {
+        --sq-bg: #121c18;
+        --sq-surface: rgba(25, 39, 33, 0.74);
+        --sq-ink: #f3efe6;
+        --sq-accent: #74b48c;
+        --sq-border: rgba(243, 239, 230, 0.14);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--sq-bg);
+        color: var(--sq-ink);
+        font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        transition:
+          background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          color 0.35s ease;
+      }
+
+      .sq-skip-link {
+        position: fixed;
+        top: -100px;
+        left: 1rem;
+        z-index: 9999;
+        padding: 0.65rem 1rem;
+        border-radius: 999px;
+        background: var(--sq-ink);
+        color: var(--sq-bg);
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: top 0.2s ease;
+      }
+
+      .sq-skip-link:focus {
+        top: 1rem;
+        outline: 2px solid var(--sq-gold);
+        outline-offset: 2px;
+      }
+
+      #app {
+        min-height: 100dvh;
+        position: relative;
+        overflow-x: clip;
+      }
+
+      .sq-boot-screen {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+      }
+
+      .sq-boot-card {
+        display: grid;
+        place-items: center;
+        gap: 0.9rem;
+        padding: 1.5rem 2rem;
+        border-radius: 1.5rem;
+        background: var(--sq-surface);
+        border: 1px solid var(--sq-border);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .sq-boot-orbit {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 2px solid color-mix(in srgb, var(--sq-accent) 24%, transparent);
+        border-top-color: var(--sq-accent);
+        border-right-color: var(--sq-gold);
+        animation: sqSpin 0.9s linear infinite;
+      }
+
+      .sq-boot-label {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.78;
+      }
+
+      @keyframes sqSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      html.reduce-motion *,
+      html.reduce-motion *::before,
+      html.reduce-motion *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    </style>
   </head>
+
   <body>
-    <div id="app"></div>
+    <a href="#app" class="sq-skip-link">Langsung ke konten SciQuest 7</a>
+
+    <noscript>
+      <div style="padding: 1.5rem; text-align: center; font-family: sans-serif">
+        Aktifkan JavaScript pada browser untuk menjelajahi simulasi interaktif SciQuest 7.
+      </div>
+    </noscript>
+
+    <!-- Root aplikasi SciQuest 7 -->
+    <div id="app" role="main">
+      <div class="sq-boot-screen" aria-live="polite" aria-label="Memuat SciQuest 7">
+        <div class="sq-boot-card">
+          <div class="sq-boot-orbit" aria-hidden="true"></div>
+          <span class="sq-boot-label">Memuat SciQuest 7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Entry point aplikasi Vite -->
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

@@ -1,0 +1,835 @@
+/* =========================================================
+   SCIQUEST 7
+   NAVIGATION DESIGN SYSTEM
+
+1. Navigation Header
+2. Navbar Container
+3. Brand Identity
+4. Desktop Navigation
+5. Navigation Links
+6. Active Navigation Indicator
+7. Hover Interactions
+8. Mobile Menu Toggle
+9. Mobile Navigation Panel
+10. Mobile Menu Animation
+11. Accessibility
+12. Responsive Navigation
+13. World-Aware Header & Badge
+========================================================= */
+
+
+/* =========================================================
+1. NAVIGATION HEADER
+========================================================= */
+
+.sq-header {
+  position: sticky;
+  top: 0;
+
+  z-index: var(--sq-z-header);
+
+  width: 100%;
+
+  background: color-mix(in srgb, var(--sq-current-surface, rgba(247, 246, 252, 0.88)) 88%, transparent);
+
+  border-bottom: 1px solid var(--sq-current-border, rgba(231, 229, 239, 0.8));
+
+  backdrop-filter: blur(20px) saturate(135%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%);
+
+  transition:
+    background-color var(--sq-duration-normal) var(--sq-ease-smooth),
+    border-color var(--sq-duration-normal) var(--sq-ease-smooth),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+
+.sq-header::after {
+  content: '';
+
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+
+  height: 2px;
+
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--sq-current-primary, var(--sq-brand-primary)),
+    var(--sq-current-secondary, var(--sq-brand-secondary)),
+    transparent
+  );
+
+  opacity: 0.35;
+  transform: scaleX(0.8);
+  transform-origin: center;
+
+  transition:
+    opacity var(--sq-duration-normal) var(--sq-ease-smooth),
+    transform var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+
+.sq-header:hover::after,
+.sq-header.is-scrolled::after {
+  opacity: 0.85;
+  transform: scaleX(1);
+}
+
+
+/* =========================================================
+02. NAVBAR CONTAINER
+========================================================= */
+
+.sq-navbar {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  max-width: var(--sq-container-width);
+
+  min-height: var(--sq-navbar-height);
+
+  margin: 0 auto;
+
+  padding: 0 var(--sq-content-gutter);
+
+  gap: var(--sq-space-8);
+}
+
+
+/* =========================================================
+03. BRAND IDENTITY
+========================================================= */
+
+.sq-brand {
+  position: relative;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  flex-shrink: 0;
+
+  color: var(--sq-current-text, var(--sq-text-primary));
+
+  text-decoration: none;
+
+  transition:
+    opacity var(--sq-duration-fast) ease,
+    transform var(--sq-duration-fast) var(--sq-ease-smooth);
+}
+
+
+.sq-brand:hover {
+  color: var(--sq-current-text, var(--sq-text-primary));
+
+  transform: translateY(-1px);
+}
+
+
+.sq-brand:active {
+  transform: translateY(0) scale(var(--sq-active-scale, 0.975));
+}
+
+
+.sq-brand:focus-visible {
+  outline: 2px solid var(--sq-current-primary, var(--sq-brand-primary));
+
+  outline-offset: 6px;
+
+  border-radius: var(--sq-radius-sm);
+}
+
+
+.sq-brand-symbol {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 39px;
+  height: 39px;
+
+  flex-shrink: 0;
+
+  color: var(--sq-current-primary, var(--sq-brand-primary));
+}
+
+
+.sq-brand-symbol svg {
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+
+  transition:
+    transform var(--sq-duration-slow) var(--sq-ease-elastic),
+    color var(--sq-duration-normal) ease;
+}
+
+
+.sq-brand:hover .sq-brand-symbol svg {
+  transform: rotate(36deg) scale(1.05);
+}
+
+
+.sq-brand-text {
+  display: inline-flex;
+
+  align-items: baseline;
+
+  gap: 3px;
+
+  white-space: nowrap;
+
+  font-family: var(--sq-font-body);
+
+  line-height: 1;
+}
+
+
+.sq-brand-name {
+  color: var(--sq-current-text, var(--sq-text-primary));
+
+  font-size: 21px;
+
+  font-weight: var(--sq-weight-bold);
+
+  letter-spacing: -0.065em;
+}
+
+
+.sq-brand-number {
+  color: var(--sq-current-primary, var(--sq-brand-primary));
+
+  font-family: var(--sq-font-editorial);
+
+  font-size: 25px;
+
+  font-weight: var(--sq-weight-bold);
+
+  line-height: 0.9;
+
+  transition: transform var(--sq-duration-fast) var(--sq-ease-smooth);
+}
+
+
+.sq-brand:hover .sq-brand-number {
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+04. DESKTOP NAVIGATION
+========================================================= */
+
+.sq-nav-panel {
+  display: flex;
+
+  align-items: center;
+
+  min-width: 0;
+}
+
+
+.sq-nav-list {
+  display: flex;
+
+  align-items: center;
+
+  gap: clamp(8px, 1.5vw, 26px);
+
+  padding: 0;
+  margin: 0;
+
+  list-style: none;
+}
+
+
+.sq-nav-item {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  margin: 0;
+}
+
+
+/* =========================================================
+05. NAVIGATION LINKS
+========================================================= */
+
+.sq-nav-link {
+  position: relative;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 46px;
+
+  padding: 0 11px;
+
+  color: var(--sq-text-secondary);
+
+  font-family: var(--sq-font-navigation);
+
+  font-size: var(--sq-text-sm);
+
+  font-weight: var(--sq-weight-semibold);
+
+  letter-spacing: -0.015em;
+
+  text-decoration: none;
+
+  white-space: nowrap;
+
+  border-radius: var(--sq-radius-pill);
+
+  transition:
+    color var(--sq-duration-fast) ease,
+    background-color var(--sq-duration-fast) ease,
+    transform var(--sq-duration-fast) var(--sq-ease-smooth);
+}
+
+
+.sq-nav-link:hover {
+  color: var(--sq-current-primary, var(--sq-brand-primary-dark));
+  background-color: color-mix(in srgb, var(--sq-current-primary, var(--sq-brand-primary)) 8%, transparent);
+}
+
+
+.sq-nav-link:active {
+  transform: scale(var(--sq-active-scale, 0.975));
+}
+
+
+.sq-nav-link:focus-visible {
+  outline: 2px solid var(--sq-current-primary, var(--sq-brand-primary));
+
+  outline-offset: 3px;
+
+  border-radius: var(--sq-radius-sm);
+}
+
+
+.sq-nav-label {
+  position: relative;
+
+  z-index: 1;
+
+  display: block;
+}
+
+
+/* =========================================================
+06. ACTIVE NAVIGATION INDICATOR
+========================================================= */
+
+.sq-nav-indicator {
+  position: absolute;
+
+  left: 11px;
+  right: 11px;
+  bottom: 2px;
+
+  height: 3px;
+
+  border-radius: var(--sq-radius-pill);
+
+  background: linear-gradient(
+    90deg,
+    var(--sq-current-primary, var(--sq-brand-primary)),
+    var(--sq-current-secondary, var(--sq-brand-secondary))
+  );
+
+  transform: scaleX(0);
+
+  transform-origin: center;
+
+  opacity: 0;
+
+  transition:
+    transform var(--sq-duration-normal) var(--sq-ease-elastic),
+    opacity var(--sq-duration-fast) ease;
+}
+
+
+.sq-nav-link.is-active {
+  color: var(--sq-current-primary, var(--sq-brand-primary-dark));
+
+  font-weight: var(--sq-weight-bold);
+}
+
+
+.sq-nav-link.is-active .sq-nav-indicator {
+  opacity: 1;
+
+  transform: scaleX(1);
+}
+
+
+/* =========================================================
+07. HOVER INTERACTIONS
+========================================================= */
+
+.sq-nav-link:not(.is-active):hover {
+  color: var(--sq-current-primary, var(--sq-brand-primary-dark));
+}
+
+
+.sq-nav-link:not(.is-active):hover .sq-nav-indicator {
+  opacity: 0.6;
+
+  transform: scaleX(0.65);
+}
+
+
+/* =========================================================
+08. MOBILE MENU TOGGLE
+========================================================= */
+
+.sq-menu-toggle {
+  display: none;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: 1px solid var(--sq-current-border, var(--sq-border));
+
+  border-radius: var(--sq-radius-md);
+
+  background: color-mix(in srgb, var(--sq-current-surface, #ffffff) 82%, transparent);
+
+  color: var(--sq-current-text, var(--sq-text-primary));
+
+  cursor: pointer;
+
+  transition:
+    background-color var(--sq-duration-fast) ease,
+    border-color var(--sq-duration-fast) ease,
+    transform var(--sq-duration-fast) var(--sq-ease-smooth),
+    box-shadow var(--sq-duration-fast) ease;
+}
+
+
+.sq-menu-toggle:hover {
+  border-color: var(--sq-current-primary, var(--sq-border-accent));
+
+  background-color: var(--sq-surface-hover);
+
+  box-shadow: var(--sq-shadow-sm);
+}
+
+
+.sq-menu-toggle:active {
+  transform: scale(var(--sq-active-scale, 0.975));
+}
+
+
+.sq-menu-toggle:focus-visible {
+  outline: 2px solid var(--sq-current-primary, var(--sq-brand-primary));
+
+  outline-offset: 3px;
+}
+
+
+.sq-menu-icon {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  width: 20px;
+  height: 20px;
+}
+
+
+.sq-menu-icon span {
+  display: block;
+
+  width: 19px;
+  height: 2px;
+
+  border-radius: var(--sq-radius-pill);
+
+  background: currentColor;
+
+  transform-origin: center;
+
+  transition:
+    transform var(--sq-duration-normal) var(--sq-ease-elastic),
+    opacity var(--sq-duration-fast) ease,
+    width var(--sq-duration-fast) ease;
+}
+
+
+.sq-menu-toggle:hover .sq-menu-icon span:nth-child(2) {
+  width: 14px;
+}
+
+
+.sq-menu-toggle.is-open:hover .sq-menu-icon span:nth-child(2) {
+  width: 19px;
+}
+
+
+/* =========================================================
+09. MOBILE NAVIGATION PANEL
+========================================================= */
+
+.sq-nav-panel {
+  visibility: visible;
+
+  opacity: 1;
+}
+
+
+/* =========================================================
+10. MOBILE MENU ANIMATION
+========================================================= */
+
+@media (max-width: 900px) {
+
+  .sq-navbar {
+    min-height: var(--sq-navbar-height-mobile);
+
+    gap: var(--sq-space-4);
+  }
+
+
+  .sq-menu-toggle {
+    display: inline-flex;
+
+    flex-shrink: 0;
+  }
+
+
+  .sq-nav-panel {
+    position: absolute;
+
+    top: calc(100% + 10px);
+
+    left: var(--sq-content-gutter);
+    right: var(--sq-content-gutter);
+
+    z-index: var(--sq-z-dropdown);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    min-width: 0;
+
+    max-width: 430px;
+
+    margin-left: auto;
+
+    padding: var(--sq-space-3);
+
+    border: 1px solid var(--sq-current-border, rgba(231, 229, 239, 0.95));
+
+    border-radius: var(--sq-radius-xl);
+
+    background: color-mix(in srgb, var(--sq-current-surface, #ffffff) 96%, transparent);
+
+    box-shadow: var(--sq-shadow-floating);
+
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+
+    visibility: hidden;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transform: translate3d(0, -10px, 0) scale(0.98);
+
+    transform-origin: top right;
+
+    transition:
+      opacity var(--sq-duration-normal) var(--sq-ease-smooth),
+      transform var(--sq-duration-normal) var(--sq-ease-decel),
+      visibility var(--sq-duration-normal) ease;
+  }
+
+
+  .sq-nav-panel.is-open {
+    visibility: visible;
+
+    opacity: 1;
+
+    pointer-events: auto;
+
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+
+  .sq-nav-list {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    width: 100%;
+
+    gap: 4px;
+  }
+
+
+  .sq-nav-item {
+    width: 100%;
+    opacity: 0;
+    transform: translateX(8px);
+    transition:
+      opacity var(--sq-duration-fast) var(--sq-ease-smooth),
+      transform var(--sq-duration-fast) var(--sq-ease-smooth);
+  }
+
+
+  .sq-nav-panel.is-open .sq-nav-item {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+
+  .sq-nav-panel.is-open .sq-nav-item:nth-child(1) { transition-delay: 30ms; }
+  .sq-nav-panel.is-open .sq-nav-item:nth-child(2) { transition-delay: 65ms; }
+  .sq-nav-panel.is-open .sq-nav-item:nth-child(3) { transition-delay: 100ms; }
+  .sq-nav-panel.is-open .sq-nav-item:nth-child(4) { transition-delay: 135ms; }
+
+
+  .sq-nav-link {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+
+    min-height: 49px;
+
+    padding: 0 var(--sq-space-4);
+
+    border-radius: var(--sq-radius-md);
+
+    font-size: var(--sq-text-base);
+
+    transition:
+      background-color var(--sq-duration-fast) ease,
+      color var(--sq-duration-fast) ease,
+      padding-left var(--sq-duration-fast) var(--sq-ease-smooth);
+  }
+
+
+  .sq-nav-link:hover {
+    padding-left: 20px;
+
+    background-color: var(--sq-surface-hover);
+  }
+
+
+  .sq-nav-link.is-active {
+    background-color: color-mix(in srgb, var(--sq-current-primary, var(--sq-brand-primary)) 12%, transparent);
+
+    color: var(--sq-current-primary, var(--sq-brand-primary-dark));
+  }
+
+
+  .sq-nav-indicator {
+    top: 11px;
+    bottom: 11px;
+
+    left: 0;
+    right: auto;
+
+    width: 3px;
+    height: auto;
+
+    border-radius: var(--sq-radius-pill);
+
+    transform: scaleY(0);
+  }
+
+
+  .sq-nav-link.is-active .sq-nav-indicator {
+    transform: scaleY(1);
+  }
+
+
+  .sq-nav-link:not(.is-active):hover .sq-nav-indicator {
+    transform: scaleY(0.6);
+  }
+
+
+  .sq-menu-toggle.is-open .sq-menu-icon span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+
+  .sq-menu-toggle.is-open .sq-menu-icon span:nth-child(2) {
+    opacity: 0;
+
+    transform: scaleX(0);
+  }
+
+
+  .sq-menu-toggle.is-open .sq-menu-icon span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+
+  .sq-menu-toggle.is-open {
+    background-color: var(--sq-surface-hover);
+
+    border-color: var(--sq-current-primary, var(--sq-border-accent));
+  }
+
+}
+
+
+/* =========================================================
+11. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sq-header::after,
+  .sq-brand,
+  .sq-brand-symbol,
+  .sq-brand-symbol svg,
+  .sq-brand-number,
+  .sq-nav-link,
+  .sq-nav-indicator,
+  .sq-menu-toggle,
+  .sq-menu-icon span,
+  .sq-nav-panel,
+  .sq-nav-item,
+  .sq-nav-world-badge,
+  .sq-nav-index {
+    transition: none !important;
+
+    animation: none !important;
+  }
+
+}
+
+
+/* =========================================================
+12. SMALL MOBILE DEVICES
+========================================================= */
+
+@media (max-width: 480px) {
+
+  .sq-navbar {
+    gap: var(--sq-space-3);
+  }
+
+  .sq-brand-symbol {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sq-brand-name {
+    font-size: 19px;
+  }
+
+  .sq-brand-number {
+    font-size: 23px;
+  }
+
+  .sq-menu-toggle {
+    width: 42px;
+    height: 42px;
+  }
+
+  .sq-nav-panel {
+    max-width: none;
+  }
+
+}
+
+
+/* =========================================================
+13. WORLD-AWARE HEADER & BADGE
+========================================================= */
+
+.sq-nav-world-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--sq-radius-pill);
+  font-size: var(--sq-text-xs);
+  font-weight: var(--sq-weight-semibold);
+  color: var(--sq-current-primary, var(--sq-brand-primary-dark));
+  background: color-mix(in srgb, var(--sq-current-primary, var(--sq-brand-primary)) 11%, transparent);
+  border: 1px solid var(--sq-current-border, var(--sq-border));
+  white-space: nowrap;
+  transition:
+    color var(--sq-duration-normal) ease,
+    background-color var(--sq-duration-normal) ease,
+    border-color var(--sq-duration-normal) ease,
+    transform var(--sq-duration-fast) var(--sq-ease-smooth);
+}
+
+.sq-nav-world-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sq-nav-world-badge:hover {
+  transform: translateY(-1px);
+}
+
+.sq-nav-index {
+  margin-left: 6px;
+  font-size: var(--sq-text-2xs);
+  opacity: 0.6;
+  transition:
+    opacity var(--sq-duration-fast) ease,
+    transform var(--sq-duration-fast) var(--sq-ease-smooth);
+}
+
+.sq-nav-link:hover .sq-nav-index,
+.sq-nav-link.is-active .sq-nav-index {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   END OF SCIQUEST 7 NAVIGATION STYLES
+========================================================= */

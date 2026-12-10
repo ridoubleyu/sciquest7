@@ -1,0 +1,1159 @@
+/* =========================================================
+   SCIQUEST 7
+   GLOBAL LAYOUT SYSTEM
+
+1. Application Structure
+2. Main Container
+3. Page Structure
+4. Section System
+5. Grid System
+6. Flex Layout
+7. Split Layout
+8. Learning Layout
+9. Content Width
+10. Spacing Utilities
+11. Position Utilities
+12. Background & Surface
+13. Material World Layouts
+14. Overflow Management
+15. Layout Transitions
+16. Layout Keyframes & 3D Depth System
+17. World Atmospheric Layers & Responsive Rules
+========================================================= */
+
+
+/* =========================================================
+1. APPLICATION STRUCTURE
+========================================================= */
+
+.sq-app {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+
+  overflow-x: clip;
+
+  background-color: var(--sq-current-background, var(--sq-bg-primary));
+  color: var(--sq-current-text, var(--sq-text-primary));
+
+  isolation: isolate;
+  perspective: var(--sq-perspective-stage, 1200px);
+
+  transition:
+    background-color var(--sq-duration-slow) var(--sq-ease-smooth),
+    color var(--sq-duration-normal) var(--sq-ease-standard);
+}
+
+
+.sq-header {
+  position: sticky;
+  top: 0;
+
+  z-index: var(--sq-z-header);
+
+  width: 100%;
+  flex-shrink: 0;
+
+  transition:
+    transform var(--sq-duration-normal) var(--sq-ease-smooth),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth),
+    background-color var(--sq-duration-normal) ease;
+}
+
+
+.sq-header.is-scrolled {
+  box-shadow: var(--sq-shadow-glass);
+}
+
+
+.sq-main {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  flex: 1 0 auto;
+
+  outline: none;
+  transform-style: preserve-3d;
+}
+
+
+.sq-footer {
+  position: relative;
+
+  width: 100%;
+  margin-top: auto;
+  flex-shrink: 0;
+
+  border-top: 1px solid var(--sq-current-border, var(--sq-border-soft));
+  background: color-mix(in srgb, var(--sq-current-surface, var(--sq-surface)) 78%, transparent);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+
+.sq-page-content {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  transform-style: preserve-3d;
+}
+
+
+.sq-notification-region {
+  position: fixed;
+
+  top: calc(var(--sq-navbar-height) + var(--sq-space-4));
+  right: var(--sq-content-gutter);
+
+  z-index: var(--sq-z-toast);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--sq-space-3);
+
+  width: min(380px, calc(100vw - 40px));
+  pointer-events: none;
+}
+
+
+.sq-notification-region > * {
+  pointer-events: auto;
+  animation: sq-toast-slide-in var(--sq-duration-normal) var(--sq-ease-elastic) both;
+}
+
+
+/* =========================================================
+02. MAIN CONTAINER SYSTEM
+========================================================= */
+
+.sq-container {
+  width: 100%;
+  max-width: var(--sq-container-width);
+
+  margin-right: auto;
+  margin-left: auto;
+
+  padding-right: var(--sq-content-gutter);
+  padding-left: var(--sq-content-gutter);
+}
+
+
+.sq-container--fluid {
+  width: 100%;
+  max-width: none;
+}
+
+
+.sq-container--narrow {
+  max-width: 960px;
+}
+
+
+.sq-container--reading {
+  max-width: var(--sq-container-reading);
+}
+
+
+.sq-container--wide {
+  max-width: 1600px;
+}
+
+
+.sq-container--full {
+  max-width: 100%;
+}
+
+
+.sq-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+.sq-content--center {
+  margin-right: auto;
+  margin-left: auto;
+}
+
+
+.sq-content--reading {
+  max-width: var(--sq-container-reading);
+}
+
+
+/* =========================================================
+03. PAGE STRUCTURE
+========================================================= */
+
+.sq-page {
+  position: relative;
+
+  width: 100%;
+  min-height: 100%;
+
+  overflow: clip;
+  transform-style: preserve-3d;
+
+  animation: sq-page-enter var(--sq-duration-normal) var(--sq-ease-decel) both;
+}
+
+
+.sq-page-inner {
+  position: relative;
+
+  width: 100%;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+
+.sq-page--home,
+.sq-page--materi,
+.sq-page--quiz,
+.sq-page--profil {
+  background-color: transparent;
+}
+
+
+.sq-page-header {
+  position: relative;
+
+  width: 100%;
+  margin-bottom: var(--sq-space-10);
+}
+
+
+.sq-page-header--center {
+  text-align: center;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+
+.sq-page-heading {
+  max-width: 900px;
+  margin-bottom: var(--sq-space-5);
+}
+
+
+.sq-page-description {
+  max-width: 680px;
+  margin-bottom: 0;
+
+  color: var(--sq-text-secondary);
+  font-size: var(--sq-text-lg);
+  line-height: var(--sq-leading-relaxed);
+}
+
+
+/* =========================================================
+04. SECTION SYSTEM
+========================================================= */
+
+.sq-section {
+  position: relative;
+
+  width: 100%;
+  padding-top: var(--sq-section-space);
+  padding-bottom: var(--sq-section-space);
+}
+
+
+.sq-section--sm {
+  padding-top: var(--sq-section-space-sm);
+  padding-bottom: var(--sq-section-space-sm);
+}
+
+
+.sq-section--compact {
+  padding-top: var(--sq-space-10);
+  padding-bottom: var(--sq-space-10);
+}
+
+
+.sq-section--large {
+  padding-top: clamp(6rem, 12vw, 11rem);
+  padding-bottom: clamp(6rem, 12vw, 11rem);
+}
+
+
+.sq-section--no-top {
+  padding-top: 0;
+}
+
+
+.sq-section--no-bottom {
+  padding-bottom: 0;
+}
+
+
+.sq-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sq-space-4);
+
+  max-width: 760px;
+  margin-bottom: clamp(2rem, 4vw, 3.75rem);
+}
+
+
+.sq-section-header--center {
+  align-items: center;
+  margin-right: auto;
+  margin-left: auto;
+  text-align: center;
+}
+
+
+.sq-section-title {
+  margin-bottom: 0;
+
+  color: var(--sq-current-text, var(--sq-text-primary));
+  font-family: var(--sq-font-editorial);
+  font-size: var(--sq-heading-lg);
+  font-weight: var(--sq-weight-semibold);
+  line-height: 1.08;
+  letter-spacing: var(--sq-tracking-tight);
+}
+
+
+.sq-section-description {
+  max-width: 640px;
+  margin-bottom: 0;
+
+  color: var(--sq-text-secondary);
+  font-size: var(--sq-text-base);
+  line-height: var(--sq-leading-relaxed);
+}
+
+
+/* =========================================================
+05. GRID SYSTEM
+========================================================= */
+
+.sq-grid {
+  display: grid;
+
+  width: 100%;
+  min-width: 0;
+  gap: var(--sq-card-gap);
+
+  transform-style: preserve-3d;
+}
+
+
+.sq-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+
+.sq-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+
+.sq-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+
+.sq-grid--5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+
+.sq-grid--auto {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+
+.sq-material-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+
+  width: 100%;
+  perspective: var(--sq-perspective-stage, 1200px);
+}
+
+
+.sq-grid--editorial {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+}
+
+
+.sq-grid--bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--sq-card-gap);
+}
+
+
+.sq-bento-item--wide {
+  grid-column: span 8;
+}
+
+
+.sq-bento-item--narrow {
+  grid-column: span 4;
+}
+
+
+.sq-bento-item--half {
+  grid-column: span 6;
+}
+
+
+.sq-bento-item--full {
+  grid-column: 1 / -1;
+}
+
+
+.sq-grid--center {
+  align-items: center;
+}
+
+
+.sq-grid--start {
+  align-items: start;
+}
+
+
+.sq-grid--stretch {
+  align-items: stretch;
+}
+
+
+/* =========================================================
+06. FLEX LAYOUT
+========================================================= */
+
+.sq-flex {
+  display: flex;
+  min-width: 0;
+}
+
+
+.sq-flex--column {
+  flex-direction: column;
+}
+
+
+.sq-flex--row {
+  flex-direction: row;
+}
+
+
+.sq-flex--wrap {
+  flex-wrap: wrap;
+}
+
+
+.sq-flex--center {
+  align-items: center;
+  justify-content: center;
+}
+
+
+.sq-flex--between {
+  align-items: center;
+  justify-content: space-between;
+}
+
+
+.sq-flex--start {
+  align-items: flex-start;
+}
+
+
+.sq-flex--end {
+  align-items: flex-end;
+}
+
+
+.sq-flex--stretch {
+  align-items: stretch;
+}
+
+
+.sq-flex--baseline {
+  align-items: baseline;
+}
+
+
+.sq-flex-gap-sm {
+  gap: var(--sq-space-2);
+}
+
+
+.sq-flex-gap-md {
+  gap: var(--sq-space-4);
+}
+
+
+.sq-flex-gap-lg {
+  gap: var(--sq-space-6);
+}
+
+
+.sq-flex-gap-xl {
+  gap: var(--sq-space-10);
+}
+
+
+/* =========================================================
+07. SPLIT LAYOUT
+========================================================= */
+
+.sq-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+
+  width: 100%;
+}
+
+
+.sq-split--visual {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+
+.sq-split--visual-reverse {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+
+
+.sq-visual-panel {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  width: 100%;
+  min-height: 360px;
+
+  border-radius: var(--sq-radius-feature);
+  perspective: var(--sq-perspective-card, 960px);
+  transform-style: preserve-3d;
+  isolation: isolate;
+
+  transition:
+    transform var(--sq-duration-normal) var(--sq-ease-spring-soft),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+
+.sq-visual-panel::before {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 50% 45%,
+    var(--sq-current-glow, rgba(145, 130, 207, 0.22)),
+    transparent 70%
+  );
+  filter: blur(28px);
+  z-index: -1;
+}
+
+
+.sq-visual-panel:hover {
+  transform: translate3d(0, -3px, var(--sq-depth-z-low, 14px));
+}
+
+
+.sq-visual-panel--large {
+  min-height: 520px;
+}
+
+
+.sq-visual-panel--compact {
+  min-height: 260px;
+}
+
+
+.sq-visual-panel img,
+.sq-visual-panel canvas {
+  max-width: 100%;
+  object-fit: contain;
+
+  transition: transform var(--sq-duration-slow) var(--sq-ease-smooth);
+}
+
+
+.sq-visual-panel:hover img,
+.sq-visual-panel:hover canvas {
+  transform: translate3d(0, -2px, var(--sq-depth-z-low, 14px)) scale(1.015);
+}
+
+
+/* =========================================================
+08. LEARNING LAYOUT
+========================================================= */
+
+.sq-learning-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  align-items: start;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+
+  width: 100%;
+}
+
+
+.sq-learning-main {
+  min-width: 0;
+  width: 100%;
+}
+
+
+.sq-learning-sidebar {
+  position: sticky;
+  top: calc(var(--sq-navbar-height) + var(--sq-space-6));
+
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--sq-radius-card);
+
+  transition:
+    transform var(--sq-duration-normal) var(--sq-ease-smooth),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+
+.sq-learning-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sq-space-10);
+  min-width: 0;
+}
+
+
+.sq-chapter-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 960px;
+
+  margin-right: auto;
+  margin-left: auto;
+}
+
+
+.sq-reading-content {
+  width: 100%;
+  max-width: 780px;
+
+  margin-right: auto;
+  margin-left: auto;
+}
+
+
+.sq-lesson-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sq-space-4);
+
+  width: 100%;
+  margin-top: var(--sq-space-10);
+  padding-top: var(--sq-space-6);
+
+  border-top: 1px solid var(--sq-current-border, var(--sq-border));
+}
+
+
+/* =========================================================
+09. CONTENT WIDTH
+========================================================= */
+
+.sq-width-full {
+  width: 100%;
+}
+
+
+.sq-width-half {
+  width: 50%;
+}
+
+
+.sq-width-auto {
+  width: auto;
+}
+
+
+.sq-max-width-sm {
+  max-width: 480px;
+}
+
+
+.sq-max-width-md {
+  max-width: 680px;
+}
+
+
+.sq-max-width-lg {
+  max-width: 960px;
+}
+
+
+.sq-max-width-xl {
+  max-width: 1200px;
+}
+
+
+.sq-min-width-0 {
+  min-width: 0;
+}
+
+
+/* =========================================================
+10. SPACING UTILITIES
+========================================================= */
+
+.sq-gap-0 { gap: 0; }
+.sq-gap-1 { gap: var(--sq-space-1); }
+.sq-gap-2 { gap: var(--sq-space-2); }
+.sq-gap-3 { gap: var(--sq-space-3); }
+.sq-gap-4 { gap: var(--sq-space-4); }
+.sq-gap-6 { gap: var(--sq-space-6); }
+.sq-gap-8 { gap: var(--sq-space-8); }
+
+.sq-mt-auto { margin-top: auto; }
+.sq-mx-auto { margin-right: auto; margin-left: auto; }
+.sq-mb-0 { margin-bottom: 0; }
+.sq-mb-4 { margin-bottom: var(--sq-space-4); }
+.sq-mb-6 { margin-bottom: var(--sq-space-6); }
+.sq-mb-8 { margin-bottom: var(--sq-space-8); }
+.sq-mb-12 { margin-bottom: var(--sq-space-12); }
+
+
+/* =========================================================
+11. POSITION UTILITIES
+========================================================= */
+
+.sq-position-relative { position: relative; }
+.sq-position-absolute { position: absolute; }
+.sq-position-fixed { position: fixed; }
+.sq-position-sticky { position: sticky; }
+
+.sq-inset-0 { inset: 0; }
+.sq-top-0 { top: 0; }
+.sq-bottom-0 { bottom: 0; }
+
+
+.sq-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+
+.sq-layer--background {
+  z-index: -1;
+}
+
+
+.sq-layer--visual {
+  z-index: 0;
+  animation: sq-layer-drift var(--sq-duration-drift, 7500ms) var(--sq-ease-float, ease-in-out) infinite;
+}
+
+
+.sq-layer--content {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* =========================================================
+12. BACKGROUND & SURFACE
+========================================================= */
+
+.sq-surface {
+  background-color: var(--sq-current-surface, var(--sq-surface));
+  border: 1px solid var(--sq-current-border, var(--sq-border));
+  box-shadow: var(--sq-shadow-sm);
+  transition:
+    transform var(--sq-duration-fast) var(--sq-ease-spring-soft),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth),
+    border-color var(--sq-duration-fast) ease,
+    background-color var(--sq-duration-normal) ease;
+}
+
+
+.sq-surface-soft {
+  background-color: var(--sq-surface-soft);
+  border: 1px solid var(--sq-border-soft);
+  transition:
+    transform var(--sq-duration-fast) var(--sq-ease-spring-soft),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth),
+    background-color var(--sq-duration-normal) ease;
+}
+
+
+.sq-surface-muted {
+  background-color: var(--sq-surface-muted);
+  border: 1px solid var(--sq-border);
+}
+
+
+.sq-surface-glass {
+  background-color: var(--sq-surface-glass);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: var(--sq-shadow-glass);
+
+  backdrop-filter: blur(var(--sq-blur-glass));
+  -webkit-backdrop-filter: blur(var(--sq-blur-glass));
+}
+
+
+.sq-background-gradient {
+  background-image: var(--sq-gradient-brand);
+  background-size: 180% 180%;
+  animation: sq-gradient-flow 14s var(--sq-ease-smooth) infinite alternate;
+}
+
+
+/* =========================================================
+13. MATERIAL WORLD LAYOUTS
+========================================================= */
+
+.sq-world {
+  position: relative;
+
+  width: 100%;
+  min-height: 100%;
+
+  overflow: clip;
+  isolation: isolate;
+
+  background-color: var(--sq-current-background);
+  color: var(--sq-current-text);
+
+  animation: sq-world-enter var(--sq-duration-normal) var(--sq-ease-decel) both;
+}
+
+
+.sq-world--zat {
+  --sq-current-primary: var(--sq-zat-primary);
+  --sq-current-secondary: var(--sq-zat-secondary);
+  --sq-current-background: var(--sq-zat-bg);
+  --sq-current-surface: var(--sq-zat-surface);
+  --sq-current-text: var(--sq-zat-text);
+  --sq-current-border: var(--sq-zat-border);
+
+  background-image: var(--sq-zat-gradient);
+}
+
+
+.sq-world--klasifikasi {
+  --sq-current-primary: var(--sq-klasifikasi-primary);
+  --sq-current-secondary: var(--sq-klasifikasi-secondary);
+  --sq-current-background: var(--sq-klasifikasi-bg);
+  --sq-current-surface: var(--sq-klasifikasi-surface);
+  --sq-current-text: var(--sq-klasifikasi-text);
+  --sq-current-border: var(--sq-klasifikasi-border);
+
+  background-image: var(--sq-klasifikasi-gradient);
+}
+
+
+.sq-world--ekologi {
+  --sq-current-primary: var(--sq-ekologi-primary);
+  --sq-current-secondary: var(--sq-ekologi-secondary);
+  --sq-current-background: var(--sq-ekologi-bg);
+  --sq-current-surface: var(--sq-ekologi-surface);
+  --sq-current-text: var(--sq-ekologi-text);
+  --sq-current-border: var(--sq-ekologi-border);
+
+  background-image: var(--sq-ekologi-gradient);
+}
+
+
+.sq-world-content {
+  position: relative;
+  z-index: 1;
+
+  width: 100%;
+  max-width: var(--sq-container-width);
+  margin: 0 auto;
+
+  padding-right: var(--sq-content-gutter);
+  padding-left: var(--sq-content-gutter);
+}
+
+
+.sq-world-hero {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+
+  min-height: min(680px, calc(100svh - var(--sq-navbar-height)));
+  padding-top: var(--sq-space-16);
+  padding-bottom: var(--sq-space-16);
+
+  perspective: var(--sq-perspective-stage, 1200px);
+  isolation: isolate;
+}
+
+
+.sq-world-section {
+  position: relative;
+
+  width: 100%;
+  padding-top: var(--sq-section-space-sm);
+  padding-bottom: var(--sq-section-space-sm);
+}
+
+
+/* =========================================================
+14. OVERFLOW MANAGEMENT
+========================================================= */
+
+.sq-overflow-hidden { overflow: hidden; }
+.sq-overflow-auto { overflow: auto; }
+.sq-overflow-x-auto { overflow-x: auto; }
+.sq-overflow-y-auto { overflow-y: auto; }
+.sq-overflow-visible { overflow: visible; }
+
+
+.sq-grid > *,
+.sq-flex > *,
+.sq-split > *,
+.sq-learning-layout > * {
+  min-width: 0;
+}
+
+
+/* =========================================================
+15. LAYOUT TRANSITIONS
+========================================================= */
+
+.sq-layout-transition {
+  transition:
+    width var(--sq-duration-normal) var(--sq-ease-smooth),
+    min-height var(--sq-duration-normal) var(--sq-ease-smooth),
+    gap var(--sq-duration-normal) var(--sq-ease-smooth),
+    padding var(--sq-duration-normal) var(--sq-ease-smooth),
+    transform var(--sq-duration-normal) var(--sq-ease-spring-soft),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+
+/* =========================================================
+16. LAYOUT KEYFRAMES & 3D DEPTH SYSTEM
+========================================================= */
+
+@keyframes sq-page-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sq-layout-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sq-world-enter {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sq-layer-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--sq-motion-x, 10px), var(--sq-motion-y, -10px), 0) rotate(var(--sq-motion-rot, 2.5deg));
+  }
+}
+
+@keyframes sq-gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes sq-toast-slide-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, -8px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sq-layout-3d-card {
+  perspective: var(--sq-perspective-card, 960px);
+  transform-style: preserve-3d;
+  transition:
+    transform var(--sq-duration-fast) var(--sq-ease-spring-soft),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+.sq-layout-3d-card:hover {
+  transform: translate3d(0, var(--sq-hover-lift, -5px), var(--sq-depth-z-low, 14px)) scale(var(--sq-hover-scale, 1.025));
+  box-shadow: var(--sq-shadow-floating);
+}
+
+.sq-layout-3d-card:active {
+  transform: translate3d(0, 0, 0) scale(var(--sq-active-scale, 0.975));
+}
+
+
+/* =========================================================
+17. WORLD ATMOSPHERIC LAYERS & RESPONSIVE RULES
+========================================================= */
+
+.sq-world::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+  background:
+    radial-gradient(circle at 16% 18%, var(--sq-current-glow, rgba(145, 130, 207, 0.22)), transparent 42%),
+    radial-gradient(circle at 84% 78%, color-mix(in srgb, var(--sq-current-secondary, var(--sq-brand-secondary)) 24%, transparent), transparent 46%);
+  animation: sq-layer-drift var(--sq-world-drift-duration, 10500ms) var(--sq-ease-float, ease-in-out) infinite;
+}
+
+.sq-stagger-children > * {
+  animation: sq-layout-rise var(--sq-duration-fast) var(--sq-ease-decel) both;
+}
+
+.sq-stagger-children > *:nth-child(1) { animation-delay: 30ms; }
+.sq-stagger-children > *:nth-child(2) { animation-delay: 65ms; }
+.sq-stagger-children > *:nth-child(3) { animation-delay: 100ms; }
+.sq-stagger-children > *:nth-child(4) { animation-delay: 135ms; }
+.sq-stagger-children > *:nth-child(5) { animation-delay: 170ms; }
+.sq-stagger-children > *:nth-child(6) { animation-delay: 205ms; }
+
+@media (max-width: 1024px) {
+  .sq-material-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-grid--4,
+  .sq-grid--5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-grid--editorial,
+  .sq-split,
+  .sq-split--visual,
+  .sq-split--visual-reverse,
+  .sq-world-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .sq-learning-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sq-learning-sidebar {
+    position: static;
+  }
+
+  .sq-bento-item--wide,
+  .sq-bento-item--narrow,
+  .sq-bento-item--half {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .sq-material-grid,
+  .sq-grid--2,
+  .sq-grid--3,
+  .sq-grid--4,
+  .sq-grid--5 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sq-visual-panel,
+  .sq-visual-panel--large {
+    min-height: 240px;
+  }
+
+  .sq-world-hero {
+    min-height: auto;
+    padding-top: var(--sq-space-10);
+    padding-bottom: var(--sq-space-10);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-page,
+  .sq-world,
+  .sq-world::before,
+  .sq-layer--visual,
+  .sq-background-gradient,
+  .sq-notification-region > *,
+  .sq-stagger-children > * {
+    animation: none !important;
+  }
+
+  .sq-layout-3d-card,
+  .sq-visual-panel,
+  .sq-surface,
+  .sq-surface-soft,
+  .sq-layout-transition {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* =========================================================
+   END OF SCIQUEST 7 GLOBAL LAYOUT SYSTEM
+========================================================= */

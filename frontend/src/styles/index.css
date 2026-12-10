@@ -1,0 +1,203 @@
+/* =========================================================
+   SCIQUEST 7
+   MASTER STYLESHEET
+
+   Main CSS Import Controller
+
+   IMPORT ORDER:
+1. Design Tokens
+2. Base Styles
+3. Layout System
+4. Navigation
+5. Components
+6. Animations
+7. Home Page
+8. Learning Materials
+9. Material 1 - Zat
+10. Material 2 - Klasifikasi
+11. Material 3 - Ekologi
+12. Quiz
+13. Profile & Gamification
+14. Responsive System
+15. Master Motion & Atmospheric Layering
+
+   All stylesheets are loaded through this file.
+========================================================= */
+
+
+/* =========================================================
+1. DESIGN TOKENS
+   Global colors, typography, spacing, shadows and variables
+========================================================= */
+
+@import './tokens.css';
+
+
+/* =========================================================
+02. BASE STYLES
+   Browser reset, typography and global foundations
+========================================================= */
+
+@import './base.css';
+
+
+/* =========================================================
+03. LAYOUT SYSTEM
+   Containers, grids, sections and page structures
+========================================================= */
+
+@import './layout.css';
+
+
+/* =========================================================
+04. NAVIGATION
+   Navbar, active indicator and mobile menu styling
+========================================================= */
+
+@import './navigation.css';
+
+
+/* =========================================================
+05. COMPONENT SYSTEM
+   Cards, buttons, badges, modals and reusable UI
+========================================================= */
+
+@import './components.css';
+
+
+/* =========================================================
+06. ANIMATIONS
+   Ambient motion, transitions, particles and 3D effects
+========================================================= */
+
+@import './animations.css';
+
+
+/* =========================================================
+07. HOME PAGE
+   SciQuest landing page and material selection
+========================================================= */
+
+@import './home.css';
+
+
+/* =========================================================
+08. LEARNING MATERIALS
+   General chapter and subchapter interface
+========================================================= */
+
+@import './materi.css';
+
+
+/* =========================================================
+09. MATERIAL 1
+   Zat dan Perubahannya
+========================================================= */
+
+@import './zat.css';
+
+
+/* =========================================================
+10. MATERIAL 2
+   Klasifikasi Makhluk Hidup
+========================================================= */
+
+@import './klasifikasi.css';
+
+
+/* =========================================================
+11. MATERIAL 3
+   Ekologi dan Keanekaragaman Hayati
+========================================================= */
+
+@import './ekologi.css';
+
+
+/* =========================================================
+12. QUIZ SYSTEM
+   Quiz interface, questions and result pages
+========================================================= */
+
+@import './quiz.css';
+
+
+/* =========================================================
+13. PROFILE & GAMIFICATION
+   User profile, XP, achievements and statistics
+========================================================= */
+
+@import './profil.css';
+
+
+/* =========================================================
+14. RESPONSIVE SYSTEM
+   Desktop, laptop, tablet and mobile adaptations
+
+   Loaded last to apply responsive overrides.
+========================================================= */
+
+@import './responsive.css';
+
+
+/* =========================================================
+15. MASTER MOTION & ATMOSPHERIC LAYERING
+========================================================= */
+
+@keyframes sq-master-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(10px, -10px, 8px) scale(1.03);
+  }
+}
+
+.sq-master-motion-stage {
+  position: relative;
+  perspective: var(--sq-perspective-stage, 1200px);
+  transform-style: preserve-3d;
+}
+
+.sq-master-ambient-orb {
+  position: fixed;
+  width: clamp(220px, 32vw, 440px);
+  height: clamp(220px, 32vw, 440px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(56px);
+  opacity: 0.24;
+  background: radial-gradient(
+    circle,
+    var(--sq-current-primary, var(--sq-brand-primary)),
+    transparent 70%
+  );
+  animation: sq-master-drift var(--sq-master-drift-duration, 12000ms) var(--sq-ease-float, ease-in-out) infinite;
+}
+
+.sq-master-ambient-orb--top-right {
+  top: 8%;
+  right: -6%;
+}
+
+.sq-master-ambient-orb--bottom-left {
+  bottom: 6%;
+  left: -8%;
+  background: radial-gradient(
+    circle,
+    var(--sq-current-secondary, var(--sq-brand-secondary)),
+    transparent 70%
+  );
+  animation-delay: -3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-master-ambient-orb {
+    animation: none !important;
+  }
+}
+
+
+/* =========================================================
+   END OF SCIQUEST 7 MASTER STYLESHEET
+========================================================= */

@@ -1,0 +1,2035 @@
+/* =========================================================
+   SCIQUEST 7
+   PROFILE PAGE
+   File: frontend/src/pages/profil.js
+
+   Sections:
+   1. Profile identity
+   2. Learning progress
+   3. XP and level + XP transaction history
+   4. Achievement badges
+   5. Learning statistics
+========================================================= */
+
+
+/* =========================================================
+   IMPORTS
+========================================================= */
+
+import * as profilServiceModule from '../services/profil-service.js';
+
+import {
+  getMyProgress,
+  getXPTransactions
+} from '../services/progres-service.js';
+
+import {
+  isAuthenticated,
+  logout as clearAuthSession
+} from '../services/auth-service.js';
+
+import {
+  createProgressSummary
+} from '../features/profil/ringkasan-progres.js';
+
+import {
+  createXPSystem
+} from '../features/profil/sistem-xp.js';
+
+import {
+  createBadgeCollection
+} from '../features/profil/lencana.js';
+
+import {
+  createLearningStatistics
+} from '../features/profil/statistik.js';
+
+
+/* =========================================================
+   PAGE CONFIGURATION
+========================================================= */
+
+const MATERIALS = [
+  {
+    id: 'zat-dan-perubahannya',
+    name: 'Zat dan Perubahannya',
+    theme: 'zat',
+    icon: '❄'
+  },
+  {
+    id: 'klasifikasi-makhluk-hidup',
+    name: 'Klasifikasi Makhluk Hidup',
+    theme: 'klasifikasi',
+    icon: '🌿'
+  },
+  {
+    id: 'ekologi-dan-keanekaragaman-hayati',
+    name: 'Ekologi dan Keanekaragaman Hayati',
+    theme: 'ekologi',
+    icon: '🌳'
+  }
+];
+
+const MATERIAL_ID_BY_CHAPTER = Object.freeze({
+  1: 'zat-dan-perubahannya',
+  2: 'klasifikasi-makhluk-hidup',
+  3: 'ekologi-dan-keanekaragaman-hayati'
+});
+
+const CHAPTER_BY_MATERIAL_ID = Object.freeze({
+  'zat-dan-perubahannya': 1,
+  'klasifikasi-makhluk-hidup': 2,
+  'ekologi-dan-keanekaragaman-hayati': 3
+});
+
+const XP_PER_LEVEL = 100;
+const INITIAL_XP_HISTORY_LIMIT = 10;
+
+
+/* =========================================================
+   PROFILE SERVICE ADAPTER
+========================================================= */
+
+const profilService =
+  profilServiceModule.profilService ||
+  profilServiceModule.default ||
+  profilServiceModule;
+
+function getProfileFetcher() {
+  const fn =
+    profilServiceModule.getMyProfile ||
+    profilServiceModule.getProfile ||
+    profilService?.getMyProfile ||
+    profilService?.getProfile;
+
+  return typeof fn === 'function' ? fn : null;
+}
+
+function getProfileUpdater() {
+  const fn =
+    profilServiceModule.updateMyProfile ||
+    profilServiceModule.updateProfile ||
+    profilService?.updateMyProfile ||
+    profilService?.updateProfile;
+
+  return typeof fn === 'function' ? fn : null;
+}
+
+function unwrapServicePayload(response) {
+  if (
+    response &&
+    typeof response === 'object' &&
+    response.data &&
+    typeof response.data === 'object' &&
+    !Array.isArray(response.data)
+  ) {
+    return response.data;
+  }
+
+  return response && typeof response === 'object' ? response : {};
+}
+
+
+/* =========================================================
+   UTILITIES
+========================================================= */
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => {
+    const entities = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    };
+
+    return entities[character];
+  });
+}
+
+
+function toNumber(value, fallback = 0) {
+  if (value === null || value === undefined || value === '') {
+    return fallback;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number)
+    ? Math.max(0, number)
+    : fallback;
+}
+
+
+function toNullableNumber(value) {
+  if (value === null || value === undefined || value === '') {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number)
+    ? Math.max(0, number)
+    : null;
+}
+
+
+function toArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+
+function getInitials(name) {
+  const words = String(name || 'Penjelajah SciQuest')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  if (!words.length) return 'SQ';
+
+  if (words.length === 1) {
+    return words[0].slice(0, 2).toUpperCase();
+  }
+
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+
+function formatJoinedDate(joinedAt) {
+  if (!joinedAt) return null;
+
+  const date = joinedAt instanceof Date
+    ? joinedAt
+    : new Date(joinedAt);
+
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat('id-ID', {
+    month: 'long',
+    year: 'numeric'
+  }).format(date);
+}
+
+
+function formatTransactionDate(timestamp) {
+  if (!timestamp) return 'Waktu tidak tersedia';
+
+  const date = timestamp instanceof Date
+    ? timestamp
+    : new Date(timestamp);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Waktu tidak tersedia';
+  }
+
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(date);
+}
+
+
+/* =========================================================
+   READ & SYNC APPLICATION STATE
+========================================================= */
+
+function getApplicationSnapshot(state) {
+  if (!state) return {};
+
+  if (typeof state.getState === 'function') {
+    return state.getState() || {};
+  }
+
+  if (
+    typeof state === 'object' &&
+    state.state &&
+    typeof state.state === 'object'
+  ) {
+    return state.state;
+  }
+
+  return state;
+}
+
+function syncApplicationState(state, profileData) {
+  if (!state || typeof state !== 'object') return;
+
+  try {
+    if (typeof state.setUser === 'function' && profileData.user?.id) {
+      state.setUser(profileData.user);
+    }
+
+    if (typeof state.setProgress === 'function') {
+      state.setProgress(profileData.progress);
+    }
+
+    if (typeof state.setXP === 'function') {
+      state.setXP(profileData.xp);
+    }
+  } catch {
+    // Abaikan jika state store bersifat read-only.
+  }
+}
+
+
+/* =========================================================
+   NORMALIZE USER PROFILE
+========================================================= */
+
+function normalizeUserProfile(snapshot, loggedIn = false) {
+  const auth = snapshot.auth || {};
+
+  const user = {
+    ...(auth.profile && typeof auth.profile === 'object' ? auth.profile : {}),
+    ...(snapshot.profile && typeof snapshot.profile === 'object' ? snapshot.profile : {}),
+    ...(snapshot.user && typeof snapshot.user === 'object' ? snapshot.user : {}),
+    ...(auth.user && typeof auth.user === 'object' ? auth.user : {})
+  };
+
+  const fallbackName = loggedIn
+    ? 'Penjelajah SciQuest'
+    : 'Penjelajah Tamu';
+
+  const name =
+    user.displayName ||
+    user.fullName ||
+    user.name ||
+    user.username ||
+    fallbackName;
+
+  const joinedAt =
+    user.createdAt ||
+    user.created_at ||
+    user.joinedAt ||
+    user.joined_at ||
+    null;
+
+  return {
+    id: user.id ?? user.userId ?? user.user_id ?? null,
+    name,
+    email: user.email ?? null,
+    role: user.role ?? (loggedIn ? 'student' : 'guest'),
+    initials: getInitials(name),
+    title: user.title || (loggedIn ? 'Penjelajah Sains' : 'Mode Tamu'),
+    joinedAt,
+    joinedLabel: formatJoinedDate(joinedAt),
+    avatar:
+      user.avatarUrl ||
+      user.avatar_url ||
+      user.avatar ||
+      user.photoURL ||
+      user.profileImage ||
+      null
+  };
+}
+
+
+/* =========================================================
+   NORMALIZE MATERIAL PROGRESS
+========================================================= */
+
+function resolveMaterialIdFromItem(item) {
+  if (!item || typeof item !== 'object') return null;
+
+  if (item.materialId && MATERIALS.some((m) => m.id === item.materialId)) {
+    return item.materialId;
+  }
+
+  if (item.id && MATERIALS.some((m) => m.id === item.id)) {
+    return item.id;
+  }
+
+  if (item.slug && MATERIALS.some((m) => m.id === item.slug)) {
+    return item.slug;
+  }
+
+  const chapterId = Number(item.chapterId ?? item.chapter_id ?? item.chapter);
+  return MATERIAL_ID_BY_CHAPTER[chapterId] || null;
+}
+
+
+function readMaterialProgress(rawMaterials, materialId) {
+  const expectedChapter = CHAPTER_BY_MATERIAL_ID[materialId];
+
+  if (Array.isArray(rawMaterials)) {
+    return rawMaterials.find((item) => (
+      resolveMaterialIdFromItem(item) === materialId ||
+      Number(item?.chapterId ?? item?.chapter_id ?? item?.chapter) === expectedChapter
+    )) || {};
+  }
+
+  if (rawMaterials && typeof rawMaterials === 'object') {
+    if (rawMaterials[materialId] && typeof rawMaterials[materialId] === 'object') {
+      return rawMaterials[materialId];
+    }
+
+    const matchedEntry = Object.entries(rawMaterials).find(([, value]) => (
+      resolveMaterialIdFromItem(value) === materialId ||
+      Number(value?.chapterId ?? value?.chapter_id ?? value?.chapter) === expectedChapter
+    ));
+
+    if (matchedEntry && typeof matchedEntry[1] === 'object') {
+      return matchedEntry[1];
+    }
+  }
+
+  return {};
+}
+
+
+function normalizeMaterialProgress(rawMaterials) {
+  return MATERIALS.map((material) => {
+    const raw = readMaterialProgress(rawMaterials, material.id);
+    const defaultChapterId = CHAPTER_BY_MATERIAL_ID[material.id];
+
+    const completedLessons = toNumber(
+      raw.completedLessons ??
+      raw.completedSubchapters ??
+      raw.completed_lessons,
+      0
+    );
+
+    const totalLessons = toNumber(
+      raw.totalLessons ??
+      raw.totalSubchapters ??
+      raw.total_lessons,
+      0
+    );
+
+    const completed =
+      raw.completed === true ||
+      raw.isCompleted === true ||
+      raw.is_completed === true ||
+      Number(raw.is_completed) === 1 ||
+      (totalLessons > 0 && completedLessons >= totalLessons);
+
+    const rawPercent = raw.percentage ?? raw.progressPercent ?? raw.progress;
+
+    const percentage = completed
+      ? 100
+      : Math.min(
+          100,
+          rawPercent !== undefined && rawPercent !== null && rawPercent !== ''
+            ? toNumber(rawPercent, 0)
+            : (totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0)
+        );
+
+    return {
+      ...material,
+      chapterId: toNumber(raw.chapterId ?? raw.chapter_id ?? raw.chapter, defaultChapterId),
+      completed,
+      percentage: Math.round(percentage),
+      completedLessons,
+      totalLessons,
+      subchapters: Array.isArray(raw.subchapters) ? raw.subchapters : []
+    };
+  });
+}
+
+
+/* =========================================================
+   NORMALIZE LEARNING PROGRESS
+========================================================= */
+
+function normalizeLearningProgress(learning) {
+  const rawProgress =
+    learning?.progress && typeof learning.progress === 'object'
+      ? learning.progress
+      : (learning || {});
+
+  const rawMaterials =
+    rawProgress.materialProgress ||
+    rawProgress.materials ||
+    rawProgress.progressByMaterial ||
+    learning?.materials ||
+    learning?.progressByMaterial ||
+    learning?.chapters ||
+    {};
+
+  const materialProgress = normalizeMaterialProgress(rawMaterials);
+
+  const derivedCompletedLessons = materialProgress.reduce(
+    (total, item) => total + item.completedLessons,
+    0
+  );
+
+  const derivedTotalLessons = materialProgress.reduce(
+    (total, item) => total + item.totalLessons,
+    0
+  );
+
+  const completedLessons = toNumber(
+    rawProgress.completedLessons ??
+    rawProgress.completedSubchapters ??
+    rawProgress.completed_lessons,
+    derivedCompletedLessons
+  );
+
+  const totalLessons = toNumber(
+    rawProgress.totalLessons ??
+    rawProgress.totalSubchapters ??
+    rawProgress.total_lessons,
+    derivedTotalLessons
+  );
+
+  const completedMaterials = toNumber(
+    rawProgress.completedMaterials ?? rawProgress.completed_materials,
+    materialProgress.filter((item) => item.completed).length
+  );
+
+  const totalMaterials = toNumber(
+    rawProgress.totalMaterials ?? rawProgress.total_materials,
+    MATERIALS.length
+  );
+
+  const ratioPercentage = totalLessons > 0
+    ? Math.round(Math.min(100, (completedLessons / totalLessons) * 100))
+    : 0;
+
+  const explicitPercentage =
+    rawProgress.completionPercentage ??
+    rawProgress.completion_percentage ??
+    rawProgress.overallPercentage;
+
+  const completionPercentage =
+    explicitPercentage !== undefined && explicitPercentage !== null && explicitPercentage !== ''
+      ? Math.min(100, toNumber(explicitPercentage, ratioPercentage))
+      : ratioPercentage;
+
+  return {
+    materials: materialProgress,
+    completedMaterials,
+    totalMaterials,
+    completedLessons,
+    totalLessons,
+    materialProgress,
+    completionPercentage
+  };
+}
+
+
+/* =========================================================
+   NORMALIZE XP DATA
+========================================================= */
+
+function normalizeXPData(snapshot, learning, backendUser = null) {
+  const xpData =
+    (snapshot.xp && typeof snapshot.xp === 'object' ? snapshot.xp : null) ||
+    (learning?.xp && typeof learning.xp === 'object' ? learning.xp : null) ||
+    {};
+
+  const totalXP = toNumber(
+    xpData.totalXP ??
+    xpData.total_xp ??
+    xpData.total ??
+    xpData.points ??
+    backendUser?.totalXP ??
+    backendUser?.total_xp ??
+    snapshot.gamification?.totalXp ??
+    snapshot.gamification?.totalXP ??
+    learning?.totalXP,
+    0
+  );
+
+  const computedLevel = Math.floor(totalXP / XP_PER_LEVEL) + 1;
+  const computedCurrentLevelXP = totalXP % XP_PER_LEVEL;
+
+  const level =
+    xpData.level !== undefined && xpData.level !== null && xpData.level !== ''
+      ? Math.max(1, toNumber(xpData.level, computedLevel))
+      : computedLevel;
+
+  const currentLevelXP =
+    xpData.currentLevelXP !== undefined && xpData.currentLevelXP !== null && xpData.currentLevelXP !== ''
+      ? toNumber(xpData.currentLevelXP, computedCurrentLevelXP)
+      : computedCurrentLevelXP;
+
+  const nextLevelXP =
+    xpData.nextLevelXP !== undefined && xpData.nextLevelXP !== null && xpData.nextLevelXP !== ''
+      ? Math.max(1, toNumber(xpData.nextLevelXP, XP_PER_LEVEL))
+      : XP_PER_LEVEL;
+
+  return {
+    totalXP,
+    level,
+    currentLevelXP,
+    nextLevelXP,
+    remainingXP: Math.max(0, nextLevelXP - currentLevelXP),
+    transactionsCount: toNumber(xpData.transactionsCount, 0),
+    breakdown: xpData.breakdown || {}
+  };
+}
+
+
+/* =========================================================
+   NORMALIZE BADGE DATA
+========================================================= */
+
+function normalizeBadgeData(snapshot, learning) {
+  const badgeData =
+    snapshot.badges ||
+    learning?.badges ||
+    {};
+
+  const rawItems = Array.isArray(badgeData)
+    ? badgeData
+    : toArray(badgeData.items ?? badgeData.list ?? badgeData.badges);
+
+  const explicitUnlocked = toArray(
+    badgeData.unlockedBadgeIds ??
+    badgeData.unlocked_badge_ids ??
+    learning?.unlockedBadgeIds ??
+    learning?.unlocked_badge_ids
+  );
+
+  const itemUnlocked = rawItems
+    .filter((badge) => badge && (badge.unlocked === true || badge.isUnlocked === true || badge.is_unlocked === true))
+    .map((badge) => badge.id ?? badge.badgeId ?? badge.code)
+    .filter(Boolean);
+
+  const unlockedBadgeIds = Array.from(
+    new Set([...explicitUnlocked, ...itemUnlocked])
+  );
+
+  const unlockedSet = new Set(unlockedBadgeIds);
+
+  const badges = rawItems.map((badge) => {
+    const id = badge.id ?? badge.badgeId ?? badge.code;
+    const isUnlocked =
+      unlockedSet.has(id) ||
+      badge.unlocked === true ||
+      badge.isUnlocked === true ||
+      badge.is_unlocked === true;
+
+    return {
+      ...badge,
+      id,
+      unlocked: isUnlocked,
+      locked: !isUnlocked
+    };
+  });
+
+  return {
+    badges,
+    unlockedBadgeIds
+  };
+}
+
+
+/* =========================================================
+   NORMALIZE STATISTICS
+========================================================= */
+
+function normalizeStatistics(snapshot, learning, progress, xp) {
+  const raw =
+    (snapshot.statistics && typeof snapshot.statistics === 'object' ? snapshot.statistics : null) ||
+    (learning?.statistics && typeof learning.statistics === 'object' ? learning.statistics : null) ||
+    {};
+
+  const rawStudyMinutes = toNullableNumber(
+    raw.studyMinutes ?? raw.totalStudyMinutes ?? raw.total_study_minutes
+  );
+
+  const rawStudyDays = toNullableNumber(
+    raw.studyDays ?? raw.activeDays ?? raw.active_days
+  );
+
+  const breakdown = xp.breakdown || {};
+
+  return {
+    ...raw,
+    quizAttempts: toNumber(raw.quizAttempts ?? raw.totalQuizAttempts, 0),
+    completedQuizzes: toNumber(
+      raw.completedQuizzes ?? raw.totalCompletedQuizzes,
+      toNumber(breakdown.quizTransactions, 0)
+    ),
+    passedQuizAttempts: toNumber(
+      raw.passedQuizAttempts,
+      toNumber(breakdown.quizTransactions, 0)
+    ),
+    challengeAttempts: toNumber(raw.challengeAttempts, 0),
+    completedChallenges: toNumber(
+      raw.completedChallenges,
+      toNumber(breakdown.challengeTransactions, 0)
+    ),
+    passedChallengeAttempts: toNumber(
+      raw.passedChallengeAttempts,
+      toNumber(breakdown.challengeTransactions, 0)
+    ),
+    correctAnswers: toNumber(raw.correctAnswers ?? raw.totalCorrectAnswers, 0),
+    wrongAnswers: toNumber(raw.wrongAnswers ?? raw.totalWrongAnswers, 0),
+    answeredQuestions: toNumber(raw.answeredQuestions, 0),
+    totalAttempts: toNumber(raw.totalAttempts, 0),
+    highestQuizScore: toNumber(raw.highestQuizScore, 0),
+    averageQuizScore: toNumber(raw.averageQuizScore, 0),
+    highestChallengeScore: toNumber(raw.highestChallengeScore, 0),
+    averageChallengeScore: toNumber(raw.averageChallengeScore, 0),
+    studyMinutes: rawStudyMinutes,
+    studyDays: rawStudyDays,
+    completedMaterials: toNumber(raw.completedMaterials, progress.completedMaterials),
+    totalMaterials: toNumber(raw.totalMaterials, progress.totalMaterials),
+    totalXP: toNumber(raw.totalXP, xp.totalXP),
+    totalLessons: toNumber(raw.totalLessons, progress.totalLessons),
+    completedLessons: toNumber(raw.completedLessons, progress.completedLessons),
+    completionPercentage: toNumber(raw.completionPercentage, progress.completionPercentage)
+  };
+}
+
+
+/* =========================================================
+   BUILD PROFILE DATA
+========================================================= */
+
+function createProfileData(
+  state,
+  {
+    loggedIn = false,
+    backendProfile = null,
+    backendProgress = null,
+    backendXPData = null
+  } = {}
+) {
+  const appSnapshot = getApplicationSnapshot(state);
+
+  const remoteProfile =
+    backendProfile && typeof backendProfile === 'object'
+      ? backendProfile
+      : {};
+
+  const existingLearning =
+    loggedIn && appSnapshot.learning && typeof appSnapshot.learning === 'object'
+      ? appSnapshot.learning
+      : {};
+
+  const resolvedProgressSource =
+    backendProgress ??
+    remoteProfile.progress ??
+    existingLearning.progress ??
+    {};
+
+  const resolvedXPSource =
+    backendXPData?.summary ??
+    remoteProfile.xp ??
+    (loggedIn ? existingLearning.xp : null) ??
+    {};
+
+  const learning = {
+    ...existingLearning,
+    progress: resolvedProgressSource,
+    xp: resolvedXPSource,
+    statistics: remoteProfile.statistics ?? existingLearning.statistics,
+    badges: remoteProfile.badges ?? existingLearning.badges,
+    unlockedBadgeIds: remoteProfile.unlockedBadgeIds ?? existingLearning.unlockedBadgeIds
+  };
+
+  const remoteUser =
+    remoteProfile.user && typeof remoteProfile.user === 'object'
+      ? remoteProfile.user
+      : null;
+
+  const mergedUser = loggedIn
+    ? {
+        ...(appSnapshot.auth?.user && typeof appSnapshot.auth.user === 'object' ? appSnapshot.auth.user : {}),
+        ...(appSnapshot.user && typeof appSnapshot.user === 'object' ? appSnapshot.user : {}),
+        ...(remoteUser || {})
+      }
+    : {};
+
+  const snapshot = {
+    ...(loggedIn ? appSnapshot : {}),
+    auth: {
+      ...(loggedIn && appSnapshot.auth && typeof appSnapshot.auth === 'object' ? appSnapshot.auth : {}),
+      isAuthenticated: loggedIn,
+      user: Object.keys(mergedUser).length > 0 ? mergedUser : undefined
+    },
+    xp: resolvedXPSource,
+    statistics: remoteProfile.statistics ?? (loggedIn ? appSnapshot.statistics : undefined),
+    badges: remoteProfile.badges ?? (loggedIn ? appSnapshot.badges : undefined),
+    learning
+  };
+
+  const user = normalizeUserProfile(snapshot, loggedIn);
+  const progress = normalizeLearningProgress(learning);
+  const xp = normalizeXPData(snapshot, learning, remoteUser);
+  const badgeData = normalizeBadgeData(snapshot, learning);
+  const statistics = normalizeStatistics(snapshot, learning, progress, xp);
+
+  const xpTransactions = Array.isArray(backendXPData?.transactions)
+    ? backendXPData.transactions
+    : [];
+
+  const xpPagination =
+    backendXPData?.pagination && typeof backendXPData.pagination === 'object'
+      ? backendXPData.pagination
+      : {
+          total: xpTransactions.length,
+          limit: INITIAL_XP_HISTORY_LIMIT,
+          offset: 0,
+          page: 1,
+          totalPages: xpTransactions.length > 0 ? 1 : 0,
+          hasMore: false
+        };
+
+  return {
+    loggedIn,
+    user,
+    progress,
+    xp,
+    xpTransactions,
+    xpPagination,
+    badges: badgeData.badges,
+    unlockedBadgeIds: badgeData.unlockedBadgeIds,
+    statistics
+  };
+}
+
+
+/* =========================================================
+   STATUS BANNER (GUEST / ERROR / PARTIAL LOAD)
+========================================================= */
+
+function createProfileStatusBanner(notices = []) {
+  if (!Array.isArray(notices) || notices.length === 0) {
+    return '';
+  }
+
+  const hasError = notices.some((item) => item.type === 'error');
+  const hasAuthNotice = notices.some((item) => item.type === 'auth');
+
+  const borderColor = hasError ? '#c97a63' : '#b79c6b';
+  const bgColor = hasError ? 'rgba(201, 122, 99, 0.08)' : 'rgba(183, 156, 107, 0.1)';
+
+  const itemsHTML = notices
+    .map((item) => `<li>${escapeHTML(item.message)}</li>`)
+    .join('');
+
+  const actionHTML = hasAuthNotice
+    ? `
+      <a
+        href="/login"
+        class="sq-profile-footer-button sq-profile-footer-button--primary"
+        data-sq-link
+        style="padding: 0.55rem 1rem; font-size: 0.85rem;"
+      >
+        Masuk ke Akun
+      </a>
+    `
+    : `
+      <button
+        type="button"
+        data-sq-profile-retry
+        class="sq-profile-footer-button sq-profile-footer-button--secondary"
+        style="padding: 0.55rem 1rem; font-size: 0.85rem; cursor: pointer;"
+      >
+        Muat Ulang Data
+      </button>
+    `;
+
+  return `
+    <aside
+      class="sq-profile-status-banner"
+      role="status"
+      aria-live="polite"
+      style="
+        max-width: 1120px;
+        margin: 1.25rem auto 0;
+        padding: 1rem 1.25rem;
+        border-radius: 14px;
+        border: 1px solid ${borderColor};
+        background: ${bgColor};
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.85rem;
+      "
+    >
+      <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.92rem; line-height: 1.5;">
+        ${itemsHTML}
+      </ul>
+      <div>
+        ${actionHTML}
+      </div>
+    </aside>
+  `;
+}
+
+
+/* =========================================================
+   HERO ARTWORK
+========================================================= */
+
+function createProfileArtwork(profileData) {
+  const levelNum = String(profileData?.xp?.level ?? 1).padStart(2, '0');
+  const xpValue = toNumber(profileData?.xp?.totalXP, 0);
+
+  return `
+    <div class="sq-profile-artwork" aria-hidden="true">
+
+      <span class="sq-profile-art-frame"></span>
+      <span class="sq-profile-art-gridlines"></span>
+
+      <span class="sq-profile-art-orbit sq-profile-art-orbit--one"></span>
+      <span class="sq-profile-art-orbit sq-profile-art-orbit--two"></span>
+
+      <div class="sq-profile-art-specimen sq-profile-art-specimen--top">
+        <span>FOLIO · SQ-07</span>
+        <strong>LVL ${escapeHTML(levelNum)}</strong>
+      </div>
+
+      <div class="sq-profile-art-specimen sq-profile-art-specimen--bottom">
+        <span>EXPERIENCE</span>
+        <strong>${escapeHTML(String(xpValue))} XP</strong>
+      </div>
+
+      <span class="sq-profile-art-star sq-profile-art-star--one">✧</span>
+      <span class="sq-profile-art-star sq-profile-art-star--two">✳</span>
+      <span class="sq-profile-art-star sq-profile-art-star--three">◇</span>
+
+      <div class="sq-profile-art-center">
+        <span class="sq-profile-art-center-symbol">✦</span>
+        <strong>SQ</strong>
+        <span>EXPLORER</span>
+      </div>
+
+    </div>
+  `;
+}
+
+
+/* =========================================================
+   PROFILE IDENTITY
+========================================================= */
+
+function createProfileIdentity(profileData, { canEditProfile = false } = {}) {
+  const { user, progress, xp } = profileData;
+
+  const avatarHTML = user.avatar
+    ? `
+      <img
+        src="${escapeHTML(user.avatar)}"
+        alt="Foto profil"
+        class="sq-profile-avatar-image"
+      />
+    `
+    : `
+      <span class="sq-profile-avatar-initials" data-sq-profile-initials>
+        ${escapeHTML(user.initials)}
+      </span>
+    `;
+
+  const metaTags = [
+    `<span class="sq-profile-identity-pill">${escapeHTML(user.title)}</span>`,
+    `<span class="sq-profile-identity-pill">Level ${escapeHTML(String(xp.level))}</span>`,
+    `<span class="sq-profile-identity-pill">Progres ${escapeHTML(String(progress.completionPercentage))}%</span>`
+  ];
+
+  if (user.joinedLabel) {
+    metaTags.push(
+      `<span class="sq-profile-identity-pill">Bergabung ${escapeHTML(user.joinedLabel)}</span>`
+    );
+  }
+
+  if (canEditProfile) {
+    metaTags.push(`
+      <button
+        type="button"
+        class="sq-profile-identity-pill"
+        data-sq-profile-edit-toggle
+        aria-expanded="false"
+        style="cursor: pointer;"
+      >
+        ✎ Ubah Nama
+      </button>
+    `);
+    metaTags.push(`
+      <button type="button" class="sq-profile-identity-pill" data-sq-profile-logout style="cursor:pointer;">
+        Keluar dari akun
+      </button>
+    `);
+  }
+
+  const editFormHTML = canEditProfile
+    ? `
+      <form
+        data-sq-profile-edit-form
+        hidden
+        style="
+          margin-top: 0.9rem;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.6rem;
+        "
+      >
+        <input
+          type="text"
+          name="name"
+          value="${escapeHTML(user.name)}"
+          minlength="2"
+          maxlength="100"
+          required
+          aria-label="Nama lengkap"
+          placeholder="Masukkan nama tampilan (2–100 karakter)"
+          style="
+            padding: 0.55rem 0.85rem;
+            border-radius: 10px;
+            border: 1px solid rgba(45, 90, 76, 0.35);
+            background: rgba(255, 255, 255, 0.9);
+            font: inherit;
+            font-size: 0.92rem;
+            min-width: 220px;
+          "
+        />
+        <button
+          type="submit"
+          data-sq-profile-edit-submit
+          class="sq-profile-footer-button sq-profile-footer-button--primary"
+          style="padding: 0.55rem 1rem; font-size: 0.85rem; cursor: pointer;"
+        >
+          Simpan
+        </button>
+        <button
+          type="button"
+          data-sq-profile-edit-cancel
+          class="sq-profile-footer-button sq-profile-footer-button--secondary"
+          style="padding: 0.55rem 0.9rem; font-size: 0.85rem; cursor: pointer;"
+        >
+          Batal
+        </button>
+        <span
+          data-sq-profile-edit-feedback
+          role="status"
+          aria-live="polite"
+          style="width: 100%; font-size: 0.85rem;"
+        ></span>
+      </form>
+    `
+    : '';
+
+  return `
+    <section class="sq-profile-identity">
+
+      <div class="sq-profile-identity-main">
+
+        <div class="sq-profile-avatar">
+          ${avatarHTML}
+          <span
+            class="sq-profile-avatar-status"
+            aria-label="Profil pengguna"
+          ></span>
+        </div>
+
+        <div class="sq-profile-identity-information">
+
+          <div class="sq-profile-identity-topbar">
+            <span class="sq-profile-identity-eyebrow">
+              YOUR LEARNING JOURNEY
+            </span>
+            <span class="sq-profile-identity-code">
+              SCIQUEST · VII
+            </span>
+          </div>
+
+          <h1>
+            Halo, <em data-sq-profile-display-name>${escapeHTML(user.name)}</em>!
+          </h1>
+
+          <div class="sq-profile-identity-meta">
+            ${metaTags.join('')}
+          </div>
+
+          ${editFormHTML}
+
+          <span class="sq-profile-identity-caption">
+            Terus jelajahi, pelajari, dan temukan hal baru bersama SciQuest 7.
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="sq-profile-identity-art">
+        ${createProfileArtwork(profileData)}
+      </div>
+
+    </section>
+  `;
+}
+
+
+/* =========================================================
+   PROFILE INTRODUCTION
+========================================================= */
+
+function createProfileIntroduction(profileData) {
+  const { progress, xp, unlockedBadgeIds } = profileData;
+
+  return `
+    <section class="sq-profile-introduction">
+
+      <div class="sq-profile-section-heading">
+
+        <span class="sq-profile-section-eyebrow">
+          PERSONAL LEARNING SPACE
+        </span>
+
+        <h2>
+          Perjalanan Belajarmu
+        </h2>
+
+        <p>
+          Lihat perkembangan, kumpulkan pencapaian,
+          dan kenali kemampuan yang sudah kamu bangun.
+        </p>
+
+        <div class="sq-profile-intro-strip" aria-label="Ringkasan singkat">
+          <div class="sq-profile-intro-chip">
+            <span>MATERI TUNTAS</span>
+            <strong>${escapeHTML(String(progress.completedMaterials))}/${escapeHTML(String(progress.totalMaterials))}</strong>
+          </div>
+          <div class="sq-profile-intro-chip">
+            <span>TOTAL XP</span>
+            <strong>${escapeHTML(String(xp.totalXP))}</strong>
+          </div>
+          <div class="sq-profile-intro-chip">
+            <span>LENCANA TERBUKA</span>
+            <strong>${escapeHTML(String(unlockedBadgeIds.length))}</strong>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+  `;
+}
+
+
+/* =========================================================
+   SECTION HEADER HELPER
+========================================================= */
+
+function createSectionHeader({
+  index,
+  eyebrow,
+  title,
+  description,
+  icon,
+  iconTheme
+}) {
+  return `
+    <div class="sq-profile-section-header">
+
+      <div>
+        <div class="sq-profile-section-kicker">
+          <span class="sq-profile-section-index">${escapeHTML(index)}</span>
+          <span class="sq-profile-section-eyebrow">${escapeHTML(eyebrow)}</span>
+        </div>
+
+        <h3>${escapeHTML(title)}</h3>
+
+        <p>${escapeHTML(description)}</p>
+      </div>
+
+      <span
+        class="sq-profile-section-icon sq-profile-section-icon--${escapeHTML(iconTheme)}"
+        aria-hidden="true"
+      >
+        ${icon}
+      </span>
+
+    </div>
+  `;
+}
+
+
+/* =========================================================
+   PROFILE SECTIONS & XP HISTORY RENDERER
+========================================================= */
+
+function createProgressSection() {
+  return `
+    <section class="sq-profile-progress-section">
+      ${createSectionHeader({
+        index: '01',
+        eyebrow: 'LEARNING PROGRESS',
+        title: 'Progres Pembelajaran',
+        description: 'Pantau perkembanganmu dalam setiap materi IPA.',
+        icon: '◈',
+        iconTheme: 'progress'
+      })}
+      <div
+        class="sq-profile-progress-container"
+        data-sq-profile-progress
+      ></div>
+    </section>
+  `;
+}
+
+
+function createXPTransactionItemsHTML(transactions = []) {
+  return transactions
+    .map((tx) => {
+      const sourceLabel = tx.sourceType === 'quiz'
+        ? 'Kuis'
+        : tx.sourceType === 'challenge'
+          ? 'Tantangan'
+          : 'Aktivitas';
+
+      const description =
+        tx.description ||
+        (tx.sourceTitle
+          ? `Menyelesaikan ${sourceLabel.toLowerCase()}: ${tx.sourceTitle}`
+          : `Perolehan XP (${sourceLabel})`);
+
+      const timeLabel = formatTransactionDate(tx.createdAt);
+      const amount = toNumber(tx.xpAmount, 0);
+
+      return `
+        <li
+          class="sq-xp-history-item"
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(31, 41, 55, 0.08);
+            background: rgba(255, 255, 255, 0.72);
+          "
+        >
+          <div style="min-width: 0;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.2rem;">
+              <span
+                style="
+                  font-size: 0.72rem;
+                  font-weight: 600;
+                  letter-spacing: 0.04em;
+                  text-transform: uppercase;
+                  padding: 0.15rem 0.55rem;
+                  border-radius: 999px;
+                  background: rgba(45, 90, 76, 0.12);
+                  color: #2d5a4c;
+                "
+              >
+                ${escapeHTML(sourceLabel)}
+              </span>
+              <span style="font-size: 0.8rem; opacity: 0.7;">
+                ${escapeHTML(timeLabel)}
+              </span>
+            </div>
+            <p style="margin: 0; font-size: 0.94rem; font-weight: 500; word-break: break-word;">
+              ${escapeHTML(description)}
+            </p>
+          </div>
+
+          <strong
+            style="
+              flex-shrink: 0;
+              font-size: 0.95rem;
+              color: #2d5a4c;
+              white-space: nowrap;
+            "
+          >
+            +${escapeHTML(String(amount))} XP
+          </strong>
+        </li>
+      `;
+    })
+    .join('');
+}
+
+
+function createXPTransactionHistoryHTML({
+  transactions = [],
+  pagination = {},
+  loggedIn = false
+} = {}) {
+  const totalCount = Math.max(
+    transactions.length,
+    toNumber(pagination.total, transactions.length)
+  );
+
+  if (!loggedIn) {
+    return `
+      <div
+        style="
+          margin-top: 1.25rem;
+          padding: 1rem 1.2rem;
+          border-radius: 14px;
+          border: 1px dashed rgba(31, 41, 55, 0.18);
+          font-size: 0.9rem;
+          opacity: 0.85;
+        "
+      >
+        Masuk ke akun SciQuest 7 untuk melihat riwayat transaksi XP milikmu.
+      </div>
+    `;
+  }
+
+  if (transactions.length === 0) {
+    return `
+      <div
+        style="
+          margin-top: 1.25rem;
+          padding: 1.1rem 1.25rem;
+          border-radius: 14px;
+          border: 1px dashed rgba(31, 41, 55, 0.18);
+          background: rgba(255, 255, 255, 0.55);
+        "
+      >
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+          <strong style="font-size: 0.95rem;">Riwayat Transaksi XP</strong>
+          <span style="font-size: 0.82rem; opacity: 0.75;">0 transaksi</span>
+        </div>
+        <p style="margin: 0; font-size: 0.9rem; opacity: 0.8;">
+          Belum ada riwayat transaksi XP. Selesaikan kuis atau tantangan untuk mulai mengumpulkan XP.
+        </p>
+      </div>
+    `;
+  }
+
+  const loadMoreButtonHTML = pagination.hasMore
+    ? `
+      <div style="margin-top: 0.9rem; text-align: center;">
+        <button
+          type="button"
+          data-sq-load-more-xp
+          class="sq-profile-footer-button sq-profile-footer-button--secondary"
+          style="padding: 0.55rem 1.15rem; font-size: 0.85rem; cursor: pointer;"
+        >
+          Muat Lebih Banyak (${escapeHTML(String(transactions.length))}/${escapeHTML(String(totalCount))})
+        </button>
+      </div>
+    `
+    : '';
+
+  return `
+    <div
+      class="sq-xp-history-panel"
+      style="
+        margin-top: 1.35rem;
+        padding: 1.15rem 1.25rem;
+        border-radius: 16px;
+        border: 1px solid rgba(31, 41, 55, 0.1);
+        background: rgba(250, 248, 245, 0.78);
+      "
+    >
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+          margin-bottom: 0.85rem;
+        "
+      >
+        <strong style="font-size: 0.98rem;">Riwayat Transaksi XP</strong>
+        <span style="font-size: 0.82rem; opacity: 0.75;">
+          Menampilkan ${escapeHTML(String(transactions.length))} dari ${escapeHTML(String(totalCount))} transaksi
+        </span>
+      </div>
+
+      <ul
+        data-sq-xp-history-list
+        style="
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          display: grid;
+          gap: 0.65rem;
+        "
+      >
+        ${createXPTransactionItemsHTML(transactions)}
+      </ul>
+
+      ${loadMoreButtonHTML}
+    </div>
+  `;
+}
+
+
+function createXPSection(profileData) {
+  return `
+    <section class="sq-profile-xp-section">
+      ${createSectionHeader({
+        index: '02',
+        eyebrow: 'EXPERIENCE POINTS',
+        title: 'Level dan XP',
+        description: 'Setiap aktivitas belajar dapat menjadi bagian dari perjalanan pencapaianmu.',
+        icon: '✧',
+        iconTheme: 'xp'
+      })}
+      <div
+        class="sq-profile-xp-container"
+        data-sq-profile-xp
+      ></div>
+      <div data-sq-profile-xp-history>
+        ${createXPTransactionHistoryHTML({
+          transactions: profileData.xpTransactions,
+          pagination: profileData.xpPagination,
+          loggedIn: profileData.loggedIn
+        })}
+      </div>
+    </section>
+  `;
+}
+
+
+function createBadgeSection() {
+  return `
+    <section class="sq-profile-badges-section">
+      ${createSectionHeader({
+        index: '03',
+        eyebrow: 'YOUR ACHIEVEMENTS',
+        title: 'Koleksi Lencana',
+        description: 'Kumpulkan lencana dari setiap pencapaian dalam perjalanan belajar.',
+        icon: '❋',
+        iconTheme: 'badge'
+      })}
+      <div
+        class="sq-profile-badges-container"
+        data-sq-profile-badges
+      ></div>
+    </section>
+  `;
+}
+
+
+function createStatisticsSection() {
+  return `
+    <section class="sq-profile-statistics-section">
+      ${createSectionHeader({
+        index: '04',
+        eyebrow: 'LEARNING ANALYTICS',
+        title: 'Statistik Belajar',
+        description: 'Ringkasan aktivitas dan hasil belajar yang sudah tercatat.',
+        icon: '▥',
+        iconTheme: 'statistics'
+      })}
+      <div
+        class="sq-profile-statistics-container"
+        data-sq-profile-statistics
+      ></div>
+    </section>
+  `;
+}
+
+
+/* =========================================================
+   PROFILE FOOTER
+========================================================= */
+
+function createProfileFooter() {
+  return `
+    <section class="sq-profile-footer">
+
+      <div class="sq-profile-footer-frame" aria-hidden="true"></div>
+
+      <div class="sq-profile-footer-decoration" aria-hidden="true">
+        <span>✧</span>
+        <span>✳</span>
+        <span>◇</span>
+      </div>
+
+      <span class="sq-profile-footer-eyebrow">
+        EVERY STEP MATTERS
+      </span>
+
+      <h2>
+        Terus Bertumbuh,<br />
+        <em>Terus Menjelajah.</em>
+      </h2>
+
+      <p>
+        Setiap konsep yang kamu pahami adalah
+        langkah baru dalam perjalanan sainsmu.
+      </p>
+
+      <div class="sq-profile-footer-actions">
+
+        <a
+          href="/materi"
+          class="sq-profile-footer-button sq-profile-footer-button--primary"
+          data-sq-link
+        >
+          Jelajahi Materi
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <a
+          href="/quiz"
+          class="sq-profile-footer-button sq-profile-footer-button--secondary"
+          data-sq-link
+        >
+          Mulai Quiz
+          <span aria-hidden="true">↗</span>
+        </a>
+
+      </div>
+
+    </section>
+  `;
+}
+
+
+/* =========================================================
+   COMPLETE PROFILE PAGE HTML
+========================================================= */
+
+function createProfilePageHTML(
+  profileData,
+  {
+    notices = [],
+    canEditProfile = false
+  } = {}
+) {
+  return `
+    <main class="sq-profile-page">
+
+      ${createProfileIdentity(profileData, { canEditProfile })}
+
+      ${createProfileStatusBanner(notices)}
+
+      <div class="sq-profile-main-content">
+
+        ${createProfileIntroduction(profileData)}
+
+        ${createProgressSection()}
+
+        ${createXPSection(profileData)}
+
+        ${createBadgeSection()}
+
+        ${createStatisticsSection()}
+
+      </div>
+
+      ${createProfileFooter()}
+
+    </main>
+  `;
+}
+
+
+/* =========================================================
+   PROFILE COMPONENT INSTANCES
+========================================================= */
+
+function createProfileComponents(profileData) {
+  const progressSummary = createProgressSummary({
+    progress: profileData.progress
+  });
+
+  const xpSystem = createXPSystem({
+    xp: profileData.xp,
+    transactions: profileData.xpTransactions
+  });
+
+  const badgeCollection = createBadgeCollection({
+    badges: profileData.badges,
+    unlockedBadgeIds: profileData.unlockedBadgeIds,
+    progress: profileData.progress
+  });
+
+  const learningStatistics = createLearningStatistics({
+    statistics: profileData.statistics
+  });
+
+  return {
+    progressSummary,
+    xpSystem,
+    badgeCollection,
+    learningStatistics
+  };
+}
+
+
+/* =========================================================
+   MOUNT & DESTROY PROFILE COMPONENTS
+========================================================= */
+
+function mountProfileComponents(root, components) {
+  const containers = [
+    {
+      selector: '[data-sq-profile-progress]',
+      component: components.progressSummary
+    },
+    {
+      selector: '[data-sq-profile-xp]',
+      component: components.xpSystem
+    },
+    {
+      selector: '[data-sq-profile-badges]',
+      component: components.badgeCollection
+    },
+    {
+      selector: '[data-sq-profile-statistics]',
+      component: components.learningStatistics
+    }
+  ];
+
+  containers.forEach(({ selector, component }) => {
+    const container = root.querySelector(selector);
+
+    if (container && component?.mount) {
+      component.mount(container);
+    }
+  });
+}
+
+
+function destroyProfileComponents(components) {
+  Object.values(components).forEach((component) => {
+    component?.destroy?.();
+  });
+}
+
+
+/* =========================================================
+   PROFILE NAVIGATION
+========================================================= */
+
+function handleProfileNavigation(event, navigate) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+
+  const link = event.target.closest('a[data-sq-link]');
+  if (!link) return;
+
+  const href = link.getAttribute('href');
+  if (!href || !href.startsWith('/') || href.startsWith('//')) {
+    return;
+  }
+
+  event.preventDefault();
+
+  if (typeof navigate === 'function') {
+    navigate(href);
+    return;
+  }
+
+  window.history.pushState({}, '', href);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
+
+/* =========================================================
+   DATA LOADER VIA SERVICES
+========================================================= */
+
+async function loadProfileServicesData(state) {
+  let loggedIn = Boolean(isAuthenticated());
+  const notices = [];
+
+  let backendProfile = null;
+  let backendProgress = null;
+  let backendXPData = null;
+
+  if (!loggedIn) {
+    notices.push({
+      type: 'auth',
+      message: 'Kamu sedang melihat halaman profil dalam mode tamu. Silakan masuk untuk memuat profil, progres belajar, dan riwayat XP dari akunmu.'
+    });
+
+    const profileData = createProfileData(state, { loggedIn: false });
+    return {
+      profileData,
+      notices,
+      canEditProfile: false
+    };
+  }
+
+  const fetchProfileFn = getProfileFetcher();
+
+  const [profileResult, progressResult, xpResult] = await Promise.allSettled([
+    fetchProfileFn
+      ? fetchProfileFn()
+      : Promise.reject(new Error('Service profil tidak tersedia.')),
+    getMyProgress(),
+    getXPTransactions({ limit: INITIAL_XP_HISTORY_LIMIT })
+  ]);
+
+  const authExpired = [profileResult, progressResult, xpResult].some(
+    (result) => result.status === 'rejected' && Number(result.reason?.status) === 401
+  );
+
+  if (authExpired) {
+    clearAuthSession();
+    state?.setGuest?.();
+    loggedIn = false;
+
+    notices.push({
+      type: 'auth',
+      message: 'Sesi login telah berakhir atau tidak valid. Silakan masuk kembali untuk mengakses data profilmu.'
+    });
+
+    const profileData = createProfileData(state, { loggedIn: false });
+    return {
+      profileData,
+      notices,
+      canEditProfile: false
+    };
+  }
+
+  if (profileResult.status === 'fulfilled') {
+    backendProfile = unwrapServicePayload(profileResult.value);
+  } else {
+    console.warn('[SciQuest 7] Gagal memuat profil dari profil-service:', profileResult.reason);
+    notices.push({
+      type: 'error',
+      message: profileResult.reason?.message || 'Gagal memuat informasi profil dari server.'
+    });
+  }
+
+  if (progressResult.status === 'fulfilled') {
+    backendProgress = progressResult.value;
+  } else {
+    console.warn('[SciQuest 7] Gagal memuat progres dari progres-service:', progressResult.reason);
+    notices.push({
+      type: 'error',
+      message: progressResult.reason?.message || 'Gagal memuat progres pembelajaran dari server.'
+    });
+  }
+
+  if (xpResult.status === 'fulfilled') {
+    backendXPData = xpResult.value;
+  } else {
+    console.warn('[SciQuest 7] Gagal memuat riwayat XP dari progres-service:', xpResult.reason);
+    notices.push({
+      type: 'error',
+      message: xpResult.reason?.message || 'Gagal memuat riwayat transaksi XP dari server.'
+    });
+  }
+
+  const profileData = createProfileData(state, {
+    loggedIn: true,
+    backendProfile,
+    backendProgress,
+    backendXPData
+  });
+
+  syncApplicationState(state, profileData);
+
+  return {
+    profileData,
+    notices,
+    canEditProfile: Boolean(loggedIn && getProfileUpdater())
+  };
+}
+
+
+/* =========================================================
+   MAIN PAGE RENDERER
+========================================================= */
+
+export async function renderPage({ state, navigate } = {}) {
+  let currentBundle = await loadProfileServicesData(state);
+
+  let components = createProfileComponents(currentBundle.profileData);
+
+  let root = null;
+  let isMounted = false;
+  let clickHandler = null;
+  let submitHandler = null;
+
+  function renderCurrentTree() {
+    if (!root) return;
+
+    destroyProfileComponents(components);
+    components = createProfileComponents(currentBundle.profileData);
+
+    const template = document.createElement('template');
+    template.innerHTML = createProfilePageHTML(currentBundle.profileData, {
+      notices: currentBundle.notices,
+      canEditProfile: currentBundle.canEditProfile
+    }).trim();
+
+    const nextMain = template.content.firstElementChild;
+    if (nextMain) {
+      root.innerHTML = nextMain.innerHTML;
+      mountProfileComponents(root, components);
+    }
+  }
+
+  async function handleReloadData(button) {
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Memuat...';
+    }
+
+    try {
+      currentBundle = await loadProfileServicesData(state);
+      renderCurrentTree();
+    } finally {
+      if (button && document.body.contains(button)) {
+        button.disabled = false;
+        button.textContent = 'Muat Ulang Data';
+      }
+    }
+  }
+
+  async function handleLoadMoreXP(button) {
+    if (!root || !currentBundle.profileData.loggedIn) return;
+
+    const currentList = currentBundle.profileData.xpTransactions || [];
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Memuat...';
+    }
+
+    try {
+      const nextPage = await getXPTransactions({
+        limit: INITIAL_XP_HISTORY_LIMIT,
+        offset: currentList.length
+      });
+
+      const mergedTransactions = [
+        ...currentList,
+        ...(Array.isArray(nextPage.transactions) ? nextPage.transactions : [])
+      ];
+
+      currentBundle = {
+        ...currentBundle,
+        profileData: {
+          ...currentBundle.profileData,
+          xpTransactions: mergedTransactions,
+          xpPagination: nextPage.pagination || currentBundle.profileData.xpPagination
+        }
+      };
+
+      const historyHost = root.querySelector('[data-sq-profile-xp-history]');
+      if (historyHost) {
+        historyHost.innerHTML = createXPTransactionHistoryHTML({
+          transactions: currentBundle.profileData.xpTransactions,
+          pagination: currentBundle.profileData.xpPagination,
+          loggedIn: currentBundle.profileData.loggedIn
+        });
+      }
+    } catch (error) {
+      if (Number(error?.status) === 401) {
+        clearAuthSession();
+        state?.setGuest?.();
+        currentBundle = await loadProfileServicesData(state);
+        renderCurrentTree();
+        return;
+      }
+
+      if (button && document.body.contains(button)) {
+        button.disabled = false;
+        button.textContent = 'Gagal memuat, coba lagi';
+      }
+    }
+  }
+
+  async function handleProfileEditSubmit(form) {
+    const updateProfileFn = getProfileUpdater();
+    if (!updateProfileFn || !root) return;
+
+    const input = form.querySelector('input[name="name"]');
+    const submitBtn = form.querySelector('[data-sq-profile-edit-submit]');
+    const feedback = form.querySelector('[data-sq-profile-edit-feedback]');
+
+    const trimmedName = String(input?.value ?? '').trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      if (feedback) {
+        feedback.textContent = 'Nama harus terdiri dari 2 hingga 100 karakter.';
+      }
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyimpan...';
+    }
+
+    if (feedback) {
+      feedback.textContent = '';
+    }
+
+    try {
+      const response = await updateProfileFn({ name: trimmedName });
+      const payload = unwrapServicePayload(response);
+      const updatedName =
+        payload?.user?.name ||
+        payload?.name ||
+        trimmedName;
+
+      currentBundle = {
+        ...currentBundle,
+        profileData: {
+          ...currentBundle.profileData,
+          user: {
+            ...currentBundle.profileData.user,
+            name: updatedName,
+            initials: getInitials(updatedName)
+          }
+        }
+      };
+
+      syncApplicationState(state, currentBundle.profileData);
+
+      const nameEl = root.querySelector('[data-sq-profile-display-name]');
+      if (nameEl) {
+        nameEl.textContent = updatedName;
+      }
+
+      const initialsEl = root.querySelector('[data-sq-profile-initials]');
+      if (initialsEl) {
+        initialsEl.textContent = getInitials(updatedName);
+      }
+
+      form.hidden = true;
+      const toggleBtn = root.querySelector('[data-sq-profile-edit-toggle]');
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    } catch (error) {
+      if (Number(error?.status) === 401) {
+        clearAuthSession();
+        state?.setGuest?.();
+        currentBundle = await loadProfileServicesData(state);
+        renderCurrentTree();
+        return;
+      }
+
+      if (feedback) {
+        feedback.textContent = error?.message || 'Gagal memperbarui nama profil.';
+      }
+    } finally {
+      if (submitBtn && document.body.contains(submitBtn)) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Simpan';
+      }
+    }
+  }
+
+  return {
+    html: createProfilePageHTML(currentBundle.profileData, {
+      notices: currentBundle.notices,
+      canEditProfile: currentBundle.canEditProfile
+    }),
+
+    mount() {
+      if (isMounted) return;
+
+      root = document.querySelector('.sq-profile-page');
+
+      if (!root) {
+        throw new Error(
+          'Profile page tidak ditemukan saat proses mount.'
+        );
+      }
+
+      isMounted = true;
+
+      mountProfileComponents(root, components);
+
+      clickHandler = (event) => {
+        const logoutButton = event.target.closest('[data-sq-profile-logout]');
+        if (logoutButton) {
+          event.preventDefault();
+          if (!window.confirm('Apakah kamu yakin ingin keluar dari akun SciQuest7?')) return;
+          logoutButton.disabled = true;
+          logoutButton.textContent = 'Keluar…';
+          clearAuthSession({ state });
+          return;
+        }
+
+        const retryBtn = event.target.closest('[data-sq-profile-retry]');
+        if (retryBtn) {
+          event.preventDefault();
+          handleReloadData(retryBtn);
+          return;
+        }
+
+        const loadMoreBtn = event.target.closest('[data-sq-load-more-xp]');
+        if (loadMoreBtn) {
+          event.preventDefault();
+          handleLoadMoreXP(loadMoreBtn);
+          return;
+        }
+
+        const editToggleBtn = event.target.closest('[data-sq-profile-edit-toggle]');
+        if (editToggleBtn) {
+          event.preventDefault();
+          const form = root.querySelector('[data-sq-profile-edit-form]');
+          if (form) {
+            const nextHidden = !form.hidden;
+            form.hidden = nextHidden;
+            editToggleBtn.setAttribute('aria-expanded', String(!nextHidden));
+            if (!nextHidden) {
+              form.querySelector('input[name="name"]')?.focus();
+            }
+          }
+          return;
+        }
+
+        const editCancelBtn = event.target.closest('[data-sq-profile-edit-cancel]');
+        if (editCancelBtn) {
+          event.preventDefault();
+          const form = root.querySelector('[data-sq-profile-edit-form]');
+          const toggleBtn = root.querySelector('[data-sq-profile-edit-toggle]');
+          if (form) {
+            form.hidden = true;
+          }
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+          return;
+        }
+
+        handleProfileNavigation(event, navigate);
+      };
+
+      submitHandler = (event) => {
+        const editForm = event.target.closest('[data-sq-profile-edit-form]');
+        if (editForm) {
+          event.preventDefault();
+          handleProfileEditSubmit(editForm);
+        }
+      };
+
+      root.addEventListener('click', clickHandler);
+      root.addEventListener('submit', submitHandler);
+    },
+
+    destroy() {
+      if (!isMounted) return;
+
+      if (root && clickHandler) {
+        root.removeEventListener('click', clickHandler);
+      }
+
+      if (root && submitHandler) {
+        root.removeEventListener('submit', submitHandler);
+      }
+
+      clickHandler = null;
+      submitHandler = null;
+      destroyProfileComponents(components);
+      root = null;
+      isMounted = false;
+    }
+  };
+}
+
+export default renderPage;

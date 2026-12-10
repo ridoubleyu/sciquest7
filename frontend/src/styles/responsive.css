@@ -1,0 +1,1154 @@
+/* =========================================================
+   SCIQUEST 7
+   RESPONSIVE DESIGN SYSTEM
+
+1. Responsive Foundations & Base Layout Rules
+2. Large Desktop
+3. Laptop
+4. Tablet Landscape
+5. Tablet Portrait
+6. Mobile Landscape
+7. Mobile Portrait
+8. Small Mobile
+9. Learning Experience
+10. Material Worlds
+11. Quiz & Profile
+12. Media & Visual Performance
+13. Touch Interaction
+14. Accessibility & Small Screen Landscape
+15. Reduced Motion
+16. Responsive Motion Adaptation & Keyframes
+========================================================= */
+
+
+/* =========================================================
+1. RESPONSIVE FOUNDATIONS & BASE LAYOUT RULES
+========================================================= */
+
+html {
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+.sq-app,
+.sq-main,
+.sq-page,
+.sq-page-content {
+  min-width: 0;
+}
+
+
+/* Fluid typography */
+
+.sq-display-title {
+  font-size: clamp(3rem, 7vw, 6.5rem);
+  transition: font-size var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+.sq-section-title {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  transition: font-size var(--sq-duration-normal) var(--sq-ease-smooth);
+}
+
+
+/* Prevent overflow in flexible layouts */
+
+.sq-grid > *,
+.sq-flex > *,
+.sq-split > *,
+.sq-learning-layout > *,
+.sq-quiz-layout > *,
+.sq-profile-layout > * {
+  min-width: 0;
+}
+
+
+/* Base multi-column structures for Quiz & Profile (overridden cleanly by breakpoints) */
+
+.sq-quiz-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+}
+
+.sq-quiz-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sq-space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: 15px 20px;
+  border-radius: var(--sq-radius-lg);
+  border: 1px solid var(--sq-current-border, var(--sq-border));
+  background: var(--sq-current-surface, var(--sq-surface));
+  color: var(--sq-current-text, var(--sq-text-primary));
+  text-align: left;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition:
+    transform var(--sq-duration-fast) var(--sq-ease-elastic),
+    box-shadow var(--sq-duration-normal) var(--sq-ease-smooth),
+    border-color var(--sq-duration-fast) ease,
+    background-color var(--sq-duration-fast) ease;
+}
+
+.sq-quiz-option:hover:not(:disabled) {
+  transform: translate3d(0, -2px, 10px) scale(1.012);
+  border-color: var(--sq-current-primary, var(--sq-brand-primary));
+  box-shadow: var(--sq-shadow-md);
+}
+
+.sq-quiz-option:active:not(:disabled) {
+  transform: translate3d(0, 0, 0) scale(var(--sq-active-scale, 0.975));
+}
+
+.sq-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: start;
+}
+
+.sq-profile-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sq-card-gap);
+}
+
+.sq-achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sq-card-gap);
+}
+
+
+/* =========================================================
+02. LARGE DESKTOP
+   Minimum width: 1440px
+========================================================= */
+
+@media (min-width: 1440px) {
+
+  .sq-container {
+    max-width: 1440px;
+  }
+
+  .sq-navbar {
+    min-height: 88px;
+  }
+
+  .sq-section {
+    padding-top: 112px;
+    padding-bottom: 112px;
+  }
+
+  .sq-material-grid {
+    gap: 28px;
+  }
+
+  .sq-material-card-visual,
+  .sq-mini-stage {
+    min-height: 245px;
+  }
+
+  .sq-learning-layout {
+    grid-template-columns:
+      minmax(0, 1fr)
+      320px;
+  }
+
+  .sq-world-hero {
+    min-height: 760px;
+    gap: clamp(3rem, 5vw, 5.5rem);
+  }
+
+}
+
+
+/* =========================================================
+03. LAPTOP
+   Maximum width: 1200px
+========================================================= */
+
+@media (max-width: 1200px) {
+
+  .sq-container {
+    padding-right: 36px;
+    padding-left: 36px;
+  }
+
+  .sq-navbar {
+    padding-right: 36px;
+    padding-left: 36px;
+  }
+
+  .sq-material-grid {
+    gap: 20px;
+  }
+
+  .sq-grid--4 {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .sq-grid--5 {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .sq-grid--editorial {
+    gap: 36px;
+  }
+
+  .sq-world-hero {
+    gap: 40px;
+  }
+
+}
+
+
+/* =========================================================
+04. TABLET LANDSCAPE
+   Maximum width: 1024px
+========================================================= */
+
+@media (max-width: 1024px) {
+
+  :root {
+    --sq-content-gutter: 28px;
+    --sq-navbar-height: 76px;
+    --sq-section-space: 76px;
+    --sq-section-space-sm: 48px;
+    --sq-motion-tilt-x: 2deg;
+    --sq-motion-tilt-y: -2.5deg;
+  }
+
+  .sq-container {
+    max-width: 100%;
+    padding-right: var(--sq-content-gutter);
+    padding-left: var(--sq-content-gutter);
+  }
+
+  .sq-section {
+    padding-top: var(--sq-section-space);
+    padding-bottom: var(--sq-section-space);
+  }
+
+  .sq-display-title {
+    font-size: clamp(3rem, 7vw, 5rem);
+  }
+
+  .sq-page-description {
+    font-size: var(--sq-text-base);
+  }
+
+  .sq-grid--4,
+  .sq-grid--5 {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-grid--bento {
+    grid-template-columns:
+      repeat(6, minmax(0, 1fr));
+  }
+
+  .sq-bento-item--wide {
+    grid-column: span 4;
+  }
+
+  .sq-bento-item--narrow {
+    grid-column: span 2;
+  }
+
+  .sq-learning-layout {
+    grid-template-columns:
+      minmax(0, 1fr)
+      260px;
+    gap: 24px;
+  }
+
+  .sq-learning-sidebar {
+    top: calc(var(--sq-navbar-height) + 20px);
+  }
+
+  .sq-material-card-visual,
+  .sq-mini-stage {
+    min-height: 180px;
+  }
+
+  .sq-world-hero {
+    min-height: 560px;
+    gap: 28px;
+  }
+
+  .sq-visual-panel--large {
+    min-height: 440px;
+  }
+
+}
+
+
+/* =========================================================
+05. TABLET PORTRAIT
+   Maximum width: 768px
+
+   Navbar switches to mobile navigation.
+========================================================= */
+
+@media (max-width: 768px) {
+
+  :root {
+    --sq-content-gutter: 24px;
+    --sq-navbar-height: 72px;
+    --sq-navbar-height-mobile: 68px;
+    --sq-section-space: 64px;
+    --sq-section-space-sm: 42px;
+    --sq-motion-distance-md: 18px;
+  }
+
+  .sq-app {
+    width: 100%;
+  }
+
+  .sq-display-title {
+    font-size: clamp(2.8rem, 9vw, 4.5rem);
+    line-height: 1;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 7vw, 3.8rem);
+  }
+
+  h2 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+  }
+
+  h3 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+
+  .sq-section {
+    padding-top: var(--sq-section-space);
+    padding-bottom: var(--sq-section-space);
+  }
+
+  .sq-section-header {
+    margin-bottom: 32px;
+  }
+
+  .sq-navbar {
+    min-height: var(--sq-navbar-height-mobile);
+    padding-right: var(--sq-content-gutter);
+    padding-left: var(--sq-content-gutter);
+  }
+
+  .sq-grid--3,
+  .sq-grid--4,
+  .sq-grid--5 {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-material-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .sq-grid--editorial,
+  .sq-split,
+  .sq-split--visual,
+  .sq-split--visual-reverse {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .sq-grid--bento {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-bento-item--wide,
+  .sq-bento-item--narrow,
+  .sq-bento-item--half {
+    grid-column: span 1;
+  }
+
+  .sq-bento-item--full {
+    grid-column: 1 / -1;
+  }
+
+  .sq-visual-panel {
+    min-height: 320px;
+  }
+
+  .sq-visual-panel--large {
+    min-height: 400px;
+  }
+
+  .sq-learning-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .sq-learning-sidebar {
+    position: relative;
+    top: auto;
+    order: -1;
+  }
+
+  .sq-learning-content {
+    gap: var(--sq-space-8);
+  }
+
+  .sq-world-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    gap: 24px;
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .sq-world-hero .sq-visual-panel {
+    order: -1;
+    min-height: 340px;
+  }
+
+  .sq-material-card-visual,
+  .sq-mini-stage {
+    min-height: 165px;
+  }
+
+  .sq-material-card-body {
+    padding: 20px;
+  }
+
+  .sq-material-card-title {
+    font-size: 21px;
+  }
+
+  .sq-material-card--featured {
+    grid-column: span 2;
+  }
+
+  .sq-modal-dialog {
+    max-height: 90dvh;
+    border-radius: var(--sq-radius-lg);
+  }
+
+  .sq-footer {
+    padding-top: 48px;
+  }
+
+  .sq-notification-region {
+    top: calc(var(--sq-navbar-height-mobile) + 12px);
+    right: 16px;
+    width: min(360px, calc(100vw - 32px));
+  }
+
+}
+
+
+/* =========================================================
+06. MOBILE LANDSCAPE
+   Maximum width: 640px
+========================================================= */
+
+@media (max-width: 640px) {
+
+  :root {
+    --sq-content-gutter: 20px;
+    --sq-section-space: 56px;
+    --sq-section-space-sm: 36px;
+  }
+
+  .sq-container {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .sq-grid--3,
+  .sq-grid--4,
+  .sq-grid--5 {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-material-grid {
+    gap: 14px;
+  }
+
+  .sq-material-card {
+    border-radius: 20px;
+  }
+
+  .sq-material-card-visual,
+  .sq-mini-stage {
+    min-height: 150px;
+    padding: 16px;
+  }
+
+  .sq-material-card-body {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .sq-material-card-description {
+    font-size: var(--sq-text-xs);
+  }
+
+  .sq-material-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sq-page-header {
+    margin-bottom: 32px;
+  }
+
+  .sq-page-description {
+    font-size: var(--sq-text-sm);
+  }
+
+  .sq-modal {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .sq-modal-dialog {
+    width: 100%;
+    max-height: 88dvh;
+  }
+
+  .sq-modal-header,
+  .sq-modal-body,
+  .sq-modal-footer {
+    padding: 18px;
+  }
+
+}
+
+
+/* =========================================================
+07. MOBILE PORTRAIT
+   Maximum width: 576px
+========================================================= */
+
+@media (max-width: 576px) {
+
+  :root {
+    --sq-content-gutter: 18px;
+    --sq-navbar-height-mobile: 66px;
+    --sq-section-space: 48px;
+    --sq-section-space-sm: 32px;
+    --sq-button-height: 44px;
+  }
+
+  .sq-container {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .sq-display-title {
+    font-size: clamp(2.55rem, 12vw, 4rem);
+    line-height: 0.98;
+  }
+
+  h1 {
+    font-size: clamp(2.35rem, 10vw, 3.2rem);
+  }
+
+  h2 {
+    font-size: clamp(1.9rem, 8vw, 2.5rem);
+  }
+
+  .sq-section-title {
+    font-size: clamp(1.95rem, 8vw, 2.6rem);
+  }
+
+  .sq-section-header {
+    gap: 12px;
+    margin-bottom: 26px;
+  }
+
+  .sq-section-description {
+    font-size: var(--sq-text-sm);
+  }
+
+  .sq-grid--2,
+  .sq-grid--3,
+  .sq-grid--4,
+  .sq-grid--5,
+  .sq-grid--auto {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .sq-material-grid {
+    grid-template-columns:
+      minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .sq-material-card {
+    min-height: 0;
+    border-radius: var(--sq-radius-lg);
+  }
+
+  .sq-material-card-visual,
+  .sq-mini-stage {
+    min-height: 190px;
+  }
+
+  .sq-material-card-visual img,
+  .sq-material-card-visual canvas {
+    max-height: 200px;
+  }
+
+  .sq-material-card-body {
+    padding: 22px;
+  }
+
+  .sq-material-card-title {
+    font-size: var(--sq-text-2xl);
+  }
+
+  .sq-material-card-description {
+    font-size: var(--sq-text-sm);
+  }
+
+  .sq-material-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sq-material-card--featured {
+    grid-column: auto;
+    min-height: 0;
+  }
+
+  .sq-grid--bento {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .sq-bento-item--wide,
+  .sq-bento-item--narrow,
+  .sq-bento-item--half,
+  .sq-bento-item--full {
+    grid-column: 1 / -1;
+  }
+
+  .sq-grid--editorial,
+  .sq-split,
+  .sq-split--visual,
+  .sq-split--visual-reverse {
+    grid-template-columns:
+      minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .sq-visual-panel,
+  .sq-visual-panel--large {
+    min-height: 280px;
+  }
+
+  .sq-learning-layout {
+    gap: 22px;
+  }
+
+  .sq-learning-sidebar {
+    width: 100%;
+  }
+
+  .sq-lesson-navigation {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .sq-lesson-navigation .sq-button {
+    flex: 1;
+  }
+
+  .sq-world-content {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .sq-world-hero {
+    padding-top: 36px;
+    padding-bottom: 40px;
+    gap: 16px;
+  }
+
+  .sq-world-hero .sq-visual-panel {
+    min-height: 270px;
+  }
+
+  .sq-world-section {
+    padding-top: 38px;
+    padding-bottom: 38px;
+  }
+
+  .sq-card--large {
+    padding: 22px;
+    border-radius: var(--sq-radius-lg);
+  }
+
+  .sq-stat-card {
+    padding: 18px;
+  }
+
+  .sq-stat-value {
+    font-size: var(--sq-text-2xl);
+  }
+
+  .sq-xp-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+
+  .sq-tabs {
+    gap: 6px;
+  }
+
+  .sq-tab {
+    min-height: 40px;
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .sq-form-control {
+    min-height: 48px;
+  }
+
+  .sq-search {
+    max-width: none;
+  }
+
+  .sq-button-xl {
+    min-height: 54px;
+    padding-right: 24px;
+    padding-left: 24px;
+    font-size: var(--sq-text-base);
+  }
+
+  .sq-footer {
+    padding-bottom: 24px;
+  }
+
+  .sq-error-page {
+    min-height: 55vh;
+    padding: 24px;
+  }
+
+  .sq-empty-state {
+    padding: 28px 18px;
+  }
+
+}
+
+
+/* =========================================================
+08. SMALL MOBILE
+   Maximum width: 400px
+========================================================= */
+
+@media (max-width: 400px) {
+
+  :root {
+    --sq-content-gutter: 16px;
+    --sq-section-space: 40px;
+    --sq-space-8: 1.75rem;
+  }
+
+  .sq-container {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .sq-navbar {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .sq-brand-symbol {
+    width: 31px;
+    height: 31px;
+  }
+
+  .sq-brand-name {
+    font-size: 18px;
+  }
+
+  .sq-brand-number {
+    font-size: 21px;
+  }
+
+  .sq-display-title {
+    font-size: 2.45rem;
+  }
+
+  .sq-page-header {
+    margin-bottom: 24px;
+  }
+
+  .sq-material-card-visual,
+  .sq-mini-stage {
+    min-height: 170px;
+  }
+
+  .sq-material-card-body {
+    padding: 18px;
+  }
+
+  .sq-modal {
+    padding: 8px;
+  }
+
+  .sq-modal-dialog {
+    border-radius: 20px;
+  }
+
+  .sq-stat-card {
+    padding: 14px;
+  }
+
+  .sq-achievement-card {
+    min-height: 130px;
+    padding: 12px;
+  }
+
+}
+
+
+/* =========================================================
+09. LEARNING EXPERIENCE RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 768px) {
+
+  .sq-reading-content,
+  .sq-chapter-content {
+    max-width: 100%;
+  }
+
+  .sq-learning-main p {
+    font-size: var(--sq-text-sm);
+    line-height: 1.8;
+  }
+
+  .sq-progress-info {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sq-equation,
+  .sq-data {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .sq-learning-main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+}
+
+
+/* =========================================================
+10. MATERIAL WORLDS RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 768px) {
+
+  /* ZAT DAN PERUBAHANNYA */
+  .sq-world--zat .sq-visual-panel {
+    min-height: 270px;
+  }
+
+  .sq-world--zat .sq-material-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  /* KLASIFIKASI MAKHLUK HIDUP */
+  .sq-world--klasifikasi .sq-grid--3,
+  .sq-world--klasifikasi .sq-grid--4 {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-world--klasifikasi .sq-visual-panel {
+    min-height: 280px;
+  }
+
+  /* EKOLOGI DAN KEANEKARAGAMAN HAYATI */
+  .sq-world--ekologi .sq-visual-panel {
+    min-height: 300px;
+  }
+
+  .sq-world--ekologi .sq-grid--3 {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+
+/* =========================================================
+11. QUIZ & PROFILE RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 768px) {
+
+  .sq-quiz-layout {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .sq-quiz-question {
+    padding: 22px;
+  }
+
+  .sq-quiz-options {
+    gap: 12px;
+  }
+
+  .sq-quiz-option {
+    min-height: 52px;
+    padding: 14px 16px;
+  }
+
+  .sq-quiz-result {
+    width: 100%;
+    padding: 24px;
+  }
+
+  .sq-profile-layout {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .sq-profile-sidebar {
+    position: relative;
+    top: auto;
+  }
+
+  .sq-profile-statistics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-achievement-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+}
+
+
+@media (max-width: 576px) {
+
+  .sq-profile-statistics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .sq-achievement-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .sq-quiz-question {
+    padding: 18px;
+  }
+
+  .sq-quiz-result {
+    padding: 20px;
+  }
+
+}
+
+
+/* =========================================================
+12. MEDIA & VISUAL PERFORMANCE
+========================================================= */
+
+@media (max-width: 768px) {
+
+  .sq-visual-panel canvas {
+    max-height: 360px;
+  }
+
+  .sq-visual-panel video {
+    max-height: 350px;
+  }
+
+  .sq-ambient {
+    filter: blur(1px);
+  }
+
+  .sq-surface-3d:hover,
+  .sq-layout-3d-card:hover,
+  .sq-depth-card:hover,
+  .sq-3d-card:hover {
+    transform:
+      perspective(1000px)
+      translateY(-3px);
+  }
+
+}
+
+
+/* =========================================================
+13. TOUCH INTERACTION
+========================================================= */
+
+@media (hover: none) and (pointer: coarse) {
+
+  .sq-button,
+  .sq-nav-link,
+  .sq-tab,
+  .sq-filter-chip,
+  .sq-menu-toggle {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sq-button {
+    min-height: 46px;
+  }
+
+  .sq-nav-link {
+    min-height: 48px;
+  }
+
+  .sq-surface-3d:hover,
+  .sq-layout-3d-card:hover,
+  .sq-depth-card:hover,
+  .sq-interactive-card:hover,
+  .sq-material-card:hover,
+  .sq-card--interactive:hover {
+    transform: none;
+  }
+
+  .sq-tooltip::after {
+    display: none;
+  }
+
+}
+
+
+/* =========================================================
+14. ACCESSIBILITY & SMALL SCREEN LANDSCAPE
+========================================================= */
+
+@media (max-height: 500px) and (orientation: landscape) {
+
+  .sq-navbar {
+    min-height: 58px;
+  }
+
+  .sq-section {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .sq-world-hero {
+    min-height: auto;
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+
+  .sq-modal-dialog {
+    max-height: 92dvh;
+  }
+
+}
+
+
+/* =========================================================
+15. REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sq-material-card,
+  .sq-card,
+  .sq-button,
+  .sq-surface-3d,
+  .sq-layout-3d-card,
+  .sq-depth-card,
+  .sq-3d-card,
+  .sq-responsive-float,
+  .sq-quiz-option {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+}
+
+
+/* =========================================================
+16. RESPONSIVE MOTION ADAPTATION & KEYFRAMES
+========================================================= */
+
+@keyframes sq-responsive-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -6px, 8px) scale(1.015);
+  }
+}
+
+.sq-responsive-float {
+  animation: sq-responsive-breathe var(--sq-duration-drift, 7500ms) var(--sq-ease-float, ease-in-out) infinite;
+  will-change: transform;
+}
+
+@media (max-width: 768px) {
+  .sq-responsive-float {
+    animation-duration: 9000ms;
+  }
+
+  .sq-visual-panel::before {
+    filter: blur(18px);
+  }
+}
+
+
+/* =========================================================
+17. QUIZ, PROFILE & WORLD BREAKPOINT POLISHES
+========================================================= */
+
+@media (max-width: 400px) {
+  .sq-achievement-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* =========================================================
+   END OF SCIQUEST 7 RESPONSIVE SYSTEM
+========================================================= */
