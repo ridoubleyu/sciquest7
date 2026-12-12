@@ -1,0 +1,1 @@
+export function readAnswerOptions(form,type){if(type==='true_false')return [{value:'true',label:'Benar'},{value:'false',label:'Salah'}];return [0,1,2,3].map(i=>({value:form.querySelector(`[data-option-value="${i}"]`)?.value.trim()||'',label:form.querySelector(`[data-option-label="${i}"]`)?.value.trim()||''})).filter(option=>option.value&&option.label);}

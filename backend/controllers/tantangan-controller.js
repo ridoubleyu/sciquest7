@@ -1,5 +1,9 @@
 
 import db from '../config/db.js';
+import { getChallengeSchemaCapabilities, getChallengeSchemaSelect, getPublishedChallengeWhere } from '../services/challenge-schema-capabilities.js';
+import { checkMissionAccess, calculateStars, recordMissionResult, evaluateProgressRewards } from '../services/adventure-progression.js';
+import { readChallengeConfiguration, publicGameConfiguration } from '../services/game-configuration-service.js';
+import { gradeGameAnswer } from '../services/game-type-registry.js';
 
 // =========================================================
 // SCIQUEST 7 — TANTANGAN CONTROLLER
@@ -101,7 +105,7 @@ function parseJSON(value, fallback = null) {
  * array juga dibandingkan tanpa memperhatikan urutan.
  */
 
-function normalizeAnswer(value) {
+function normalizeAnswer(value, gameType = '') {
   let answer = value;
 
   if (typeof answer === 'string') {
@@ -113,7 +117,7 @@ function normalizeAnswer(value) {
     try {
       const parsed = JSON.parse(trimmed);
 
-      if (Array.isArray(parsed)) {
+    if (Array.isArray(parsed) || (parsed && typeof parsed === 'object')) {
         answer = parsed;
       } else {
         answer = trimmed;
@@ -135,11 +139,13 @@ function normalizeAnswer(value) {
       return null;
     }
 
-    return JSON.stringify(
-      answer
-        .map((item) => String(item).trim().toLowerCase())
-        .sort()
-    );
+    const normalized = answer.map((item) => String(item).trim().toLowerCase());
+    return JSON.stringify(gameType === 'sequence_mission' ? normalized : normalized.sort());
+  }
+
+  if (answer && typeof answer === 'object') {
+    const normalized = Object.fromEntries(Object.entries(answer).map(([key, item]) => [String(key).trim().toLowerCase(), String(item).trim().toLowerCase()]).sort(([a], [b]) => a.localeCompare(b)));
+    return JSON.stringify(normalized);
   }
 
   if (
@@ -154,6 +160,16 @@ function normalizeAnswer(value) {
   }
 
   return answer.trim().toLowerCase();
+}
+
+function parseStructuredValue(value){if(value&&typeof value==='object')return value;if(typeof value==='string'){try{return JSON.parse(value)}catch{return null}}return null}
+function gradeUnits(gameType,submitted,correct){
+  const expected=parseStructuredValue(correct),answer=parseStructuredValue(submitted);
+  if(['science_sorting','memory_match'].includes(gameType)&&expected&&answer&&!Array.isArray(expected)&&!Array.isArray(answer)){
+    const keys=Object.keys(expected);return {correct:keys.filter((key)=>String(answer[key]??'').trim().toLowerCase()===String(expected[key]??'').trim().toLowerCase()).length,total:keys.length};
+  }
+  if(gameType==='sequence_mission'&&Array.isArray(expected)&&Array.isArray(answer))return {correct:expected.filter((value,index)=>String(answer[index])===String(value)).length,total:expected.length};
+  return {correct:normalizeAnswer(submitted,gameType)===normalizeAnswer(correct,gameType)?1:0,total:1};
 }
 
 
@@ -255,7 +271,10 @@ function normalizeChallenge(challenge) {
 
     xpReward: Number(
       challenge.xp_reward
-    )
+    ),
+    description: challenge.description || '',
+    type: challenge.challenge_type || 'multiple_choice',
+    challengeOrder: Number(challenge.challenge_order || 1)
   };
 }
 
@@ -294,18 +313,12 @@ export async function getChallengeBySubchapterId(
       );
     }
 
+    const schema = await getChallengeSchemaCapabilities();
     const [rows] = await db.execute(
-      `
-        SELECT
-          id,
-          subchapter_id,
-          title,
-          passing_score,
-          xp_reward
-        FROM challenges
-        WHERE subchapter_id = ?
-        LIMIT 1
-      `,
+      `SELECT ${getChallengeSchemaSelect(schema)}
+       FROM challenges
+       WHERE subchapter_id = ?${getPublishedChallengeWhere(schema)}
+       ORDER BY ${schema.challengeOrder ? 'challenge_order,' : ''} id`,
       [subchapterId]
     );
 
@@ -321,7 +334,8 @@ export async function getChallengeBySubchapterId(
       res,
       'Tantangan berhasil ditemukan.',
       {
-        challenge: normalizeChallenge(rows[0])
+        challenge: rows[0] ? normalizeChallenge(rows[0]) : null,
+        challenges: rows.map(normalizeChallenge)
       }
     );
 
@@ -364,18 +378,12 @@ export async function getChallengeById(
       );
     }
 
+    const schema = await getChallengeSchemaCapabilities();
     const [rows] = await db.execute(
-      `
-        SELECT
-          id,
-          subchapter_id,
-          title,
-          passing_score,
-          xp_reward
-        FROM challenges
-        WHERE id = ?
-        LIMIT 1
-      `,
+      `SELECT ${getChallengeSchemaSelect(schema)}
+       FROM challenges
+       WHERE id = ?${getPublishedChallengeWhere(schema)}
+       LIMIT 1`,
       [challengeId]
     );
 
@@ -437,13 +445,11 @@ export async function getChallengeQuestions(
       );
     }
 
+    const schema = await getChallengeSchemaCapabilities();
     const [challenges] = await db.execute(
-      `
-        SELECT id
-        FROM challenges
-        WHERE id = ?
-        LIMIT 1
-      `,
+      `SELECT id FROM challenges
+       WHERE id = ?${getPublishedChallengeWhere(schema)}
+       LIMIT 1`,
       [challengeId]
     );
 
@@ -455,48 +461,20 @@ export async function getChallengeQuestions(
       );
     }
 
-    const [questions] = await db.execute(
-      `
-        SELECT
-          id,
-          challenge_id,
-          question,
-          options,
-          question_order
-        FROM challenge_questions
-        WHERE challenge_id = ?
-        ORDER BY
-          question_order ASC,
-          id ASC
-      `,
-      [challengeId]
-    );
-
-    const normalizedQuestions = questions.map(
-      (item) => ({
-        id: Number(item.id),
-
-        challengeId: Number(
-          item.challenge_id
-        ),
-
-        question: item.question,
-
-        options: parseJSON(
-          item.options,
-          []
-        ),
-
-        questionOrder: Number(
-          item.question_order
-        )
-      })
-    );
+    let configuration;
+    if(req.params.sessionId){
+      const sessionId=validateId(req.params.sessionId),userId=validateId(req.user?.id);if(!sessionId||!userId)return sendError(res,400,'Sesi gameplay tidak valid.');
+      const [[row]]=await db.execute("SELECT v.id,v.version_number,v.game_type,v.config_payload FROM challenge_game_sessions s JOIN challenge_configuration_versions v ON v.id=s.configuration_version_id WHERE s.id=? AND s.challenge_id=? AND s.user_id=? AND s.status='in_progress'",[sessionId,challengeId,userId]);
+      if(!row)return sendError(res,404,'Sesi gameplay tidak ditemukan.');const payload=parseJSON(row.config_payload,{});configuration={id:Number(row.id),versionNumber:Number(row.version_number),gameType:row.game_type,questions:payload.questions||[]};
+    }else configuration=await readChallengeConfiguration(db,challengeId,{includeAnswers:true});
+    const safeConfiguration=publicGameConfiguration(configuration);
+    const normalizedQuestions=(safeConfiguration?.questions||[]).map((item)=>({id:Number(item.id),challengeId:Number(challengeId),question:item.question,options:parseJSON(item.options,[]),questionOrder:Number(item.questionOrder),imageUrl:item.imageUrl||''}));
 
     return sendSuccess(
       res,
       'Pertanyaan tantangan berhasil diambil.',
       {
+        configurationVersion:configuration?.versionNumber||null,
         questions: normalizedQuestions
       }
     );
@@ -510,6 +488,29 @@ export async function getChallengeQuestions(
     return next(error);
   }
 }
+
+export async function startChallenge(req,res,next){
+  let connection;
+  try{
+    const challengeId=validateId(req.params.id),userId=validateId(req.user?.id);
+    if(!userId)return sendError(res,401,'Silakan login kembali.');
+    if(!challengeId)return sendError(res,400,'ID tantangan tidak valid.');
+    connection=await db.getConnection();await connection.beginTransaction();
+    const [rows]=await connection.execute("SELECT id,status,prerequisite_subchapter_id,prerequisite_challenge_ids FROM challenges WHERE id=? AND status='published' FOR UPDATE",[challengeId]);
+    if(!rows.length){await connection.rollback();return sendError(res,404,'Tantangan tidak ditemukan.');}
+    const access=await checkMissionAccess(connection,userId,rows[0]);
+    if(!access.allowed){await connection.rollback();return sendError(res,403,access.reason);}
+    const config=await readChallengeConfiguration(connection,challengeId,{includeAnswers:true});
+    if(!config?.questions?.length){await connection.rollback();return sendError(res,409,'Konfigurasi game belum dipublikasikan.');}
+    await connection.execute("UPDATE challenge_game_sessions SET status='abandoned' WHERE user_id=? AND challenge_id=? AND status='in_progress'",[userId,challengeId]);
+    const [session]=await connection.execute("INSERT INTO challenge_game_sessions(user_id,challenge_id,configuration_version_id,status) VALUES(?,?,?,'in_progress')",[userId,challengeId,config.id]);
+    await connection.commit();
+    return sendSuccess(res,'Sesi misi dimulai.',{mission:{id:challengeId,allowed:true},session:{id:Number(session.insertId),challengeId,configurationVersionId:config.id,versionNumber:config.versionNumber,status:'in_progress'}});
+  }catch(error){if(connection)try{await connection.rollback()}catch{}return next(error);}
+  finally{connection?.release();}
+}
+
+export async function abandonChallengeSession(req,res,next){try{const sessionId=validateId(req.params.sessionId),challengeId=validateId(req.params.id),userId=validateId(req.user?.id);if(!sessionId||!challengeId||!userId)return sendError(res,400,'ID sesi tidak valid.');const [result]=await db.execute("UPDATE challenge_game_sessions SET status='abandoned' WHERE id=? AND challenge_id=? AND user_id=? AND status='in_progress'",[sessionId,challengeId,userId]);if(!result.affectedRows)return sendError(res,404,'Sesi aktif tidak ditemukan.');return sendSuccess(res,'Sesi permainan ditutup.',{session:{id:sessionId,status:'abandoned'}});}catch(error){return next(error);}}
 
 
 // =========================================================
@@ -595,16 +596,13 @@ export async function submitChallengeAttempt(
     // A. Ambil dan kunci data tantangan
     // -----------------------------------------------------
 
+    const schema = await getChallengeSchemaCapabilities();
+    const challengeColumns = `id, subchapter_id, title, passing_score, xp_reward${schema.challengeType ? ', challenge_type' : ''}${schema.challengeStatus ? ', status' : ''}, prerequisite_subchapter_id, prerequisite_challenge_ids, star_two_score, star_three_score`;
     const [challenges] = await connection.execute(
       `
-        SELECT
-          id,
-          subchapter_id,
-          title,
-          passing_score,
-          xp_reward
+        SELECT ${challengeColumns}
         FROM challenges
-        WHERE id = ?
+        WHERE id = ?${getPublishedChallengeWhere(schema)}
         FOR UPDATE
       `,
       [challengeId]
@@ -621,25 +619,26 @@ export async function submitChallengeAttempt(
     }
 
     const challenge = challenges[0];
+    const access=await checkMissionAccess(connection,userId,challenge);
+    if(!access.allowed){await connection.rollback();return sendError(res,403,access.reason);}
+
+    const configuration=await readChallengeConfiguration(connection,challengeId,{includeAnswers:true});
+    if(!configuration){await connection.rollback();return sendError(res,409,'Versi konfigurasi game tidak tersedia.');}
+    let gameSession;
+    const requestedSessionId=validateId(req.body?.sessionId);
+    if(req.body?.sessionId!=null&&!requestedSessionId){await connection.rollback();return sendError(res,400,'ID sesi permainan tidak valid.');}
+    if(!requestedSessionId){await connection.rollback();return sendError(res,400,'Mulai sesi misi sebelum mengirim hasil.');}
+    const [[session]]=await connection.execute("SELECT id,user_id,challenge_id,configuration_version_id,status,started_at FROM challenge_game_sessions WHERE id=? AND user_id=? AND challenge_id=? FOR UPDATE",[requestedSessionId,userId,challengeId]);
+    if(!session){await connection.rollback();return sendError(res,404,'Sesi misi tidak ditemukan.');}
+    if(session.status!=='in_progress'){await connection.rollback();return sendError(res,409,'Sesi ini sudah dikirim atau tidak lagi aktif.');}
+    if(Number(session.configuration_version_id)!==Number(configuration.id)){const [[version]]=await connection.execute("SELECT id,version_number,game_type,config_payload FROM challenge_configuration_versions WHERE id=? AND challenge_id=?",[session.configuration_version_id,challengeId]);if(!version){await connection.rollback();return sendError(res,409,'Versi konfigurasi sesi tidak tersedia.');}const payload=typeof version.config_payload==='string'?JSON.parse(version.config_payload):version.config_payload;configuration.id=Number(version.id);configuration.versionNumber=Number(version.version_number);configuration.gameType=version.game_type;configuration.questions=payload?.questions||[];}
+    gameSession=session;
 
     // -----------------------------------------------------
     // B. Ambil seluruh pertanyaan beserta kunci jawaban
     // -----------------------------------------------------
 
-    const [questions] = await connection.execute(
-      `
-        SELECT
-          id,
-          correct_answer,
-          question_order
-        FROM challenge_questions
-        WHERE challenge_id = ?
-        ORDER BY
-          question_order ASC,
-          id ASC
-      `,
-      [challengeId]
-    );
+    const questions=configuration.questions.map((question)=>({id:Number(question.id),correct_answer:question.correctAnswer,question_order:Number(question.questionOrder),explanation:question.explanation||''}));
 
     if (questions.length === 0) {
       await connection.rollback();
@@ -691,6 +690,7 @@ export async function submitChallengeAttempt(
     // -----------------------------------------------------
 
     let correctAnswers = 0;
+    let correctUnits=0,totalUnits=0;
 
     const storedAnswers = [];
 
@@ -701,14 +701,9 @@ export async function submitChallengeAttempt(
         (item) => item.questionId === questionId
       );
 
-      const correctAnswer = normalizeAnswer(
-        question.correct_answer
-      );
-
-      const isCorrect = (
-        correctAnswer !== null &&
-        submitted.normalizedAnswer === correctAnswer
-      );
+      const gameType = configuration.gameType || challenge.challenge_type || '';
+      const units=gradeGameAnswer(gameType,submitted.originalAnswer,question.correct_answer);
+      const isCorrect=units.passed;correctUnits+=units.correct;totalUnits+=units.total;
 
       if (isCorrect) {
         correctAnswers++;
@@ -719,14 +714,21 @@ export async function submitChallengeAttempt(
       storedAnswers.push({
         questionId,
         answer: submitted.originalAnswer,
-        isCorrect
+        isCorrect,
+        correctUnits:units.correct,
+        totalUnits:units.total
       });
     }
+
+    const feedback = questions.map((question) => {
+      const answer = storedAnswers.find((item) => item.questionId === Number(question.id));
+      return { questionId: Number(question.id), isCorrect: Boolean(answer?.isCorrect),correctUnits:Number(answer?.correctUnits||0),totalUnits:Number(answer?.totalUnits||1), explanation: question.explanation || '' };
+    });
 
     const totalQuestions = questions.length;
 
     const score = Number(
-      ((correctAnswers / totalQuestions) * 100).toFixed(2)
+      ((correctUnits / Math.max(1,totalUnits)) * 100).toFixed(2)
     );
 
     const passingScore = Number(
@@ -734,6 +736,7 @@ export async function submitChallengeAttempt(
     );
 
     const passed = score >= passingScore;
+    const stars=calculateStars(score,passed,challenge);
 
     // -----------------------------------------------------
     // E. Tentukan nomor percobaan
@@ -766,9 +769,13 @@ export async function submitChallengeAttempt(
           attempt_number,
           score,
           passed,
-          answers
+          stars,
+          answers,
+          configuration_version_id,
+          game_session_id,
+          duration_seconds
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TIMESTAMPDIFF(SECOND, ?, CURRENT_TIMESTAMP))
       `,
       [
         userId,
@@ -776,9 +783,16 @@ export async function submitChallengeAttempt(
         attemptNumber,
         score,
         passed ? 1 : 0,
-        JSON.stringify(storedAnswers)
+        stars,
+        JSON.stringify(storedAnswers),
+        configuration.id,
+        gameSession.id,
+        gameSession.started_at
       ]
     );
+
+    await connection.execute("UPDATE challenge_game_sessions SET status='submitted',submitted_at=CURRENT_TIMESTAMP,result_attempt_id=? WHERE id=? AND user_id=? AND status='in_progress'",[attemptResult.insertId,gameSession.id,userId]);
+    const [[durationRow]]=await connection.execute('SELECT duration_seconds FROM challenge_attempts WHERE id=?',[attemptResult.insertId]);
 
     // -----------------------------------------------------
     // G. Berikan XP satu kali jika lulus
@@ -842,6 +856,9 @@ export async function submitChallengeAttempt(
       }
     }
 
+    const progression=await recordMissionResult(connection,{userId,challengeId,score,passed,stars,xpEarned});
+    const rewards=await evaluateProgressRewards(connection,{userId,challengeId,score,passed});
+
     await connection.commit();
 
     return sendSuccess(
@@ -853,12 +870,26 @@ export async function submitChallengeAttempt(
           challengeId,
           attemptNumber,
           score,
+          scorePercentage:score,
+          maxScore:totalUnits,
+          completionStatus:passed?'completed':'failed',
+          durationSeconds:Number(durationRow?.duration_seconds||0),
+          configurationVersionId:Number(configuration.id),
           passed,
           correctAnswers,
+          correctUnits,
+          totalUnits,
           totalQuestions,
           passingScore,
           xpAwarded,
-          xpEarned
+          xpEarned,
+          stars,
+          bestStars:progression.bestStars,
+          bestScore:progression.bestScore,
+          progression:{attemptCount:progression.attemptCount,completed:Boolean(progression.first_completed_at),firstCompletedAt:progression.first_completed_at},
+          newlyUnlockedBadges:rewards.newlyUnlockedBadges,
+          newlyCompletedAchievements:rewards.newlyCompletedAchievements,
+          feedback
         }
       },
       201
@@ -958,6 +989,7 @@ export async function getChallengeAttempts(
           attempt_number,
           score,
           passed,
+          stars,
           answers,
           attempted_at
         FROM challenge_attempts
@@ -990,6 +1022,8 @@ export async function getChallengeAttempts(
         passed:
           item.passed === true ||
           Number(item.passed) === 1,
+
+        stars:Number(item.stars||0),
 
         answers: parseJSON(
           item.answers,

@@ -27,6 +27,25 @@
 1. DOCUMENT RESET
 ========================================================= */
 
+html[data-sq-page='materi'],
+html[data-sq-page='zat'],
+html[data-sq-page='klasifikasi'],
+html[data-sq-page='ekologi'],
+html[data-sq-page='materi-pengalaman-subbab'],
+html[data-sq-page='tantangan'],
+html[data-sq-page='quiz'] {
+  --sq-font-editorial: 'Baloo 2', system-ui, sans-serif;
+  --sq-font-sans: 'Baloo 2', system-ui, sans-serif;
+  --sq-font-display: 'Baloo 2', system-ui, sans-serif;
+  --sq-font-heading: 'Baloo 2', system-ui, sans-serif;
+  --sq-font-body: 'Baloo 2', system-ui, sans-serif;
+  --sq-font-navigation: 'Baloo 2', system-ui, sans-serif;
+  --font-display: 'Baloo 2', system-ui, sans-serif;
+  --font-editorial: 'Baloo 2', system-ui, sans-serif;
+  --font-body: 'Baloo 2', system-ui, sans-serif;
+  --font-sans: 'Baloo 2', system-ui, sans-serif;
+}
+
 *,
 *::before,
 *::after {

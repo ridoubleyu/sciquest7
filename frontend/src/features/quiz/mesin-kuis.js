@@ -111,17 +111,20 @@ function enrichQuizMetadata(quiz, index = 0) {
   return {
     ...quiz,
     materialId: quiz.materialId || visual.materialId,
-    materialName: quiz.materialName || quiz.chapterTitle || visual.materialName,
+    materialName: quiz.type === 'final' ? 'Final Quiz · seluruh materi' : (quiz.materialName || quiz.chapterTitle || visual.materialName),
     chapterTitle: quiz.chapterTitle || quiz.chapter_title || null,
     chapterDescription: quiz.chapterDescription || quiz.chapter_description || null,
     description: quiz.description || quiz.chapterDescription || '',
     theme: quiz.theme || visual.theme,
     icon: quiz.icon || visual.icon,
     plateCode: quiz.plateCode || visual.plateCode,
-    badgeLabel: quiz.badgeLabel || visual.badgeLabel,
+    badgeLabel: quiz.type === 'final' ? 'FINAL ASSESSMENT · 12 SOAL' : (quiz.badgeLabel || visual.badgeLabel),
     accentTone: quiz.accentTone || visual.accentTone,
     difficulty: quiz.difficulty ?? null,
     duration: quiz.duration == null ? null : Number(quiz.duration),
+    durationSeconds: quiz.durationSeconds == null ? null : Number(quiz.durationSeconds),
+    maxAttempts: quiz.maxAttempts == null ? null : Number(quiz.maxAttempts),
+    type: quiz.type || 'material',
     questionCount: questions
       ? questions.length
       : (quiz.questionCount == null ? null : Number(quiz.questionCount))
@@ -539,6 +542,9 @@ export function createQuizEngine({
       accentTone: activeQuiz.accentTone || 'frost-sage',
       difficulty: activeQuiz.difficulty ?? null,
       duration: activeQuiz.duration == null ? null : Number(activeQuiz.duration),
+      durationSeconds: activeQuiz.durationSeconds == null ? null : Number(activeQuiz.durationSeconds),
+      maxAttempts: activeQuiz.maxAttempts == null ? null : Number(activeQuiz.maxAttempts),
+      type: activeQuiz.type || 'material',
       passingScore: Number(activeQuiz.passingScore ?? 70),
       xpReward: Number(activeQuiz.xpReward ?? 50),
       questionCount: activeQuestions.length

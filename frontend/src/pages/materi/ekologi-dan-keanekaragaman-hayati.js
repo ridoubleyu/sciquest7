@@ -587,15 +587,15 @@ export function renderPage({ state, navigate } = {}) {
       });
     },
 
-    unmount() {
+    destroy() {
       abortController?.abort();
       abortController = null;
       backendCleanup?.();
       backendCleanup = null;
-      ecosystemMap.unmount?.();
+      ecosystemMap.destroy?.();
       ecosystemComponents.destroy?.();
-      foodWeb.unmount?.();
-      environmentSimulation.unmount?.();
+      foodWeb.destroy?.();
+      environmentSimulation.destroy?.();
     }
   };
 }

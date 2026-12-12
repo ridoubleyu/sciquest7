@@ -24,6 +24,7 @@ import { api } from './api.js';
 
 const PROGRESS_ENDPOINTS = {
   overview: '/progress',
+  adventure: '/progress/adventure',
 
   subchapter: (id) =>
     `/progress/subchapters/${id}`,
@@ -736,6 +737,11 @@ export async function getMyProgress() {
   }
 }
 
+export async function getAdventureProgress(){
+  try{const response=await api.get(PROGRESS_ENDPOINTS.adventure);return extractObject(response)}
+  catch(error){throw normalizeServiceError(error,'Gagal memuat progres petualangan.')}
+}
+
 
 // =========================================================
 // 9. GET SUBCHAPTER PROGRESS
@@ -1054,6 +1060,7 @@ export async function getProgressSummary() {
 
 export const progresService = {
   getMyProgress,
+  getAdventureProgress,
   getSubchapterProgress,
   markSubchapterCompleted,
   getXPOverview,

@@ -154,6 +154,7 @@ function normalizeStatistics(statistics = {}) {
     : null;
 
   return {
+    available: source.available !== false,
     quizAttempts,
     completedQuizzes,
     passedQuizAttempts,
@@ -364,6 +365,15 @@ export function createLearningStatistics({
 
   function render() {
     const data = currentStatistics;
+
+    if (!data.available) {
+      return `
+        <section class="sq-profile-statistics" aria-label="Statistik Belajar">
+          <h2>Statistik Belajar</h2>
+          <p role="status">Statistik belum dapat dimuat dari server. Gunakan tombol muat ulang di bagian atas halaman.</p>
+        </section>
+      `;
+    }
 
     const cards = [
       {

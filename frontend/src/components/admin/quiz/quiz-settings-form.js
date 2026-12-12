@@ -1,0 +1,1 @@
+export function quizSettingsSummary(quiz){return [{label:'Passing grade',value:`${Number(quiz.passingScore)}%`},{label:'Reward XP',value:`${Number(quiz.xpReward)} XP`},{label:'Durasi',value:quiz.durationSeconds?`${Math.ceil(Number(quiz.durationSeconds)/60)} menit`:'Tanpa batas'},{label:'Batas attempt',value:quiz.maxAttempts||'Tanpa batas'}];}

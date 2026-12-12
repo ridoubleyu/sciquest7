@@ -1,4 +1,5 @@
 import db from '../config/db.js';
+import { recordDailyActivity } from '../services/adventure-progression.js';
 
 // =========================================================
 // SCIQUEST 7 — PROGRES CONTROLLER
@@ -565,6 +566,8 @@ export async function updateSubchapterProgress(
         completedFlag
       ]
     );
+
+    if(isCompleted)await recordDailyActivity(db,userId);
 
     // -----------------------------------------------------
     // D. AMBIL HASIL PROGRES TERBARU

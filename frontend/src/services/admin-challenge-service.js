@@ -1,0 +1,23 @@
+import { api } from './api.js';
+
+const base='/admin/challenges';
+const id=(value)=>encodeURIComponent(value);
+export const listAdminChallenges=(query={})=>api.get(base,{query});
+export const getAdminChallenge=(challengeId)=>api.get(`${base}/${id(challengeId)}`);
+export const createAdminChallenge=(data)=>api.post(base,data);
+export const updateAdminChallenge=(challengeId,data)=>api.patch(`${base}/${id(challengeId)}`,data);
+export const setAdminChallengeStatus=(challengeId,status)=>api.patch(`${base}/${id(challengeId)}/publish`,{status});
+export const archiveAdminChallenge=(challengeId)=>api.delete(`${base}/${id(challengeId)}`);
+export const addAdminChallengeQuestion=(challengeId,data)=>api.post(`${base}/${id(challengeId)}/questions`,data);
+export const updateAdminChallengeQuestion=(challengeId,questionId,data)=>api.patch(`${base}/${id(challengeId)}/questions/${id(questionId)}`,data);
+export const deleteAdminChallengeQuestion=(challengeId,questionId)=>api.delete(`${base}/${id(challengeId)}/questions/${id(questionId)}`);
+export const reorderAdminChallengeQuestions=(challengeId,questionIds)=>api.put(`${base}/${id(challengeId)}/question-order`,{questionIds});
+export const getAdminChallengePreview=(challengeId)=>api.get(`${base}/${id(challengeId)}/preview`);
+export const getAdminChallengeAttempts=(challengeId,query={})=>api.get(`${base}/${id(challengeId)}/attempts`,{query});
+export const getAdminChallengeConfigurations=(challengeId)=>api.get(`${base}/${id(challengeId)}/configurations`);
+export const uploadAdminChallengeImage=(file)=>api.post('/admin/materials/media',file,{headers:{'Content-Type':file.type,'X-File-Name':encodeURIComponent(file.name)}});
+export const getAdminRewardDefinitions=()=>api.get(`${base}/rewards`);
+export const updateAdminBadgeDefinition=(badgeId,data)=>api.patch(`${base}/rewards/badges/${id(badgeId)}`,data);
+export const updateAdminAchievementDefinition=(achievementId,data)=>api.patch(`${base}/rewards/achievements/${id(achievementId)}`,data);
+export const listAdminAdventureWorlds=()=>api.get(`${base}/worlds`);
+export const updateAdminAdventureWorld=(worldId,data)=>api.patch(`${base}/worlds/${id(worldId)}`,data);

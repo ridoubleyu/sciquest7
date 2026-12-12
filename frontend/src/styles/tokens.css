@@ -25,6 +25,14 @@
 1. GLOBAL COLOR PALETTE
 ========================================================= */
 
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('../assets/fonts/Baloo2-latin-ext.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 :root {
 
   /* -----------------------------------------

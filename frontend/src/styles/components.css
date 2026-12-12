@@ -2508,3 +2508,4 @@
 /* =========================================================
    END OF SCIQUEST 7 COMPONENT SYSTEM
 ========================================================= */
+.sq-feature-mount-error{display:grid;justify-items:start;gap:.45rem;margin:.75rem 0;padding:.9rem 1rem;border:1px solid rgba(161,91,67,.28);border-radius:12px;color:#65443b;background:#fff4ed}.sq-feature-mount-error p{margin:0;color:inherit;font-size:.9rem;line-height:1.5}.sq-feature-mount-error button{min-height:38px}

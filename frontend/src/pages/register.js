@@ -1,4 +1,5 @@
-import discoveryArt from '../assets/images/backgrounds/bg-matter-lab.jpeg';
+import discoveryArt from '../assets/images/backgrounds/bg-matter-lab.webp';
+import wordmark from '../assets/images/brand/sciquest7-wordmark.webp';
 import { register } from '../services/auth-service.js';
 
 const styles = `
@@ -91,7 +92,7 @@ export function renderPage({ state, navigate }) {
           <span class="sq-register-grain" aria-hidden="true"></span>
           <span class="sq-register-bubble sq-register-bubble--one" aria-hidden="true"></span><span class="sq-register-bubble sq-register-bubble--two" aria-hidden="true"></span><span class="sq-register-bubble sq-register-bubble--three" aria-hidden="true"></span><span class="sq-register-bubble sq-register-bubble--four" aria-hidden="true"></span>
           <span class="sq-register-spark sq-register-spark--one" aria-hidden="true">✦</span><span class="sq-register-spark sq-register-spark--two" aria-hidden="true">✧</span><span class="sq-register-spark sq-register-spark--three" aria-hidden="true">✦</span><span class="sq-register-orbit" aria-hidden="true"></span>
-          <a class="sq-register-brand" href="/" data-register-route><span class="sq-register-brand-mark" aria-hidden="true">S7</span><span class="sq-register-brand-name">SciQuest7</span></a>
+          <a class="sq-register-brand" href="/" data-register-route aria-label="SciQuest 7, kembali ke beranda"><img class="sq-register-wordmark" src="${wordmark}" alt="SciQuest 7" style="width:170px;max-height:42px;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)"></a>
           <div class="sq-register-scene-copy"><p class="sq-register-kicker">Begin your science journey</p><h1>Every Explorer<br/><em>Starts Somewhere.</em></h1><p class="sq-register-scene-description">Temukan hal baru, pelajari sesuatu yang menarik, dan mulai petualangan sainsmu bersama SciQuest7.</p></div>
           <div class="sq-register-field-note"><div><p class="sq-register-note-label">Discovery note · 01</p><p class="sq-register-note-caption">“Curiosity opens every door.”</p></div><span class="sq-register-sketch" aria-hidden="true"><i></i><i></i><i></i></span></div>
         </aside>

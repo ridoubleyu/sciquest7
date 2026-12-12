@@ -1,12 +1,12 @@
-import matterParticles from '../assets/images/backgrounds/bg-science-lab.jpeg';
-import matterChanges from '../assets/images/backgrounds/bg-matter-lab.jpeg';
-import heatLab from '../assets/images/backgrounds/bg-hub-expedition.jpeg';
-import livingThings from '../assets/images/backgrounds/bg-mountain-meadow.jpeg';
-import classification from '../assets/images/backgrounds/bg-biology-archive.jpeg';
-import organisms from '../assets/images/organisms/spec-fungi-micro.jpeg';
-import ecosystem from '../assets/images/backgrounds/bg-rainforest-mist.jpeg';
-import foodWeb from '../assets/images/backgrounds/bg-tropical-canopy.jpeg';
-import biodiversity from '../assets/images/backgrounds/bg-ecology-universe.jpeg';
+import matterParticles from '../assets/images/backgrounds/bg-science-lab.webp';
+import matterChanges from '../assets/images/backgrounds/bg-matter-lab.webp';
+import heatLab from '../assets/images/backgrounds/bg-hub-expedition.webp';
+import livingThings from '../assets/images/backgrounds/bg-mountain-meadow.webp';
+import classification from '../assets/images/backgrounds/bg-biology-archive.webp';
+import organisms from '../assets/images/organisms/spec-fungi-micro.webp';
+import ecosystem from '../assets/images/backgrounds/bg-rainforest-mist.webp';
+import foodWeb from '../assets/images/backgrounds/bg-tropical-canopy.webp';
+import biodiversity from '../assets/images/backgrounds/bg-ecology-universe.webp';
 
 /*
  * Experience profiles are keyed to the real subchapter IDs in the learning API.

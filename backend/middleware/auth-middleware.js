@@ -5,6 +5,7 @@ import {
 } from '../config/auth.js';
 
 import db from '../config/db.js';
+import { getUserSchemaCapabilities } from '../services/user-schema-capabilities.js';
 
 // =========================================================
 // SCIQUEST 7 — AUTHENTICATION MIDDLEWARE
@@ -99,6 +100,7 @@ export async function authenticateToken(
   // -------------------------------------------------------
 
   try {
+    const capabilities = await getUserSchemaCapabilities();
     const [users] = await db.execute(
       `
         SELECT
@@ -107,7 +109,8 @@ export async function authenticateToken(
           email,
           role,
           total_xp,
-          created_at
+          created_at,
+          ${capabilities.status ? 'is_active' : '1 AS is_active'}
         FROM users
         WHERE id = ?
         LIMIT 1
@@ -123,6 +126,10 @@ export async function authenticateToken(
     }
 
     const user = users[0];
+
+    if (!user.is_active) {
+      return res.status(401).json({ status: 'error', message: 'Akun ini sedang dinonaktifkan.' });
+    }
 
     // -----------------------------------------------------
     // Validasi role berdasarkan database

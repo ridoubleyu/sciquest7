@@ -6,6 +6,7 @@ import {
   comparePassword,
   createAccessToken
 } from '../config/auth.js';
+import { getUserSchemaCapabilities } from '../services/user-schema-capabilities.js';
 
 // =========================================================
 // SCIQUEST 7 — AUTH CONTROLLER
@@ -340,112 +341,91 @@ export async function register(req, res, next) {
  * 3. Bandingkan password dengan password_hash.
  * 4. Buat JWT jika berhasil.
  */
+async function verifyLoginCredentials(req, res) {
+  const email = String(req.body?.email ?? '').trim().toLowerCase();
+  const password = req.body?.password;
+
+  if (!email || typeof password !== 'string' || !password) {
+    errorResponse(res, 400, 'Email dan password wajib diisi.');
+    return null;
+  }
+
+  if (email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errorResponse(res, 400, 'Format email tidak valid.');
+    return null;
+  }
+
+  if (Buffer.byteLength(password, 'utf8') > 72) {
+    errorResponse(res, 401, 'Email atau password tidak sesuai.');
+    return null;
+  }
+
+  const capabilities = await getUserSchemaCapabilities();
+  const [users] = await db.execute(
+    `
+      SELECT id, name, email, password_hash, role, total_xp, created_at, ${capabilities.status ? 'is_active' : '1 AS is_active'}
+      FROM users
+      WHERE email = ?
+      LIMIT 1
+    `,
+    [email]
+  );
+
+  if (users.length === 0) {
+    errorResponse(res, 401, 'Email atau password tidak sesuai.');
+    return null;
+  }
+
+  const databaseUser = users[0];
+  if (!databaseUser.is_active) {
+    errorResponse(res, 401, 'Akun ini sedang dinonaktifkan. Hubungi administrator.');
+    return null;
+  }
+  const passwordMatches = await comparePassword(password, databaseUser.password_hash);
+  if (!passwordMatches) {
+    errorResponse(res, 401, 'Email atau password tidak sesuai.');
+    return null;
+  }
+
+  return databaseUser;
+}
+
+async function issueLoginToken(res, databaseUser, message) {
+  const user = normalizeUser(databaseUser);
+  const accessToken = createAccessToken({ id: user.id, role: user.role });
+
+  return successResponse(res, {
+    message,
+    data: { user, accessToken }
+  });
+}
+
+/** Login umum tetap mendukung alur autentikasi yang sudah ada. */
 export async function login(req, res, next) {
   try {
-    const email = String(
-      req.body?.email ?? ''
-    ).trim().toLowerCase();
+    const databaseUser = await verifyLoginCredentials(req, res);
+    if (!databaseUser) return;
+    return issueLoginToken(res, databaseUser, 'Login SciQuest 7 berhasil.');
+  } catch (error) {
+    return next(error);
+  }
+}
 
-    const password = req.body?.password;
+/** Login admin memeriksa role dari MySQL sebelum menerbitkan JWT. */
+export async function loginAdmin(req, res, next) {
+  try {
+    const databaseUser = await verifyLoginCredentials(req, res);
+    if (!databaseUser) return;
 
-    if (!email || typeof password !== 'string' || !password) {
+    if (databaseUser.role !== 'admin') {
       return errorResponse(
         res,
-        400,
-        'Email dan password wajib diisi.'
+        403,
+        'Akun ini tidak memiliki akses administrator.'
       );
     }
 
-    if (
-      email.length > 150 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    ) {
-      return errorResponse(
-        res,
-        400,
-        'Format email tidak valid.'
-      );
-    }
-
-    if (Buffer.byteLength(password, 'utf8') > 72) {
-      return errorResponse(
-        res,
-        401,
-        'Email atau password tidak sesuai.'
-      );
-    }
-
-    // -----------------------------------------------------
-    // Cari pengguna
-    // -----------------------------------------------------
-
-    const [users] = await db.execute(
-      `
-        SELECT
-          id,
-          name,
-          email,
-          password_hash,
-          role,
-          total_xp,
-          created_at
-        FROM users
-        WHERE email = ?
-        LIMIT 1
-      `,
-      [email]
-    );
-
-    if (users.length === 0) {
-      return errorResponse(
-        res,
-        401,
-        'Email atau password tidak sesuai.'
-      );
-    }
-
-    const databaseUser = users[0];
-
-    // -----------------------------------------------------
-    // Verifikasi password
-    // -----------------------------------------------------
-
-    const passwordMatches = await comparePassword(
-      password,
-      databaseUser.password_hash
-    );
-
-    if (!passwordMatches) {
-      return errorResponse(
-        res,
-        401,
-        'Email atau password tidak sesuai.'
-      );
-    }
-
-    // -----------------------------------------------------
-    // Siapkan data pengguna
-    // -----------------------------------------------------
-
-    const user = normalizeUser(databaseUser);
-
-    // -----------------------------------------------------
-    // Buat JWT
-    // -----------------------------------------------------
-
-    const accessToken = createAccessToken({
-      id: user.id,
-      role: user.role
-    });
-
-    return successResponse(res, {
-      message: 'Login SciQuest 7 berhasil.',
-      data: {
-        user,
-        accessToken
-      }
-    });
-
+    return issueLoginToken(res, databaseUser, 'Login admin SciQuest 7 berhasil.');
   } catch (error) {
     return next(error);
   }

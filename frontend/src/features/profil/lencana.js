@@ -22,6 +22,22 @@
    collection.destroy()
 ========================================================= */
 
+import badgeCurious from '../../assets/images/badges/badge-curious-mind.webp';
+import badgeEco from '../../assets/images/badges/badge-eco-observer.webp';
+import badgeFirst from '../../assets/images/badges/badge-first-explorer.webp';
+import badgeMaterial from '../../assets/images/badges/badge-material-master.webp';
+import badgeQuiz from '../../assets/images/badges/badge-quiz-champion.webp';
+import badgeScience from '../../assets/images/badges/badge-science-achiever.webp';
+
+const BADGE_ASSETS = {
+  'first-step': badgeFirst,
+  'material-explorer': badgeMaterial,
+  'science-explorer': badgeScience,
+  'quiz-starter': badgeCurious,
+  'quiz-master': badgeQuiz,
+  'xp-collector': badgeEco,
+};
+
 const BADGE_CATALOG = [
   {
     id: 'first-step',
@@ -29,7 +45,7 @@ const BADGE_CATALOG = [
     icon: '🌟',
     category: 'Eksplorasi',
     description: 'Memulai perjalanan belajar di SciQuest 7.',
-    requirement: 'Mulai pelajari salah satu materi IPA.'
+    requirement: 'Selesaikan bagian pertama dari salah satu materi IPA.'
   },
   {
     id: 'material-explorer',
@@ -52,8 +68,8 @@ const BADGE_CATALOG = [
     name: 'Quiz Starter',
     icon: '✏️',
     category: 'Kuis',
-    description: 'Berani menguji pemahaman melalui kuis.',
-    requirement: 'Selesaikan satu kuis.'
+    description: 'Lulus kuis pertamamu dan buktikan pemahamanmu.',
+    requirement: 'Lulus setidaknya satu kuis.'
   },
   {
     id: 'quiz-master',
@@ -105,7 +121,7 @@ function toNumber(value, fallback = 0) {
 }
 
 
-function getProgressBadgeIds(progress) {
+export function getProgressBadgeIds(progress) {
   if (!progress || typeof progress !== 'object') {
     return [];
   }
@@ -152,10 +168,7 @@ function getProgressBadgeIds(progress) {
     );
   }).length;
 
-  const totalMaterials = Math.max(
-    3,
-    toNumber(progress.totalMaterials, materials.length || 3)
-  );
+  const totalMaterials = toNumber(progress.totalMaterials, materials.length);
   const completedMaterials = Math.max(
     toNumber(progress.completedMaterials, 0),
     completedMaterialsCount
@@ -168,6 +181,14 @@ function getProgressBadgeIds(progress) {
   if (completedMaterials >= totalMaterials && totalMaterials > 0) {
     earned.push('science-explorer');
   }
+
+  const statistics = progress.statistics && typeof progress.statistics === 'object'
+    ? progress.statistics
+    : {};
+  const totalXP = toNumber(progress.totalXP, 0);
+  if (toNumber(statistics.completedQuizzes, 0) > 0) earned.push('quiz-starter');
+  if (toNumber(statistics.highestQuizScore, 0) >= 100) earned.push('quiz-master');
+  if (totalXP >= 100) earned.push('xp-collector');
 
   return earned;
 }
@@ -289,9 +310,7 @@ function renderBadgeCard(badge, index, activeCategory) {
       <div class="sq-profile-badge-icon-wrapper">
         <span class="sq-profile-badge-index">#${badgeIndex}</span>
 
-        <span class="sq-profile-badge-icon" aria-hidden="true">
-          ${escapeHTML(badge.icon)}
-        </span>
+        <img class="sq-profile-badge-image" src="${BADGE_ASSETS[badge.id] || badgeFirst}" alt="Ilustrasi lencana ${escapeHTML(badge.name)}" loading="lazy" />
 
         ${
           badge.unlocked
@@ -332,7 +351,8 @@ function renderBadgeCard(badge, index, activeCategory) {
 export function createBadgeCollection({
   badges = [],
   unlockedBadgeIds = [],
-  progress = {}
+  progress = {},
+  available = true
 } = {}) {
   const initialUnlocked = Array.from(
     new Set([
@@ -383,6 +403,15 @@ export function createBadgeCollection({
   }
 
   function render() {
+    if (!available) {
+      return `
+        <section class="sq-profile-badges" aria-label="Koleksi Lencana">
+          <h2>Koleksi Lencana</h2>
+          <p role="status">Status pencapaian belum dapat dipastikan karena data progres atau statistik belum tersedia.</p>
+        </section>
+      `;
+    }
+
     const summary = getSummary();
     const availableCategories = getUniqueCategories(currentBadges);
 

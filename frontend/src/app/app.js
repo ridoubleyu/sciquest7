@@ -15,6 +15,7 @@
 import { createAppState } from './state.js';
 import { createRouter } from './router.js';
 import { mountNavigation } from './navigation.js';
+import { initializeAudioManager } from '../services/audio-service.js';
 
 import {
   isAuthenticated,
@@ -609,6 +610,13 @@ async function restoreAuthenticatedSession({
 export function initApp(root) {
   validateApplicationRoot(root);
 
+  try {
+    const preferences = JSON.parse(localStorage.getItem('sciquest7:preferences') || '{}');
+    if (preferences.motion === false) document.documentElement.dataset.sqMotion = 'off';
+  } catch {
+    // Invalid or unavailable preferences fall back to the normal motion settings.
+  }
+
   document.documentElement.lang = APP_CONFIG.language;
   document.documentElement.dataset.application = 'sciquest7';
   document.documentElement.dataset.appVersion = APP_CONFIG.version;
@@ -632,6 +640,7 @@ export function initApp(root) {
   }
 
   const state = createAppState();
+  const destroyAudio = initializeAudioManager();
   pageOutlet.innerHTML = `
     <div class="sq-page-content">
       <section class="sq-loading-page py-5 d-flex align-items-center justify-content-center" style="min-height:60vh" role="status" aria-live="polite" aria-busy="true">
@@ -830,6 +839,7 @@ export function initApp(root) {
       window.removeEventListener('storage', handleStorageChange);
 
       navigation.destroy?.();
+      destroyAudio?.();
       router.destroy?.();
       state.destroy?.();
       destroyNotifier();

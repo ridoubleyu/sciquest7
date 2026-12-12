@@ -1,4 +1,6 @@
 import db from '../config/db.js';
+import { randomUUID } from 'node:crypto';
+import { recordDailyActivity } from '../services/adventure-progression.js';
 
 let quizQuestionTypeColumnAvailable;
 
@@ -100,9 +102,9 @@ function normalizeQuiz(quiz) {
   const normalized = {
     id: Number(quiz.id),
 
-    chapterId: Number(
-      quiz.chapter_id
-    ),
+    chapterId: quiz.chapter_id == null ? null : Number(quiz.chapter_id),
+
+    type: quiz.quiz_type || 'material',
 
     title: quiz.title,
 
@@ -126,6 +128,11 @@ function normalizeQuiz(quiz) {
   if (quiz.question_count != null) {
     normalized.questionCount = Number(quiz.question_count);
   }
+
+  if (quiz.description != null) normalized.description = String(quiz.description);
+  if (quiz.status != null) normalized.status = String(quiz.status);
+  if (quiz.duration_seconds != null) normalized.durationSeconds = Number(quiz.duration_seconds);
+  if (quiz.max_attempts != null) normalized.maxAttempts = Number(quiz.max_attempts);
 
   return normalized;
 }
@@ -167,17 +174,21 @@ export async function getAllQuizzes(req, res, next) {
         q.title,
         q.passing_score,
         q.xp_reward,
+        q.quiz_type,
+        q.description,
+        q.status,
+        q.duration_seconds,
+        q.max_attempts,
         c.title AS chapter_title,
         c.description AS chapter_description,
-        COUNT(qq.id) AS question_count
+        (SELECT COUNT(*) FROM quiz_questions qq WHERE qq.quiz_id=q.id) AS question_count
 
       FROM chapter_quizzes q
 
-      INNER JOIN chapters c
+      LEFT JOIN chapters c
         ON c.id = q.chapter_id
 
-      LEFT JOIN quiz_questions qq
-        ON qq.quiz_id = q.id
+      WHERE q.status = 'published'
     `;
 
     const params = [];
@@ -198,7 +209,8 @@ export async function getAllQuizzes(req, res, next) {
       }
 
       query += `
-        WHERE q.chapter_id = ?
+        AND q.chapter_id = ?
+        AND q.quiz_type = 'material'
       `;
 
       params.push(chapterId);
@@ -209,17 +221,8 @@ export async function getAllQuizzes(req, res, next) {
     // -----------------------------------------------------
 
     query += `
-      GROUP BY
-        q.id,
-        q.chapter_id,
-        q.title,
-        q.passing_score,
-        q.xp_reward,
-        c.title,
-        c.description,
-        c.chapter_order
       ORDER BY
-        c.chapter_order ASC,
+        COALESCE(c.chapter_order, 9999) ASC,
         q.id ASC
     `;
 
@@ -555,23 +558,21 @@ export async function getQuizByChapterId(
           q.title,
           q.passing_score,
           q.xp_reward,
+          q.quiz_type,
+          q.description,
+          q.status,
+          q.duration_seconds,
+          q.max_attempts,
           c.title AS chapter_title,
           c.description AS chapter_description,
-          COUNT(qq.id) AS question_count
+          (SELECT COUNT(*) FROM quiz_questions qq WHERE qq.quiz_id=q.id) AS question_count
         FROM chapter_quizzes q
         INNER JOIN chapters c
           ON c.id = q.chapter_id
-        LEFT JOIN quiz_questions qq
-          ON qq.quiz_id = q.id
         WHERE q.chapter_id = ?
-        GROUP BY
-          q.id,
-          q.chapter_id,
-          q.title,
-          q.passing_score,
-          q.xp_reward,
-          c.title,
-          c.description
+          AND q.status = 'published'
+          AND q.quiz_type = 'material'
+        ORDER BY q.id ASC
         LIMIT 1
       `,
       [chapterId]
@@ -640,23 +641,18 @@ export async function getQuizById(
           q.title,
           q.passing_score,
           q.xp_reward,
+          q.quiz_type,
+          q.description,
+          q.status,
+          q.duration_seconds,
+          q.max_attempts,
           c.title AS chapter_title,
           c.description AS chapter_description,
-          COUNT(qq.id) AS question_count
+          (SELECT COUNT(*) FROM quiz_questions qq WHERE qq.quiz_id=q.id) AS question_count
         FROM chapter_quizzes q
-        INNER JOIN chapters c
+        LEFT JOIN chapters c
           ON c.id = q.chapter_id
-        LEFT JOIN quiz_questions qq
-          ON qq.quiz_id = q.id
-        WHERE q.id = ?
-        GROUP BY
-          q.id,
-          q.chapter_id,
-          q.title,
-          q.passing_score,
-          q.xp_reward,
-          c.title,
-          c.description
+        WHERE q.id = ? AND q.status = 'published'
         LIMIT 1
       `,
       [quizId]
@@ -722,7 +718,7 @@ export async function getQuizQuestions(
 
     const [quizzes] = await db.execute(
       `
-        SELECT id
+        SELECT id,status
         FROM chapter_quizzes
         WHERE id = ?
         LIMIT 1
@@ -737,6 +733,8 @@ export async function getQuizQuestions(
         'Kuis tidak ditemukan.'
       );
     }
+
+    if (quizzes[0].status !== 'published') return sendError(res, 404, 'Kuis tidak ditemukan.');
 
     if (quizQuestionTypeColumnAvailable === undefined) {
       const [columns] = await db.execute(
@@ -759,6 +757,10 @@ export async function getQuizQuestions(
           ${questionTypeSelect} AS question_type,
           question,
           options,
+          material_id,
+          points,
+          image_url,
+          image_caption,
           question_order
         FROM quiz_questions
         WHERE quiz_id = ?
@@ -789,6 +791,11 @@ export async function getQuizQuestions(
           []
         ),
 
+        materialId: item.material_id == null ? null : Number(item.material_id),
+        points: Number(item.points ?? 1),
+        imageUrl: item.image_url || null,
+        imageCaption: item.image_caption || '',
+
         questionOrder: Number(
           item.question_order
         )
@@ -817,6 +824,26 @@ export async function getQuizQuestions(
 // =========================================================
 // 11. SUBMIT QUIZ ATTEMPT
 // =========================================================
+
+export async function startQuizAttempt(req, res, next) {
+  try {
+    const quizId=validateId(req.params.id); const userId=validateId(req.user?.id);
+    if(!quizId||!userId)return sendError(res,400,'ID quiz atau identitas pengguna tidak valid.');
+    const [rows]=await db.execute('SELECT id,status,version,duration_seconds,max_attempts FROM chapter_quizzes WHERE id=?',[quizId]);
+    if(!rows.length||rows[0].status!=='published')return sendError(res,404,'Quiz tidak tersedia untuk pengerjaan baru.');
+    const quiz=rows[0];
+    const [[attempts]]=await db.execute('SELECT COUNT(*) total FROM quiz_attempts WHERE user_id=? AND quiz_id=?',[userId,quizId]);
+    if(quiz.max_attempts!=null&&Number(attempts.total)>=Number(quiz.max_attempts))return sendError(res,409,'Batas percobaan quiz ini sudah tercapai.');
+    const [active]=await db.execute("SELECT id,quiz_version,expires_at FROM quiz_attempt_sessions WHERE user_id=? AND quiz_id=? AND status='started' AND (expires_at IS NULL OR expires_at>CURRENT_TIMESTAMP) ORDER BY started_at DESC LIMIT 1",[userId,quizId]);
+    if(active.length&&Number(active[0].quiz_version)===Number(quiz.version))return sendSuccess(res,'Sesi quiz yang sedang aktif dilanjutkan.',{sessionId:active[0].id,durationSeconds:Number(quiz.duration_seconds),expiresAt:active[0].expires_at});
+    if(active.length)await db.execute("UPDATE quiz_attempt_sessions SET status='cancelled' WHERE id=?",[active[0].id]);
+    const sessionId=randomUUID();
+    const ttl=Number(quiz.duration_seconds)||86400;
+    await db.execute("INSERT INTO quiz_attempt_sessions (id,user_id,quiz_id,quiz_version,expires_at) VALUES (?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL ? SECOND))",[sessionId,userId,quizId,Number(quiz.version||1),ttl]);
+    const [[session]]=await db.execute('SELECT expires_at FROM quiz_attempt_sessions WHERE id=?',[sessionId]);
+    return sendSuccess(res,'Sesi quiz dimulai.',{sessionId,durationSeconds:quiz.duration_seconds==null?null:Number(quiz.duration_seconds),expiresAt:session.expires_at},201);
+  }catch(error){return next(error);}
+}
 
 /**
  * POST /api/quizzes/:id/attempts
@@ -945,7 +972,11 @@ export async function submitQuizAttempt(
           chapter_id,
           title,
           passing_score,
-          xp_reward
+          xp_reward,
+          status,
+          duration_seconds,
+          max_attempts,
+          version
         FROM chapter_quizzes
         WHERE id = ?
         FOR UPDATE
@@ -970,6 +1001,51 @@ export async function submitQuizAttempt(
 
     const quiz = quizzes[0];
 
+    if (quiz.status !== 'published' && !req.body?.sessionId) {
+      await connection.rollback();
+      if (idempotencyOwned) { attemptIdempotencyStore.delete(idempotencyKey); idempotencyOwned = false; }
+      return sendError(res, 404, 'Kuis tidak tersedia untuk pengerjaan baru.');
+    }
+
+    const [[priorAttempts]] = await connection.execute('SELECT COUNT(*) total FROM quiz_attempts WHERE user_id=? AND quiz_id=?', [userId, quizId]);
+    if (quiz.max_attempts != null && Number(priorAttempts.total) >= Number(quiz.max_attempts)) {
+      await connection.rollback();
+      if (idempotencyOwned) { attemptIdempotencyStore.delete(idempotencyKey); idempotencyOwned = false; }
+      return sendError(res, 409, 'Batas percobaan quiz ini sudah tercapai.');
+    }
+
+    let activeSessionId = null;
+    let sessionQuizVersion = Number(quiz.version || 1);
+    if (quiz.duration_seconds != null || req.body?.sessionId) {
+      activeSessionId = String(req.body?.sessionId || '');
+      if (!/^[0-9a-f-]{36}$/i.test(activeSessionId)) {
+        await connection.rollback();
+        if (idempotencyOwned) { attemptIdempotencyStore.delete(idempotencyKey); idempotencyOwned = false; }
+        return sendError(res, 400, 'Sesi pengerjaan diperlukan. Mulai quiz kembali.');
+      }
+      const [sessions] = await connection.execute("SELECT id,quiz_version,status,(expires_at IS NOT NULL AND expires_at<CURRENT_TIMESTAMP) expired FROM quiz_attempt_sessions WHERE id=? AND user_id=? AND quiz_id=? FOR UPDATE", [activeSessionId,userId,quizId]);
+      if (!sessions.length || sessions[0].status !== 'started') {
+        await connection.rollback();
+        if (idempotencyOwned) { attemptIdempotencyStore.delete(idempotencyKey); idempotencyOwned = false; }
+        return sendError(res, 409, 'Sesi quiz sudah tidak aktif. Mulai quiz kembali.');
+      }
+      sessionQuizVersion = Number(sessions[0].quiz_version);
+      if (sessionQuizVersion !== Number(quiz.version)) {
+        const [[snapshot]] = await connection.execute('SELECT COUNT(*) total FROM quiz_question_versions WHERE quiz_id=? AND version=?', [quizId,sessionQuizVersion]);
+        if (!Number(snapshot.total)) {
+          await connection.rollback();
+          if (idempotencyOwned) { attemptIdempotencyStore.delete(idempotencyKey); idempotencyOwned = false; }
+          return sendError(res, 409, 'Versi soal sesi ini sudah tidak tersedia.');
+        }
+      }
+      if (Number(sessions[0].expired) === 1) {
+        await connection.execute("UPDATE quiz_attempt_sessions SET status='expired' WHERE id=?", [activeSessionId]);
+        await connection.commit();
+        if (idempotencyOwned) { attemptIdempotencyStore.delete(idempotencyKey); idempotencyOwned = false; }
+        return sendError(res, 409, quiz.duration_seconds == null ? 'Sesi quiz telah kedaluwarsa. Mulai quiz kembali.' : 'Waktu quiz telah habis.');
+      }
+    }
+
     const passingScore = Number(
       quiz.passing_score ?? 70
     );
@@ -978,20 +1054,9 @@ export async function submitQuizAttempt(
     // B. Ambil seluruh soal dan kunci jawaban
     // -----------------------------------------------------
 
-    const [questions] = await connection.execute(
-      `
-        SELECT
-          id,
-          correct_answer,
-          question_order
-        FROM quiz_questions
-        WHERE quiz_id = ?
-        ORDER BY
-          question_order ASC,
-          id ASC
-      `,
-      [quizId]
-    );
+    const [questions] = sessionQuizVersion === Number(quiz.version)
+      ? await connection.execute('SELECT id,correct_answer,question_order,points FROM quiz_questions WHERE quiz_id=? ORDER BY question_order,id', [quizId])
+      : await connection.execute('SELECT question_id AS id,correct_answer,question_order,points FROM quiz_question_versions WHERE quiz_id=? AND version=? ORDER BY question_order,question_id', [quizId,sessionQuizVersion]);
 
     if (questions.length === 0) {
       await connection.rollback();
@@ -1051,10 +1116,14 @@ export async function submitQuizAttempt(
     let wrongAnswers = 0;
     let answeredQuestions = 0;
     let unansweredQuestions = 0;
+    let totalPoints = 0;
+    let earnedPoints = 0;
 
     const storedAnswers = [];
 
     for (const question of questions) {
+      const points = Number(question.points ?? 1);
+      totalPoints += points;
       const questionId = Number(
         question.id
       );
@@ -1087,6 +1156,7 @@ export async function submitQuizAttempt(
 
       if (isCorrect) {
         correctAnswers++;
+        earnedPoints += points;
       } else {
         wrongAnswers++;
       }
@@ -1101,11 +1171,7 @@ export async function submitQuizAttempt(
 
     const totalQuestions = questions.length;
 
-    const score = Number(
-      (
-        (correctAnswers / totalQuestions) * 100
-      ).toFixed(2)
-    );
+    const score = Number(((earnedPoints / totalPoints) * 100).toFixed(2));
 
     const passed = score >= passingScore;
 
@@ -1141,22 +1207,28 @@ export async function submitQuizAttempt(
         INSERT INTO quiz_attempts (
           user_id,
           quiz_id,
+          quiz_version,
           attempt_number,
           score,
           passed,
           answers
         )
-        VALUES (?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
       `,
       [
         userId,
         quizId,
+        sessionQuizVersion,
         attemptNumber,
         score,
         passed ? 1 : 0,
         JSON.stringify(storedAnswers)
       ]
     );
+
+    await recordDailyActivity(connection,userId);
+
+    if (activeSessionId) await connection.execute("UPDATE quiz_attempt_sessions SET status='submitted',attempt_id=? WHERE id=?", [Number(attemptResult.insertId),activeSessionId]);
 
     // -----------------------------------------------------
     // G. Berikan XP satu kali per kuis

@@ -91,6 +91,18 @@ const ROUTES = Object.freeze({
     load: () => import('../pages/tantangan.js'),
   },
 
+  tantanganWorld: {
+    path: '/tantangan/dunia/:worldId',
+    title: 'Science Adventure World',
+    id: 'tantangan-world',
+    section: 'tantangan',
+    world: 'hub',
+    worldLabel: 'Science Adventure',
+    requiresAuth: true,
+    allowedRoles: ['student'],
+    load: () => import('../pages/tantangan.js'),
+  },
+
   progres: {
     path: '/progres',
     title: 'Progres Belajar',
@@ -114,6 +126,27 @@ const ROUTES = Object.freeze({
     allowedRoles: ['admin'],
     load: () => import('../pages/dashboard-admin.js'),
   },
+
+  adminUsers: { path: '/admin/pengguna', title: 'Manajemen Pengguna', id: 'admin-users', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminUsersCreate: { path: '/admin/pengguna/tambah', title: 'Tambah Pengguna', id: 'admin-users-create', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminUserDetail: { path: '/admin/pengguna/:id', title: 'Detail Pengguna', id: 'admin-user-detail', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminUserEdit: { path: '/admin/pengguna/:id/edit', title: 'Edit Pengguna', id: 'admin-user-edit', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminMaterials: { path: '/admin/materi', title: 'Manajemen Materi', id: 'admin-materials', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminMaterialsCreate: { path: '/admin/materi/tambah', title: 'Tambah Materi', id: 'admin-material-create', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminMaterialDetail: { path: '/admin/materi/:id', title: 'Detail Materi', id: 'admin-material-detail', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminMaterialEdit: { path: '/admin/materi/:id/edit', title: 'Edit Materi', id: 'admin-material-edit', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminSubmaterialCreate: { path: '/admin/materi/:id/submateri/tambah', title: 'Tambah Submateri', id: 'admin-submaterial-create', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminSubmaterialEdit: { path: '/admin/submateri/:id/edit', title: 'Edit Submateri', id: 'admin-submaterial-edit', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminSubmaterialEditor: { path: '/admin/submateri/:id/editor', title: 'Editor Konten', id: 'admin-submaterial-editor', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminQuizzes: { path: '/admin/kuis', title: 'Manajemen Kuis', id: 'admin-quizzes', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminQuizCreate: { path: '/admin/kuis/tambah', title: 'Tambah Quiz', id: 'admin-quiz-create', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminChallenges: { path: '/admin/tantangan', title: 'Manajemen Tantangan', id: 'admin-challenges', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminChallengeCreate: { path: '/admin/tantangan/tambah', title: 'Tambah Challenge', id: 'admin-challenge-create', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminChallengeEdit: { path: '/admin/tantangan/:id/edit', title: 'Edit Challenge', id: 'admin-challenge-edit', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminChallengeDetail: { path: '/admin/tantangan/:id', title: 'Detail Challenge', id: 'admin-challenge-detail', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminChallengePreview: { path: '/admin/tantangan/:id/preview', title: 'Preview Challenge', id: 'admin-challenge-preview', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminMonitoring: { path: '/admin/monitoring', title: 'Monitoring Siswa', id: 'admin-monitoring', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
+  adminMonitoringDetail: { path: '/admin/monitoring/:studentId', title: 'Detail Monitoring Siswa', id: 'admin-monitoring-detail', section: 'admin', world: 'hub', requiresAuth: true, allowedRoles: ['admin'], load: () => import('../pages/dashboard-admin.js') },
 
   materi: {
     path: '/materi',
@@ -185,6 +218,28 @@ const ROUTES = Object.freeze({
     load: () => import('../pages/profil.js'),
     requiresAuth: true,
   },
+
+  pengaturan: {
+    path: '/pengaturan',
+    title: 'Pengaturan',
+    id: 'pengaturan',
+    section: 'account',
+    world: 'hub',
+    worldLabel: 'Preferensi SciQuest 7',
+    requiresAuth: true,
+    allowedRoles: ['student'],
+    load: () => import('../pages/pengaturan.js'),
+  },
+
+  tentang: {
+    path: '/tentang',
+    title: 'Tentang Aplikasi',
+    id: 'tentang',
+    section: 'home',
+    world: 'hub',
+    worldLabel: 'Tentang SciQuest 7',
+    load: () => import('../pages/tentang.js'),
+  },
 });
 
 /* =========================================================
@@ -205,6 +260,8 @@ const ROUTE_ALIASES = Object.freeze({
   progres: 'progres',
   profile: 'profil',
   profil: 'profil',
+  pengaturan: 'pengaturan',
+  tentang: 'tentang',
 });
 
 /* =========================================================
@@ -253,7 +310,38 @@ function resolveRoute(pathname) {
     (route) => route.path === currentPath
   );
 
-  return matchedRoute || NOT_FOUND_ROUTE;
+  if (matchedRoute) return { ...matchedRoute, params: {} };
+  const adventureWorldMatch = currentPath.match(/^\/tantangan\/dunia\/(\d+)$/);
+  if (adventureWorldMatch) {
+    return { ...ROUTES.tantanganWorld, path: currentPath, params: { worldId: adventureWorldMatch[1] } };
+  }
+  const monitoringMatch = currentPath.match(/^\/admin\/monitoring\/(\d+)$/);
+  if (monitoringMatch) {
+    return { ...ROUTES.adminMonitoringDetail, path: currentPath, params: { studentId: monitoringMatch[1] } };
+  }
+  const userMatch = currentPath.match(/^\/admin\/pengguna\/(\d+)(?:\/(edit))?$/);
+  if (userMatch) {
+    const base = userMatch[2] ? ROUTES.adminUserEdit : ROUTES.adminUserDetail;
+    return { ...base, path: currentPath, params: { id: userMatch[1] } };
+  }
+  const materialMatch = currentPath.match(/^\/admin\/materi\/(\d+)(?:\/(edit|submateri\/tambah))?$/);
+  if (materialMatch) {
+    const base = materialMatch[2] === 'edit' ? ROUTES.adminMaterialEdit : materialMatch[2] ? ROUTES.adminSubmaterialCreate : ROUTES.adminMaterialDetail;
+    return { ...base, path: currentPath, params: { id: materialMatch[1] } };
+  }
+  const submaterialMatch = currentPath.match(/^\/admin\/submateri\/(\d+)\/(edit|editor)$/);
+  if (submaterialMatch) {
+    const base = submaterialMatch[2] === 'editor' ? ROUTES.adminSubmaterialEditor : ROUTES.adminSubmaterialEdit;
+    return { ...base, path: currentPath, params: { id: submaterialMatch[1] } };
+  }
+  const quizMatch = currentPath.match(/^\/admin\/kuis\/(\d+)(?:\/(edit|soal|pengaturan|preview|hasil)(?:\/(\d+))?)?$/);
+  if (quizMatch) {
+    const ids = { edit: 'admin-quiz-edit', soal: 'admin-quiz-questions', pengaturan: 'admin-quiz-settings', preview: 'admin-quiz-preview', hasil: quizMatch[3] ? 'admin-quiz-attempt' : 'admin-quiz-results' };
+    const id = ids[quizMatch[2]] || 'admin-quiz-detail';
+    const titles = { 'admin-quiz-detail': 'Detail Quiz', 'admin-quiz-edit': 'Pengaturan Quiz', 'admin-quiz-settings': 'Pengaturan Quiz', 'admin-quiz-questions': 'Kelola Soal', 'admin-quiz-preview': 'Preview Quiz', 'admin-quiz-results': 'Hasil Quiz', 'admin-quiz-attempt': 'Detail Attempt' };
+    return { ...ROUTES.adminQuizzes, id, title: titles[id], path: currentPath, params: { id: quizMatch[1], attemptId: quizMatch[3] || null } };
+  }
+  return NOT_FOUND_ROUTE;
 }
 
 function escapeHtml(value) {
@@ -339,11 +427,6 @@ function renderAccessDenied() {
 }
 
 function renderRouteError(route, error) {
-  const detail =
-    error instanceof Error && error.message
-      ? escapeHtml(error.message)
-      : 'Kesalahan tak terduga saat memuat modul.';
-
   return `
     <section class="sq-error-page py-5 d-flex align-items-center justify-content-center" style="min-height: 62vh;">
       <div class="sq-panel sq-error-content p-4 p-md-5 text-center" style="max-width: 540px;">
@@ -354,7 +437,7 @@ function renderRouteError(route, error) {
           Halaman Belum Dapat Dibuka
         </h1>
         <p class="text-secondary-custom mb-3">
-          Terjadi kendala saat menampilkan halaman. Coba muat ulang halaman ini atau kembali ke beranda.
+          Halaman ${escapeHtml(route?.title || 'ini')} belum dapat dimuat. Coba lagi atau kembali ke beranda.
         </p>
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
           <button
@@ -372,9 +455,6 @@ function renderRouteError(route, error) {
             Beranda
           </button>
         </div>
-        <p class="mt-4 mb-0 font-mono-data small text-muted-custom">
-          ${detail}
-        </p>
       </div>
     </section>
   `;
@@ -399,6 +479,24 @@ export function createRouter({ outlet, state }) {
   let started = false;
 
   const listeners = new Set();
+
+  function combineCleanups(...callbacks) {
+    const cleanups = callbacks.filter((callback) => typeof callback === 'function');
+    if (cleanups.length === 0) return null;
+
+    let cleaned = false;
+    return () => {
+      if (cleaned) return;
+      cleaned = true;
+      cleanups.forEach((cleanup) => {
+        try {
+          cleanup();
+        } catch (error) {
+          console.error('SciQuest 7: Gagal membersihkan halaman.', error);
+        }
+      });
+    };
+  }
 
   function cleanupCurrentPage() {
     if (typeof activeCleanup === 'function') {
@@ -589,6 +687,7 @@ export function createRouter({ outlet, state }) {
           title: route.title,
           section: route.section,
           world: route.world || 'hub',
+          params: route.params || {},
         },
         navigate,
         outlet,
@@ -616,9 +715,10 @@ export function createRouter({ outlet, state }) {
           );
         }
 
-        if (typeof result.destroy === 'function') {
-          activeCleanup = result.destroy;
-        }
+        const pageDestroy = typeof result.destroy === 'function'
+          ? result.destroy.bind(result)
+          : null;
+        activeCleanup = combineCleanups(pageDestroy);
 
         if (typeof result.mount === 'function') {
           const cleanup = await result.mount(context);
@@ -627,12 +727,13 @@ export function createRouter({ outlet, state }) {
             if (typeof cleanup === 'function') {
               cleanup();
             }
+            pageDestroy?.();
             return;
           }
 
-          if (typeof cleanup === 'function') {
-            activeCleanup = cleanup;
-          }
+          activeCleanup = combineCleanups(pageDestroy, cleanup);
+        } else {
+          activeCleanup = combineCleanups(pageDestroy);
         }
       } else {
         throw new Error(
@@ -745,7 +846,10 @@ export function createRouter({ outlet, state }) {
       `${target}${targetUrl.search}${targetUrl.hash}`
     );
 
-    return renderRoute(target, { scroll });
+    return renderRoute(
+      `${target}${targetUrl.search}${targetUrl.hash}`,
+      { scroll }
+    );
   }
 
   function preload(routeKeyOrPath) {

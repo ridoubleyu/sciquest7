@@ -37,7 +37,8 @@ import {
 } from '../features/profil/sistem-xp.js';
 
 import {
-  createBadgeCollection
+  createBadgeCollection,
+  getProgressBadgeIds
 } from '../features/profil/lencana.js';
 
 import {
@@ -49,38 +50,19 @@ import {
    PAGE CONFIGURATION
 ========================================================= */
 
-const MATERIALS = [
-  {
-    id: 'zat-dan-perubahannya',
-    name: 'Zat dan Perubahannya',
-    theme: 'zat',
-    icon: '❄'
-  },
-  {
-    id: 'klasifikasi-makhluk-hidup',
-    name: 'Klasifikasi Makhluk Hidup',
-    theme: 'klasifikasi',
-    icon: '🌿'
-  },
-  {
-    id: 'ekologi-dan-keanekaragaman-hayati',
-    name: 'Ekologi dan Keanekaragaman Hayati',
-    theme: 'ekologi',
-    icon: '🌳'
+function getMaterialPresentation(title, order = 1) {
+  const normalized = String(title || '').toLowerCase();
+  if (normalized.includes('klasifikasi')) {
+    return { theme: 'klasifikasi', icon: '🌿' };
   }
-];
-
-const MATERIAL_ID_BY_CHAPTER = Object.freeze({
-  1: 'zat-dan-perubahannya',
-  2: 'klasifikasi-makhluk-hidup',
-  3: 'ekologi-dan-keanekaragaman-hayati'
-});
-
-const CHAPTER_BY_MATERIAL_ID = Object.freeze({
-  'zat-dan-perubahannya': 1,
-  'klasifikasi-makhluk-hidup': 2,
-  'ekologi-dan-keanekaragaman-hayati': 3
-});
+  if (normalized.includes('ekologi') || normalized.includes('keanekaragaman')) {
+    return { theme: 'ekologi', icon: '🌳' };
+  }
+  if (normalized.includes('zat') || normalized.includes('perubahan')) {
+    return { theme: 'zat', icon: '❄' };
+  }
+  return { theme: 'default', icon: String(order).padStart(2, '0') };
+}
 
 const XP_PER_LEVEL = 100;
 const INITIAL_XP_HISTORY_LIMIT = 10;
@@ -98,9 +80,7 @@ const profilService =
 function getProfileFetcher() {
   const fn =
     profilServiceModule.getMyProfile ||
-    profilServiceModule.getProfile ||
-    profilService?.getMyProfile ||
-    profilService?.getProfile;
+    profilService?.getMyProfile;
 
   return typeof fn === 'function' ? fn : null;
 }
@@ -108,9 +88,7 @@ function getProfileFetcher() {
 function getProfileUpdater() {
   const fn =
     profilServiceModule.updateMyProfile ||
-    profilServiceModule.updateProfile ||
-    profilService?.updateMyProfile ||
-    profilService?.updateProfile;
+    profilService?.updateMyProfile;
 
   return typeof fn === 'function' ? fn : null;
 }
@@ -315,6 +293,9 @@ function normalizeUserProfile(snapshot, loggedIn = false) {
     name,
     email: user.email ?? null,
     role: user.role ?? (loggedIn ? 'student' : 'guest'),
+    roleLabel: ({ student: 'Siswa', teacher: 'Guru', admin: 'Admin', guest: 'Tamu' })[
+      user.role ?? (loggedIn ? 'student' : 'guest')
+    ],
     initials: getInitials(name),
     title: user.title || (loggedIn ? 'Penjelajah Sains' : 'Mode Tamu'),
     joinedAt,
@@ -334,59 +315,15 @@ function normalizeUserProfile(snapshot, loggedIn = false) {
    NORMALIZE MATERIAL PROGRESS
 ========================================================= */
 
-function resolveMaterialIdFromItem(item) {
-  if (!item || typeof item !== 'object') return null;
-
-  if (item.materialId && MATERIALS.some((m) => m.id === item.materialId)) {
-    return item.materialId;
-  }
-
-  if (item.id && MATERIALS.some((m) => m.id === item.id)) {
-    return item.id;
-  }
-
-  if (item.slug && MATERIALS.some((m) => m.id === item.slug)) {
-    return item.slug;
-  }
-
-  const chapterId = Number(item.chapterId ?? item.chapter_id ?? item.chapter);
-  return MATERIAL_ID_BY_CHAPTER[chapterId] || null;
-}
-
-
-function readMaterialProgress(rawMaterials, materialId) {
-  const expectedChapter = CHAPTER_BY_MATERIAL_ID[materialId];
-
-  if (Array.isArray(rawMaterials)) {
-    return rawMaterials.find((item) => (
-      resolveMaterialIdFromItem(item) === materialId ||
-      Number(item?.chapterId ?? item?.chapter_id ?? item?.chapter) === expectedChapter
-    )) || {};
-  }
-
-  if (rawMaterials && typeof rawMaterials === 'object') {
-    if (rawMaterials[materialId] && typeof rawMaterials[materialId] === 'object') {
-      return rawMaterials[materialId];
-    }
-
-    const matchedEntry = Object.entries(rawMaterials).find(([, value]) => (
-      resolveMaterialIdFromItem(value) === materialId ||
-      Number(value?.chapterId ?? value?.chapter_id ?? value?.chapter) === expectedChapter
-    ));
-
-    if (matchedEntry && typeof matchedEntry[1] === 'object') {
-      return matchedEntry[1];
-    }
-  }
-
-  return {};
-}
-
-
 function normalizeMaterialProgress(rawMaterials) {
-  return MATERIALS.map((material) => {
-    const raw = readMaterialProgress(rawMaterials, material.id);
-    const defaultChapterId = CHAPTER_BY_MATERIAL_ID[material.id];
+  const rows = Array.isArray(rawMaterials)
+    ? rawMaterials
+    : (rawMaterials && typeof rawMaterials === 'object' ? Object.values(rawMaterials) : []);
+
+  return rows.filter((raw) => raw && typeof raw === 'object').map((raw, index) => {
+    const title = String(raw.title ?? raw.chapterTitle ?? raw.name ?? `Materi ${index + 1}`);
+    const chapterId = toNullableNumber(raw.chapterId ?? raw.chapter_id ?? raw.chapter ?? raw.id);
+    const presentation = getMaterialPresentation(title, index + 1);
 
     const completedLessons = toNumber(
       raw.completedLessons ??
@@ -421,8 +358,14 @@ function normalizeMaterialProgress(rawMaterials) {
         );
 
     return {
-      ...material,
-      chapterId: toNumber(raw.chapterId ?? raw.chapter_id ?? raw.chapter, defaultChapterId),
+      id: raw.id ?? chapterId ?? index + 1,
+      chapterId,
+      name: title,
+      title,
+      code: String(raw.chapterOrder ?? raw.chapter_order ?? index + 1).padStart(2, '0'),
+      theme: presentation.theme,
+      icon: presentation.icon,
+      description: raw.description || 'Progres berdasarkan catatan pembelajaran akunmu.',
       completed,
       percentage: Math.round(percentage),
       completedLessons,
@@ -485,7 +428,7 @@ function normalizeLearningProgress(learning) {
 
   const totalMaterials = toNumber(
     rawProgress.totalMaterials ?? rawProgress.total_materials,
-    MATERIALS.length
+    materialProgress.length
   );
 
   const ratioPercentage = totalLessons > 0
@@ -503,6 +446,7 @@ function normalizeLearningProgress(learning) {
       : ratioPercentage;
 
   return {
+    available: Array.isArray(rawMaterials) || (rawMaterials && typeof rawMaterials === 'object' && Object.keys(rawMaterials).length > 0) || rawProgress.totalLessons != null,
     materials: materialProgress,
     completedMaterials,
     totalMaterials,
@@ -556,13 +500,16 @@ function normalizeXPData(snapshot, learning, backendUser = null) {
       : XP_PER_LEVEL;
 
   return {
+    available: Object.keys(xpData).length > 0,
     totalXP,
     level,
     currentLevelXP,
     nextLevelXP,
     remainingXP: Math.max(0, nextLevelXP - currentLevelXP),
     transactionsCount: toNumber(xpData.transactionsCount, 0),
-    breakdown: xpData.breakdown || {}
+    breakdown: xpData.breakdown || {},
+    recordedTotalXP: toNullableNumber(xpData.recordedTotalXP),
+    isConsistent: typeof xpData.isConsistent === 'boolean' ? xpData.isConsistent : null
   };
 }
 
@@ -644,6 +591,7 @@ function normalizeStatistics(snapshot, learning, progress, xp) {
 
   return {
     ...raw,
+    available: Object.keys(raw).length > 0,
     quizAttempts: toNumber(raw.quizAttempts ?? raw.totalQuizAttempts, 0),
     completedQuizzes: toNumber(
       raw.completedQuizzes ?? raw.totalCompletedQuizzes,
@@ -710,22 +658,20 @@ function createProfileData(
   const resolvedProgressSource =
     backendProgress ??
     remoteProfile.progress ??
-    existingLearning.progress ??
     {};
 
   const resolvedXPSource =
     backendXPData?.summary ??
     remoteProfile.xp ??
-    (loggedIn ? existingLearning.xp : null) ??
     {};
 
   const learning = {
     ...existingLearning,
     progress: resolvedProgressSource,
     xp: resolvedXPSource,
-    statistics: remoteProfile.statistics ?? existingLearning.statistics,
-    badges: remoteProfile.badges ?? existingLearning.badges,
-    unlockedBadgeIds: remoteProfile.unlockedBadgeIds ?? existingLearning.unlockedBadgeIds
+    statistics: remoteProfile.statistics,
+    badges: remoteProfile.badges,
+    unlockedBadgeIds: remoteProfile.unlockedBadgeIds
   };
 
   const remoteUser =
@@ -749,8 +695,8 @@ function createProfileData(
       user: Object.keys(mergedUser).length > 0 ? mergedUser : undefined
     },
     xp: resolvedXPSource,
-    statistics: remoteProfile.statistics ?? (loggedIn ? appSnapshot.statistics : undefined),
-    badges: remoteProfile.badges ?? (loggedIn ? appSnapshot.badges : undefined),
+    statistics: remoteProfile.statistics,
+    badges: remoteProfile.badges,
     learning
   };
 
@@ -776,15 +722,29 @@ function createProfileData(
           hasMore: false
         };
 
+  const badgeDataAvailable = progress.available && statistics.available && xp.available;
+  const unlockedBadgeIds = badgeDataAvailable
+    ? Array.from(new Set([
+        ...badgeData.unlockedBadgeIds,
+        ...getProgressBadgeIds({
+          ...progress,
+          statistics,
+          totalXP: xp.totalXP
+        })
+      ]))
+    : [];
+
   return {
     loggedIn,
     user,
     progress,
     xp,
     xpTransactions,
+    xpHistoryAvailable: Boolean(backendXPData),
     xpPagination,
     badges: badgeData.badges,
-    unlockedBadgeIds: badgeData.unlockedBadgeIds,
+    unlockedBadgeIds,
+    badgeDataAvailable,
     statistics
   };
 }
@@ -866,8 +826,12 @@ function createProfileStatusBanner(notices = []) {
 ========================================================= */
 
 function createProfileArtwork(profileData) {
-  const levelNum = String(profileData?.xp?.level ?? 1).padStart(2, '0');
-  const xpValue = toNumber(profileData?.xp?.totalXP, 0);
+  const levelNum = profileData?.xp?.available
+    ? String(profileData.xp.level).padStart(2, '0')
+    : '—';
+  const xpValue = profileData?.xp?.available
+    ? toNumber(profileData.xp.totalXP, 0).toLocaleString('id-ID')
+    : '—';
 
   return `
     <div class="sq-profile-artwork" aria-hidden="true">
@@ -926,8 +890,8 @@ function createProfileIdentity(profileData, { canEditProfile = false } = {}) {
 
   const metaTags = [
     `<span class="sq-profile-identity-pill">${escapeHTML(user.title)}</span>`,
-    `<span class="sq-profile-identity-pill">Level ${escapeHTML(String(xp.level))}</span>`,
-    `<span class="sq-profile-identity-pill">Progres ${escapeHTML(String(progress.completionPercentage))}%</span>`
+    `<span class="sq-profile-identity-pill">Level ${escapeHTML(xp.available ? String(xp.level) : '—')}</span>`,
+    `<span class="sq-profile-identity-pill">Progres ${escapeHTML(progress.available ? `${progress.completionPercentage}%` : '—')}</span>`
   ];
 
   if (user.joinedLabel) {
@@ -945,7 +909,7 @@ function createProfileIdentity(profileData, { canEditProfile = false } = {}) {
         aria-expanded="false"
         style="cursor: pointer;"
       >
-        ✎ Ubah Nama
+        ✎ Edit Profil
       </button>
     `);
     metaTags.push(`
@@ -962,7 +926,8 @@ function createProfileIdentity(profileData, { canEditProfile = false } = {}) {
         hidden
         style="
           margin-top: 0.9rem;
-          display: flex;
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
           flex-wrap: wrap;
           align-items: center;
           gap: 0.6rem;
@@ -986,6 +951,17 @@ function createProfileIdentity(profileData, { canEditProfile = false } = {}) {
             font-size: 0.92rem;
             min-width: 220px;
           "
+        />
+        <input
+          type="email"
+          name="email"
+          value="${escapeHTML(user.email || '')}"
+          maxlength="150"
+          required
+          autocomplete="email"
+          aria-label="Email akun"
+          placeholder="nama@email.com"
+          style="padding: 0.55rem 0.85rem; border-radius: 10px; border: 1px solid rgba(45, 90, 76, 0.35); background: rgba(255, 255, 255, 0.9); font: inherit; font-size: 0.92rem; min-width: 0; width: 100%;"
         />
         <button
           type="submit"
@@ -1041,6 +1017,9 @@ function createProfileIdentity(profileData, { canEditProfile = false } = {}) {
             Halo, <em data-sq-profile-display-name>${escapeHTML(user.name)}</em>!
           </h1>
 
+          <p class="sq-profile-account-email" data-sq-profile-email>${escapeHTML(user.email || 'Email tidak tersedia')}</p>
+          <p class="sq-profile-account-role">Role akun: <strong>${escapeHTML(user.roleLabel || user.role || 'Tamu')}</strong></p>
+
           <div class="sq-profile-identity-meta">
             ${metaTags.join('')}
           </div>
@@ -1092,15 +1071,15 @@ function createProfileIntroduction(profileData) {
         <div class="sq-profile-intro-strip" aria-label="Ringkasan singkat">
           <div class="sq-profile-intro-chip">
             <span>MATERI TUNTAS</span>
-            <strong>${escapeHTML(String(progress.completedMaterials))}/${escapeHTML(String(progress.totalMaterials))}</strong>
+            <strong>${progress.available ? `${escapeHTML(String(progress.completedMaterials))}/${escapeHTML(String(progress.totalMaterials))}` : '—'}</strong>
           </div>
           <div class="sq-profile-intro-chip">
             <span>TOTAL XP</span>
-            <strong>${escapeHTML(String(xp.totalXP))}</strong>
+            <strong>${xp.available ? escapeHTML(String(xp.totalXP)) : '—'}</strong>
           </div>
           <div class="sq-profile-intro-chip">
             <span>LENCANA TERBUKA</span>
-            <strong>${escapeHTML(String(unlockedBadgeIds.length))}</strong>
+            <strong>${profileData.badgeDataAvailable ? escapeHTML(String(unlockedBadgeIds.length)) : '—'}</strong>
           </div>
         </div>
 
@@ -1250,7 +1229,8 @@ function createXPTransactionItemsHTML(transactions = []) {
 function createXPTransactionHistoryHTML({
   transactions = [],
   pagination = {},
-  loggedIn = false
+  loggedIn = false,
+  available = true
 } = {}) {
   const totalCount = Math.max(
     transactions.length,
@@ -1275,6 +1255,9 @@ function createXPTransactionHistoryHTML({
   }
 
   if (transactions.length === 0) {
+    if (loggedIn && !available) {
+      return '<p role="status">Riwayat transaksi XP belum dapat dimuat dari server.</p>';
+    }
     return `
       <div
         style="
@@ -1372,11 +1355,13 @@ function createXPSection(profileData) {
         class="sq-profile-xp-container"
         data-sq-profile-xp
       ></div>
+      ${profileData.xp.isConsistent === false ? '<p class="sq-profile-data-warning" role="status">Total XP akun berbeda dari jumlah transaksi XP yang tercatat. Ringkasan di atas mengikuti nilai total pada akun.</p>' : ''}
       <div data-sq-profile-xp-history>
         ${createXPTransactionHistoryHTML({
           transactions: profileData.xpTransactions,
           pagination: profileData.xpPagination,
-          loggedIn: profileData.loggedIn
+          loggedIn: profileData.loggedIn,
+          available: profileData.xpHistoryAvailable
         })}
       </div>
     </section>
@@ -1428,7 +1413,7 @@ function createStatisticsSection() {
    PROFILE FOOTER
 ========================================================= */
 
-function createProfileFooter() {
+function createProfileFooter(profileData) {
   return `
     <section class="sq-profile-footer">
 
@@ -1476,6 +1461,11 @@ function createProfileFooter() {
 
       </div>
 
+      <nav class="sq-profile-secondary-nav" aria-label="Pengaturan akun dan informasi aplikasi">
+        ${profileData.role === 'student' ? '<a href="/pengaturan" data-sq-link>Pengaturan</a>' : ''}
+        <a href="/tentang" data-sq-link>Tentang Aplikasi</a>
+      </nav>
+
     </section>
   `;
 }
@@ -1513,7 +1503,7 @@ function createProfilePageHTML(
 
       </div>
 
-      ${createProfileFooter()}
+      ${createProfileFooter(profileData)}
 
     </main>
   `;
@@ -1537,7 +1527,12 @@ function createProfileComponents(profileData) {
   const badgeCollection = createBadgeCollection({
     badges: profileData.badges,
     unlockedBadgeIds: profileData.unlockedBadgeIds,
-    progress: profileData.progress
+    available: profileData.badgeDataAvailable,
+    progress: {
+      ...profileData.progress,
+      statistics: profileData.statistics,
+      totalXP: profileData.xp.totalXP
+    }
   });
 
   const learningStatistics = createLearningStatistics({
@@ -1820,7 +1815,8 @@ export async function renderPage({ state, navigate } = {}) {
         historyHost.innerHTML = createXPTransactionHistoryHTML({
           transactions: currentBundle.profileData.xpTransactions,
           pagination: currentBundle.profileData.xpPagination,
-          loggedIn: currentBundle.profileData.loggedIn
+          loggedIn: currentBundle.profileData.loggedIn,
+          available: true
         });
       }
     } catch (error) {
@@ -1844,15 +1840,31 @@ export async function renderPage({ state, navigate } = {}) {
     if (!updateProfileFn || !root) return;
 
     const input = form.querySelector('input[name="name"]');
+    const emailInput = form.querySelector('input[name="email"]');
     const submitBtn = form.querySelector('[data-sq-profile-edit-submit]');
     const feedback = form.querySelector('[data-sq-profile-edit-feedback]');
 
     const trimmedName = String(input?.value ?? '').trim();
+    const normalizedEmail = String(emailInput?.value ?? '').trim().toLowerCase();
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
       if (feedback) {
         feedback.textContent = 'Nama harus terdiri dari 2 hingga 100 karakter.';
       }
+      return;
+    }
+
+    if (normalizedEmail.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      if (feedback) feedback.textContent = 'Masukkan alamat email yang valid (maksimal 150 karakter).';
+      emailInput?.focus();
+      return;
+    }
+
+    const updates = {};
+    if (trimmedName !== currentBundle.profileData.user.name) updates.name = trimmedName;
+    if (normalizedEmail !== String(currentBundle.profileData.user.email || '').toLowerCase()) updates.email = normalizedEmail;
+    if (Object.keys(updates).length === 0) {
+      if (feedback) feedback.textContent = 'Tidak ada perubahan untuk disimpan.';
       return;
     }
 
@@ -1866,12 +1878,13 @@ export async function renderPage({ state, navigate } = {}) {
     }
 
     try {
-      const response = await updateProfileFn({ name: trimmedName });
+      const response = await updateProfileFn(updates);
       const payload = unwrapServicePayload(response);
       const updatedName =
         payload?.user?.name ||
         payload?.name ||
-        trimmedName;
+        (updates.name || currentBundle.profileData.user.name);
+      const updatedEmail = payload?.user?.email || payload?.email || updates.email || currentBundle.profileData.user.email;
 
       currentBundle = {
         ...currentBundle,
@@ -1880,6 +1893,7 @@ export async function renderPage({ state, navigate } = {}) {
           user: {
             ...currentBundle.profileData.user,
             name: updatedName,
+            email: updatedEmail,
             initials: getInitials(updatedName)
           }
         }
@@ -1897,11 +1911,13 @@ export async function renderPage({ state, navigate } = {}) {
         initialsEl.textContent = getInitials(updatedName);
       }
 
-      form.hidden = true;
-      const toggleBtn = root.querySelector('[data-sq-profile-edit-toggle]');
-      if (toggleBtn) {
-        toggleBtn.setAttribute('aria-expanded', 'false');
-      }
+      const emailEl = root.querySelector('[data-sq-profile-email]');
+      if (emailEl) emailEl.textContent = updatedEmail || 'Email tidak tersedia';
+
+      if (input) input.value = updatedName;
+      if (emailInput) emailInput.value = updatedEmail || '';
+      if (feedback) feedback.textContent = payload?.message || 'Profil berhasil diperbarui.';
+
     } catch (error) {
       if (Number(error?.status) === 401) {
         clearAuthSession();
@@ -1912,7 +1928,7 @@ export async function renderPage({ state, navigate } = {}) {
       }
 
       if (feedback) {
-        feedback.textContent = error?.message || 'Gagal memperbarui nama profil.';
+        feedback.textContent = error?.message || 'Gagal memperbarui profil.';
       }
     } finally {
       if (submitBtn && document.body.contains(submitBtn)) {

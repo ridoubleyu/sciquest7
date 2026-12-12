@@ -25,6 +25,14 @@ import {
   ORGANISMS,
 } from '../../data/data-organisme.js';
 
+import biologyArchive from '../../assets/images/backgrounds/bg-biology-archive.webp';
+import rainforestHabitat from '../../assets/images/backgrounds/bg-rainforest-mist.webp';
+import aquaticHabitat from '../../assets/images/backgrounds/bg-coral-reef.webp';
+import meadowHabitat from '../../assets/images/backgrounds/bg-mountain-meadow.webp';
+import animalSpecimen from '../../assets/images/organisms/spec-animalia.webp';
+import plantSpecimen from '../../assets/images/organisms/spec-plantae.webp';
+import fungiSpecimen from '../../assets/images/organisms/spec-fungi-micro.webp';
+
 
 import {
   createOrganismCards,
@@ -49,6 +57,7 @@ import {
   mountChapterLearning,
   renderChapterContainer,
 } from '../../features/pembelajaran/integrasi-backend.js';
+import { mountFeature } from '../../features/pembelajaran/mount-feature.js';
 
 
 /* =========================================================
@@ -121,7 +130,7 @@ function renderClassificationHero() {
 
             <span class="sq-klasifikasi-eyebrow">
 
-              DUNIA EKSPLORASI 02
+              FIELD JOURNAL · VOL. 02
 
             </span>
 
@@ -165,11 +174,13 @@ function renderClassificationHero() {
 
             >
 
-              Jelajahi Koleksi
+              Mulai Eksplorasi
 
               <span class="sq-float-gentle" aria-hidden="true">↓</span>
 
             </a>
+
+            <a href="#sq-chapter-learning" class="sq-klasifikasi-journal-link" data-sq-klasifikasi-scroll="sq-chapter-learning">Buka Jurnal Materi <span aria-hidden="true">↗</span></a>
 
 
           </div>
@@ -181,7 +192,7 @@ function renderClassificationHero() {
 
             class="sq-klasifikasi-hero-visual sq-3d-scene"
 
-            aria-hidden="true"
+            aria-label="Kolase jurnal spesimen tumbuhan dan kupu-kupu"
 
           >
 
@@ -198,6 +209,8 @@ function renderClassificationHero() {
 
 
                 <div class="sq-klasifikasi-specimen-plant sq-3d-depth-2">
+
+                  <img src="${plantSpecimen}" alt="Spesimen daun suplir pada halaman herbarium" fetchpriority="high">
 
                   <svg
 
@@ -360,7 +373,8 @@ function renderClassificationHero() {
                 </span>
 
 
-                <svg
+                <img src="${animalSpecimen}" alt="Kupu-kupu sebagai spesimen pengamatan" loading="eager">
+                <svg class="sq-klasifikasi-butterfly-doodle"
 
                   viewBox="0 0 110 90"
 
@@ -873,6 +887,80 @@ function renderClassificationChallenge(challenge) {
 
 }
 
+function renderFieldNotes() {
+  return `
+    <section class="sq-klasifikasi-field-notes" aria-labelledby="sq-field-notes-title">
+      <div class="sq-container sq-field-notes-layout">
+        <div class="sq-field-notes-copy">
+          <span class="sq-klasifikasi-eyebrow">CATATAN PENJELAJAH ALAM</span>
+          <h2 id="sq-field-notes-title">Setiap bentuk kehidupan menyimpan petunjuk.</h2>
+          <p>Amati, bandingkan, dan temukan hubungan di antara berbagai bentuk kehidupan.</p>
+          <span class="sq-field-notes-hand">Lihat dekat. Catat cirinya. Temukan polanya.</span>
+        </div>
+        <figure class="sq-field-note-photo sq-field-note-photo--large">
+          <img src="${biologyArchive}" alt="Ruang koleksi sejarah alam dengan lembar pengamatan dan spesimen" loading="lazy">
+          <figcaption><span>FIG. 01</span> Ruang untuk rasa ingin tahu</figcaption>
+        </figure>
+        <figure class="sq-field-note-photo sq-field-note-photo--small">
+          <img src="${fungiSpecimen}" alt="Catatan koleksi jamur dan mikroorganisme" loading="lazy">
+          <figcaption><span>STUDY 02</span> Ragam organisme</figcaption>
+        </figure>
+        <span class="sq-field-note-stamp" aria-hidden="true">OBSERVE<br>· 02 ·</span>
+      </div>
+    </section>`;
+}
+
+function renderClassificationProcess() {
+  const steps = [
+    ['01', 'Amati', 'Perhatikan ciri yang tampak pada organisme.'],
+    ['02', 'Bandingkan', 'Temukan persamaan dan perbedaan cirinya.'],
+    ['03', 'Kenali', 'Gunakan ciri tersebut untuk mengenali organisme.'],
+    ['04', 'Kelompokkan', 'Susun organisme menurut dasar yang dipelajari.'],
+  ];
+  return `
+    <section class="sq-klasifikasi-process" aria-labelledby="sq-process-title">
+      <div class="sq-container">
+        <header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">METODE PENGAMATAN</span><h2 id="sq-process-title">Dari pengamatan menjadi klasifikasi</h2><p>Mulai dari ciri yang dapat diamati, lalu gunakan persamaan dan perbedaannya untuk menyusun kelompok.</p></header>
+        <ol class="sq-process-flow">${steps.map(([number, title, copy]) => `<li><span class="sq-process-number">${number}</span><span class="sq-process-sketch" aria-hidden="true">${['⌕', '≋', '⌖', '⑂'][Number(number) - 1]}</span><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol>
+      </div>
+    </section>`;
+}
+
+function renderSpecimenGallery() {
+  const specimens = [
+    { number: 'COLLECTION 01', title: 'Daun dalam pengamatan', src: plantSpecimen, alt: 'Spesimen daun suplir pada kertas herbarium', className: 'plant' },
+    { number: 'COLLECTION 02', title: 'Sayap dan pola', src: animalSpecimen, alt: 'Kupu-kupu spesimen pada lembar koleksi', className: 'insect' },
+    { number: 'COLLECTION 03', title: 'Jamur & mikroorganisme', src: fungiSpecimen, alt: 'Lembar spesimen jamur dan mikroorganisme', className: 'fungi' },
+    { number: 'HABITAT 04', title: 'Kanopi hutan hujan', src: rainforestHabitat, alt: 'Habitat hutan hujan tropis', className: 'forest' },
+    { number: 'HABITAT 05', title: 'Kehidupan perairan', src: aquaticHabitat, alt: 'Habitat terumbu karang dan kehidupan perairan', className: 'water' },
+  ];
+  return `
+    <section class="sq-klasifikasi-gallery" aria-labelledby="sq-gallery-title">
+      <div class="sq-container">
+        <header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">ARSIP VISUAL · 05 CATATAN</span><h2 id="sq-gallery-title">A world full of life</h2><p>Keanekaragaman kehidupan hadir dalam aneka bentuk dan habitat—siap diamati lebih dekat.</p></header>
+        <div class="sq-specimen-gallery">${specimens.map((item) => `<figure class="sq-specimen-tile sq-specimen-tile--${item.className}"><button type="button" data-sq-specimen-open data-image="${item.src}" data-alt="${item.alt}" aria-label="Perbesar: ${item.title}"><img src="${item.src}" alt="${item.alt}" loading="lazy"><span class="sq-specimen-zoom" aria-hidden="true">↗</span></button><figcaption><span>${item.number}</span><strong>${item.title}</strong></figcaption></figure>`).join('')}</div>
+      </div>
+      <dialog class="sq-specimen-dialog" data-sq-specimen-dialog aria-label="Tampilan spesimen"><button type="button" data-sq-specimen-close aria-label="Tutup gambar">×</button><img alt=""></dialog>
+    </section>`;
+}
+
+function renderHabitatStory() {
+  return `<section class="sq-klasifikasi-habitat" aria-labelledby="sq-habitat-title"><div class="sq-habitat-image" style="--habitat-image:url('${meadowHabitat}')" role="img" aria-label="Lanskap padang rumput dan pegunungan"></div><div class="sq-habitat-note"><span class="sq-klasifikasi-eyebrow">FIELD NOTE · HABITAT</span><h2 id="sq-habitat-title">Every living thing has a place.</h2><p>Perhatikan beragam organisme yang dapat ditemukan pada lingkungan berbeda. Habitat memberi konteks untuk mengamati bentuk dan ciri kehidupan.</p><a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Lihat koleksi organisme <span aria-hidden="true">→</span></a></div><span class="sq-habitat-index" aria-hidden="true">OBSERVATION<br>02 / 05</span></section>`;
+}
+
+function renderLearningMethod() {
+  const activities = [
+    ['01', 'Materi interaktif', 'Pelajari catatan bab dan submateri yang tersedia dari server.'],
+    ['02', 'Koleksi visual', 'Amati detail organisme pada atlas spesimen halaman ini.'],
+    ['03', 'Tantangan klasifikasi', 'Latih pengamatanmu melalui tantangan interaktif dan umpan balik.'],
+  ];
+  return `<section class="sq-klasifikasi-method"><div class="sq-container"><header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">CATATAN KEGIATAN</span><h2>Learn through exploration</h2><p>Belajar dengan mengamati, membaca, dan mencoba.</p></header><div class="sq-method-notes">${activities.map(([number,title,copy]) => `<article><span>${number}</span><div><h3>${title}</h3><p>${copy}</p></div><b aria-hidden="true">✳</b></article>`).join('')}</div></div></section>`;
+}
+
+function renderFinalCTA() {
+  return `<section class="sq-klasifikasi-closing" data-sq-klasifikasi-closing aria-labelledby="sq-closing-title"><div class="sq-closing-leaf sq-closing-leaf--one" aria-hidden="true">❧</div><div class="sq-closing-leaf sq-closing-leaf--two" aria-hidden="true">❧</div><div class="sq-container"><span>FIELD JOURNAL · ENTRY 02</span><h2 id="sq-closing-title">Your next discovery starts here.</h2><p>Kenali keanekaragaman makhluk hidup dan temukan keunikan setiap organisme melalui perjalanan belajar SciQuest7.</p><a href="/login" data-api-continue-learning>Masuk dan Mulai Belajar <span aria-hidden="true">→</span></a></div></section>`;
+}
+
 
 /* =========================================================
 07. PAGE RENDERER
@@ -967,7 +1055,19 @@ export function renderPage({ state, navigate }) {
       ${renderClassificationHero()}
 
 
-      ${renderClassificationObjectives()}
+      ${renderFieldNotes()}
+
+
+      ${renderChapterContainer()}
+
+
+      ${renderClassificationProcess()}
+
+
+      ${renderSpecimenGallery()}
+
+
+      ${renderHabitatStory()}
 
 
       ${renderOrganismAtlas(
@@ -992,7 +1092,10 @@ export function renderPage({ state, navigate }) {
 
       )}
 
-      ${renderChapterContainer()}
+      ${renderLearningMethod()}
+
+
+      ${renderFinalCTA()}
 
 
     </div>
@@ -1024,101 +1127,58 @@ export function renderPage({ state, navigate }) {
 
       const cleanupFunctions = [];
 
+      const closingCTA = outlet.querySelector('[data-sq-klasifikasi-closing]');
       cleanupFunctions.push(mountChapterLearning({
         container: outlet.querySelector('[data-sq-chapter-api-learning]'),
         chapterTitle: 'Klasifikasi Makhluk Hidup',
-        navigate
+        navigate,
+        closingCTA
       }));
-
-
-      /* --------------------------------------------
-         FEATURE MOUNT HELPER
-      -------------------------------------------- */
-
-      function mountFeature(feature, selector) {
-
-        const container = outlet.querySelector(
-          selector
-        );
-
-
-        if (!container || !feature) {
-
-          return;
-
-        }
-
-
-        if (typeof feature.mount === 'function') {
-
-          const cleanup = feature.mount({
-
-            container,
-
-          });
-
-
-          if (typeof cleanup === 'function') {
-
-            cleanupFunctions.push(cleanup);
-
-          }
-
-        }
-
-      }
 
 
       /* --------------------------------------------
          MOUNT CLASSIFICATION FILTER
       -------------------------------------------- */
 
-      mountFeature(
-
-        classificationFilter,
-
-        '[data-sq-klasifikasi-filter]'
-
-      );
+      mountFeature({ root: outlet, feature: classificationFilter, selector: '[data-sq-klasifikasi-filter]', cleanupFunctions, label: 'Filter klasifikasi' });
 
 
       /* --------------------------------------------
          MOUNT ORGANISM CARDS
       -------------------------------------------- */
 
-      mountFeature(
-
-        organismCards,
-
-        '[data-sq-organism-cards]'
-
-      );
+      mountFeature({ root: outlet, feature: organismCards, selector: '[data-sq-organism-cards]', cleanupFunctions, label: 'Kartu organisme' });
 
 
       /* --------------------------------------------
          MOUNT ORGANISM DETAILS
       -------------------------------------------- */
 
-      mountFeature(
-
-        organismDetail,
-
-        '[data-sq-organism-detail]'
-
-      );
+      mountFeature({ root: outlet, feature: organismDetail, selector: '[data-sq-organism-detail]', cleanupFunctions, label: 'Detail organisme' });
 
 
       /* --------------------------------------------
          MOUNT CLASSIFICATION CHALLENGE
       -------------------------------------------- */
 
-      mountFeature(
+      mountFeature({ root: outlet, feature: challenge, selector: '[data-sq-klasifikasi-challenge]', cleanupFunctions, label: 'Tantangan klasifikasi' });
 
-        challenge,
-
-        '[data-sq-klasifikasi-challenge]'
-
-      );
+      const specimenDialog = outlet.querySelector('[data-sq-specimen-dialog]');
+      const openSpecimen = (event) => {
+        const trigger = event.target.closest?.('[data-sq-specimen-open]');
+        if (!trigger || !specimenDialog) return;
+        const image = specimenDialog.querySelector('img');
+        image.src = trigger.dataset.image;
+        image.alt = trigger.dataset.alt || '';
+        specimenDialog.showModal();
+      };
+      const closeSpecimen = () => specimenDialog?.close();
+      outlet.addEventListener('click', openSpecimen);
+      specimenDialog?.querySelector('[data-sq-specimen-close]')?.addEventListener('click', closeSpecimen);
+      cleanupFunctions.push(() => {
+        outlet.removeEventListener('click', openSpecimen);
+        specimenDialog?.querySelector('[data-sq-specimen-close]')?.removeEventListener('click', closeSpecimen);
+      });
 
 
       /* --------------------------------------------

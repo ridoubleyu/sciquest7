@@ -18,37 +18,6 @@
    summary.destroy()
 ========================================================= */
 
-const MATERIALS = [
-  {
-    id: 'zat-dan-perubahannya',
-    chapterId: 1,
-    code: '01',
-    name: 'Zat dan Perubahannya',
-    theme: 'zat',
-    icon: '❄',
-    description: 'Mengenal zat, sifat, dan perubahan wujudnya.'
-  },
-  {
-    id: 'klasifikasi-makhluk-hidup',
-    chapterId: 2,
-    code: '02',
-    name: 'Klasifikasi Makhluk Hidup',
-    theme: 'klasifikasi',
-    icon: '🌿',
-    description: 'Mengenali ciri dan pengelompokan organisme.'
-  },
-  {
-    id: 'ekologi-dan-keanekaragaman-hayati',
-    chapterId: 3,
-    code: '03',
-    name: 'Ekologi dan Keanekaragaman Hayati',
-    theme: 'ekologi',
-    icon: '🌳',
-    description: 'Memahami hubungan antarmakhluk hidup dan lingkungannya.'
-  }
-];
-
-
 /* =========================================================
    UTILITIES
 ========================================================= */
@@ -84,93 +53,35 @@ function clampPercentage(value) {
    NORMALIZATION
 ========================================================= */
 
-function getMaterialProgress(progress, material) {
-  const source =
-    progress?.materialProgress ??
-    progress?.materials ??
-    progress?.progressByMaterial ??
-    {};
-
-  let item = null;
-
-  if (Array.isArray(source)) {
-    item = source.find((entry) => {
-      return (
-        entry?.id === material.id ||
-        entry?.materialId === material.id ||
-        entry?.slug === material.id ||
-        Number(
-          entry?.chapterId ?? entry?.chapter_id
-        ) === material.chapterId
-      );
-    });
-  } else if (
-    source &&
-    typeof source === 'object'
-  ) {
-    item =
-      source[material.id] ||
-      source[String(material.chapterId)] ||
-      null;
-  }
-
-  const completedLessons = Math.max(
-    0,
-    toNumber(
-      item?.completedLessons ??
-      item?.completedSubchapters ??
-      item?.lessonsCompleted,
-      0
-    )
-  );
-
-  const totalLessons = Math.max(
-    0,
-    toNumber(
-      item?.totalLessons ??
-      item?.totalSubchapters ??
-      item?.lessonCount ??
-      item?.total,
-      0
-    )
-  );
-
-  const isCompleted =
-    item?.isCompleted === true ||
-    item?.completed === true ||
-    Number(item?.is_completed) === 1 ||
-    (
-      totalLessons > 0 &&
-      completedLessons >= totalLessons
-    );
-
-  const rawPercentage =
-    item?.percentage ??
-    item?.progressPercentage ??
-    item?.completionPercentage ??
-    item?.progress;
-
-  const percentage = Math.round(
-    clampPercentage(
-      rawPercentage !== undefined &&
-      rawPercentage !== null
-        ? rawPercentage
-        : totalLessons > 0
-          ? (completedLessons / totalLessons) * 100
-          : 0
-    )
-  );
+function getMaterialProgress(item, index) {
+  const title = String(item?.title ?? item?.chapterTitle ?? item?.name ?? `Materi ${index + 1}`);
+  const normalizedTitle = title.toLowerCase();
+  const theme = normalizedTitle.includes('klasifikasi')
+    ? 'klasifikasi'
+    : normalizedTitle.includes('ekologi') || normalizedTitle.includes('keanekaragaman')
+      ? 'ekologi'
+      : normalizedTitle.includes('zat') || normalizedTitle.includes('perubahan')
+        ? 'zat'
+        : 'default';
+  const icon = theme === 'klasifikasi' ? '🌿' : theme === 'ekologi' ? '🌳' : theme === 'zat' ? '❄' : String(index + 1).padStart(2, '0');
+  const completedLessons = Math.max(0, toNumber(item?.completedLessons ?? item?.completedSubchapters ?? item?.completed_lessons, 0));
+  const totalLessons = Math.max(0, toNumber(item?.totalLessons ?? item?.totalSubchapters ?? item?.total_lessons, 0));
+  const isCompleted = item?.isCompleted === true || item?.completed === true || Number(item?.is_completed) === 1 || (totalLessons > 0 && completedLessons >= totalLessons);
+  const percentage = Math.round(clampPercentage(item?.percentage ?? item?.progressPercentage ?? item?.completionPercentage ?? item?.progress ?? (totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0)));
 
   return {
+    id: item?.chapterId ?? item?.chapter_id ?? item?.id ?? index + 1,
+    code: String(item?.chapterOrder ?? item?.chapter_order ?? index + 1).padStart(2, '0'),
+    name: title,
+    theme,
+    icon,
+    description: item?.description || 'Progres berdasarkan catatan pembelajaran akunmu.',
     percentage: isCompleted ? 100 : percentage,
-    completedLessons: isCompleted && totalLessons > 0
-      ? totalLessons
-      : completedLessons,
+    completedLessons: isCompleted && totalLessons > 0 ? totalLessons : completedLessons,
     totalLessons,
     isCompleted
   };
 }
-
 
 function formatLessonProgress(item) {
   if (item.totalLessons > 0) {
@@ -186,87 +97,29 @@ function formatLessonProgress(item) {
 
 
 function getProgressSnapshot(progress = {}) {
-  const safeProgress =
-    progress && typeof progress === 'object'
-      ? progress
-      : {};
-
-  const materials = MATERIALS.map((material) => ({
-    ...material,
-    ...getMaterialProgress(safeProgress, material)
-  }));
-
-  const derivedCompletedMaterials = materials.filter(
-    (material) => material.isCompleted
-  ).length;
-
-  const derivedCompletedLessons = materials.reduce(
-    (total, material) =>
-      total + material.completedLessons,
-    0
-  );
-
-  const derivedTotalLessons = materials.reduce(
-    (total, material) =>
-      total + material.totalLessons,
-    0
-  );
-
-  const completedMaterials = Math.min(
-    MATERIALS.length,
-    Math.max(
-      0,
-      toNumber(
-        safeProgress.completedMaterials,
-        derivedCompletedMaterials
-      )
-    )
-  );
-
-  const completedLessons = Math.max(
-    0,
-    toNumber(
-      safeProgress.completedLessons,
-      derivedCompletedLessons
-    )
-  );
-
-  const totalLessons = Math.max(
-    0,
-    toNumber(
-      safeProgress.totalLessons,
-      derivedTotalLessons
-    )
-  );
-
-  const calculatedPercentage = totalLessons > 0
-    ? Math.round(
-        (completedLessons / totalLessons) * 100
-      )
-    : 0;
-
-  const completionPercentage = Math.round(
-    clampPercentage(
-      safeProgress.completionPercentage ??
-      calculatedPercentage
-    )
-  );
+  const safeProgress = progress && typeof progress === 'object' ? progress : {};
+  const source = safeProgress.materialProgress ?? safeProgress.materials ?? safeProgress.progressByMaterial ?? [];
+  const rows = Array.isArray(source) ? source : (source && typeof source === 'object' ? Object.values(source) : []);
+  const materials = rows.filter((item) => item && typeof item === 'object').map(getMaterialProgress);
+  const derivedCompletedMaterials = materials.filter((item) => item.isCompleted).length;
+  const derivedCompletedLessons = materials.reduce((total, item) => total + item.completedLessons, 0);
+  const derivedTotalLessons = materials.reduce((total, item) => total + item.totalLessons, 0);
+  const completedMaterials = Math.max(0, toNumber(safeProgress.completedMaterials, derivedCompletedMaterials));
+  const completedLessons = Math.max(0, toNumber(safeProgress.completedLessons, derivedCompletedLessons));
+  const totalLessons = Math.max(0, toNumber(safeProgress.totalLessons, derivedTotalLessons));
+  const calculatedPercentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+  const completionPercentage = Math.round(clampPercentage(safeProgress.completionPercentage ?? calculatedPercentage));
 
   return {
+    available: safeProgress.available !== false && (Array.isArray(source) || (source && typeof source === 'object' && Object.keys(source).length > 0) || safeProgress.totalLessons != null),
     materials,
-
     completedMaterials,
-
-    totalMaterials: MATERIALS.length,
-
+    totalMaterials: Math.max(0, toNumber(safeProgress.totalMaterials, materials.length)),
     completedLessons,
-
     totalLessons,
-
     completionPercentage
   };
 }
-
 
 /* =========================================================
    TEMPLATE RENDERERS
@@ -410,6 +263,10 @@ export function createProgressSummary({ progress = {} } = {}) {
   function render() {
     const snapshot = getProgressSnapshot(currentProgress);
 
+    if (!snapshot.available) {
+      return '<section class="sq-profile-progress" aria-label="Ringkasan Progres"><h2>Ringkasan Progres</h2><p role="status">Data progres belum dapat dimuat dari server.</p></section>';
+    }
+
     const lessonSummary =
       snapshot.totalLessons > 0
         ? `${snapshot.completedLessons} / ${snapshot.totalLessons}`
@@ -463,9 +320,9 @@ export function createProgressSummary({ progress = {} } = {}) {
           </span>
         </div>
 
-        <div class="sq-profile-progress-materials">
-          ${snapshot.materials.map(renderMaterialCard).join('')}
-        </div>
+        ${snapshot.materials.length
+          ? `<div class="sq-profile-progress-materials">${snapshot.materials.map(renderMaterialCard).join('')}</div>`
+          : '<p class="sq-profile-progress-empty">Belum ada materi tersedia untuk dihitung.</p>'}
       </section>
     `;
   }

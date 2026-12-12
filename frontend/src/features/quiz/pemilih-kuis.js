@@ -356,6 +356,7 @@ function createQuizCardArtwork(quiz) {
 function createQuizCardMeta(quiz) {
   const items = [
     quiz.questionCount > 0 ? `${quiz.questionCount} soal` : null,
+    quiz.duration ? quiz.duration : null,
     quiz.passingScore != null ? `KKM ${quiz.passingScore}` : null,
     quiz.xpReward != null ? `${quiz.xpReward} XP` : null
   ].filter(Boolean);

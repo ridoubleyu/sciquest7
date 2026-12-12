@@ -1,11 +1,15 @@
 import '../../styles/pengalaman-subbab.css';
 import { getLearningWorld } from '../../data/learning-worlds.js';
 import { renderCompanionArt } from '../../features/pembelajaran/companion-art.js';
-import { getSubchapterById, getChapterWithSubchapters } from '../../services/materi-service.js';
+import { getSubchapterById, getChapterWithSubchapters, resolveMaterialMediaUrl } from '../../services/materi-service.js';
+import { renderStructuredContent } from '../../features/pembelajaran/integrasi-backend.js';
 import { getAllQuizzes } from '../../services/kuis-service.js';
 import { getMyProgress, markSubchapterCompleted } from '../../services/progres-service.js';
 import { getChallengeBySubchapterId, getChallengeQuestions, getChallengeAttempts, submitChallengeAttempt } from '../../services/tantangan-service.js';
 import { isAuthenticated } from '../../services/auth-service.js';
+import { getAdventureProgress } from '../../services/progres-service.js';
+import { gameDefinition } from '../../features/game-engine/registry.js';
+import { mountLearningVideo } from '../../features/pembelajaran/video-pembelajaran.js';
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const escAttr = (value) => esc(value).replace(/`/g, '&#96;');
@@ -59,12 +63,22 @@ function renderChallenge(challenge, questions, attempts, challengeState, challen
   </section>`;
 }
 
+function renderAdventureMissions(missions, state, selectedId, subchapterId, chapterId) {
+  if (state === 'loading') return '<section class="sq-lesson-missions"><p role="status">Memeriksa misi petualangan…</p></section>';
+  if (state === 'auth' || state === 'error') return `<section class="sq-lesson-missions"><p class="sq-world-eyebrow">SCIENCE ADVENTURE</p><h2>READY FOR A CHALLENGE?</h2><p>${state === 'auth' ? 'Masuk sebagai siswa untuk melihat status misi dan progresmu.' : 'Status misi belum dapat dimuat dari server.'}</p></section>`;
+  if (!missions.length) return '<section class="sq-lesson-missions"><p class="sq-world-eyebrow">SCIENCE ADVENTURE</p><h2>READY FOR A CHALLENGE?</h2><p>Sudah memahami materi? Sekarang saatnya menguji pengetahuanmu melalui misi petualangan sains!</p><div class="sq-lesson-mission-empty"><strong>No Mission Available Yet</strong><span>Misi petualangan untuk materi ini belum tersedia. Kamu tetap dapat melanjutkan pembelajaran.</span></div></section>';
+  const selected = missions.find((mission) => Number(mission.id) === Number(selectedId));
+  return `<section class="sq-lesson-missions" aria-labelledby="sq-lesson-missions-title"><p class="sq-world-eyebrow">SCIENCE ADVENTURE · ${esc(missions[0].worldTitle)}</p><h2 id="sq-lesson-missions-title">READY FOR A CHALLENGE?</h2><p>Sudah memahami materi? Sekarang saatnya menguji pengetahuanmu melalui misi petualangan sains!</p><div class="sq-lesson-mission-grid">${missions.map((mission, index) => { const game = gameDefinition(mission.type); const status = mission.status; const label = status === 'completed' ? 'Completed' : status === 'locked' ? 'Locked' : status === 'in_progress' ? 'In Progress' : status === 'available' ? 'Available' : 'Unavailable'; return `<article class="sq-lesson-mission-card sq-lesson-mission-card--${esc(status)}"><span class="sq-world-step">MISSION ${String(mission.order || index + 1).padStart(2, '0')} · ${esc(mission.worldTitle)}</span><h3>${esc(mission.title)}</h3><p>${esc(game.title)} · ${esc(game.instruction)}</p><div class="sq-lesson-mission-meta"><span>${label}</span><span>${Number(mission.xpReward)} XP</span><span>${Number(mission.bestStars || 0)} ★</span></div>${mission.status === 'completed' ? `<p>Best score ${Number(mission.bestScore)}% · ${Number(mission.attemptCount)} attempt</p>` : ''}${mission.requirement ? `<p class="sq-lesson-prerequisite">${esc(mission.requirement.message)}</p>` : ''}<button type="button" class="sq-world-button" data-mission-preview="${mission.id}">${status === 'completed' ? 'Lihat hasil' : 'Lihat misi'}</button></article>`; }).join('')}</div>${selected ? `<div class="sq-lesson-mission-preview" role="region" aria-label="Preview ${esc(selected.title)}"><span class="sq-world-step">MISSION PREVIEW · ${esc(gameDefinition(selected.type).title)}</span><h3>${esc(selected.title)}</h3><p>${esc(gameDefinition(selected.type).instruction)} Jumlah ronde atau stage: ${Number(selected.questionCount)}. Reward: ${Number(selected.xpReward)} XP.</p>${selected.status === 'completed' ? `<p>Best score ${Number(selected.bestScore)}% · ${Number(selected.attemptCount)} attempt · ${Number(selected.bestStars || 0)} stars.</p>` : ''}${selected.status === 'in_progress' ? '<p>Sesi sebelumnya belum dikirim. Memulai ulang akan menutup sesi aktif tersebut.</p>' : ''}${selected.requirement ? `<p>${esc(selected.requirement.message)}</p>` : ''}${['available','in_progress','completed'].includes(selected.status) ? `<a class="sq-world-button" data-world-route href="/tantangan/dunia/${Number(chapterId)}?missionId=${Number(selected.id)}&returnTo=${encodeURIComponent(`/materi/pengalaman?subchapterId=${subchapterId}`)}">${selected.status === 'completed' ? 'Mainkan lagi' : selected.status === 'in_progress' ? 'Mulai sesi baru' : 'START MISSION'} →</a>` : `<button class="sq-world-button" type="button" disabled>${selected.status === 'locked' ? 'Selesaikan prasyarat' : 'Misi belum tersedia'}</button>`}</div>` : ''}</section>`;
+}
+
 export function renderPage({ navigate } = {}) {
   const params = new URLSearchParams(window.location.search);
   const subchapterId = Number(params.get('subchapterId'));
-  const world = getLearningWorld(subchapterId);
+  let world = getLearningWorld(subchapterId);
   let root;
   let active = true;
+  let learningVideoContainer = null;
+  let learningVideoCleanup = null;
   let lesson = null;
   let chapter = null;
   let siblings = [];
@@ -83,19 +97,41 @@ export function renderPage({ navigate } = {}) {
   let notice = '';
   let busy = false;
   let serverPassed = false;
+  let adventureMissions = [];
+  let adventureState = isAuthenticated() ? 'loading' : 'auth';
+  let selectedMissionId = null;
+
+  const setPageHTML = (html) => {
+    if (!root) return;
+    const mountedVideo = learningVideoContainer;
+    root.innerHTML = html;
+    const videoSlot = root.querySelector('[data-sq-learning-video]');
+    if (videoSlot) {
+      if (mountedVideo && learningVideoCleanup) {
+        videoSlot.replaceWith(mountedVideo);
+      } else {
+        learningVideoContainer = videoSlot;
+        learningVideoCleanup = mountLearningVideo({ container: videoSlot, subchapterId });
+      }
+    } else if (mountedVideo) {
+      learningVideoCleanup?.();
+      learningVideoCleanup = null;
+      learningVideoContainer = null;
+    }
+  };
 
   const render = () => {
     if (!root || !active) return;
     if (!world) {
-      root.innerHTML = '<main class="sq-world-error"><h1>Dunia belajar tidak ditemukan</h1><p>ID subbab tidak terdaftar dalam materi yang tersedia.</p><a href="/materi" data-world-route>Kembali ke materi</a></main>';
+      setPageHTML('<main class="sq-world-error"><h1>Dunia belajar tidak ditemukan</h1><p>ID subbab tidak terdaftar dalam materi yang tersedia.</p><a href="/materi" data-world-route>Kembali ke materi</a></main>');
       return;
     }
     if (loading) {
-      root.innerHTML = `<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}"><div class="sq-world-loading" role="status" aria-busy="true"><span>${esc(world.companion)}</span><i></i><i></i><i></i><p>Menyiapkan ${esc(world.title)} dari materi SciQuest7…</p></div></main>`;
+      setPageHTML(`<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}"><div class="sq-world-loading" role="status" aria-busy="true"><span>${esc(world.companion)}</span><i></i><i></i><i></i><p>Menyiapkan ${esc(world.title)} dari materi SciQuest7…</p></div></main>`);
       return;
     }
     if (pageError) {
-      root.innerHTML = `<main class="sq-world-error"><h1>Materi belum dapat dimuat</h1><p>${esc(pageError)}</p><button type="button" data-world-retry>Periksa lagi</button><a href="/materi" data-world-route>Kembali ke materi</a></main>`;
+      setPageHTML(`<main class="sq-world-error"><h1>Materi belum dapat dimuat</h1><p>${esc(pageError)}</p><button type="button" data-world-retry>Periksa lagi</button><a href="/materi" data-world-route>Kembali ke materi</a></main>`);
       return;
     }
     const currentIndex = siblings.findIndex((item) => Number(item.id) === subchapterId);
@@ -104,10 +140,11 @@ export function renderPage({ navigate } = {}) {
     const chapterHref = chapterPath(chapter);
     const quizHref = quiz?.id ? `/quiz?quizId=${encodeURIComponent(quiz.id)}` : '/quiz';
     const savedProgress = progress?.materials?.flatMap((item) => item.subchapters || []).find((item) => Number(item.subchapterId) === subchapterId)?.isCompleted === true;
-    const intro = `<header class="sq-world-opening sq-world-opening--${world.activity.type}"><div class="sq-world-opening-copy"><nav class="sq-world-breadcrumb" aria-label="Navigasi halaman"><a href="/dashboard" data-world-route>Dashboard</a><span>/</span><a href="/materi" data-world-route>Materi</a><span>/</span><a href="${chapterHref}" data-world-route>${esc(chapter.title)}</a><span>/</span><span aria-current="page">Subbab ${subchapterId}</span></nav><span class="sq-world-eyebrow">UNIQUE LEARNING WORLD · ${esc(world.format)}</span><p class="sq-world-kicker">${esc(world.environment)}</p><h1>${esc(lesson.title)}</h1><p class="sq-world-story">${esc(world.story)}</p><p class="sq-world-objective"><strong>Tujuan eksplorasi</strong> ${esc(world.objective)}</p><div class="sq-world-guide-line"><span class="sq-world-companion" aria-hidden="true"><i>${esc(world.companionMark)}</i></span><span><strong>${esc(world.companion)}</strong><small>${esc(world.companionRole)} · karakter fiksi pendamping</small></span></div><a class="sq-world-button sq-world-start" href="#sq-world-content">Mulai eksplorasi <span aria-hidden="true">↓</span></a></div><aside class="sq-world-opening-art" aria-label="${escAttr(world.companion)} berada di ${escAttr(world.environment)}"><div class="sq-world-art-orbit"></div><div class="sq-world-art-orbit sq-world-art-orbit--two"></div><div class="sq-world-art-specimen">${renderCompanionArt(subchapterId)}</div><span class="sq-world-art-caption">${esc(world.atmosphere)}</span><span class="sq-world-index">${String(subchapterId).padStart(2, '0')} / 09</span></aside><span class="sq-world-paper-label">SCIQUEST7 · FIELD NOTES</span></header>`;
-    const learningContent = `<section class="sq-world-content" id="sq-world-content" aria-labelledby="sq-world-content-title"><div class="sq-world-content-heading"><span class="sq-world-eyebrow">CATATAN ILMIAH · SUMBER SERVER</span><h2 id="sq-world-content-title">${esc(lesson.title)}</h2><p>Isi berikut dimuat dari data subbab yang dipublikasikan.</p></div><article class="sq-world-server-content">${esc(lesson.content || 'Isi subbab belum tersedia.')}</article></section>`;
+    const intro = `<header class="sq-world-opening sq-world-opening--${world.activity.type}"><div class="sq-world-opening-copy"><nav class="sq-world-breadcrumb" aria-label="Navigasi halaman"><a href="/dashboard" data-world-route>Dashboard</a><span>/</span><a href="/materi" data-world-route>Materi</a><span>/</span><a href="${chapterHref}" data-world-route>${esc(chapter.title)}</a><span>/</span><span aria-current="page">Subbab ${subchapterId}</span></nav><span class="sq-world-eyebrow">UNIQUE LEARNING WORLD · ${esc(world.format)}</span><p class="sq-world-kicker">${esc(world.environment)}</p><h1>${esc(lesson.title)}</h1><p class="sq-world-story">${esc(world.story)}</p><p class="sq-world-objective"><strong>Tujuan eksplorasi</strong> ${esc(world.objective)}</p><div class="sq-world-guide-line"><span class="sq-world-companion" aria-hidden="true"><i>${esc(world.companionMark)}</i></span><span><strong>${esc(world.companion)}</strong><small>${esc(world.companionRole)} · karakter fiksi pendamping</small></span></div><a class="sq-world-button sq-world-start" href="#sq-world-content">Mulai eksplorasi <span aria-hidden="true">↔</span></a></div><aside class="sq-world-opening-art" aria-label="${escAttr(world.companion)} berada di ${escAttr(world.environment)}"><div class="sq-world-art-orbit"></div><div class="sq-world-art-orbit sq-world-art-orbit--two"></div><div class="sq-world-art-specimen">${renderCompanionArt(subchapterId)}</div><span class="sq-world-art-caption">${esc(world.atmosphere)}</span><span class="sq-world-index">${String(subchapterId).padStart(2, '0')} / 09</span></aside><span class="sq-world-paper-label">SCIQUEST7 · FIELD NOTES</span></header>`;
+    const lessonCover = lesson.coverUrl ? resolveMaterialMediaUrl(lesson.coverUrl) : '';
+    const learningContent = `<section class="sq-world-content" id="sq-world-content" aria-labelledby="sq-world-content-title"><div class="sq-world-content-heading"><span class="sq-world-eyebrow">CATATAN ILMIAH · SUMBER SERVER</span><h2 id="sq-world-content-title">${esc(lesson.title)}</h2><p>${esc(lesson.summary || 'Isi pembelajaran dipublikasikan oleh Admin SciQuest7.')}</p></div><article class="sq-world-server-content">${lesson.intro ? `<p>${esc(lesson.intro)}</p>` : ''}${lessonCover ? `<img class="sq-world-content-cover" src="${escAttr(lessonCover)}" alt="${escAttr(lesson.coverAlt || '')}" loading="lazy">` : ''}${renderStructuredContent(lesson.contentBlocks, lesson.content || 'Isi subbab belum tersedia.')}</article><div data-sq-learning-video></div></section>`;
     const navigation = `<nav class="sq-world-subnav" aria-label="Navigasi antar subbab"><a href="${chapterHref}" data-world-route>← Kembali ke bab</a>${previous ? `<a href="/materi/pengalaman?subchapterId=${previous.id}" data-world-route>← ${esc(previous.title)}</a>` : '<span>Awal bab</span>'}${next ? `<a class="is-next" href="/materi/pengalaman?subchapterId=${next.id}" data-world-route>Subbab berikutnya: ${esc(next.title)} →</a>` : `<a class="is-next" href="${quizHref}" data-world-route>${quiz?.id ? 'Buka evaluasi bab' : 'Katalog kuis'} →</a>`}<a href="/dashboard/siswa" data-world-route>Dashboard</a></nav>`;
-    root.innerHTML = `<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}"><div class="sq-world-shell">${intro}<div class="sq-world-main-grid">${learningContent}<aside class="sq-world-side-note"><span class="sq-world-eyebrow">TEMAN EKSPEDISI</span><h2>${esc(world.companion)}</h2><p>${esc(world.companionRole)}.</p><p><strong>Suasana:</strong> ${esc(world.atmosphere)}</p><p><strong>Format:</strong> ${esc(world.format)}</p><p><strong>Komposisi:</strong> ${esc(world.layout)}</p><p><strong>Kepribadian:</strong> ${esc(world.personality)}</p></aside></div>${progressError ? `<p class="sq-world-notice" role="alert">Status progres akun belum dapat dimuat. ${esc(progressError)} <button type="button" data-world-retry>Coba lagi</button></p>` : ''}${renderActivity(world, activityValues, activityFeedback)}${notice ? `<p class="sq-world-notice" role="status">${esc(notice)}</p>` : ''}${serverPassed && !savedProgress ? `<section class="sq-world-completion"><span>✦</span><h2>Discovery unlocked</h2><p>Tantangan dinilai lulus oleh server. Simpan penyelesaian subbab ini ke progres akunmu.</p><button type="button" class="sq-world-button" data-world-complete ${busy ? 'disabled' : ''}>${busy ? 'Menyimpan…' : 'Catat subbab selesai'}</button></section>` : ''}${renderChallenge(challenge, questions, attempts, challengeState, challengeError, savedProgress)}<section class="sq-world-reflection-panel"><span class="sq-world-eyebrow">JURNAL REFLEKSI · TIDAK DISIMPAN</span><label for="sq-world-reflection">Apa satu hal yang baru kamu temukan di dunia ini?</label><textarea id="sq-world-reflection" rows="3" placeholder="Catatan ini hanya untuk refleksimu di halaman ini."></textarea></section>${navigation}</div></main>`;
+    setPageHTML(`<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}"><div class="sq-world-shell">${intro}<div class="sq-world-main-grid">${learningContent}<aside class="sq-world-side-note"><span class="sq-world-eyebrow">TEMAN EKSPEDISI</span><h2>${esc(world.companion)}</h2><p>${esc(world.companionRole)}.</p><p><strong>Suasana:</strong> ${esc(world.atmosphere)}</p><p><strong>Format:</strong> ${esc(world.format)}</p><p><strong>Komposisi:</strong> ${esc(world.layout)}</p><p><strong>Kepribadian:</strong> ${esc(world.personality)}</p></aside></div>${progressError ? `<p class="sq-world-notice" role="alert">Status progres akun belum dapat dimuat. ${esc(progressError)} <button type="button" data-world-retry>Coba lagi</button></p>` : ''}${renderActivity(world, activityValues, activityFeedback)}${notice ? `<p class="sq-world-notice" role="status">${esc(notice)}</p>` : ''}${serverPassed && !savedProgress ? `<section class="sq-world-completion"><span>✦</span><h2>Discovery unlocked</h2><p>Tantangan dinilai lulus oleh server. Simpan penyelesaian subbab ini ke progres akunmu.</p><button type="button" class="sq-world-button" data-world-complete ${busy ? 'disabled' : ''}>${busy ? 'Menyimpan…' : 'Catat subbab selesai'}</button></section>` : ''}${renderChallenge(challenge, questions, attempts, challengeState, challengeError, savedProgress)}${renderAdventureMissions(adventureMissions, adventureState, selectedMissionId, subchapterId, lesson.chapterId)}<section class="sq-world-reflection-panel"><span class="sq-world-eyebrow">JURNAL REFLEKSI · TIDAK DISIMPAN</span><label for="sq-world-reflection">Apa satu hal yang baru kamu temukan di dunia ini?</label><textarea id="sq-world-reflection" rows="3" placeholder="Catatan ini hanya untuk refleksimu di halaman ini."></textarea></section>${navigation}</div></main>`);
   };
 
   const load = async () => {
@@ -116,6 +153,8 @@ export function renderPage({ navigate } = {}) {
       if (!world || !Number.isInteger(subchapterId) || subchapterId < 1) throw new Error('ID subbab tidak valid.');
       lesson = await getSubchapterById(subchapterId);
       if (!active) return;
+      const opening = lesson.contentBlocks?.find((block) => block.type === 'opening');
+      if (opening && world) world = { ...world, story: opening.content?.body || world.story, objective: opening.content?.objective || world.objective };
       chapter = await getChapterWithSubchapters(lesson.chapterId);
       if (!active) return;
       siblings = chapter.subchapters || [];
@@ -123,6 +162,13 @@ export function renderPage({ navigate } = {}) {
       if (isAuthenticated()) {
         try { progress = await getMyProgress(); } catch (error) { progress = null; progressError = error?.message || 'Progres belum dapat dibaca.'; }
         if (!active) return;
+        try {
+          const adventure = await getAdventureProgress();
+          adventureMissions = (adventure.missions || []).filter((mission) => Number(mission.subchapterId) === subchapterId);
+          adventureState = 'ready';
+        } catch { adventureState = 'error'; }
+      } else {
+        adventureState = 'auth';
       }
       try {
         const quizzes = await getAllQuizzes();
@@ -158,6 +204,8 @@ export function renderPage({ navigate } = {}) {
       const onClick = async (event) => {
         const link = event.target.closest('[data-world-route]');
         if (link && navigate && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); navigate(link.getAttribute('href')); return; }
+        const missionPreview = event.target.closest('[data-mission-preview]');
+        if (missionPreview) { selectedMissionId = Number(missionPreview.dataset.missionPreview); render(); root.querySelector('.sq-lesson-mission-preview')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
         if (event.target.closest('[data-world-retry]')) { load(); return; }
         if (event.target.closest('[data-world-complete]')) {
           if (!isAuthenticated()) { notice = 'Masuk terlebih dahulu untuk menyimpan progres.'; render(); return; }
@@ -219,7 +267,7 @@ export function renderPage({ navigate } = {}) {
       root.addEventListener('submit', onSubmit);
       root.addEventListener('change', onChange);
       load();
-      return () => { active = false; root?.removeEventListener('click', onClick); root?.removeEventListener('submit', onSubmit); root?.removeEventListener('change', onChange); };
+      return () => { active = false; learningVideoCleanup?.(); learningVideoCleanup = null; learningVideoContainer = null; root?.removeEventListener('click', onClick); root?.removeEventListener('submit', onSubmit); root?.removeEventListener('change', onChange); };
     }
   };
 }

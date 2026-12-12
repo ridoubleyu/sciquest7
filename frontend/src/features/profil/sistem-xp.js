@@ -93,6 +93,7 @@ function normalizeXP(data = {}) {
   );
 
   return {
+    available: safeData.available !== false,
     totalXP,
     level,
     currentLevelXP,
@@ -108,6 +109,15 @@ function normalizeXP(data = {}) {
 ========================================================= */
 
 function renderXPView(data, { leveledUp = false, lastReason = '' } = {}) {
+  if (!data.available) {
+    return `
+      <section class="sq-profile-xp" aria-label="Sistem XP dan Level">
+        <h2>Level Perjalananmu</h2>
+        <p role="status">Informasi XP belum dapat dimuat dari server.</p>
+      </section>
+    `;
+  }
+
   const nextLevel = data.level + 1;
 
   const progressText =

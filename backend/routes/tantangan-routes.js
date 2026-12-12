@@ -6,6 +6,8 @@ import {
   getChallengeBySubchapterId,
   getChallengeById,
   getChallengeQuestions,
+  startChallenge,
+  abandonChallengeSession,
   submitChallengeAttempt,
   getChallengeAttempts
 } from '../controllers/tantangan-controller.js';
@@ -82,6 +84,16 @@ router.post(
   authorizeRoles('student'),
   submitChallengeAttempt
 );
+
+router.post(
+  '/challenges/:id/start',
+  authenticateToken,
+  authorizeRoles('student'),
+  startChallenge
+);
+
+router.post('/challenges/:id/sessions/:sessionId/abandon',authenticateToken,authorizeRoles('student'),abandonChallengeSession);
+router.get('/challenges/:id/sessions/:sessionId/questions',authenticateToken,authorizeRoles('student'),getChallengeQuestions);
 
 
 // =========================================================

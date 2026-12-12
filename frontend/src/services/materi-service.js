@@ -1,5 +1,11 @@
 
-import { api } from './api.js';
+import { api, API_BASE_URL } from './api.js';
+
+export function resolveMaterialMediaUrl(value) {
+  const path = String(value || '');
+  if (!path.startsWith('/media/materials/')) return path;
+  return new URL(path, API_BASE_URL.replace(/\/api\/?$/, '')).href;
+}
 
 // =========================================================
 // SCIQUEST 7 — MATERI SERVICE
@@ -141,6 +147,8 @@ function normalizeChapter(chapter) {
     title: String(chapter.title ?? ''),
 
     description: chapter.description ?? '',
+    coverUrl: chapter.cover_url ?? chapter.coverUrl ?? null,
+    coverAlt: chapter.cover_alt ?? chapter.coverAlt ?? '',
 
     chapterOrder: Number(
       chapter.chapter_order ??
@@ -187,6 +195,19 @@ function normalizeSubchapter(subchapter) {
     // Kolom content menggunakan LONGTEXT pada MySQL.
     // Isi materi dipertahankan sesuai data database.
     content: String(subchapter.content ?? ''),
+    summary: String(subchapter.summary ?? ''),
+    intro: String(subchapter.intro ?? ''),
+    coverUrl: subchapter.cover_url ?? subchapter.coverUrl ?? null,
+    coverAlt: subchapter.cover_alt ?? subchapter.coverAlt ?? '',
+
+    contentBlocks: Array.isArray(subchapter.content_blocks ?? subchapter.contentBlocks)
+      ? (subchapter.content_blocks ?? subchapter.contentBlocks).map((block) => ({
+        id: Number(block.id),
+        type: String(block.type ?? block.block_type ?? ''),
+        order: Number(block.order ?? block.block_order ?? 0),
+        content: block.content && typeof block.content === 'object' ? block.content : {},
+      }))
+      : [],
 
     subchapterOrder: Number(
       subchapter.subchapter_order ??

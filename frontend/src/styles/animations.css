@@ -1699,3 +1699,11 @@
 /* =========================================================
    END OF SCIQUEST 7 MOTION SYSTEM
 ========================================================= */
+html[data-sq-motion='off'] *,
+html[data-sq-motion='off'] *::before,
+html[data-sq-motion='off'] *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

@@ -14,6 +14,7 @@ import {
 const AUTH_ENDPOINTS = {
   register: '/auth/register',
   login: '/auth/login',
+  adminLogin: '/admin/auth/login',
   me: '/auth/me'
 };
 
@@ -209,6 +210,35 @@ export async function login({
   };
 }
 
+/** Admin-specific login; token storage occurs only after a backend role check. */
+export async function loginAdmin({ email, password } = {}) {
+  const normalizedEmail = validateEmail(email);
+  const normalizedPassword = validatePassword(password);
+
+  const response = await api.post(
+    AUTH_ENDPOINTS.adminLogin,
+    { email: normalizedEmail, password: normalizedPassword },
+    { auth: false }
+  );
+
+  const token = extractToken(response);
+  const user = extractUser(response);
+  if (!token || !user) {
+    throw new Error('Server belum mengirim data sesi admin yang diperlukan. Silakan coba lagi.');
+  }
+
+  if (user.role !== 'admin') {
+    clearAccessToken();
+    throw new Error('Akun ini tidak memiliki akses administrator.');
+  }
+
+  if (!setAccessToken(token)) {
+    throw new Error('Sesi tidak dapat disimpan di browser ini. Periksa pengaturan penyimpanan browser.');
+  }
+
+  return { success: true, message: response?.message || 'Login admin berhasil.', user, token };
+}
+
 // =========================================================
 // 5. GET CURRENT USER
 // =========================================================
@@ -293,6 +323,7 @@ export function logout({ state } = {}) {
 export const authService = {
   register,
   login,
+  loginAdmin,
   getCurrentUser,
   isAuthenticated,
   logout

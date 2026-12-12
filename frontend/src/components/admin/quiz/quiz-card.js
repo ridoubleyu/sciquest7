@@ -1,0 +1,1 @@
+export function renderQuizCardActions(id){const base=`/admin/kuis/${encodeURIComponent(id)}`;return `<div class="sq-quiz-admin-actions"><a href="${base}" data-quiz-nav>Detail</a><a href="${base}/soal" data-quiz-nav>Kelola soal</a><a href="${base}/preview" data-quiz-nav>Preview</a><a href="${base}/hasil" data-quiz-nav>Hasil</a><a href="${base}/edit" data-quiz-nav>Edit</a></div>`;}

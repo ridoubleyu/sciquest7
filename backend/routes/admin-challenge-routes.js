@@ -1,0 +1,25 @@
+import express from 'express';
+import { authenticateToken, authorizeRoles } from '../middleware/auth-middleware.js';
+import { listChallenges, getChallenge, createChallenge, updateChallenge, createQuestion, updateQuestion, deleteQuestion, reorderQuestions, setChallengeStatus, archiveChallenge, previewChallenge, listRewardDefinitions, updateBadgeDefinition, updateAchievementDefinition, listChallengeAttempts, listAdventureWorlds, updateAdventureWorld, listChallengeConfigurationVersions } from '../controllers/admin-challenge-controller.js';
+
+const router = express.Router();
+router.use(authenticateToken, authorizeRoles('admin'));
+router.get('/', listChallenges);
+router.get('/worlds',listAdventureWorlds);
+router.patch('/worlds/:id',updateAdventureWorld);
+router.get('/rewards',listRewardDefinitions);
+router.patch('/rewards/badges/:id',updateBadgeDefinition);
+router.patch('/rewards/achievements/:id',updateAchievementDefinition);
+router.post('/', createChallenge);
+router.get('/:id/preview', previewChallenge);
+router.get('/:id/attempts', listChallengeAttempts);
+router.get('/:id/configurations',listChallengeConfigurationVersions);
+router.get('/:id', getChallenge);
+router.post('/:id/questions', createQuestion);
+router.put('/:id/question-order', reorderQuestions);
+router.patch('/:id/questions/:questionId', updateQuestion);
+router.delete('/:id/questions/:questionId', deleteQuestion);
+router.patch('/:id/publish', setChallengeStatus);
+router.patch('/:id', updateChallenge);
+router.delete('/:id', archiveChallenge);
+export default router;

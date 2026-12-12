@@ -37,6 +37,9 @@ import {
   mountChapterLearning,
   renderChapterContainer,
 } from '../../features/pembelajaran/integrasi-backend.js';
+import { mountFeature } from '../../features/pembelajaran/mount-feature.js';
+import { isAuthenticated } from '../../services/auth-service.js';
+import '../../styles/zat-science-lab.css';
 
 
 /* =========================================================
@@ -98,7 +101,7 @@ function renderZatHero() {
 
             <span class="sq-zat-eyebrow sq-animate-up">
 
-              DUNIA EKSPLORASI 01
+              SCIENCE EXPLORATION · VOL. 01
 
             </span>
 
@@ -127,22 +130,22 @@ function renderZatHero() {
 
               Jelajahi dunia partikel dan temukan bagaimana
 
-              suhu memengaruhi wujud suatu zat.
+              suhu serta energi memengaruhi wujud suatu zat.
 
             </p>
 
 
-            <a
-              href="#sq-zat-laboratory"
-              class="sq-zat-start-button sq-interactive sq-interactive-ripple sq-animate-up"
-              data-sq-zat-scroll="sq-zat-laboratory"
-            >
+            <div class="sq-zat-hero-meta sq-animate-up" aria-label="Informasi bab">
+              <span>IPA &middot; KELAS VII</span>
+              <span>JURNAL EKSPLORASI 01</span>
+            </div>
 
-              Mulai Eksplorasi
-
-              <span class="sq-float-gentle" aria-hidden="true">↓</span>
-
-            </a>
+            <div class="sq-zat-hero-actions sq-animate-up">
+              <a href="#sq-chapter-learning" class="sq-zat-start-button sq-interactive sq-interactive-ripple" data-sq-zat-scroll="sq-chapter-learning">
+                Mulai Eksplorasi <span aria-hidden="true">&darr;</span>
+              </a>
+              <a href="#sq-chapter-learning" class="sq-zat-secondary-button" data-sq-zat-scroll="sq-chapter-learning">Lihat Submateri</a>
+            </div>
 
           </div>
 
@@ -156,6 +159,21 @@ function renderZatHero() {
             <div class="sq-zat-hero-glass sq-surface-3d sq-3d-depth-2">
 
               <div class="sq-zat-hero-glass-inner">
+
+                <svg class="sq-zat-molecular-map" viewBox="0 0 420 330" role="presentation" focusable="false">
+                  <ellipse class="sq-zat-molecule-orbit sq-zat-molecule-orbit--one" cx="210" cy="164" rx="158" ry="78" />
+                  <ellipse class="sq-zat-molecule-orbit sq-zat-molecule-orbit--two" cx="210" cy="164" rx="132" ry="58" />
+                  <path class="sq-zat-molecule-bond" d="M92 207 151 141 212 180 275 105 333 153M151 141l4 91 57-52 61 73 60-100" />
+                  <circle class="sq-zat-molecule-node sq-zat-molecule-node--cyan" cx="92" cy="207" r="8" />
+                  <circle class="sq-zat-molecule-node sq-zat-molecule-node--violet" cx="151" cy="141" r="11" />
+                  <circle class="sq-zat-molecule-node sq-zat-molecule-node--warm" cx="155" cy="232" r="7" />
+                  <circle class="sq-zat-molecule-node sq-zat-molecule-node--cyan" cx="212" cy="180" r="13" />
+                  <circle class="sq-zat-molecule-node sq-zat-molecule-node--violet" cx="275" cy="105" r="8" />
+                  <circle class="sq-zat-molecule-node sq-zat-molecule-node--cyan" cx="276" cy="253" r="10" />
+                  <circle class="sq-zat-molecule-node sq-zat-molecule-node--warm" cx="333" cy="153" r="7" />
+                </svg>
+
+                <span class="sq-zat-liquid-surface" aria-hidden="true"></span>
 
                 <span class="sq-zat-hero-particle particle-one sq-floating-particle"></span>
 
@@ -184,7 +202,7 @@ function renderZatHero() {
 
               <span class="sq-zat-label-dot sq-glow-beacon"></span>
 
-              PARTIKEL
+              PARTICLE INTERACTION
 
             </div>
 
@@ -193,8 +211,17 @@ function renderZatHero() {
 
               <span aria-hidden="true">°C</span>
 
-              SUHU DAN ENERGI
+              THERMAL ENERGY
 
+            </div>
+
+            <div class="sq-zat-hero-readout sq-float-gentle">
+              <span>MATTER / 001</span>
+              <strong><i></i> EXPERIMENT LIVE</strong>
+            </div>
+
+            <div class="sq-zat-hero-scale" aria-hidden="true">
+              <span>150°</span><i></i><i></i><i></i><i></i><span>−20°</span>
             </div>
 
           </div>
@@ -327,6 +354,56 @@ function renderLearningObjectives() {
 
   `;
 
+}
+
+
+function renderLearningMethods() {
+  const methods = [
+    ['01', 'Materi interaktif', 'Baca catatan bab dan submateri yang tersusun dari data SciQuest7.', 'lesson', 'sq-chapter-learning'],
+    ['02', 'Video pembelajaran', 'Tonton video pendamping pada halaman setiap submateri.', 'video', 'sq-chapter-learning'],
+    ['03', 'Visualisasi konsep', 'Amati model partikel dan alur perubahan wujud zat.', 'visual', 'sq-zat-phase-section'],
+    ['04', 'Simulasi eksperimen', 'Atur suhu dan lihat perubahan gerak partikel secara langsung.', 'experiment', 'sq-zat-laboratory'],
+    ['05', 'Tantangan interaktif', 'Gunakan aktivitas dan tantangan yang tersedia di materi bab.', 'challenge', 'sq-chapter-learning'],
+    ['06', 'Quiz pemahaman', 'Uji pemahaman konsep setelah menyelesaikan materi.', 'quiz', '/quiz']
+  ];
+  return `
+    <section class="sq-zat-methods" aria-labelledby="sq-zat-methods-title">
+      <div class="sq-container">
+        <header class="sq-zat-methods-heading">
+          <span class="sq-zat-eyebrow">SCIENCE EXPLORATION INDEX</span>
+          <h2 id="sq-zat-methods-title">Observe. Experiment. Discover.</h2>
+          <p>Jelajahi zat lewat materi, video, visualisasi, eksperimen, tantangan, dan quiz yang tersedia di SciQuest7.</p>
+        </header>
+        <div class="sq-zat-methods-grid">
+          ${methods.map(([number, title, description, icon, target]) => `
+            <article class="sq-zat-method-card" data-method="${icon}">
+              <a class="sq-zat-method-card-link" href="${target.startsWith('/') ? target : `#${target}`}" ${target.startsWith('/') ? `data-sq-zat-navigation="${target}"` : `data-sq-zat-scroll="${target}"`} aria-label="${title}${target === '/quiz' ? '' : ', jelajahi bagian'}">
+                <span class="sq-zat-method-art" aria-hidden="true"><span class="sq-zat-method-icon sq-zat-method-icon--${icon}"></span><span class="sq-zat-method-index">${number}</span></span>
+                <span class="sq-zat-method-number">METHOD / ${number}</span>
+                <strong>${title}</strong>
+                <span class="sq-zat-method-description">${description}</span>
+                <span class="sq-zat-method-link">${target === '/quiz' ? 'Buka quiz' : 'Lihat alur belajar'} <b aria-hidden="true">&#8599;</b></span>
+              </a>
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+
+function renderMatterTransition() {
+  return `
+    <header class="sq-zat-transition" aria-labelledby="sq-zat-transition-title">
+      <div class="sq-container sq-zat-transition-inner">
+        <span class="sq-zat-eyebrow">THE WORLD OF MATTER &middot; 01&mdash;03</span>
+        <h2 id="sq-zat-transition-title">Discover the <em>World of Matter</em></h2>
+        <p>Semua benda di sekitar kita tersusun dari zat. Melalui pengamatan dan eksperimen, kita dapat memahami sifat serta perubahan yang terjadi pada materi.</p>
+        <span class="sq-zat-transition-mark" aria-hidden="true">M / 01</span>
+      </div>
+    </header>
+  `;
 }
 
 
@@ -496,7 +573,7 @@ function renderPhaseChangeSection(phaseExplorer) {
 
   return `
 
-    <section class="sq-zat-phase-section">
+    <section class="sq-zat-phase-section" id="sq-zat-phase-section">
 
       <div class="sq-container">
 
@@ -556,7 +633,7 @@ function renderScienceFacts(factHotspots) {
 
   return `
 
-    <section class="sq-zat-facts-section">
+    <section class="sq-zat-facts-section" id="sq-zat-facts-section">
 
       <div class="sq-container">
 
@@ -603,6 +680,22 @@ function renderScienceFacts(factHotspots) {
 
   `;
 
+}
+
+
+function renderChapterClosingCTA() {
+  return `
+    <section class="sq-zat-closing-cta" data-sq-chapter-closing-cta aria-labelledby="sq-zat-closing-title">
+      <div class="sq-container sq-zat-closing-inner">
+        <div>
+          <span class="sq-zat-eyebrow">LANGKAH BERIKUTNYA</span>
+          <h2 id="sq-zat-closing-title">Siap Menjadi Penjelajah Sains?</h2>
+          <p>Mulai perjalananmu memahami dunia zat dan temukan bagaimana berbagai perubahan terjadi di sekitar kita.</p>
+        </div>
+        <a class="sq-zat-closing-button" data-api-continue-learning href="${isAuthenticated() ? '/progres' : '/login'}">${isAuthenticated() ? 'Lihat Progres' : 'Masuk untuk Mulai Belajar'}</a>
+      </div>
+    </section>
+  `;
 }
 
 
@@ -695,7 +788,13 @@ export function renderPage({ state, navigate }) {
 
       ${renderZatHero()}
 
+      ${renderMatterTransition()}
+
+      ${renderChapterContainer()}
+
       ${renderLearningObjectives()}
+
+      ${renderLearningMethods()}
 
       ${renderLaboratorySection(
         simulator,
@@ -710,7 +809,7 @@ export function renderPage({ state, navigate }) {
         factHotspots
       )}
 
-      ${renderChapterContainer()}
+      ${renderChapterClosingCTA()}
 
     </div>
 
@@ -739,10 +838,12 @@ export function renderPage({ state, navigate }) {
       const backendCleanup = mountChapterLearning({
         container: outlet.querySelector('[data-sq-chapter-api-learning]'),
         chapterTitle: 'Zat dan Perubahannya',
-        navigate
+        navigate,
+        closingCTA: outlet.querySelector('[data-sq-chapter-closing-cta]')
       });
       cleanupFunctions.push(backendCleanup);
       const heroEl = outlet.querySelector('[data-sq-zat-hero]');
+      const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
       const glassStageEl = outlet.querySelector('[data-sq-zat-glass-stage]');
       const revealEls = Array.from(outlet.querySelectorAll('[data-sq-reveal]'));
       const parallaxLayers = Array.from(outlet.querySelectorAll('[data-sq-parallax-layer]'));
@@ -827,14 +928,14 @@ export function renderPage({ state, navigate }) {
         trigger.classList.add('sq-button-pulse');
       }
 
-      if (heroEl) {
+      if (heroEl && !prefersReducedMotion) {
         heroEl.addEventListener('pointermove', handlePointerMove, { passive: true });
         heroEl.addEventListener('pointerleave', handlePointerLeave);
       }
 
       outlet.addEventListener('click', handleGlassPulse);
 
-      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      if (!prefersReducedMotion && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
         rafId = window.requestAnimationFrame(updateParallaxFrame);
       }
 
@@ -845,7 +946,7 @@ export function renderPage({ state, navigate }) {
         if (observer) {
           observer.disconnect();
         }
-        if (heroEl) {
+        if (heroEl && !prefersReducedMotion) {
           heroEl.removeEventListener('pointermove', handlePointerMove);
           heroEl.removeEventListener('pointerleave', handlePointerLeave);
         }
@@ -861,52 +962,28 @@ export function renderPage({ state, navigate }) {
          MOUNT SIMULATOR
       -------------------------------------------- */
 
-      mountFeature(
-
-        simulator,
-
-        '[data-sq-zat-simulator]'
-
-      );
+      mountFeature({ root: outlet, feature: simulator, selector: '[data-sq-zat-simulator]', cleanupFunctions, label: 'Simulasi wujud zat' });
 
 
       /* --------------------------------------------
          MOUNT TEMPERATURE CONTROL
       -------------------------------------------- */
 
-      mountFeature(
-
-        temperatureControl,
-
-        '[data-sq-zat-temperature]'
-
-      );
+      mountFeature({ root: outlet, feature: temperatureControl, selector: '[data-sq-zat-temperature]', cleanupFunctions, label: 'Kontrol suhu' });
 
 
       /* --------------------------------------------
          MOUNT PHASE EXPLORER
       -------------------------------------------- */
 
-      mountFeature(
-
-        phaseExplorer,
-
-        '[data-sq-zat-phase-changes]'
-
-      );
+      mountFeature({ root: outlet, feature: phaseExplorer, selector: '[data-sq-zat-phase-changes]', cleanupFunctions, label: 'Eksplorasi perubahan wujud' });
 
 
       /* --------------------------------------------
          MOUNT SCIENCE FACTS
       -------------------------------------------- */
 
-      mountFeature(
-
-        factHotspots,
-
-        '[data-sq-zat-facts]'
-
-      );
+      mountFeature({ root: outlet, feature: factHotspots, selector: '[data-sq-zat-facts]', cleanupFunctions, label: 'Fakta sains' });
 
 
       /* --------------------------------------------

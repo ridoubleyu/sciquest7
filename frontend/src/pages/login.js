@@ -1,5 +1,6 @@
-import explorationArt from '../assets/images/backgrounds/bg-ecology-universe.jpeg';
-import { getCurrentUser, login } from '../services/auth-service.js';
+import explorationArt from '../assets/images/backgrounds/bg-ecology-universe.webp';
+import wordmark from '../assets/images/brand/sciquest7-wordmark.webp';
+import { getCurrentUser, login, loginAdmin, logout } from '../services/auth-service.js';
 
 const styles = `
   body:has(.sq-login) .sq-header,
@@ -83,6 +84,8 @@ const styles = `
 export function renderPage({ state, navigate }) {
   let root;
   let submitting = false;
+  const adminLogin = new URLSearchParams(window.location.search)
+    .get('returnTo')?.startsWith('/dashboard/admin');
 
   return {
     html: `
@@ -92,7 +95,7 @@ export function renderPage({ state, navigate }) {
           <span class="sq-login-paper-grain" aria-hidden="true"></span>
           <span class="sq-login-bubble sq-login-bubble--one" aria-hidden="true"></span><span class="sq-login-bubble sq-login-bubble--two" aria-hidden="true"></span><span class="sq-login-bubble sq-login-bubble--three" aria-hidden="true"></span><span class="sq-login-bubble sq-login-bubble--four" aria-hidden="true"></span>
           <span class="sq-login-spark sq-login-spark--one" aria-hidden="true">✦</span><span class="sq-login-spark sq-login-spark--two" aria-hidden="true">✧</span><span class="sq-login-spark sq-login-spark--three" aria-hidden="true">✦</span><span class="sq-login-orbit" aria-hidden="true"></span>
-          <a class="sq-login-brand" href="/" data-login-home><span class="sq-login-brand-mark" aria-hidden="true">S7</span><span class="sq-login-brand-name">SciQuest7</span></a>
+          <a class="sq-login-brand" href="/" data-login-home aria-label="SciQuest 7, kembali ke beranda"><img class="sq-login-wordmark" src="${wordmark}" alt="SciQuest 7" style="width:170px;max-height:42px;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)"></a>
           <div class="sq-login-scene-copy"><p class="sq-login-kicker">The science explorer’s journal</p><h1>Welcome Back,<br/><em>Explorer!</em></h1><p class="sq-login-scene-description">Setiap sudut menyimpan pertanyaan baru. Masuk dan lanjutkan penjelajahan sainsmu.</p></div>
           <div class="sq-login-field-note"><div><p class="sq-login-field-note-label">Field note · 07</p><p class="sq-login-field-note-caption">“Stay curious. Keep discovering.”</p></div><span class="sq-login-specimen" aria-hidden="true"><i></i><i></i><i></i></span></div>
         </aside>
@@ -157,9 +160,14 @@ export function renderPage({ state, navigate }) {
         if (!valid) return;
         submitting = true; submit.disabled = true; submitLabel.textContent = 'Memeriksa akun…'; status.textContent = 'Menghubungkan ke SciQuest7…';
         try {
-          await login({ email, password });
+          if (adminLogin) await loginAdmin({ email, password });
+          else await login({ email, password });
           const user = await getCurrentUser();
           if (!user) throw new Error('Sesi belum dapat diverifikasi. Silakan coba login kembali.');
+          if (adminLogin && user.role !== 'admin') {
+            logout({ state });
+            throw new Error('Akun ini tidak memiliki akses administrator.');
+          }
           state?.setUser?.(user);
           passwordInput.value = '';
           status.textContent = `Login berhasil. Selamat datang, ${user.name || 'Penjelajah SciQuest'}!`;
@@ -167,12 +175,15 @@ export function renderPage({ state, navigate }) {
           submit.disabled = true;
           window.setTimeout(() => {
             const returnTo = new URLSearchParams(window.location.search).get('returnTo');
-            const destination = returnTo?.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/dashboard';
+            const destination = adminLogin
+              ? '/dashboard/admin'
+              : returnTo?.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/dashboard';
             if (typeof navigate === 'function') navigate(destination, { replace: true });
           }, 700);
         } catch (error) {
           status.dataset.errorState = 'true';
-          if (error.status === 401 || error.status === 403) status.textContent = 'Email atau password tidak sesuai. Periksa kembali lalu coba lagi.';
+          if (adminLogin && error.status === 403) status.textContent = error.message || 'Akun ini tidak memiliki akses administrator.';
+          else if (error.status === 401 || error.status === 403) status.textContent = 'Email atau password tidak sesuai. Periksa kembali lalu coba lagi.';
           else if (error.status === 0) status.textContent = 'Server belum dapat dihubungi. Periksa koneksi dan coba lagi.';
           else status.textContent = error.message || 'Login belum berhasil. Silakan coba lagi.';
           submit.disabled = false;

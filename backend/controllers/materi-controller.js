@@ -1,5 +1,17 @@
 
 import db from '../config/db.js';
+import { getMaterialSchemaCapabilities } from '../services/material-schema-capabilities.js';
+
+async function loadPublicBlocks(subchapterId) {
+  const cap = await getMaterialSchemaCapabilities();
+  if (!cap.blocks) return [];
+  const [rows] = await db.execute('SELECT id,block_type,block_order,content FROM subchapter_content_blocks WHERE subchapter_id=? ORDER BY block_order,id', [subchapterId]);
+  return rows.map((row) => {
+    let content = row.content;
+    if (typeof content === 'string') { try { content = JSON.parse(content); } catch { content = {}; } }
+    return { id: Number(row.id), type: row.block_type, order: Number(row.block_order), content };
+  });
+}
 
 // =========================================================
 // SCIQUEST 7 — MATERI CONTROLLER
@@ -90,15 +102,20 @@ function sendBadRequest(res, message) {
  */
 export async function getAllChapters(req, res, next) {
   try {
+    const capabilities = await getMaterialSchemaCapabilities();
+    const publishedFilter = capabilities.chapters.includes('is_published') ? 'WHERE c.is_published = 1' : '';
+    const coverFields = capabilities.chapters.includes('cover_url') ? 'c.cover_url,c.cover_alt,' : 'NULL AS cover_url,NULL AS cover_alt,';
     const [chapters] = await db.execute(
       `
         SELECT
-          id,
-          title,
-          description,
-          chapter_order,
-          created_at
-        FROM chapters
+          c.id,
+          c.title,
+          c.description,
+          c.chapter_order,
+          ${coverFields}
+          c.created_at
+        FROM chapters c
+        ${publishedFilter}
         ORDER BY
           chapter_order ASC,
           id ASC
@@ -147,6 +164,9 @@ export async function getChapterById(req, res, next) {
       );
     }
 
+    const capabilities = await getMaterialSchemaCapabilities();
+    const publishedFilter = capabilities.chapters.includes('is_published') ? 'AND is_published = 1' : '';
+    const coverFields = capabilities.chapters.includes('cover_url') ? 'cover_url,cover_alt,' : 'NULL AS cover_url,NULL AS cover_alt,';
     const [chapters] = await db.execute(
       `
         SELECT
@@ -154,9 +174,11 @@ export async function getChapterById(req, res, next) {
           title,
           description,
           chapter_order,
+          ${coverFields}
           created_at
         FROM chapters
         WHERE id = ?
+        ${publishedFilter}
         LIMIT 1
       `,
       [id]
@@ -209,6 +231,7 @@ export async function getSubchaptersByChapterId(
   next
 ) {
   try {
+    const capabilities = await getMaterialSchemaCapabilities();
     const chapterId = validateId(req.params.id);
 
     if (!chapterId) {
@@ -223,7 +246,7 @@ export async function getSubchaptersByChapterId(
       `
         SELECT id
         FROM chapters
-        WHERE id = ?
+        WHERE id = ? ${capabilities.chapters.includes('is_published') ? 'AND is_published = 1' : ''}
         LIMIT 1
       `,
       [chapterId]
@@ -237,6 +260,12 @@ export async function getSubchaptersByChapterId(
     }
 
     // Ambil subbab berdasarkan chapter_id.
+    const subFields = [
+      capabilities.subchapters.includes('summary') ? 'summary' : 'NULL AS summary',
+      capabilities.subchapters.includes('intro') ? 'intro' : 'NULL AS intro',
+      capabilities.subchapters.includes('cover_url') ? 'cover_url' : 'NULL AS cover_url',
+      capabilities.subchapters.includes('cover_alt') ? 'cover_alt' : 'NULL AS cover_alt',
+    ].join(',');
     const [subchapters] = await db.execute(
       `
         SELECT
@@ -245,8 +274,9 @@ export async function getSubchaptersByChapterId(
           title,
           content,
           subchapter_order
+          ,${subFields}
         FROM subchapters
-        WHERE chapter_id = ?
+        WHERE chapter_id = ? ${capabilities.subchapters.includes('is_published') ? 'AND is_published = 1' : ''}
         ORDER BY
           subchapter_order ASC,
           id ASC
@@ -303,6 +333,13 @@ export async function getSubchapterById(req, res, next) {
       );
     }
 
+    const capabilities = await getMaterialSchemaCapabilities();
+    const subFields = [
+      capabilities.subchapters.includes('summary') ? 'summary' : 'NULL AS summary',
+      capabilities.subchapters.includes('intro') ? 'intro' : 'NULL AS intro',
+      capabilities.subchapters.includes('cover_url') ? 'cover_url' : 'NULL AS cover_url',
+      capabilities.subchapters.includes('cover_alt') ? 'cover_alt' : 'NULL AS cover_alt',
+    ].join(',');
     const [subchapters] = await db.execute(
       `
         SELECT
@@ -311,8 +348,9 @@ export async function getSubchapterById(req, res, next) {
           title,
           content,
           subchapter_order
+          ,${subFields}
         FROM subchapters
-        WHERE id = ?
+        WHERE id = ? ${capabilities.subchapters.includes('is_published') ? 'AND is_published = 1' : ''}
         LIMIT 1
       `,
       [id]
@@ -325,11 +363,16 @@ export async function getSubchapterById(req, res, next) {
       );
     }
 
+    if (capabilities.chapters.includes('is_published')) {
+      const [parent] = await db.execute('SELECT id FROM chapters WHERE id=? AND is_published=1 LIMIT 1', [subchapters[0].chapter_id]);
+      if (!parent.length) return sendNotFound(res, 'Subbab materi tidak ditemukan.');
+    }
+    const contentBlocks = await loadPublicBlocks(Number(subchapters[0].id));
     return sendSuccess(
       res,
       'Detail subbab berhasil diambil.',
       {
-        subchapter: subchapters[0]
+          subchapter: { ...subchapters[0], content_blocks: contentBlocks }
       }
     );
 

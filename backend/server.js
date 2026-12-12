@@ -2,6 +2,8 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 import db from './config/db.js';
 
 // =========================================================
@@ -9,6 +11,13 @@ import db from './config/db.js';
 // =========================================================
 
 import authRoutes from './routes/auth-routes.js';
+import adminAuthRoutes from './routes/admin-auth-routes.js';
+import adminDashboardRoutes from './routes/admin-dashboard-routes.js';
+import adminMateriRoutes from './routes/admin-materi-routes.js';
+import adminQuizRoutes from './routes/admin-quiz-routes.js';
+import adminUserRoutes from './routes/admin-user-routes.js';
+import adminChallengeRoutes from './routes/admin-challenge-routes.js';
+import adminMonitoringRoutes from './routes/admin-monitoring-routes.js';
 import materiRoutes from './routes/materi-routes.js';
 import tantanganRoutes from './routes/tantangan-routes.js';
 import kuisRoutes from './routes/kuis-routes.js';
@@ -76,7 +85,8 @@ app.use(cors({
 
   allowedHeaders: [
     'Content-Type',
-    'Authorization'
+    'Authorization',
+    'X-File-Name'
   ],
 
   optionsSuccessStatus: 204
@@ -161,6 +171,18 @@ app.get('/api/db-test', async (req, res) => {
 // =========================================================
 
 app.use('/api/auth', authRoutes);
+app.use('/api/admin/auth', adminAuthRoutes);
+app.use('/api/admin/dashboard', adminDashboardRoutes);
+app.use('/api/admin/users', adminUserRoutes);
+app.use('/api/admin/materials', adminMateriRoutes);
+app.use('/api/admin/quizzes', adminQuizRoutes);
+app.use('/api/admin/challenges', adminChallengeRoutes);
+app.use('/api/admin/monitoring', adminMonitoringRoutes);
+app.use('/media/materials', express.static(path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'uploads/materials'), {
+  fallthrough: false,
+  maxAge: '1h',
+  setHeaders(response) { response.setHeader('X-Content-Type-Options', 'nosniff'); }
+}));
 
 // =========================================================
 // 7. MATERI ROUTES

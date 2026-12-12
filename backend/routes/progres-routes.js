@@ -7,10 +7,12 @@ import {
   getXPTransactions,
   getLearningActivityHistory
 } from '../controllers/progres-controller.js';
+import { getAdventureProgress } from '../controllers/adventure-controller.js';
 
 // Middleware
 import {
-  authenticateToken
+  authenticateToken,
+  authorizeRoles
 } from '../middleware/auth-middleware.js';
 
 // =========================================================
@@ -19,6 +21,8 @@ import {
 // =========================================================
 
 const router = express.Router();
+
+router.get('/adventure', authenticateToken, authorizeRoles('student'), getAdventureProgress);
 
 // =========================================================
 // ROUTE HELPERS & GUARDS

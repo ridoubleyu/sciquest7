@@ -7,6 +7,7 @@ import {
   getQuizById,
   getQuizQuestions,
   submitQuizAttempt,
+  startQuizAttempt,
   getQuizAttempts
 } from '../controllers/kuis-controller.js';
 
@@ -150,6 +151,14 @@ router.post(
   authorizeRoles('student'),
   validatePositiveIntParam('id', 'ID kuis'),
   submitQuizAttempt
+);
+
+router.post(
+  '/quizzes/:id/start',
+  authenticateToken,
+  authorizeRoles('student'),
+  validatePositiveIntParam('id', 'ID kuis'),
+  startQuizAttempt
 );
 
 // =========================================================

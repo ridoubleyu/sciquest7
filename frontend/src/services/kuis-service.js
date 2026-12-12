@@ -1,4 +1,7 @@
 import { api } from './api.js';
+import { resolveMaterialMediaUrl } from './materi-service.js';
+
+const activeQuizSessions = new Map();
 
 // =========================================================
 // SCIQUEST 7 — KUIS SERVICE
@@ -38,7 +41,9 @@ const KUIS_ENDPOINTS = {
     `/quizzes/${quizId}/questions`,
 
   attempts: (quizId) =>
-    `/quizzes/${quizId}/attempts`
+    `/quizzes/${quizId}/attempts`,
+
+  start: (quizId) => `/quizzes/${quizId}/start`
 };
 
 
@@ -230,6 +235,8 @@ function normalizeQuiz(quiz) {
   const normalized = {
     id,
 
+    type: String(quiz.quiz_type ?? quiz.quizType ?? quiz.type ?? 'material'),
+
     chapterId: Number.isInteger(chapterId) && chapterId > 0
       ? chapterId
       : null,
@@ -253,6 +260,14 @@ function normalizeQuiz(quiz) {
 
   if (quiz.description !== undefined && quiz.description !== null) {
     normalized.description = String(quiz.description);
+  }
+  if (quiz.duration_seconds !== undefined || quiz.durationSeconds !== undefined) {
+    const duration = quiz.duration_seconds ?? quiz.durationSeconds;
+    normalized.durationSeconds = duration == null ? null : Number(duration);
+  }
+  if (quiz.max_attempts !== undefined || quiz.maxAttempts !== undefined) {
+    const attempts = quiz.max_attempts ?? quiz.maxAttempts;
+    normalized.maxAttempts = attempts == null ? null : Number(attempts);
   }
 
   if (quiz.chapter_description !== undefined && quiz.chapter_description !== null) {
@@ -336,6 +351,14 @@ function normalizeQuestion(question) {
   if (questionType !== undefined && questionType !== null) {
     normalized.questionType = String(questionType);
   }
+  const materialId = question.material_id ?? question.materialId;
+  if (materialId != null) normalized.materialId = Number(materialId);
+  const points = question.points;
+  if (points != null) normalized.points = Number(points);
+  const image = question.image_url ?? question.imageUrl;
+  if (image) normalized.imageUrl = resolveMaterialMediaUrl(String(image));
+  const caption = question.image_caption ?? question.imageCaption;
+  if (caption != null) normalized.imageCaption = String(caption);
 
   return normalized;
 }
@@ -877,6 +900,19 @@ function normalizeAnswers(answers) {
 // 15. SUBMIT QUIZ ATTEMPT
 // =========================================================
 
+export async function startQuizAttempt(quizId) {
+  const id = validateId(quizId, 'ID kuis');
+  try {
+    const response = await api.post(KUIS_ENDPOINTS.start(id), {});
+    const session = response?.sessionId ? response : response?.data?.sessionId ? response.data : null;
+    if (!session?.sessionId) throw new Error('Server tidak mengembalikan sesi quiz.');
+    activeQuizSessions.set(id, session);
+    return session;
+  } catch (error) {
+    throw normalizeServiceError(error, 'Gagal memulai sesi quiz.');
+  }
+}
+
 /**
  * Mengirim jawaban kuis ke backend untuk dinilai.
  *
@@ -909,13 +945,15 @@ export async function submitQuizAttempt(
   }
 
   try {
+    const session = activeQuizSessions.get(id);
     const response = await api.post(
       KUIS_ENDPOINTS.attempts(id),
       {
-        answers: normalizedAnswers
+        answers: normalizedAnswers,
+        ...(session ? { sessionId: session.sessionId } : {})
       }
     );
-
+    activeQuizSessions.delete(id);
     return normalizeSubmitResult(response);
   } catch (error) {
     throw normalizeServiceError(
@@ -990,6 +1028,7 @@ export const kuisService = {
   getQuizQuestions,
   getQuizWithQuestions,
   submitQuizAttempt,
+  startQuizAttempt,
   getQuizAttempts,
   getLatestQuizAttempt
 };

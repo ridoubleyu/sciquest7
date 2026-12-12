@@ -1,3 +1,5 @@
+import wordmark from '../assets/images/brand/sciquest7-wordmark.webp';
+
 /* =========================================================
    SCIQUEST 7
    GLOBAL NAVIGATION SYSTEM
@@ -29,6 +31,7 @@ const NAVIGATION_ITEMS = [
     section: 'materi',
     indexLabel: '03',
   },
+  { id: 'tantangan', label: 'Tantangan', path: '/tantangan', section: 'tantangan', indexLabel: 'TQ' },
   {
     id: 'quiz',
     label: 'Quiz',
@@ -36,6 +39,7 @@ const NAVIGATION_ITEMS = [
     section: 'quiz',
     indexLabel: 'QZ',
   },
+  { id: 'progres', label: 'Progres', path: '/progres', section: 'dashboard', indexLabel: 'PG' },
   {
     id: 'profil',
     label: 'Profil',
@@ -43,6 +47,7 @@ const NAVIGATION_ITEMS = [
     section: 'profil',
     indexLabel: 'PR',
   },
+  { id: 'tentang', label: 'Tentang', path: '/tentang', section: 'home', indexLabel: 'AB' },
 ];
 
 const MATERIAL_WORLD_BADGES = {
@@ -102,6 +107,11 @@ function getActiveNavigation(pathname) {
     return 'quiz';
   }
 
+  if (path === '/tantangan' || path.startsWith('/tantangan/')) return 'tantangan';
+  if (path === '/progres') return 'progres';
+  if (path === '/pengaturan') return 'profil';
+  if (path === '/tentang') return 'tentang';
+
   if (path === '/profil' || path === '/profile' || path.startsWith('/profil/')) {
     return 'profil';
   }
@@ -124,8 +134,8 @@ function getNavigationItemsForState(state) {
   if (auth?.status !== 'authenticated' || !auth.user) {
     return [
       { id: 'home', label: 'Beranda', path: '/#hero', section: 'home', anchorSection: 'hero', indexLabel: '00' },
-      { id: 'about', label: 'Tentang', path: '/#tentang', section: 'home', anchorSection: 'tentang', indexLabel: '01' },
-      { id: 'materi-section', label: 'Materi', path: '/#materi', section: 'home', anchorSection: 'materi', indexLabel: '02' },
+      { id: 'tentang', label: 'Tentang', path: '/tentang', section: 'home', indexLabel: '01' },
+      { id: 'materi', label: 'Materi', path: '/materi', section: 'materi', indexLabel: '02' },
       { id: 'features', label: 'Fitur', path: '/#fitur', section: 'home', anchorSection: 'fitur', indexLabel: '03' },
       { id: 'how', label: 'Cara Belajar', path: '/#cara-belajar', section: 'home', anchorSection: 'cara-belajar', indexLabel: '04' },
       { id: 'faq', label: 'FAQ', path: '/#faq', section: 'home', anchorSection: 'faq', indexLabel: '05' },
@@ -138,10 +148,10 @@ function getNavigationItemsForState(state) {
   const roleLabel = state.getUserRoleLabel?.() || role;
   const shared = role === 'teacher' ? [] : [{ id: 'dashboard', label: role === 'admin' ? 'Dashboard Admin' : 'Dashboard', path: role === 'student' ? '/dashboard/siswa' : '/dashboard/admin', section: 'dashboard', indexLabel: 'DB' }];
   const allowed = role === 'student'
-    ? [...shared, NAVIGATION_ITEMS[1], NAVIGATION_ITEMS[2], NAVIGATION_ITEMS[3]]
+    ? [...shared, NAVIGATION_ITEMS[1], NAVIGATION_ITEMS[2], NAVIGATION_ITEMS[3], NAVIGATION_ITEMS[4], NAVIGATION_ITEMS[5], NAVIGATION_ITEMS[6]]
     : role === 'admin'
-      ? [...shared, NAVIGATION_ITEMS[3]]
-      : [{ id: 'teacher-unavailable', label: 'Dashboard Guru belum tersedia', path: '#', section: 'account', indexLabel: '—', passive: true }, NAVIGATION_ITEMS[3]];
+      ? [...shared, NAVIGATION_ITEMS.find((item) => item.id === 'profil')]
+      : [{ id: 'teacher-unavailable', label: 'Dashboard Guru belum tersedia', path: '#', section: 'account', indexLabel: '—', passive: true }, NAVIGATION_ITEMS.find((item) => item.id === 'profil')];
 
   return [
     { id: 'account-label', label: `${auth.user.name || 'Pengguna'} · ${roleLabel}`, path: '#', section: 'account', indexLabel: 'HI', passive: true },
@@ -168,56 +178,7 @@ function createNavigationMarkup(state) {
         aria-label="SciQuest 7 - Beranda"
       >
 
-        <span class="sq-brand-symbol" aria-hidden="true">
-
-          <svg
-            viewBox="0 0 48 48"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-
-            <ellipse
-              cx="24"
-              cy="24"
-              rx="19"
-              ry="8"
-              stroke="currentColor"
-              stroke-width="1.65"
-              transform="rotate(-45 24 24)"
-            />
-
-            <ellipse
-              cx="24"
-              cy="24"
-              rx="19"
-              ry="8"
-              stroke="currentColor"
-              stroke-width="1.65"
-              transform="rotate(45 24 24)"
-            />
-
-            <circle
-              cx="24"
-              cy="24"
-              r="3.3"
-              fill="currentColor"
-            />
-
-            <circle
-              cx="37"
-              cy="11"
-              r="2.6"
-              fill="currentColor"
-            />
-
-          </svg>
-
-        </span>
-
-        <span class="sq-brand-text">
-          <span class="sq-brand-name font-display fw-bold">SciQuest</span>
-          <span class="sq-brand-number font-mono-data">7</span>
-        </span>
+        <img class="sq-brand-wordmark" src="${wordmark}" alt="SciQuest 7" />
 
       </a>
 
@@ -332,6 +293,14 @@ function updateActiveNavigation(container, pathname) {
       badgeEl.textContent = 'KUIS';
     } else if (activeId === 'profil') {
       badgeEl.textContent = 'PROFIL';
+    } else if (activeId === 'tantangan') {
+      badgeEl.textContent = 'TANTANGAN';
+    } else if (activeId === 'progres') {
+      badgeEl.textContent = 'PROGRES';
+    } else if (activeId === 'pengaturan') {
+      badgeEl.textContent = 'PENGATURAN';
+    } else if (activeId === 'tentang') {
+      badgeEl.textContent = 'TENTANG';
     } else {
       badgeEl.textContent = 'IPA VII';
     }

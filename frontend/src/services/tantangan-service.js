@@ -31,11 +31,13 @@ const TANTANGAN_ENDPOINTS = {
   byId: (challengeId) =>
     `/challenges/${challengeId}`,
 
-  questions: (challengeId) =>
-    `/challenges/${challengeId}/questions`,
+  questions: (challengeId, sessionId = null) =>
+    sessionId ? `/challenges/${challengeId}/sessions/${sessionId}/questions` : `/challenges/${challengeId}/questions`,
 
   submitAttempt: (challengeId) =>
     `/challenges/${challengeId}/attempts`,
+
+  start: (challengeId) => `/challenges/${challengeId}/start`,
 
   attempts: (challengeId) =>
     `/challenges/${challengeId}/attempts`
@@ -249,7 +251,8 @@ function normalizeChallenge(challenge) {
       challenge.xp_reward ??
       challenge.xpReward ??
       10
-    )
+    ),
+    type: String(challenge.challenge_type ?? challenge.type ?? 'multiple_choice')
   };
 
   if (challenge.description !== undefined && challenge.description !== null) {
@@ -322,6 +325,12 @@ function normalizeQuestion(question) {
   if (questionType !== undefined && questionType !== null) {
     normalized.questionType = String(questionType);
   }
+  if (question.image_url !== undefined || question.imageUrl !== undefined) {
+    normalized.imageUrl = String(question.image_url ?? question.imageUrl ?? '');
+  }
+  if (question.explanation !== undefined && question.explanation !== null) {
+    normalized.explanation = String(question.explanation);
+  }
 
   return normalized;
 }
@@ -378,6 +387,8 @@ function normalizeAttempt(attempt) {
       Number(attempt.passed) ||
       attempt.passed === true
     ),
+
+    stars:Number(attempt.stars||0),
 
     answers: Array.isArray(answers)
       ? answers
@@ -442,16 +453,24 @@ function normalizeSubmitResult(response) {
   );
 
   const correctCount = Number(
+    payload.correctUnits ??
+    rawAttempt?.correctUnits ??
     payload.correct_count ??
     payload.correctCount ??
+    normalizedAttempt?.correctAnswers ??
+    normalizedAttempt?.correctAnswers ??
     summary.correct_count ??
     summary.correctCount ??
     0
   );
 
   const totalQuestions = Number(
+    payload.totalUnits ??
+    rawAttempt?.totalUnits ??
     payload.total_questions ??
     payload.totalQuestions ??
+    normalizedAttempt?.totalQuestions ??
+    normalizedAttempt?.totalQuestions ??
     summary.total_questions ??
     summary.totalQuestions ??
     0
@@ -460,6 +479,8 @@ function normalizeSubmitResult(response) {
   const passingScore = Number(
     payload.passing_score ??
     payload.passingScore ??
+    normalizedAttempt?.passingScore ??
+    normalizedAttempt?.passingScore ??
     summary.passing_score ??
     summary.passingScore ??
     70
@@ -471,6 +492,8 @@ function normalizeSubmitResult(response) {
     xpInfo.earned ??
     payload.xp_earned ??
     payload.xpEarned ??
+    normalizedAttempt?.xpEarned ??
+    normalizedAttempt?.xpEarned ??
     (typeof payload.xp === 'number' ? payload.xp : 0)
   );
 
@@ -490,6 +513,10 @@ function normalizeSubmitResult(response) {
   const totalXp = totalXpRaw == null
     ? null
     : Number(totalXpRaw);
+  const stars=Number(payload.stars??rawAttempt?.stars??0);
+  const bestStars=Number(payload.bestStars??rawAttempt?.bestStars??stars);
+  const newlyUnlockedBadges=payload.newlyUnlockedBadges??rawAttempt?.newlyUnlockedBadges??[];
+  const newlyCompletedAchievements=payload.newlyCompletedAchievements??rawAttempt?.newlyCompletedAchievements??[];
 
   return {
     ...payload,
@@ -504,7 +531,12 @@ function normalizeSubmitResult(response) {
     passingScore,
     xpEarned,
     xpAwarded,
-    totalXp
+    stars,
+    bestStars,
+    newlyUnlockedBadges,
+    newlyCompletedAchievements,
+    totalXp,
+    feedback: Array.isArray(payload.feedback) ? payload.feedback : (Array.isArray(normalizedAttempt?.feedback) ? normalizedAttempt.feedback : [])
   };
 }
 
@@ -533,19 +565,12 @@ export async function getChallengeBySubchapterId(
       TANTANGAN_ENDPOINTS.bySubchapter(id)
     );
 
-    const challengeData = extractObject(
-      response,
-      ['challenge']
-    );
-
-    if (
-      challengeData.challenge === null ||
-      challengeData.id == null
-    ) {
-      return null;
-    }
-
-    return normalizeChallenge(challengeData);
+    const payload = unwrapResponse(response);
+    if (!payload || typeof payload !== 'object') return null;
+    const items = Array.isArray(payload.challenges) ? payload.challenges : (payload.challenge ? [payload.challenge] : []);
+    if (!items.length) return null;
+    const normalized = items.map(normalizeChallenge);
+    return { ...normalized[0], challenges: normalized };
 
   } catch (error) {
     if (error?.status === 404) {
@@ -606,7 +631,7 @@ export async function getChallengeById(challengeId) {
  * Endpoint: GET /api/challenges/:id/questions
  * Kunci jawaban tidak boleh dikirim oleh endpoint ini.
  */
-export async function getChallengeQuestions(challengeId) {
+export async function getChallengeQuestions(challengeId, sessionId = null) {
   const id = validateId(
     challengeId,
     'ID tantangan'
@@ -614,7 +639,7 @@ export async function getChallengeQuestions(challengeId) {
 
   try {
     const response = await api.get(
-      TANTANGAN_ENDPOINTS.questions(id)
+      TANTANGAN_ENDPOINTS.questions(id,sessionId?validateId(sessionId,'ID sesi permainan'):null)
     );
 
     const questions = extractList(
@@ -711,6 +736,21 @@ function normalizeSingleAnswerValue(
     return trimmed;
   }
 
+  if (typeof rawAnswer === 'boolean') return String(rawAnswer);
+
+  if (rawAnswer && typeof rawAnswer === 'object' && !Array.isArray(rawAnswer)) {
+    const entries=Object.entries(rawAnswer);
+    if(!entries.length)throw new Error(`Jawaban nomor ${questionNumber} belum diisi.`);
+    const normalized={};
+    for(const [rawKey,rawValue] of entries){
+      const key=String(rawKey).trim();
+      if(!key||!['string','number','boolean'].includes(typeof rawValue)||String(rawValue).trim()==='')throw new TypeError(`Mapping jawaban nomor ${questionNumber} tidak valid.`);
+      if(Object.hasOwn(normalized,key))throw new Error(`Mapping jawaban nomor ${questionNumber} memiliki ID duplikat.`);
+      normalized[key]=String(rawValue).trim();
+    }
+    return Object.fromEntries(Object.entries(normalized).sort(([a],[b])=>a.localeCompare(b)));
+  }
+
   throw new TypeError(
     `Format jawaban nomor ${questionNumber} tidak didukung.`
   );
@@ -756,7 +796,8 @@ function normalizeAnswers(answers) {
     const preserveOrder =
       item.preserveOrder === true ||
       questionType === 'ordering' ||
-      questionType === 'sequence';
+      questionType === 'sequence' ||
+      questionType === 'sequence_mission';
 
     const normalizedAnswer = normalizeSingleAnswerValue(
       item.answer,
@@ -792,7 +833,8 @@ function normalizeAnswers(answers) {
  */
 export async function submitChallengeAttempt(
   challengeId,
-  answers
+  answers,
+  sessionId = null
 ) {
   const id = validateId(
     challengeId,
@@ -810,10 +852,13 @@ export async function submitChallengeAttempt(
   }
 
   try {
+    const activeSession=sessionId?{session:{id:validateId(sessionId,'ID sesi permainan')}}:await startChallenge(id);
+    if(!activeSession?.session?.id)throw new Error('Backend tidak membuat sesi gameplay.');
     const response = await api.post(
       TANTANGAN_ENDPOINTS.submitAttempt(id),
       {
-        answers: normalizedAnswers
+        answers: normalizedAnswers,
+        sessionId: validateId(activeSession.session.id, 'ID sesi permainan')
       }
     );
 
@@ -825,6 +870,14 @@ export async function submitChallengeAttempt(
     );
   }
 }
+
+export async function startChallenge(challengeId){
+  const id=validateId(challengeId,'ID tantangan');
+  try{const response=await api.post(TANTANGAN_ENDPOINTS.start(id),{});return response?.data??response}
+  catch(error){throw normalizeServiceError(error,'Misi belum dapat dimulai.')}
+}
+
+export async function abandonChallengeSession(challengeId,sessionId){const id=validateId(challengeId,'ID tantangan'),session=validateId(sessionId,'ID sesi permainan');try{return await api.post(`/challenges/${id}/sessions/${session}/abandon`,{})}catch(error){throw normalizeServiceError(error,'Sesi permainan belum dapat ditutup.')}}
 
 
 // =========================================================
@@ -894,6 +947,7 @@ export const tantanganService = {
   getChallengeBySubchapterId,
   getChallengeById,
   getChallengeQuestions,
+  startChallenge,
   submitChallengeAttempt,
   getChallengeAttempts,
   getLatestChallengeAttempt
