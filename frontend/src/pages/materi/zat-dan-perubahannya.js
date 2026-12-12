@@ -958,6 +958,28 @@ export function renderPage({ state, navigate }) {
       });
 
 
+/* --------------------------------------------
+   FEATURE MOUNT HELPER
+-------------------------------------------- */
+
+function mountFeature(feature, selector) {
+  const container = outlet.querySelector(selector);
+
+  if (!container || !feature) {
+    return;
+  }
+
+  if (typeof feature.mount === 'function') {
+    const cleanup = feature.mount({
+      container,
+    });
+
+    if (typeof cleanup === 'function') {
+      cleanupFunctions.push(cleanup);
+    }
+  }
+}
+
       /* --------------------------------------------
          MOUNT SIMULATOR
       -------------------------------------------- */
