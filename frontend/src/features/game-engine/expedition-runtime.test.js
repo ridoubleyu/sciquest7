@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { expeditionCameraFollow, expeditionGateSpawn, expeditionIntersectsCollider, expeditionRegionAt, moveExpeditionPlayer, nearestExpeditionObject, expeditionWorld, mountExpedition } from './expedition-runtime.js';
+
+test('expedition uses a roomy two-dimensional map with connected world areas', () => {
+  assert.equal(expeditionWorld.width, 3800);
+  assert.equal(expeditionWorld.height, 2600);
+  assert.equal(expeditionWorld.regions.length, 4);
+  assert.equal(expeditionRegionAt(500, 1290), 'base');
+  assert.equal(expeditionRegionAt(1500, 1100), 'living');
+  assert.equal(expeditionRegionAt(2900, 800), 'matter');
+  assert.equal(expeditionRegionAt(2900, 1900), 'eco');
+});
+
+test('world collision geometry stays separate from the visible paths and open camp', () => {
+  assert.equal(expeditionIntersectsCollider(970, 380, 23), true);
+  assert.equal(expeditionIntersectsCollider(500, 1240, 23), false);
+  assert.equal(expeditionIntersectsCollider(800, 1300, 23), false);
+});
+
+test('player movement stops at locked regions and colliders while keeping free paths walkable', () => {
+  const start={x:500,y:1240};
+  assert.deepEqual(moveExpeditionPlayer(start,1,0,.5,['base','living']),{x:625,y:1240});
+  assert.deepEqual(moveExpeditionPlayer({x:2210,y:900},1,0,.4,['base','living']),{x:2210,y:900});
+  assert.deepEqual(moveExpeditionPlayer({x:900,y:380},1,0,.4,['base','living']),{x:900,y:380});
+  assert.deepEqual(moveExpeditionPlayer({x:2210,y:900},1,0,.4,['base','living','matter']),{x:2310,y:900});
+});
+
+test('interaction range, gate spawns, and camera follow match the redesigned map', () => {
+  assert.equal(nearestExpeditionObject(430,1190)?.id,'mentor');
+  assert.equal(nearestExpeditionObject(1200,700)?.id,'fern');
+  assert.deepEqual(expeditionGateSpawn('matter'),[2380,900]);
+  assert.deepEqual(expeditionGateSpawn('eco'),[2900,1460]);
+  const camera=expeditionCameraFollow(0,0,1200,1000,900,650,.2);
+  assert.ok(camera.x>0 && camera.x<1200);
+  assert.ok(camera.y>0 && camera.y<1000);
+  assert.deepEqual(expeditionCameraFollow(3500,2400,3770,2570,900,650,.2),{x:2900,y:1950});
+});
+
+test('canvas runtime renders a frame and starts the mentor quest without browser globals', () => {
+  const names=['window','Image','ResizeObserver','requestAnimationFrame','cancelAnimationFrame'];
+  const old=Object.fromEntries(names.map((name)=>[name,globalThis[name]]));
+  let renderFrame;
+  const gradient={addColorStop(){}};
+  const context=new Proxy({createLinearGradient:()=>gradient,roundRect(){},setTransform(){}},{get(target,key){return key in target?target[key]:()=>{};},set(target,key,value){target[key]=value;return true;}});
+  globalThis.window={devicePixelRatio:1,addEventListener(){},removeEventListener(){},setTimeout:()=>1,clearTimeout(){}};
+  globalThis.Image=class{constructor(){this.complete=false;this.naturalWidth=0;}set src(value){this.source=value;}};
+  globalThis.ResizeObserver=class{observe(){}disconnect(){}};
+  globalThis.requestAnimationFrame=(callback)=>{renderFrame=callback;return 1;};
+  globalThis.cancelAnimationFrame=()=>{};
+  const canvas={width:0,height:0,parentElement:{addEventListener(){},removeEventListener(){}},getContext:()=>context,getBoundingClientRect:()=>({width:900,height:650}),addEventListener(){},removeEventListener(){}};
+  const assets={idle:'/idle.png',walking:'/walk.png',interacting:'/interact.png',celebrating:'/celebrate.png'};
+  const game=mountExpedition(canvas,{character:'boy',characterAssets:assets,backgrounds:{},onUpdate(){}});
+  try {
+    assert.doesNotThrow(()=>renderFrame(16));
+    game.interact();
+    assert.equal(game.state.questStarted,true);
+    assert.match(game.state.dialogue,/Mentor Raka/);
+  } finally {
+    game.dispose();
+    for(const name of names){if(old[name]===undefined)delete globalThis[name];else globalThis[name]=old[name];}
+  }
+});

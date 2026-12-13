@@ -7,6 +7,13 @@ import { gameDefinition } from '../features/game-engine/registry.js';
 import { adventureAssets } from '../features/game-engine/assets.js';
 import { playGameAudioEvent, playSfx } from '../services/audio-service.js';
 import { pairMemoryCards } from '../features/game-engine/memory.js';
+import { getLocalStorage, setLocalStorage } from '../utils/storage.js';
+
+const EXPLORER_CHARACTERS = Object.freeze({
+  boy: { name: 'Explorer Boy', ...adventureAssets.characters.boy, image: adventureAssets.characters.boy.idle },
+  girl: { name: 'Explorer Girl', ...adventureAssets.characters.girl, image: adventureAssets.characters.girl.portrait },
+});
+const readExplorer = () => Object.hasOwn(EXPLORER_CHARACTERS, getLocalStorage('sciquest7:player-character', 'boy')) ? getLocalStorage('sciquest7:player-character', 'boy') : 'boy';
 
 const matterArt=adventureAssets.worlds.matterLaboratory.background;
 const lifeArt=adventureAssets.worlds.livingKingdom.background;
@@ -41,7 +48,7 @@ const optionList = (value) => Array.isArray(value)
 export function renderPage({ state, navigate, route }) {
   let root;
   let active = true;
-  const model = { chapters: [], profile: null, progress: null, adventure:null, xpSummary: null, selected: null, sessionId:null, activeWorldId: Number(route?.params?.worldId) || null, introVisible: false, introClosing: false, workspace: false, gamePhase:'loading', questions: [], answers: {}, memoryOpenCards:[], questionIndex: 0, result: null, loading: true, error: '', submitting: false, syncWarning: '' };
+  const model = { chapters: [], profile: null, progress: null, adventure:null, xpSummary: null, selected: null, playerCharacter: readExplorer(), explorer:{x:14,y:76,found:[],pose:'idle'}, sessionId:null, activeWorldId: Number(route?.params?.worldId) || null, introVisible: false, introClosing: false, workspace: false, gamePhase:'loading', questions: [], answers: {}, memoryOpenCards:[], questionIndex: 0, result: null, loading: true, error: '', submitting: false, syncWarning: '' };
   try { model.introVisible = Boolean(model.activeWorldId && sessionStorage.getItem(`sq-adventure-intro:${model.activeWorldId}`) !== 'seen'); } catch { model.introVisible = Boolean(model.activeWorldId); }
 
   const allSubChallenges = (sub) => sub.challenges || (sub.challenge ? [sub.challenge] : []);
@@ -144,7 +151,13 @@ export function renderPage({ state, navigate, route }) {
 
   const renderWorkspace = () => {
     if (!model.workspace || !model.selected) return '';
-    if(model.gamePhase==='intro'&&!model.result){const game=gameDefinition(model.selected.challenge.type);return `<section class="sq-quest-workspace sq-game-intro sq-game-workspace--${esc(model.selected.challenge.type)}"><img class="sq-game-intro-icon" src="${game.icon}" alt=""><p class="sq-quest-kicker">MISSION BRIEFING</p><h2>${esc(game.title)}</h2><p>${esc(model.selected.challenge.title)} · ${esc(game.instruction)}</p><div class="sq-quest-meta"><div><small>ROUNDS / STAGES</small><b>${model.questions.length}</b></div><div><small>XP REWARD</small><b>${Number(model.selected.challenge.xpReward)} XP</b></div><div><small>PASS SCORE</small><b>${Number(model.selected.challenge.passingScore)}%</b></div></div><button type="button" class="sq-quest-button" data-game-start>Mulai permainan →</button></section>`;}
+    const worldOrder=Number(model.selected.chapter.chapterOrder)||1;
+    const sceneIndex=Math.max(0,(Number(model.selected.subchapter.subchapterOrder)||1)-1)%3;
+    const sceneNames=[['matterExperiment','matterSorting','molecularPuzzle'],['forestExplorer','classificationGarden','organismDetective'],['ecosystemBuilder','foodChain','saveEcosystem']];
+    const sceneKey=sceneNames[Math.min(2,Math.max(0,worldOrder-1))][sceneIndex];
+    const sceneBackground=adventureAssets.missions[sceneKey];
+    const forestScene=sceneKey==='forestExplorer'?`<section class="sq-forest-playfield" aria-label="Area hutan untuk eksplorasi"><p class="sq-forest-objective">Temukan tiga spesimen · ${model.explorer.found.length}/3</p><span class="sq-forest-obstacle sq-forest-obstacle--rock" aria-hidden="true"></span><span class="sq-forest-obstacle sq-forest-obstacle--bush" aria-hidden="true"></span>${[{id:'fern',name:'Pakis',x:75,y:30},{id:'mushroom',name:'Jamur',x:72,y:73},{id:'bird',name:'Burung',x:35,y:40}].filter(item=>!model.explorer.found.includes(item.id)).map(item=>`<button class="sq-forest-specimen" style="--x:${item.x}%;--y:${item.y}%" data-specimen="${item.id}" aria-label="Spesimen ${item.name}"><span aria-hidden="true"></span><small>${item.name}</small></button>`).join('')}<img class="sq-forest-player" style="--x:${model.explorer.x}%;--y:${model.explorer.y}%" src="${EXPLORER_CHARACTERS[model.playerCharacter][model.explorer.pose]||EXPLORER_CHARACTERS[model.playerCharacter].idle}" alt="${EXPLORER_CHARACTERS[model.playerCharacter].name}"><p class="sq-forest-message" aria-live="polite">${model.explorer.found.length===3?'Semua spesimen ditemukan! Lanjutkan misi di bawah.':'Bergerak dengan WASD atau tombol arah. Dekati spesimen lalu tekan E.'}</p></section><div class="sq-forest-controls" aria-label="Kontrol sentuh"><button type="button" data-explorer-move="up" aria-label="Bergerak ke atas">↑</button><button type="button" data-explorer-move="left" aria-label="Bergerak ke kiri">←</button><button type="button" data-explorer-interact>Periksa</button><button type="button" data-explorer-move="right" aria-label="Bergerak ke kanan">→</button><button type="button" data-explorer-move="down" aria-label="Bergerak ke bawah">↓</button></div>`:'';
+    if(model.gamePhase==='intro'&&!model.result){const game=gameDefinition(model.selected.challenge.type);return `<section class="sq-quest-workspace sq-game-intro sq-game-workspace--${esc(model.selected.challenge.type)}"><img class="sq-game-intro-icon" src="${game.icon}" alt=""><p class="sq-quest-kicker">MISSION BRIEFING</p><h2>${esc(game.title)}</h2><p>${esc(model.selected.challenge.title)} · ${esc(game.instruction)}</p><fieldset class="sq-character-picker"><legend>Pilih penjelajahmu</legend>${Object.entries(EXPLORER_CHARACTERS).map(([id,character])=>`<label class="sq-character-card${model.playerCharacter===id?' is-selected':''}"><input type="radio" name="sq-player-character" value="${id}" ${model.playerCharacter===id?'checked':''}><img src="${character.image}" alt=""><span>${character.name}</span></label>`).join('')}</fieldset><div class="sq-quest-meta"><div><small>ROUNDS / STAGES</small><b>${model.questions.length}</b></div><div><small>XP REWARD</small><b>${Number(model.selected.challenge.xpReward)} XP</b></div><div><small>PASS SCORE</small><b>${Number(model.selected.challenge.passingScore)}%</b></div></div><button type="button" class="sq-quest-button" data-game-start>Mulai permainan →</button></section>`;}
     if (model.result) {
       const passed = model.result.passed;
       const requestedReturnTo=new URLSearchParams(window.location.search).get('returnTo');
@@ -176,7 +189,8 @@ export function renderPage({ state, navigate, route }) {
       interaction=`<fieldset class="sq-quest-options"><legend class="sq-sr-only">Pilih satu jawaban</legend>${options.map((option) => `<label class="sq-quest-option${chosen === option.key ? ' is-checked' : ''}"><input type="radio" name="sq-quest-answer" value="${esc(option.key)}" ${chosen === option.key ? 'checked' : ''}><span class="sq-quest-option-key">${esc(option.key)}</span><span>${esc(option.label)}</span></label>`).join('')}</fieldset>`;
     }
     const clues=gameMode==='choice'&&Array.isArray(q.options?.clues)?q.options.clues:[];
-    return `<section class="sq-quest-workspace sq-game-workspace sq-game-workspace--${esc(model.selected.challenge.type)}" aria-labelledby="sq-quest-question-title"><div class="sq-quest-workspace-head"><div><p class="sq-quest-kicker"><img class="sq-game-type-icon" src="${game.icon}" alt=""> ${esc(game.title)} · ${esc(model.selected.chapter.title)}</p><h2>${esc(model.selected.challenge.title)}</h2><p>${esc(game.instruction)}</p></div><button type="button" class="sq-quest-close" data-close-workspace aria-label="Kembali ke peta">×</button></div><div class="sq-quest-progressline"><span style="width:${Math.round((model.questionIndex + 1) / model.questions.length * 100)}%"></span></div><div class="sq-quest-question-top"><span>${gameMode==='choice'&&model.selected.challenge.type==='science_escape_room'?'STAGE':'RONDE'} ${model.questionIndex + 1} / ${model.questions.length}</span><span>${Object.keys(model.answers).length} dijawab</span></div>${q.imageUrl?`<img class="sq-quest-question-image" src="${esc(safeImageUrl(q.imageUrl))}" alt="Gambar pendukung pertanyaan">`:''}<h3 id="sq-quest-question-title">${esc(q.question)}</h3>${clues.length?`<details class="sq-game-clues"><summary>Buka petunjuk</summary><ol>${clues.map((clue)=>`<li>${esc(clue)}</li>`).join('')}</ol></details>`:''}${interaction}${model.error ? `<p class="sq-quest-inline-error" role="alert">${esc(model.error)}</p>` : ''}<div class="sq-quest-workspace-nav"><button type="button" class="sq-quest-button sq-quest-button--quiet" data-previous ${model.questionIndex === 0 ? 'disabled' : ''}>← Sebelumnya</button>${model.questionIndex < model.questions.length - 1 ? `<button type="button" class="sq-quest-button" data-next>Berikutnya →</button>` : `<button type="button" class="sq-quest-button" data-submit ${model.submitting ? 'disabled aria-busy="true"' : ''}>${model.submitting ? 'Menilai…' : 'Kirim jawaban'}</button>`}</div><p class="sq-quest-submit-note">Nilai, kelulusan, dan XP ditentukan oleh server.</p></section>`;
+    if(sceneKey==='forestExplorer') interaction=`${forestScene}${interaction}`;
+    return `<section class="sq-quest-workspace sq-game-workspace sq-game-workspace--${esc(model.selected.challenge.type)} sq-mission-scene sq-mission-scene--${sceneKey}" style="--sq-mission-background:url('${sceneBackground}')" aria-labelledby="sq-quest-question-title"><div class="sq-quest-workspace-head"><div><p class="sq-quest-kicker"><img class="sq-game-type-icon" src="${game.icon}" alt=""> ${esc(game.title)} · ${esc(model.selected.chapter.title)}</p><h2>${esc(model.selected.challenge.title)}</h2><p>${esc(game.instruction)}</p></div><button type="button" class="sq-quest-close" data-close-workspace aria-label="Kembali ke peta">×</button></div><div class="sq-player-presence"><img src="${EXPLORER_CHARACTERS[model.playerCharacter].idle}" alt="${EXPLORER_CHARACTERS[model.playerCharacter].name}"><span><b>${EXPLORER_CHARACTERS[model.playerCharacter].name}</b><small>Penjelajah pilihanmu menemani misi ini</small></span><i aria-hidden="true"></i></div><div class="sq-quest-progressline"><span style="width:${Math.round((model.questionIndex + 1) / model.questions.length * 100)}%"></span></div><div class="sq-quest-question-top"><span>${gameMode==='choice'&&model.selected.challenge.type==='science_escape_room'?'STAGE':'RONDE'} ${model.questionIndex + 1} / ${model.questions.length}</span><span>${Object.keys(model.answers).length} dijawab</span></div>${q.imageUrl?`<img class="sq-quest-question-image" src="${esc(safeImageUrl(q.imageUrl))}" alt="Gambar pendukung pertanyaan">`:''}<h3 id="sq-quest-question-title">${esc(q.question)}</h3>${clues.length?`<details class="sq-game-clues"><summary>Buka petunjuk</summary><ol>${clues.map((clue)=>`<li>${esc(clue)}</li>`).join('')}</ol></details>`:''}${interaction}${model.error ? `<p class="sq-quest-inline-error" role="alert">${esc(model.error)}</p>` : ''}<div class="sq-quest-workspace-nav"><button type="button" class="sq-quest-button sq-quest-button--quiet" data-previous ${model.questionIndex === 0 ? 'disabled' : ''}>← Sebelumnya</button>${model.questionIndex < model.questions.length - 1 ? `<button type="button" class="sq-quest-button" data-next>Berikutnya →</button>` : `<button type="button" class="sq-quest-button" data-submit ${model.submitting ? 'disabled aria-busy="true"' : ''}>${model.submitting ? 'Menilai…' : 'Kirim jawaban'}</button>`}</div><p class="sq-quest-submit-note">Nilai, kelulusan, dan XP ditentukan oleh server.</p></section>`;
   };
 
   const render = () => {
@@ -284,6 +298,20 @@ export function renderPage({ state, navigate, route }) {
     html: '<div data-sq-tantangan></div>',
     mount({ outlet }) {
       root = outlet.querySelector('[data-sq-tantangan]'); if (!root) return;
+      const moveExplorer = (direction) => {
+        if(model.gamePhase!=='playing'||model.selected?.chapter.chapterOrder!==2||Number(model.selected.subchapter.subchapterOrder)!==1)return;
+        const delta={up:[0,-5],down:[0,5],left:[-5,0],right:[5,0]}[direction];if(!delta)return;
+        const next={x:Math.max(5,Math.min(95,model.explorer.x+delta[0])),y:Math.max(12,Math.min(88,model.explorer.y+delta[1]))};
+        const blocked=(next.x>49&&next.x<66&&next.y>34&&next.y<57)||(next.x>19&&next.x<36&&next.y>52&&next.y<69);
+        if(!blocked)model.explorer={...next,found:model.explorer.found,pose:'walking'};render();
+        window.setTimeout(()=>{if(!active||!model.explorer)return;if(model.explorer.pose==='walking'){model.explorer.pose='idle';render();}},260);
+      };
+      const collectNearby = () => {
+        const targets={fern:{x:75,y:30},mushroom:{x:72,y:73},bird:{x:35,y:40}};
+        const nearest=Object.entries(targets).filter(([id])=>!model.explorer.found.includes(id)).sort((a,b)=>Math.hypot(model.explorer.x-a[1].x,model.explorer.y-a[1].y)-Math.hypot(model.explorer.x-b[1].x,model.explorer.y-b[1].y))[0];
+        if(nearest&&Math.hypot(model.explorer.x-nearest[1].x,model.explorer.y-nearest[1].y)<16){model.explorer.found.push(nearest[0]);model.explorer.pose=model.explorer.found.length===3?'celebrating':'interacting';playSfx('correct-answer');}else{model.explorer.pose='interacting';playSfx('wrong-answer');}render();
+      };
+      const onKeyDown=(event)=>{const key=event.key.toLowerCase();const direction=({w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right'})[key];if(direction){event.preventDefault();moveExplorer(direction);}else if(key==='e'||key===' '){if(model.gamePhase==='playing'&&model.selected?.chapter.chapterOrder===2&&Number(model.selected.subchapter.subchapterOrder)===1){event.preventDefault();collectNearby();}}};
       const onClick = async (event) => {
         if(event.target.closest('button,[role="button"]'))playSfx('button-click');
         const route = event.target.closest('[data-route]');
@@ -311,6 +339,9 @@ export function renderPage({ state, navigate, route }) {
         const node = event.target.closest('[data-select]'); if (node) { selectChallenge(node.dataset.select); return; }
         if (event.target.closest('[data-start]')) { startChallenge(); return; }
         if (event.target.closest('[data-game-start]')) { playGameAudioEvent('gameStart'); model.gamePhase='playing'; render(); return; }
+        const explorerMove=event.target.closest('[data-explorer-move]');if(explorerMove){moveExplorer(explorerMove.dataset.explorerMove);return;}
+        if(event.target.closest('[data-explorer-interact]')){collectNearby();return;}
+        if(event.target.closest('[data-specimen]')){collectNearby();return;}
         if (event.target.closest('[data-retry]')) { loadMap(); return; }
         if (event.target.closest('[data-close-workspace]')) { if(model.sessionId&&model.selected)await abandonChallengeSession(model.selected.challenge.id,model.sessionId).catch(()=>null);model.sessionId=null;model.workspace = false; model.result = null; model.error = ''; render(); return; }
         if (event.target.closest('[data-previous]')) { model.questionIndex = Math.max(0, model.questionIndex - 1); model.error = ''; render(); return; }
@@ -320,9 +351,9 @@ export function renderPage({ state, navigate, route }) {
         if(event.target.closest('[data-memory-reset]')){const q=model.questions[model.questionIndex];if(q)delete model.answers[q.id];model.memoryOpenCards=[];render();return;}
         if (event.target.closest('[data-submit]') && !model.submitting) sendAnswers();
       };
-      const onChange = (event) => { const q=model.questions[model.questionIndex]; if(!q)return; if(event.target.matches('input[name="sq-quest-answer"]')) model.answers[q.id]=event.target.value; else if(event.target.matches('[data-sort-item]')) model.answers[q.id]={...(model.answers[q.id]||{}),[event.target.dataset.sortItem]:event.target.value}; model.error=''; render(); };
-      root.addEventListener('click', onClick); root.addEventListener('change', onChange); render(); loadMap();
-      return () => { active = false; root?.removeEventListener('click', onClick); root?.removeEventListener('change', onChange); };
+      const onChange = (event) => { if(event.target.matches('input[name="sq-player-character"]')){if(Object.hasOwn(EXPLORER_CHARACTERS,event.target.value)){model.playerCharacter=event.target.value;setLocalStorage('sciquest7:player-character',model.playerCharacter);render();}return;} const q=model.questions[model.questionIndex]; if(!q)return; if(event.target.matches('input[name="sq-quest-answer"]')) model.answers[q.id]=event.target.value; else if(event.target.matches('[data-sort-item]')) model.answers[q.id]={...(model.answers[q.id]||{}),[event.target.dataset.sortItem]:event.target.value}; model.error=''; render(); };
+      root.addEventListener('click', onClick); root.addEventListener('change', onChange); window.addEventListener('keydown',onKeyDown); render(); loadMap();
+      return () => { active = false; root?.removeEventListener('click', onClick); root?.removeEventListener('change', onChange); window.removeEventListener('keydown',onKeyDown); };
     }
   };
 }

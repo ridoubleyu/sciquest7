@@ -91,6 +91,18 @@ const ROUTES = Object.freeze({
     load: () => import('../pages/tantangan.js'),
   },
 
+  expedition: {
+    path: '/expedition',
+    title: 'The Science Expedition',
+    id: 'expedition',
+    section: 'tantangan',
+    world: 'hub',
+    worldLabel: 'The Science Expedition',
+    requiresAuth: true,
+    allowedRoles: ['student'],
+    load: () => import('../pages/expedition.js'),
+  },
+
   tantanganWorld: {
     path: '/tantangan/dunia/:worldId',
     title: 'Science Adventure World',
