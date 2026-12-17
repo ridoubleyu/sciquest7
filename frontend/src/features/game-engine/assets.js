@@ -1,5 +1,21 @@
 export const adventureAssets = Object.freeze({
+  characters: Object.freeze({
+    boy: Object.freeze({ idle: new URL('../../assets/images/game-characters/explorer-boy.png', import.meta.url).href, walking: new URL('../../assets/images/game-characters/explorer-boy-walk.png', import.meta.url).href, interacting: new URL('../../assets/images/game-characters/explorer-boy-interact.png', import.meta.url).href, celebrating: new URL('../../assets/images/game-characters/explorer-boy-celebrate.png', import.meta.url).href }),
+    girl: Object.freeze({ idle: new URL('../../assets/images/game-characters/explorer-girl-idle.png', import.meta.url).href, walking: new URL('../../assets/images/game-characters/explorer-girl-walk.png', import.meta.url).href, interacting: new URL('../../assets/images/game-characters/explorer-girl-interact.png', import.meta.url).href, celebrating: new URL('../../assets/images/game-characters/explorer-girl-celebrate.png', import.meta.url).href, portrait: new URL('../../assets/images/game-characters/explorer-girl.png', import.meta.url).href }),
+  }),
+  missions: Object.freeze({
+    matterExperiment: new URL('../../assets/images/game-environments/matter-lab/game-bg-matter-experiment.jpeg', import.meta.url).href,
+    matterSorting: new URL('../../assets/images/game-environments/matter-lab/game-bg-matter-sorting.jpeg', import.meta.url).href,
+    molecularPuzzle: new URL('../../assets/images/game-environments/matter-lab/game-bg-molecular-puzzle.jpeg', import.meta.url).href,
+    forestExplorer: new URL('../../assets/images/game-environments/living-kingdom/game-bg-forest-explorer.jpeg', import.meta.url).href,
+    classificationGarden: new URL('../../assets/images/game-environments/living-kingdom/game-bg-classification-garden.jpeg', import.meta.url).href,
+    organismDetective: new URL('../../assets/images/game-environments/living-kingdom/game-bg-organism-detective.jpeg', import.meta.url).href,
+    ecosystemBuilder: new URL('../../assets/images/game-environments/eco-adventure/game-bg-ecosystem-builder.jpeg', import.meta.url).href,
+    foodChain: new URL('../../assets/images/game-environments/eco-adventure/game-bg-food-chain.jpeg', import.meta.url).href,
+    saveEcosystem: new URL('../../assets/images/game-environments/eco-adventure/game-bg-save-ecosystem.jpeg', import.meta.url).href,
+  }),
   worlds: Object.freeze({
+    baseCamp: new URL('../../assets/images/backgrounds/bg-hub-expedition.webp', import.meta.url).href,
     matterLaboratory: { background: new URL('../../assets/images/backgrounds/bg-matter-lab.webp', import.meta.url).href, cover: new URL('../../assets/images/materials/zat-perubahan/cover-zat-perubahannya.jpg', import.meta.url).href },
     livingKingdom: { background: new URL('../../assets/images/backgrounds/bg-tropical-canopy.webp', import.meta.url).href, cover: new URL('../../assets/images/backgrounds/bg-tropical-canopy.webp', import.meta.url).href },
     ecoAdventure: { background: new URL('../../assets/images/backgrounds/bg-ecology-universe.webp', import.meta.url).href, cover: new URL('../../assets/images/materials/ekologi/cover-ekologi-keanekaragaman.webp', import.meta.url).href },

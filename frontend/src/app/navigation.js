@@ -32,6 +32,7 @@ const NAVIGATION_ITEMS = [
     indexLabel: '03',
   },
   { id: 'tantangan', label: 'Tantangan', path: '/tantangan', section: 'tantangan', indexLabel: 'TQ' },
+  { id: 'expedition', label: 'Expedition Game', path: '/expedition', section: 'tantangan', indexLabel: 'EX' },
   {
     id: 'quiz',
     label: 'Quiz',
@@ -107,7 +108,7 @@ function getActiveNavigation(pathname) {
     return 'quiz';
   }
 
-  if (path === '/tantangan' || path.startsWith('/tantangan/')) return 'tantangan';
+  if (path === '/tantangan' || path.startsWith('/tantangan/') || path === '/expedition') return 'tantangan';
   if (path === '/progres') return 'progres';
   if (path === '/pengaturan') return 'profil';
   if (path === '/tentang') return 'tentang';
@@ -148,7 +149,7 @@ function getNavigationItemsForState(state) {
   const roleLabel = state.getUserRoleLabel?.() || role;
   const shared = role === 'teacher' ? [] : [{ id: 'dashboard', label: role === 'admin' ? 'Dashboard Admin' : 'Dashboard', path: role === 'student' ? '/dashboard/siswa' : '/dashboard/admin', section: 'dashboard', indexLabel: 'DB' }];
   const allowed = role === 'student'
-    ? [...shared, NAVIGATION_ITEMS[1], NAVIGATION_ITEMS[2], NAVIGATION_ITEMS[3], NAVIGATION_ITEMS[4], NAVIGATION_ITEMS[5], NAVIGATION_ITEMS[6]]
+    ? [...shared, NAVIGATION_ITEMS[1], NAVIGATION_ITEMS[2], NAVIGATION_ITEMS[3], NAVIGATION_ITEMS[4], NAVIGATION_ITEMS[5], NAVIGATION_ITEMS[6], NAVIGATION_ITEMS[7]]
     : role === 'admin'
       ? [...shared, NAVIGATION_ITEMS.find((item) => item.id === 'profil')]
       : [{ id: 'teacher-unavailable', label: 'Dashboard Guru belum tersedia', path: '#', section: 'account', indexLabel: '—', passive: true }, NAVIGATION_ITEMS.find((item) => item.id === 'profil')];

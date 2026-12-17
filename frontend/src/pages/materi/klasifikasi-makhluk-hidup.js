@@ -653,33 +653,7 @@ function renderOrganismAtlas(
         </div>
 
 
-        <div class="sq-klasifikasi-atlas-intro sq-surface-3d">
 
-          <div>
-
-            <span class="sq-klasifikasi-atlas-index">
-
-              DIGITAL SPECIMEN COLLECTION
-
-            </span>
-
-
-            <h3>
-
-              Koleksi Organisme
-
-            </h3>
-
-          </div>
-
-
-          <span class="sq-klasifikasi-atlas-count sq-glow-beacon">
-
-            ${ORGANISMS.length} SPESIMEN
-
-          </span>
-
-        </div>
 
 
         <!-- Classification Filter -->

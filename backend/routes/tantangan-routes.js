@@ -11,6 +11,7 @@ import {
   submitChallengeAttempt,
   getChallengeAttempts
 } from '../controllers/tantangan-controller.js';
+import { getExpeditionSave, putExpeditionSave, completeExpedition } from '../controllers/expedition-controller.js';
 
 // Middleware
 import {
@@ -24,6 +25,10 @@ import {
 // =========================================================
 
 const router = express.Router();
+
+router.get('/expedition/save', authenticateToken, authorizeRoles('student'), getExpeditionSave);
+router.put('/expedition/save', authenticateToken, authorizeRoles('student'), putExpeditionSave);
+router.post('/expedition/complete', authenticateToken, authorizeRoles('student'), completeExpedition);
 
 // =========================================================
 // 1. GET CHALLENGE BY SUBCHAPTER

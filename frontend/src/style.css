@@ -194,7 +194,7 @@ body {
   border: 1px solid var(--sq-folio-rule);
   border-radius: var(--sq-radius-lg);
   pointer-events: none;
-  z-index: 2;
+  z-index: 0;
 }
 
 .sq-ambient-layer {
@@ -207,7 +207,7 @@ body {
 
 .sq-shell > :not(.sq-ambient-layer) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .sq-orb {
@@ -859,4 +859,53 @@ html.reduce-motion *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+/* Matikan semua efek 3D, blur, dan pergeseran saat hover pada tombol filter & kontrol simulasi */
+.sq-klasifikasi-filter,
+.sq-klasifikasi-filter:hover,
+.sq-klasifikasi-filter-button,
+.sq-klasifikasi-filter-button:hover,
+.sq-klasifikasi-filter-button:focus,
+.sq-klasifikasi-filter-button:active,
+.sq-interactive,
+.sq-interactive:hover,
+.sq-3d-card:hover,
+.sq-surface-3d:hover {
+  transform: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  will-change: auto !important;
+  perspective: none !important;
+  transform-style: flat !important;
+}
+
+/* Pastikan seluruh elemen di dalam tombol tidak menangkap/memecah event klik */
+.sq-klasifikasi-filter-button > *,
+.sq-klasifikasi-filter-button span {
+  pointer-events: none !important;
+}
+
+/* Fix posisi klik meleset (hit-box shift) pada seluruh section 3D & Tantangan Klasifikasi */
+.sq-3d-scene,
+.sq-surface-3d,
+.sq-3d-card,
+.sq-3d-depth-1,
+.sq-3d-depth-2,
+.sq-3d-depth-3,
+.sq-klasifikasi-challenge-section,
+.sq-klasifikasi-challenge-wrapper,
+.sq-klasifikasi-challenge-container,
+.sq-klasifikasi-challenge-container * {
+  transform: none !important;
+  transform-style: flat !important;
+  perspective: none !important;
+  will-change: auto !important;
+}
+
+/* Pastikan setiap pilihan jawaban quiz hanya merespons klik tepat di kotaknya */
+.sq-klasifikasi-challenge-container button > *,
+.sq-klasifikasi-challenge-container button span {
+  pointer-events: none !important;
 }
