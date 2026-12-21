@@ -3,3 +3,19 @@
 .sq-expedition-new{margin-top:.5rem;padding:.65rem 1rem;border:1px solid #b8c8ba;border-radius:12px;background:transparent;color:#425f52;font:inherit;font-weight:800;cursor:pointer}
 .sq-expedition-temp-control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.6rem;margin:1rem 0;padding:.7rem;border-radius:12px;background:#eaf0e4;font-weight:800}.sq-expedition-temp-control input{grid-column:1/-1;width:100%;accent-color:#d88246}.sq-expedition-temp-control span{color:#476858}.sq-expedition-secondary{margin-left:.45rem!important;background:#e7eee4!important;color:#315849!important}
 .sq-expedition-app{height:100svh;min-height:0;overflow:hidden}.sq-expedition-stage{height:calc(100svh - 68px);min-height:520px}.sq-expedition-stage canvas{image-rendering:auto}.sq-expedition-panel{backdrop-filter:blur(12px)}@media(max-width:780px){.sq-expedition-stage{height:100svh;min-height:0}.sq-expedition-app{padding:0}.sq-expedition-hud{max-width:100%;overflow-x:auto}.sq-expedition-quest{max-width:min(360px,calc(100% - 28px))}}
+
+
+/* Expedition onboarding: objectives, controls, save and reward policy. */
+.sq-expedition-briefing { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(220px,.85fr); gap:1rem; width:min(100%,900px); margin:1.25rem auto; padding:clamp(1rem,2.5vw,1.5rem); border:1px solid rgba(60,83,67,.16); border-radius:16px 5px 16px 5px; background:rgba(255,255,255,.78); text-align:left; }
+.sq-expedition-briefing h2 { margin:.3rem 0 .7rem; color:#29483d; font:700 1.45rem/1.1 var(--sq-font-editorial,Georgia,serif); }
+.sq-expedition-briefing ol { display:grid; gap:.55rem; margin:0; padding:0; list-style:none; counter-reset:expedition-step; }
+.sq-expedition-briefing li { display:grid; grid-template-columns:26px minmax(0,1fr); column-gap:.55rem; counter-increment:expedition-step; }
+.sq-expedition-briefing li::before { content:"0" counter(expedition-step); grid-row:span 2; color:#a17e42; font:700 .7rem var(--sq-font-mono,monospace); padding-top:.12rem; }
+.sq-expedition-briefing li b { color:#304c40; font-size:.82rem; }
+.sq-expedition-briefing li span { color:#69776d; font-size:.75rem; line-height:1.45; }
+.sq-expedition-controls-guide { display:grid; align-content:start; gap:.5rem; padding:1rem; border-radius:10px; background:#edf1e8; }
+.sq-expedition-controls-guide>span { color:#52685a; font-size:.75rem; line-height:1.5; }
+.sq-expedition-controls-guide>span b { color:#29483d; }
+.sq-expedition-controls-guide small { margin-top:.25rem; color:#68766b; font-size:.7rem; line-height:1.55; }
+.sq-expedition-save-note { width:min(100%,900px); margin:.7rem auto 1rem; color:#718074; font-size:.72rem; line-height:1.55; }
+@media(max-width:720px) { .sq-expedition-briefing { grid-template-columns:1fr; } }

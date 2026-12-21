@@ -12,7 +12,8 @@ test('registry maps all eight requested mini-games to validated adapters',()=>{
 test('adapter answer completeness handles structured sorting and memory data',()=>{
   assert.equal(gameAnswerComplete('science_sorting',{one:'biotic'}),true);
   assert.equal(gameAnswerComplete('science_sorting',{}),false);
-  assert.equal(gameAnswerComplete('memory_match',[['a','b']]),true);
+  assert.equal(gameAnswerComplete('memory_match',{a:'b',b:'a'}),true);
+  assert.equal(gameAnswerComplete('memory_match',{}),false);
   assert.equal(gameAnswerComplete('sequence_mission',['1','2']),true);
   assert.equal(gameAnswerComplete('true_false_arena','false'),true);
   assert.equal(gameAnswerComplete('unlock_the_lab',''),false);

@@ -20,7 +20,7 @@ export const gameDefinition = (type) => GAME_TYPES[type] || GAME_TYPES.multiple_
 export function gameAnswerComplete(type, answer) {
   const mode = gameDefinition(type).mode;
   if (mode === 'sorting') return answer && typeof answer === 'object' && !Array.isArray(answer) && Object.keys(answer).length > 0;
-  if (mode === 'matching') return Array.isArray(answer) && answer.length > 0;
+  if (mode === 'matching') return answer && typeof answer === 'object' && !Array.isArray(answer) && Object.keys(answer).length > 0;
   if (mode === 'sequence') return Array.isArray(answer) && answer.length > 0;
   return answer !== undefined && answer !== null && String(answer).length > 0;
 }

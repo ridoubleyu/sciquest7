@@ -362,62 +362,7 @@ function createQuizIntroduction() {
       </div>
 
 
-      <div class="sq-quiz-instructions" hidden>
 
-        <article class="sq-quiz-instruction-card">
-
-          <div class="sq-quiz-instruction-head">
-            <span class="sq-quiz-instruction-number">01</span>
-            <span class="sq-quiz-instruction-tag">STEP ONE</span>
-          </div>
-
-          <div>
-            <strong>Pilih Materi</strong>
-
-            <p>
-              Tentukan topik IPA yang ingin kamu kerjakan dan mulai sesi.
-            </p>
-          </div>
-
-        </article>
-
-
-        <article class="sq-quiz-instruction-card">
-
-          <div class="sq-quiz-instruction-head">
-            <span class="sq-quiz-instruction-number">02</span>
-            <span class="sq-quiz-instruction-tag">STEP TWO</span>
-          </div>
-
-          <div>
-            <strong>Jawab Pertanyaan</strong>
-
-            <p>
-              Baca soal dengan teliti, evaluasi opsi, dan pilih jawabanmu.
-            </p>
-          </div>
-
-        </article>
-
-
-        <article class="sq-quiz-instruction-card">
-
-          <div class="sq-quiz-instruction-head">
-            <span class="sq-quiz-instruction-number">03</span>
-            <span class="sq-quiz-instruction-tag">STEP THREE</span>
-          </div>
-
-          <div>
-            <strong>Lihat Hasil</strong>
-
-            <p>
-              Kirim jawabanmu untuk melihat skor akhir, kelulusan, dan XP.
-            </p>
-          </div>
-
-        </article>
-
-      </div>
 
     </section>
   `;
@@ -446,138 +391,6 @@ function createQuizProgressOverview() {
       </div>
       <div class="sq-quiz-journey-content" data-quiz-journey-content></div>
     </section>
-  `;
-}
-
-
-function createQuizProcess() {
-  const steps = [
-    ['01', 'CHOOSE YOUR TOPIC', 'Pilih topik yang ingin kamu kerjakan dan mulai dari materi yang sudah dipelajari.'],
-    ['02', 'SOLVE THE QUESTIONS', 'Baca setiap pertanyaan, pikirkan jawabannya, lalu pilih opsi yang paling tepat.'],
-    ['03', 'SEE YOUR RESULTS', 'Lihat skor dan evaluasi yang dihitung berdasarkan jawabanmu.'],
-    ['04', 'GROW YOUR KNOWLEDGE', 'Pantau progres dan reward yang tercatat sesuai aturan kuis.']
-  ];
-  return `
-    <section class="sq-quiz-process" aria-labelledby="sq-quiz-process-title" data-quiz-landing-only>
-      <header class="sq-quiz-process-heading">
-        <span class="sq-quiz-section-eyebrow">A SIMPLE SCIENCE ROUTE</span>
-        <h2 id="sq-quiz-process-title">Think. Answer. Discover.</h2>
-        <p>Empat langkah untuk menguji pemahamanmu dan menemukan hal baru dari setiap sesi.</p>
-      </header>
-      <ol class="sq-quiz-process-list">
-        ${steps.map(([number, title, description]) => `
-          <li class="sq-quiz-process-step">
-            <span class="sq-quiz-process-number">${number}</span>
-            <span class="sq-quiz-process-node" aria-hidden="true"></span>
-            <h3>${title}</h3>
-            <p>${description}</p>
-          </li>
-        `).join('')}
-      </ol>
-    </section>
-  `;
-}
-
-function createCatalogEmptyHTML() {
-  return `
-    <div
-      class="sq-quiz-question-empty"
-      role="status"
-    >
-      <span class="sq-quiz-empty-glyph" aria-hidden="true">◈</span>
-      <h3>Belum Ada Quiz Tersedia</h3>
-      <p>
-        Daftar evaluasi IPA belum tersedia di database saat ini.
-        Silakan muat ulang beberapa saat lagi.
-      </p>
-      <button
-        type="button"
-        class="sq-quiz-secondary-button"
-        data-quiz-reload-catalog
-      >
-        Muat Ulang Daftar Quiz
-      </button>
-    </div>
-  `;
-}
-
-
-function createCatalogErrorHTML(message) {
-  return `
-    <div
-      class="sq-quiz-question-empty"
-      role="alert"
-    >
-      <span class="sq-quiz-empty-glyph" aria-hidden="true">!</span>
-      <h3>Gagal Memuat Daftar Quiz</h3>
-      <p>
-        ${escapeHTML(
-          message ||
-          'Tidak dapat terhubung ke server. Periksa koneksi internet atau status backend.'
-        )}
-      </p>
-      <button
-        type="button"
-        class="sq-quiz-primary-button"
-        data-quiz-reload-catalog
-      >
-        Coba Lagi
-      </button>
-    </div>
-  `;
-}
-
-
-function createPlayLoadingHTML() {
-  return `
-    <div
-      class="sq-quiz-question-empty"
-      role="status"
-      aria-live="polite"
-    >
-      <span class="sq-quiz-empty-glyph" aria-hidden="true">✳</span>
-      <h3>Menyiapkan Pertanyaan Quiz...</h3>
-      <p>
-        Mengambil detail kuis dan daftar soal dari server.
-      </p>
-    </div>
-  `;
-}
-
-
-function createPlayErrorHTML(message, canRetry = true) {
-  return `
-    <div
-      class="sq-quiz-question-empty"
-      role="alert"
-    >
-      <span class="sq-quiz-empty-glyph" aria-hidden="true">!</span>
-      <h3>Quiz Tidak Dapat Dimuat</h3>
-      <p>
-        ${escapeHTML(
-          message ||
-          'Data kuis tidak ditemukan atau terjadi gangguan koneksi.'
-        )}
-      </p>
-      <div class="sq-quiz-submit-container">
-        ${canRetry ? `
-          <button
-            type="button"
-            class="sq-quiz-primary-button"
-            data-quiz-retry
-          >
-            Coba Muat Ulang
-          </button>
-        ` : ''}
-        <button
-          type="button"
-          class="sq-quiz-secondary-button"
-          data-quiz-back
-        >
-          Kembali ke Pilihan Materi
-        </button>
-      </div>
-    </div>
   `;
 }
 
@@ -1039,8 +852,6 @@ function createQuizPageHTML() {
 
         ${createPickerView()}
 
-        ${createQuizProcess()}
-
 
         ${createQuizInstructionsView()}
 
@@ -1054,25 +865,7 @@ function createQuizPageHTML() {
       </div>
 
 
-      <section class="sq-quiz-encouragement" data-quiz-landing-only aria-labelledby="sq-quiz-encouragement-title">
 
-        <div class="sq-quiz-encouragement-ornament" aria-hidden="true">
-          <span>—</span>
-          <div class="sq-quiz-encouragement-symbol">✧</div>
-          <span>—</span>
-        </div>
-
-        <h2 id="sq-quiz-encouragement-title">Ready to Test Your Knowledge?</h2>
-
-        <p>Setiap pertanyaan adalah kesempatan untuk menemukan sesuatu yang baru. Mulai tantanganmu dan jelajahi dunia sains lebih jauh.</p>
-
-        <span>
-          KEEP EXPLORING, KEEP LEARNING
-        </span>
-
-        <a class="sq-quiz-primary-button" href="#quiz-topik" data-quiz-scroll-topics>Mulai Tantangan <span aria-hidden="true">&#8599;</span></a>
-
-      </section>
 
     </main>
   `;

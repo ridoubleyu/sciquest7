@@ -84,6 +84,32 @@ export function renderLandingPage({ navigate } = {}) {
         </div>
       </section>
 
+      <section class="sq-lp-game-experience sq-lp-section" id="game-experience" aria-labelledby="sq-lp-game-title">
+        <div class="sq-container">
+          <div class="sq-lp-section-heading">
+            <div><p class="sq-lp-label">LEARN BY PLAYING · GAME EXPERIENCE</p><h2 id="sq-lp-game-title">Belajar Sains<br/><em>Lewat Petualangan</em></h2></div>
+            <p>SciQuest7 menyediakan dua cara bermain. Keduanya saling melengkapi, tetapi memiliki tujuan dan sistem progres yang berbeda.</p>
+          </div>
+          <div class="sq-lp-game-grid">
+            <article class="sq-lp-game-card sq-lp-game-card--missions">
+              <p class="sq-lp-label">01 · MISSION-BASED GAME</p>
+              <h3>Science Adventure Map</h3>
+              <p>Pilih dunia sesuai materi, ikuti jalur misi, lalu mainkan delapan format: Science Detective, True or False Arena, Unlock the Lab, Science Sorting Lab, Memory Match, Sequence Mission, Science Escape Room, dan Science Boss Battle.</p>
+              <ul><li>Nilai dan kelulusan diperiksa server.</li><li>Misi membuka progres berikutnya.</li><li>XP, bintang, dan pencapaian tercatat pada akun.</li></ul>
+              <a href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan" class="sq-lp-game-link">Masuk ke Adventure Map <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="sq-lp-game-card sq-lp-game-card--expedition">
+              <p class="sq-lp-label">02 · FREE-ROAM EXPLORATION</p>
+              <h3>The Science Expedition</h3>
+              <p>Jelajahi dunia 2D, temui mentor, kumpulkan spesimen, lakukan eksperimen perubahan wujud, dan pulihkan habitat sungai.</p>
+              <ul><li>Gunakan kontrol keyboard atau joystick.</li><li>Inventory, jurnal, dan objektif membantu perjalanan.</li><li>Progres ekspedisi disimpan agar bisa dilanjutkan.</li></ul>
+              <a href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition" class="sq-lp-game-link">Masuk ke Expedition Game <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
+          <p class="sq-lp-game-note">Catatan: XP dan bintang saat ini berasal dari tantangan pada Science Adventure Map. The Science Expedition menyimpan penyelesaian dan laporan ekspedisi, tetapi belum memberikan XP.</p>
+        </div>
+      </section>
+
       <footer class="sq-lp-footer" id="footer">
         <div class="sq-container">
           <div class="sq-lp-footer-grid">
@@ -91,7 +117,7 @@ export function renderLandingPage({ navigate } = {}) {
               <a href="/" data-landing-link="/" class="sq-lp-brand"><span class="sq-lp-brand-mark" aria-hidden="true">S<span>7</span></span><span>SciQuest<small>JURNAL EKSPLORASI IPA</small></span></a>
               <p>Platform pembelajaran IPA interaktif untuk siswa kelas VII.</p>
             </div>
-            <nav aria-label="Tautan jelajah"><h2>Explore</h2><a href="/" data-landing-link="/">Beranda</a><a href="/materi" data-landing-link="/materi">Materi</a><a href="/quiz" data-landing-link="/quiz">Quiz</a></nav>
+            <nav aria-label="Tautan jelajah"><h2>Explore</h2><a href="/" data-landing-link="/">Beranda</a><a href="/materi" data-landing-link="/materi">Materi</a><a href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan">Tantangan</a><a href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition">Expedition Game</a><a href="/quiz" data-landing-link="/quiz">Quiz</a></nav>
             <nav aria-label="Tautan akun"><h2>Account</h2><a href="/login" data-landing-link="/login">Login</a><a href="/register" data-landing-link="/register">Daftar</a></nav>
           </div>
           <div class="sq-lp-footer-bottom"><span>© ${new Date().getFullYear()} SciQuest7</span><span>Dibuat untuk para penjelajah sains muda.</span></div>

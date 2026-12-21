@@ -8,3 +8,6 @@ dist/
 Thumbs.db
 "@ | Set-Content .gitignore
 .tmp-quiz-cdp/
+
+# Never commit local browser profiles, cookies, or session data.
+frontend/visual-review/register-chrome-profile/

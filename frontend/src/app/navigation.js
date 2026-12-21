@@ -137,6 +137,7 @@ function getNavigationItemsForState(state) {
       { id: 'home', label: 'Beranda', path: '/#hero', section: 'home', anchorSection: 'hero', indexLabel: '00' },
       { id: 'tentang', label: 'Tentang', path: '/tentang', section: 'home', indexLabel: '01' },
       { id: 'materi', label: 'Materi', path: '/materi', section: 'materi', indexLabel: '02' },
+      { id: 'game-experience', label: 'Game Experience', path: '/#game-experience', section: 'home', anchorSection: 'game-experience', indexLabel: '03' },
       { id: 'login', label: 'Login', path: '/login', section: 'auth', indexLabel: 'IN' },
       { id: 'register', label: 'Daftar', path: '/register', section: 'auth', indexLabel: 'UP' },
     ];
