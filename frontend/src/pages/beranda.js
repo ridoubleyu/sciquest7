@@ -221,10 +221,8 @@ function renderHeroSection() {
 
           <p class="sq-home-description sq-animate-up">
 
-            Jelajahi dunia IPA dan temukan hal-hal menarik
-            di sekitar kita. Amati, bereksperimen, dan
-            temukan pengetahuan baru melalui pengalaman
-            belajar yang interaktif.
+            Pilih materi IPA, amati fenomena, dan coba aktivitas
+            belajar yang tersedia.
 
           </p>
 
@@ -692,7 +690,7 @@ function renderMaterialSection() {
     title: 'Yuk, Pilih Materi!',
 
     description:
-      'Setiap materi memiliki cerita, fenomena, dan pengalaman eksplorasi yang berbeda. Mulai perjalanan sainsmu dari sini.',
+      'Pilih topik IPA kelas VII untuk membuka materi dan aktivitas terkait.',
 
     align: 'center',
 
@@ -737,8 +735,7 @@ function renderMaterialSection() {
 
           <span class="sq-home-material-footer-text">
 
-            Mulai dari satu rasa ingin tahu,
-            temukan banyak pengetahuan.
+            Pilih satu topik, lalu lanjutkan ke submaterinya.
 
           </span>
 
@@ -801,9 +798,7 @@ function renderExplorationSection() {
 
             <p class="sq-home-exploration-description">
 
-              Uji rasa ingin tahumu, temukan jawaban,
-              dan lihat seberapa jauh kamu telah menjelajahi
-              dunia IPA.
+              Uji pemahamanmu melalui quiz dan tantangan yang tersedia.
 
             </p>
 
