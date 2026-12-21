@@ -645,21 +645,26 @@ export function mountExpedition(canvas, { character, characterAssets, background
       return;
     }
 
-    if (state.paused || state.panel) return;
+    if (state.paused) return;
     const isActionControl = Boolean(target?.closest?.('button, a'));
     if (key === ' ' && isActionControl) return;
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault?.();
+
+    if (key === 'i' || key === 'j' || key === 'm') {
+      if (event.repeat) return;
+      const requestedPanel = key === 'i' ? 'inventory' : key === 'j' ? 'journal' : 'map';
+      const nextPanel = state.panel === requestedPanel ? '' : requestedPanel;
+      if (nextPanel !== 'experiment') stopExperiment();
+      state.panel = nextPanel;
+      emit();
+      return;
+    }
+    if (state.panel) return;
 
     if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) {
       keys.add(key);
     } else if ((key === 'e' || key === ' ') && !event.repeat) {
       interact();
-    } else if (key === 'i' && !event.repeat) {
-      state.panel = 'inventory'; emit();
-    } else if (key === 'j' && !event.repeat) {
-      state.panel = 'journal'; emit();
-    } else if (key === 'm' && !event.repeat) {
-      state.panel = 'map'; emit();
     }
   }
   function keyUp(event) { keys.delete(String(event.key || '').toLowerCase()); }
