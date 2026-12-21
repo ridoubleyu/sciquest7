@@ -135,7 +135,8 @@ function getNavigationItemsForState(state) {
   if (auth?.status !== 'authenticated' || !auth.user) {
     return [
       { id: 'home', label: 'Beranda', path: '/#hero', section: 'home', anchorSection: 'hero', indexLabel: '00' },
-      { id: 'materi', label: 'Materi', path: '/#materi', section: 'home', anchorSection: 'materi', indexLabel: '01' },
+      { id: 'tentang', label: 'Tentang', path: '/tentang', section: 'home', indexLabel: '01' },
+      { id: 'materi', label: 'Materi', path: '/materi', section: 'materi', indexLabel: '02' },
       { id: 'login', label: 'Login', path: '/login', section: 'auth', indexLabel: 'IN' },
       { id: 'register', label: 'Daftar', path: '/register', section: 'auth', indexLabel: 'UP' },
     ];
