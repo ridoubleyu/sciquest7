@@ -3,3 +3,21 @@
 .sq-expedition-new{margin-top:.5rem;padding:.65rem 1rem;border:1px solid #b8c8ba;border-radius:12px;background:transparent;color:#425f52;font:inherit;font-weight:800;cursor:pointer}
 .sq-expedition-temp-control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.6rem;margin:1rem 0;padding:.7rem;border-radius:12px;background:#eaf0e4;font-weight:800}.sq-expedition-temp-control input{grid-column:1/-1;width:100%;accent-color:#d88246}.sq-expedition-temp-control span{color:#476858}.sq-expedition-secondary{margin-left:.45rem!important;background:#e7eee4!important;color:#315849!important}
 .sq-expedition-app{height:100svh;min-height:0;overflow:hidden}.sq-expedition-stage{height:calc(100svh - 68px);min-height:520px}.sq-expedition-stage canvas{image-rendering:auto}.sq-expedition-panel{backdrop-filter:blur(12px)}@media(max-width:780px){.sq-expedition-stage{height:100svh;min-height:0}.sq-expedition-app{padding:0}.sq-expedition-hud{max-width:100%;overflow-x:auto}.sq-expedition-quest{max-width:min(360px,calc(100% - 28px))}}
+
+/* Launch guide: make the open-world objectives and controls clear before play. */
+.sq-expedition-menu{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain}
+.sq-expedition-guide{width:min(100%,760px);margin:.25rem 0 1rem;text-align:left}
+.sq-expedition-guide-heading{text-align:center}
+.sq-expedition-guide-heading h2{margin:.35rem 0;font-size:clamp(1.35rem,3vw,2rem);color:#284f43}
+.sq-expedition-guide-heading>p:last-child{margin:.25rem auto .9rem;max-width:60ch;color:#65766c;font-size:.9rem}
+.sq-expedition-guide-label{margin:0;color:#638579;font-size:.68rem;font-weight:900;letter-spacing:.13em}
+.sq-expedition-guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.sq-expedition-guide-grid article{padding:.75rem;border:1px solid #d8e1d4;border-radius:14px;background:#fffdf5}
+.sq-expedition-guide-grid article>span{display:block;margin-bottom:.35rem;color:#8b9a7f;font-size:.59rem;font-weight:900;letter-spacing:.08em}
+.sq-expedition-guide-grid article>b{display:block;margin-bottom:.3rem;color:#31594a;font-size:.9rem}
+.sq-expedition-guide-grid article>p{margin:0;color:#66776d;font-size:.72rem;line-height:1.5}
+.sq-expedition-guide-controls{display:grid;gap:.2rem;margin-top:.65rem;padding:.7rem .85rem;border-radius:12px;background:#e8eee3;color:#486355;font-size:.74rem}
+.sq-expedition-guide-controls>b{color:#2e5748;font-size:.8rem}
+.sq-expedition-guide-note{margin:.55rem 0 0;color:#7a6b50;font-size:.68rem;line-height:1.45}
+@media(max-width:780px){.sq-expedition-menu{min-height:100svh;border-radius:0;padding:1.2rem .9rem 1.5rem}.sq-expedition-guide{margin:.1rem 0 .7rem}.sq-expedition-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sq-expedition-guide-grid article{padding:.6rem}.sq-expedition-guide-grid article>b{font-size:.82rem}.sq-expedition-guide-grid article>p{font-size:.68rem}.sq-expedition-character-select{margin:.65rem 0 1rem}}
+@media(max-width:390px){.sq-expedition-guide-grid{grid-template-columns:1fr}.sq-expedition-guide-grid article{display:grid;grid-template-columns:1fr;gap:.1rem}.sq-expedition-character{width:min(42vw,160px)}}
