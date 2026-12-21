@@ -117,7 +117,7 @@ export function renderLandingPage({ navigate } = {}) {
               <a href="/" data-landing-link="/" class="sq-lp-brand"><span class="sq-lp-brand-mark" aria-hidden="true">S<span>7</span></span><span>SciQuest<small>JURNAL EKSPLORASI IPA</small></span></a>
               <p>Platform pembelajaran IPA interaktif untuk siswa kelas VII.</p>
             </div>
-            <nav aria-label="Tautan jelajah"><h2>Explore</h2><a href="/" data-landing-link="/">Beranda</a><a href="/materi" data-landing-link="/materi">Materi</a><a href="/quiz" data-landing-link="/quiz">Quiz</a></nav>
+            <nav aria-label="Tautan jelajah"><h2>Explore</h2><a href="/" data-landing-link="/">Beranda</a><a href="/materi" data-landing-link="/materi">Materi</a><a href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan">Tantangan</a><a href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition">Expedition Game</a><a href="/quiz" data-landing-link="/quiz">Quiz</a></nav>
             <nav aria-label="Tautan akun"><h2>Account</h2><a href="/login" data-landing-link="/login">Login</a><a href="/register" data-landing-link="/register">Daftar</a></nav>
           </div>
           <div class="sq-lp-footer-bottom"><span>© ${new Date().getFullYear()} SciQuest7</span><span>Dibuat untuk para penjelajah sains muda.</span></div>
