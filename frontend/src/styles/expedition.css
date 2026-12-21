@@ -19,3 +19,22 @@
 .sq-expedition-controls-guide small { margin-top:.25rem; color:#68766b; font-size:.7rem; line-height:1.55; }
 .sq-expedition-save-note { width:min(100%,900px); margin:.7rem auto 1rem; color:#718074; font-size:.72rem; line-height:1.55; }
 @media(max-width:720px) { .sq-expedition-briefing { grid-template-columns:1fr; } }
+
+
+/* Launch guide: make the open-world objectives and controls clear before play. */
+.sq-expedition-menu{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain}
+.sq-expedition-guide{width:min(100%,760px);margin:.25rem 0 1rem;text-align:left}
+.sq-expedition-guide-heading{text-align:center}
+.sq-expedition-guide-heading h2{margin:.35rem 0;font-size:clamp(1.35rem,3vw,2rem);color:#284f43}
+.sq-expedition-guide-heading>p:last-child{margin:.25rem auto .9rem;max-width:60ch;color:#65766c;font-size:.9rem}
+.sq-expedition-guide-label{margin:0;color:#638579;font-size:.68rem;font-weight:900;letter-spacing:.13em}
+.sq-expedition-guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+.sq-expedition-guide-grid article{padding:.75rem;border:1px solid #d8e1d4;border-radius:14px;background:#fffdf5}
+.sq-expedition-guide-grid article>span{display:block;margin-bottom:.35rem;color:#8b9a7f;font-size:.59rem;font-weight:900;letter-spacing:.08em}
+.sq-expedition-guide-grid article>b{display:block;margin-bottom:.3rem;color:#31594a;font-size:.9rem}
+.sq-expedition-guide-grid article>p{margin:0;color:#66776d;font-size:.72rem;line-height:1.5}
+.sq-expedition-guide-controls{display:grid;gap:.2rem;margin-top:.65rem;padding:.7rem .85rem;border-radius:12px;background:#e8eee3;color:#486355;font-size:.74rem}
+.sq-expedition-guide-controls>b{color:#2e5748;font-size:.8rem}
+.sq-expedition-guide-note{margin:.55rem 0 0;color:#7a6b50;font-size:.68rem;line-height:1.45}
+@media(max-width:780px){.sq-expedition-menu{min-height:100svh;border-radius:0;padding:1.2rem .9rem 1.5rem}.sq-expedition-guide{margin:.1rem 0 .7rem}.sq-expedition-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sq-expedition-guide-grid article{padding:.6rem}.sq-expedition-guide-grid article>b{font-size:.82rem}.sq-expedition-guide-grid article>p{font-size:.68rem}.sq-expedition-character-select{margin:.65rem 0 1rem}}
+@media(max-width:390px){.sq-expedition-guide-grid{grid-template-columns:1fr}.sq-expedition-guide-grid article{display:grid;grid-template-columns:1fr;gap:.1rem}.sq-expedition-character{width:min(42vw,160px)}}

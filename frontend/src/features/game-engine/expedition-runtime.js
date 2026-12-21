@@ -158,6 +158,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
     else if (id === 'matter') { ctx.moveTo(2360,300);ctx.bezierCurveTo(2470,210,2630,240,2750,270);ctx.bezierCurveTo(2940,180,3190,250,3360,390);ctx.bezierCurveTo(3540,520,3540,970,3400,1090);ctx.bezierCurveTo(3230,1240,2930,1160,2780,1110);ctx.bezierCurveTo(2580,1200,2370,1050,2320,870);ctx.bezierCurveTo(2260,650,2260,430,2360,300);ctx.closePath(); }
     else if (id === 'molecular') { ctx.moveTo(3160,200);ctx.bezierCurveTo(3340,100,3580,180,3700,330);ctx.bezierCurveTo(3810,480,3730,730,3600,800);ctx.bezierCurveTo(3440,900,3190,810,3120,660);ctx.bezierCurveTo(3040,480,3060,300,3160,200);ctx.closePath(); }
     else if (id === 'eco') { ctx.moveTo(2330,1480);ctx.bezierCurveTo(2470,1320,2650,1390,2770,1460);ctx.bezierCurveTo(2960,1330,3230,1430,3390,1570);ctx.bezierCurveTo(3600,1760,3600,2100,3440,2260);ctx.bezierCurveTo(3290,2430,2990,2380,2810,2300);ctx.bezierCurveTo(2600,2420,2360,2230,2300,2030);ctx.bezierCurveTo(2230,1830,2240,1610,2330,1480);ctx.closePath(); }
+    else if (id === 'restoration') { ctx.moveTo(2770,1695);ctx.bezierCurveTo(2900,1590,3090,1610,3190,1695);ctx.bezierCurveTo(3350,1615,3525,1700,3590,1840);ctx.bezierCurveTo(3680,2020,3560,2240,3420,2300);ctx.bezierCurveTo(3260,2390,3070,2290,2950,2240);ctx.bezierCurveTo(2800,2310,2660,2170,2680,1995);ctx.bezierCurveTo(2660,1840,2690,1760,2770,1695);ctx.closePath(); }
   }
 
   function drawBiomeBackdrops(cameraX,cameraY) {
@@ -181,7 +182,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
       ctx.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
       ctx.restore();
     }
-    for (const [id, fill] of [['living','#2f604522'],['garden','#497c4430'],['matter','#497b9630'],['molecular','#385a7830'],['eco',state.ecoComplete?'#88bc7140':'#376d5a35']]) {
+    for (const [id, fill] of [['living','#2f604522'],['garden','#497c4430'],['matter','#497b9630'],['molecular','#385a7830'],['eco',state.ecoComplete?'#88bc7140':'#376d5a35'],['restoration',state.ecoComplete?'#a5c87935':'#49734a20']]) {
       ctx.save(); drawZonePath(id); ctx.fillStyle=fill; ctx.fill(); ctx.restore();
     }
   }

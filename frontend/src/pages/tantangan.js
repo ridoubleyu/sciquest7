@@ -4,6 +4,7 @@ import { getChallengeBySubchapterId, getChallengeQuestions, getChallengeAttempts
 import { getMyProfile } from '../services/profil-service.js';
 import { getMyProgress, getXPTransactions, getXPOverview, getAdventureProgress } from '../services/progres-service.js';
 import { gameDefinition } from '../features/game-engine/registry.js';
+import { shuffleSequenceIds } from '../features/game-engine/sequence.js';
 import { adventureAssets } from '../features/game-engine/assets.js';
 import { playGameAudioEvent, playSfx } from '../services/audio-service.js';
 import { pairMemoryCards } from '../features/game-engine/memory.js';
@@ -239,7 +240,7 @@ export function renderPage({ state, navigate, route }) {
       if(!model.sessionId)throw new Error('Backend tidak membuat sesi gameplay.');
       model.questions = await getChallengeQuestions(model.selected.challenge.id,model.sessionId);
       if (!model.questions.length) throw new Error('Belum ada pertanyaan pada tantangan ini.');
-      if(model.selected.challenge.type==='sequence_mission') for(const q of model.questions){const items=q.options?.items||[];model.answers[q.id]=items.map((item)=>String(item.id));}
+      if(model.selected.challenge.type==='sequence_mission') for(const q of model.questions){const items=q.options?.items||[];model.answers[q.id]=shuffleSequenceIds(items);}
       model.gamePhase='intro';
       if (active) { render(); root.querySelector('.sq-quest-workspace')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
     } catch (error) { model.error = error?.message || 'Pertanyaan belum dapat dimuat.'; model.questions = []; if (active) render(); }
