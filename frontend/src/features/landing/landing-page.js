@@ -94,7 +94,7 @@ export function renderLandingPage({ navigate } = {}) {
             <article class="sq-lp-game-card sq-lp-game-card--missions">
               <p class="sq-lp-label">01 · MISSION-BASED GAME</p>
               <h3>Science Adventure Map</h3>
-              <p>Pilih dunia sesuai materi, ikuti jalur misi, lalu mainkan tantangan seperti Detective, Sorting, Memory Match, Sequence, Escape Room, dan Boss Battle.</p>
+              <p>Pilih dunia sesuai materi, ikuti jalur misi, lalu mainkan delapan format: Science Detective, True or False Arena, Unlock the Lab, Science Sorting Lab, Memory Match, Sequence Mission, Science Escape Room, dan Science Boss Battle.</p>
               <ul><li>Nilai dan kelulusan diperiksa server.</li><li>Misi membuka progres berikutnya.</li><li>XP, bintang, dan pencapaian tercatat pada akun.</li></ul>
               <a href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan" class="sq-lp-game-link">Masuk ke Adventure Map <span aria-hidden="true">↗</span></a>
             </article>
