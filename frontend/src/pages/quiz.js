@@ -275,7 +275,7 @@ function createQuizHero() {
         <h1>Uji <em>Pemahamanmu!</em></h1>
 
         <p>
-          Sudah memahami materi yang kamu pelajari? Yuk, uji pengetahuanmu melalui berbagai quiz IPA dan lihat sejauh mana pemahamanmu berkembang.
+          Pilih topik IPA, jawab pertanyaan, lalu lihat hasil pemahamanmu.
         </p>
 
         <div class="sq-quiz-hero-actions">
@@ -356,7 +356,7 @@ function createQuizIntroduction() {
         </h2>
 
         <p>
-          Pilih topik yang ingin kamu kerjakan dan buktikan sejauh mana kamu memahami materi IPA.
+          Pilih topik, jawab soal, dan periksa hasilnya.
         </p>
 
       </div>
@@ -462,7 +462,7 @@ function createQuizProcess() {
       <header class="sq-quiz-process-heading">
         <span class="sq-quiz-section-eyebrow">A SIMPLE SCIENCE ROUTE</span>
         <h2 id="sq-quiz-process-title">Think. Answer. Discover.</h2>
-        <p>Empat langkah untuk menguji pemahamanmu dan menemukan hal baru dari setiap sesi.</p>
+        <p>Pilih topik, jawab soal, kirim, lalu lihat hasil dan reward.</p>
       </header>
       <ol class="sq-quiz-process-list">
         ${steps.map(([number, title, description]) => `
@@ -1064,7 +1064,7 @@ function createQuizPageHTML() {
 
         <h2 id="sq-quiz-encouragement-title">Ready to Test Your Knowledge?</h2>
 
-        <p>Setiap pertanyaan adalah kesempatan untuk menemukan sesuatu yang baru. Mulai tantanganmu dan jelajahi dunia sains lebih jauh.</p>
+        <p>Pilih kuis dan kerjakan sesuai petunjuk pada setiap sesi.</p>
 
         <span>
           KEEP EXPLORING, KEEP LEARNING
