@@ -915,3 +915,14 @@ html.reduce-motion *::after {
 .sq-app:has(.journal-page) > [data-sq-footer] {
   display: none;
 }
+
+
+/* Profile analytics remain available without overwhelming the profile overview. */
+.sq-profile-progress-link { display:inline-flex; width:fit-content; margin-top:.85rem; color:var(--sq-color-primary,#456d5a); font-size:.82rem; font-weight:700; text-decoration:none; }
+.sq-profile-collapsible { margin:0 0 1rem; overflow:hidden; border:1px solid rgba(49,72,57,.14); border-radius:14px; background:rgba(255,255,255,.66); }
+.sq-profile-collapsible > summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.15rem; color:#30483c; font-weight:700; font-size:.9rem; cursor:pointer; list-style:none; }
+.sq-profile-collapsible > summary::-webkit-details-marker { display:none; }
+.sq-profile-collapsible > summary span { transition:transform .2s ease; }
+.sq-profile-collapsible[open] > summary { border-bottom:1px solid rgba(49,72,57,.12); }
+.sq-profile-collapsible[open] > summary span { transform:rotate(180deg); }
+.sq-profile-collapsible > section { padding:1rem 1.15rem; }
