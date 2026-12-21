@@ -38,3 +38,38 @@
 .sq-expedition-guide-note{margin:.55rem 0 0;color:#7a6b50;font-size:.68rem;line-height:1.45}
 @media(max-width:780px){.sq-expedition-menu{min-height:100svh;border-radius:0;padding:1.2rem .9rem 1.5rem}.sq-expedition-guide{margin:.1rem 0 .7rem}.sq-expedition-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sq-expedition-guide-grid article{padding:.6rem}.sq-expedition-guide-grid article>b{font-size:.82rem}.sq-expedition-guide-grid article>p{font-size:.68rem}.sq-expedition-character-select{margin:.65rem 0 1rem}}
 @media(max-width:390px){.sq-expedition-guide-grid{grid-template-columns:1fr}.sq-expedition-guide-grid article{display:grid;grid-template-columns:1fr;gap:.1rem}.sq-expedition-character{width:min(42vw,160px)}}
+
+/* Expedition controls: visible mobile thumbstick with matching pointer feedback. */
+.sq-expedition-stage canvas:focus-visible { outline:3px solid #f5d98a; outline-offset:-5px; }
+.sq-expedition-joystick { display:none; }
+@media(max-width:780px) {
+  .sq-expedition-stage::after { display:none; }
+  .sq-expedition-joystick {
+    position:absolute; z-index:4; left:1rem; bottom:1rem;
+    display:grid; place-items:center; width:118px; height:118px;
+    pointer-events:none; opacity:.9; transition:opacity .15s ease;
+  }
+  .sq-expedition-joystick>span {
+    position:relative; display:grid; place-items:center; width:88px; height:88px;
+    border:2px solid #fff9; border-radius:50%;
+    background:radial-gradient(circle at 35% 28%,#fff5,#fff1 62%,#15372e55);
+    box-shadow:0 5px 18px #102b2366, inset 0 0 0 5px #fff2;
+  }
+  .sq-expedition-joystick>span::before,
+  .sq-expedition-joystick>span::after {
+    content:""; position:absolute; background:#fff7; border-radius:4px;
+  }
+  .sq-expedition-joystick>span::before { width:2px; height:54px; }
+  .sq-expedition-joystick>span::after { width:54px; height:2px; }
+  .sq-expedition-joystick-thumb {
+    position:relative; z-index:1; width:34px; height:34px;
+    border:2px solid #f8edc8; border-radius:50%;
+    background:linear-gradient(145deg,#6b9b77,#285b4b);
+    box-shadow:0 3px 10px #102b2377; transition:transform .045s linear;
+  }
+  .sq-expedition-joystick.is-active { opacity:1; }
+  .sq-expedition-touch>span { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sq-expedition-joystick, .sq-expedition-joystick-thumb { transition:none; }
+}
