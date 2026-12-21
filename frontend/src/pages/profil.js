@@ -1082,7 +1082,7 @@ function createProfileIntroduction(profileData) {
             <strong>${profileData.badgeDataAvailable ? escapeHTML(String(unlockedBadgeIds.length)) : '—'}</strong>
           </div>
         </div>
-
+        <a class="sq-profile-progress-link" href="/progres" data-sq-link>Lihat analisis progres lengkap ↗</a>
       </div>
 
     </section>
@@ -1134,7 +1134,9 @@ function createSectionHeader({
 
 function createProgressSection() {
   return `
-    <section class="sq-profile-progress-section">
+    <details class="sq-profile-collapsible">
+      <summary>Detail progres pembelajaran<span aria-hidden="true">⌄</span></summary>
+      <section class="sq-profile-progress-section">
       ${createSectionHeader({
         index: '01',
         eyebrow: 'LEARNING PROGRESS',
@@ -1147,7 +1149,8 @@ function createProgressSection() {
         class="sq-profile-progress-container"
         data-sq-profile-progress
       ></div>
-    </section>
+      </section>
+    </details>
   `;
 }
 
@@ -1342,7 +1345,9 @@ function createXPTransactionHistoryHTML({
 
 function createXPSection(profileData) {
   return `
-    <section class="sq-profile-xp-section">
+    <details class="sq-profile-collapsible">
+      <summary>Riwayat XP dan level<span aria-hidden="true">⌄</span></summary>
+      <section class="sq-profile-xp-section">
       ${createSectionHeader({
         index: '02',
         eyebrow: 'EXPERIENCE POINTS',
@@ -1364,7 +1369,8 @@ function createXPSection(profileData) {
           available: profileData.xpHistoryAvailable
         })}
       </div>
-    </section>
+      </section>
+    </details>
   `;
 }
 
@@ -1391,7 +1397,9 @@ function createBadgeSection() {
 
 function createStatisticsSection() {
   return `
-    <section class="sq-profile-statistics-section">
+    <details class="sq-profile-collapsible">
+      <summary>Statistik aktivitas belajar<span aria-hidden="true">⌄</span></summary>
+      <section class="sq-profile-statistics-section">
       ${createSectionHeader({
         index: '04',
         eyebrow: 'LEARNING ANALYTICS',
@@ -1404,7 +1412,8 @@ function createStatisticsSection() {
         class="sq-profile-statistics-container"
         data-sq-profile-statistics
       ></div>
-    </section>
+      </section>
+    </details>
   `;
 }
 
