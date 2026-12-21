@@ -37,6 +37,58 @@ const WORLD_COLLIDERS = Object.freeze([
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+export function normalizeExpeditionResumeState(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  return {
+    ...input,
+    paused: false,
+    panel: '',
+    dialogue: '',
+    experiment: input.experiment && typeof input.experiment === 'object'
+      ? { ...input.experiment, heating: false, cooling: false }
+      : input.experiment,
+  };
+}
+
+export function advanceExpeditionExperiment(experiment, deltaSeconds, paused = false) {
+  const temperatureValue = Number(experiment?.temperature);
+  const targetValue = Number(experiment?.target);
+  const next = {
+    ...experiment,
+    temperature: Number.isFinite(temperatureValue) ? clamp(temperatureValue, -20, 120) : -8,
+    target: Number.isFinite(targetValue) ? clamp(targetValue, -20, 120) : 25,
+    heating: Boolean(experiment?.heating),
+    cooling: Boolean(experiment?.cooling),
+    heatedOnce: Boolean(experiment?.heatedOnce),
+  };
+  const delta = Math.max(0, Number.isFinite(Number(deltaSeconds)) ? Number(deltaSeconds) : 0);
+
+  if (paused) {
+    next.heating = false;
+    next.cooling = false;
+  } else {
+    if (next.heating) {
+      if (next.target <= next.temperature) {
+        next.heating = false;
+      } else {
+        next.temperature = Math.min(next.target, next.temperature + delta * 14);
+        if (next.temperature >= next.target) next.heating = false;
+      }
+    }
+    if (next.cooling) {
+      if (next.target >= next.temperature) {
+        next.cooling = false;
+      } else {
+        next.temperature = Math.max(next.target, next.temperature - delta * 14);
+        if (next.temperature <= next.target) next.cooling = false;
+      }
+    }
+  }
+
+  next.phase = next.temperature < 0 ? 'padat' : next.temperature < 100 ? 'cair' : 'gas';
+  return next;
+}
 export function expeditionRegionAt(x, y) {
   if (((x-520)/470)**2+((y-1290)/520)**2 <= 1) return 'base';
   if (((x-2910)/720)**2+((y-770)/620)**2 <= 1) return 'matter';
@@ -81,8 +133,9 @@ export function mountExpedition(canvas, { character, characterAssets, background
     unlocked: ['base', 'living'], paused: false, panel: '', dialogue: '',
   };
   try {
-    const legacySave = Boolean(initialState && initialState.worldVersion !== 2);
-    Object.assign(state, initialState || {});
+    const restoredState = normalizeExpeditionResumeState(initialState);
+    const legacySave = Boolean(restoredState && restoredState.worldVersion !== 2);
+    Object.assign(state, restoredState || {});
     const legacyX = Number(state.player?.x) || 180;
     if (legacySave) {
       const oldZone = legacyX < 800 ? 'base' : legacyX < 1600 ? 'living' : legacyX < 2400 ? 'matter' : 'eco';
@@ -103,8 +156,23 @@ export function mountExpedition(canvas, { character, characterAssets, background
     const temperature=Number(state.experiment?.temperature),target=Number(state.experiment?.target);
     state.experiment = { temperature: clamp(Number.isFinite(temperature)?temperature:-8, -20, 120), target: clamp(Number.isFinite(target)?target:25, -20, 120), phase: state.experiment?.phase || 'padat', heating: Boolean(state.experiment?.heating), cooling: Boolean(state.experiment?.cooling), heatedOnce: Boolean(state.experiment?.heatedOnce) };
     state.achievements = Array.isArray(state.achievements) ? state.achievements.filter((id)=>['forest-researcher','matter-observer','habitat-restorer'].includes(id)) : [];
+    state.questStarted = Boolean(state.questStarted || state.discovered.length);
+    state.questDone = state.discovered.length === 3;
+    state.matterComplete = Boolean(state.matterComplete && state.questDone && state.experiment.heatedOnce && state.experiment.temperature >= 0 && state.experiment.temperature < 100);
+    state.ecoComplete = Boolean(state.ecoComplete && state.matterComplete && Object.values(state.ecoEvidence).every(Boolean));
+    state.unlocked = ['base', 'living', ...(state.questDone ? ['matter'] : []), ...(state.matterComplete ? ['eco'] : [])];
+    state.paused = false;
+    state.panel = '';
+    state.dialogue = '';
   } catch { /* Start a clean expedition. */ }
   const keys = new Set();
+  const keyboardTarget = canvas.parentElement || window;
+  const joystickRoot = canvas.parentElement?.querySelector?.('[data-expedition-joystick]');
+  const joystickThumb = joystickRoot?.querySelector?.('[data-expedition-joystick-thumb]');
+  const resetJoystickVisual = () => {
+    joystickRoot?.classList.remove('is-active');
+    if (joystickThumb) joystickThumb.style.transform = 'translate(0, 0)';
+  };
   const images = {};
   for (const [id, url] of Object.entries(backgrounds)) images[id] = { image: new Image(), url, started: false };
   const poseImages = Object.fromEntries(Object.entries(characterAssets).map(([pose, url]) => { const image = new Image(); image.src = url; return [pose, image]; }));
@@ -440,11 +508,37 @@ export function mountExpedition(canvas, { character, characterAssets, background
     ctx.fillStyle='#314e4a';ctx.font='700 13px Baloo 2,sans-serif';ctx.textAlign='center';ctx.fillText(`${Math.round(temperature)} °C · ${phase}`,2935,696);ctx.textAlign='left';
   }
 
+  function completeMatterIfReady() {
+    if (state.experiment.heatedOnce && state.experiment.phase === 'cair' && !state.matterComplete) {
+      state.matterComplete = true;
+      state.unlocked = ['base', 'living', 'matter', 'eco'];
+      state.quest = 'Pulihkan habitat sungai di Eco Adventure.';
+      state.journal.push({ title: 'Perubahan wujud', fact: `Sampel es mencair pada ${Math.round(state.experiment.temperature)} °C. Partikel cair tetap berdekatan dan bergerak.` });
+      state.player.pose = 'celebrating';
+      poseUntil = performance.now() + 1500;
+      if (!state.achievements.includes('matter-observer')) state.achievements.push('matter-observer');
+      state.dialogue = 'Eksperimen berhasil. Es telah mencair dan Eco Adventure terbuka melalui gerbang timur.';
+      return true;
+    }
+    return false;
+  }
+
   function updateExperiment(dt) {
-    const exp=state.experiment;
-    if(exp.heating) exp.temperature=Math.min(exp.target,exp.temperature+dt*14);
-    if(exp.cooling) exp.temperature=Math.max(exp.target,exp.temperature-dt*14);
-    exp.phase=exp.temperature<0?'padat':exp.temperature<100?'cair':'gas';
+    const previous = state.experiment;
+    const next = advanceExpeditionExperiment(previous, dt, state.paused || state.panel !== 'experiment');
+    state.experiment = next;
+    const completed = completeMatterIfReady();
+    if (completed) {
+      state.experiment.heating = false;
+      state.experiment.cooling = false;
+    }
+    if (completed || previous.phase !== next.phase || previous.heating !== next.heating || previous.cooling !== next.cooling) emit();
+  }
+
+  function stopExperiment() {
+    state.experiment.heating = false;
+    state.experiment.cooling = false;
+    completeMatterIfReady();
   }
 
   function render(time = 0) {
@@ -479,6 +573,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
     state.player=moveExpeditionPlayer(state.player,dx,dy,dt,state.unlocked);
   }
   function interact() {
+    if (state.paused || state.panel) return;
     const item = closestObject(); if (!item) return;
     state.player.pose = 'interacting'; poseUntil = performance.now() + 900;
     if (item.id === 'mentor') {
@@ -524,26 +619,165 @@ export function mountExpedition(canvas, { character, characterAssets, background
     } else { state.dialogue = item.fact || 'Stasiun penelitian.'; }
     emit();
   }
-  function keyDown(event) {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
-    const key = event.key.toLowerCase();
-    if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) keys.add(key);
-    else if (key === 'e' || key === ' ') interact();
-    else if (key === 'i') { state.panel = state.panel === 'inventory' ? '' : 'inventory'; emit(); }
-    else if (key === 'j') { state.panel = state.panel === 'journal' ? '' : 'journal'; emit(); }
-    else if (key === 'm') { state.panel = state.panel === 'map' ? '' : 'map'; emit(); }
-    else if (key === 'escape') { state.paused = !state.paused; state.panel = state.paused ? 'paused' : ''; emit(); }
+  function clearMovementInput() {
+    keys.clear();
+    joystick = null;
+    resetJoystickVisual();
   }
-  function keyUp(event) { keys.delete(event.key.toLowerCase()); }
-  function touchStart(event) { const rect = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width; const y = (event.clientY - rect.top) / rect.height; if (x < .32 && y > .64) { joystick = { x: 0, y: 0, startX: event.clientX, startY: event.clientY, pointerId: event.pointerId }; event.currentTarget.setPointerCapture(event.pointerId); } }
-  function touchMove(event) { if (!joystick || joystick.pointerId !== event.pointerId) return; joystick.x = clamp((event.clientX - joystick.startX) / 42, -1, 1); joystick.y = clamp((event.clientY - joystick.startY) / 42, -1, 1); }
-  function touchEnd(event) { if (joystick?.pointerId === event.pointerId) joystick = null; }
-  function completeMatterIfReady(){if(state.experiment.heatedOnce&&state.experiment.phase==='cair'&&!state.matterComplete){state.matterComplete=true;state.unlocked=['base','living','matter','eco'];state.quest='Pulihkan habitat sungai di Eco Adventure.';state.journal.push({title:'Perubahan wujud',fact:`Sampel es mencair pada ${Math.round(state.experiment.temperature)} °C. Partikel cair tetap berdekatan dan bergerak.`});state.player.pose='celebrating';poseUntil=performance.now()+1500;state.dialogue='Eksperimen berhasil. Eco Adventure terbuka melalui gerbang timur.';if(!state.achievements.includes('matter-observer'))state.achievements.push('matter-observer');}}
-  function buttonClick(event) { const action = event.target.closest('[data-expedition-action]')?.dataset.expeditionAction; if (!action) return; if (action === 'interact') interact(); else if (action === 'inventory' || action === 'journal' || action === 'map') { state.panel = state.panel === action ? '' : action; state.paused = false; emit(); } else if(action==='heater'){state.experiment.heating=!state.experiment.heating;state.experiment.cooling=false;if(state.experiment.heating)state.experiment.heatedOnce=true;else completeMatterIfReady();emit();} else if(action==='cooler'){state.experiment.cooling=!state.experiment.cooling;state.experiment.heating=false;emit();} else if(action==='close-panel'){state.panel='';emit();} else if (action === 'resume') { state.paused = false; state.panel = ''; emit(); } else if (action === 'pause') { state.paused = !state.paused; state.panel = state.paused ? 'paused' : ''; emit(); } }
-  window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp); canvas.addEventListener('pointerdown', touchStart); canvas.addEventListener('pointermove', touchMove); canvas.addEventListener('pointerup', touchEnd); canvas.addEventListener('pointercancel', touchEnd); canvas.parentElement?.addEventListener('click', buttonClick);
-  const observer = new ResizeObserver(resize); observer.observe(canvas);
+  function keyDown(event) {
+    const key = String(event.key || '').toLowerCase();
+    const target = event.target;
+    const isEditable = target?.isContentEditable || target?.matches?.('input, textarea, select, [contenteditable="true"]');
+    if (isEditable) return;
+
+    if (key === 'escape') {
+      clearMovementInput();
+      if (state.paused || state.panel) {
+        state.paused = false;
+        state.panel = '';
+      } else {
+        state.paused = true;
+        state.panel = 'paused';
+      }
+      stopExperiment();
+      emit();
+      event.preventDefault?.();
+      return;
+    }
+
+    if (state.paused || state.panel) return;
+    const isActionControl = Boolean(target?.closest?.('button, a'));
+    if (key === ' ' && isActionControl) return;
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault?.();
+
+    if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) {
+      keys.add(key);
+    } else if ((key === 'e' || key === ' ') && !event.repeat) {
+      interact();
+    } else if (key === 'i' && !event.repeat) {
+      state.panel = 'inventory'; emit();
+    } else if (key === 'j' && !event.repeat) {
+      state.panel = 'journal'; emit();
+    } else if (key === 'm' && !event.repeat) {
+      state.panel = 'map'; emit();
+    }
+  }
+  function keyUp(event) { keys.delete(String(event.key || '').toLowerCase()); }
+  function touchStart(event) {
+    if (joystick || state.paused || state.panel) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / Math.max(1, rect.width);
+    const y = (event.clientY - rect.top) / Math.max(1, rect.height);
+    if (x < .34 && y > .62) {
+      joystick = { x: 0, y: 0, startX: event.clientX, startY: event.clientY, pointerId: event.pointerId };
+      joystickRoot?.classList.add('is-active');
+      event.preventDefault?.();
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
+  }
+  function touchMove(event) {
+    if (!joystick || joystick.pointerId !== event.pointerId) return;
+    joystick.x = clamp((event.clientX - joystick.startX) / 48, -1, 1);
+    joystick.y = clamp((event.clientY - joystick.startY) / 48, -1, 1);
+    if (joystickThumb) joystickThumb.style.transform = `translate(${joystick.x * 27}px, ${joystick.y * 27}px)`;
+  }
+  function touchEnd(event) {
+    if (joystick?.pointerId !== event.pointerId) return;
+    joystick = null;
+    resetJoystickVisual();
+  }
+  const onWindowBlur = () => clearMovementInput();
+  const onVisibilityChange = () => {
+    if (typeof document !== 'undefined' && document.hidden) clearMovementInput();
+  }
+
+  function buttonClick(event) {
+    const action = event.target.closest?.('[data-expedition-action]')?.dataset?.expeditionAction;
+    if (!action) return;
+    if (action === 'interact') interact();
+    else if (action === 'inventory' || action === 'journal' || action === 'map') {
+      const nextPanel = state.panel === action ? '' : action;
+      if (nextPanel !== 'experiment') stopExperiment();
+      state.panel = nextPanel;
+      state.paused = false;
+      emit();
+    } else if (action === 'heater') {
+      state.experiment.heating = !state.experiment.heating;
+      state.experiment.cooling = false;
+      if (state.experiment.heating) state.experiment.heatedOnce = true;
+      else completeMatterIfReady();
+      emit();
+    } else if (action === 'cooler') {
+      state.experiment.cooling = !state.experiment.cooling;
+      state.experiment.heating = false;
+      emit();
+    } else if (action === 'close-panel') {
+      stopExperiment();
+      state.panel = '';
+      emit();
+    } else if (action === 'resume') {
+      state.paused = false;
+      state.panel = '';
+      emit();
+    } else if (action === 'pause') {
+      state.paused = !state.paused;
+      if (state.paused) stopExperiment();
+      state.panel = state.paused ? 'paused' : '';
+      emit();
+    }
+  }
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+  observer?.observe(canvas);
+  if (!observer) window.addEventListener('resize', resize);
+  window.addEventListener('blur', onWindowBlur);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibilityChange);
+  keyboardTarget.addEventListener('keydown', keyDown);
+  keyboardTarget.addEventListener('keyup', keyUp);
+  canvas.addEventListener('pointerdown', touchStart);
+  canvas.addEventListener('pointermove', touchMove);
+  canvas.addEventListener('pointerup', touchEnd);
+  canvas.addEventListener('pointercancel', touchEnd);
+  canvas.addEventListener('lostpointercapture', touchEnd);
+  canvas.parentElement?.addEventListener('click', buttonClick);
   resize(); emit(); raf = requestAnimationFrame(render);
-  return { state, interact, setTemperature(value){state.experiment.target=clamp(Number(value)||0,-20,120);}, returnToBaseCamp(){state.player.x=500;state.player.y=1240;state.player.pose='idle';state.panel='';state.paused=false;state.dialogue='Kembali ke Explorer Base Camp. Progress ekspedisi tetap tersimpan.';emit();}, dispose() { disposed = true; save?.({ ...state, player: { ...state.player } }); cancelAnimationFrame(raf); window.clearTimeout(saveTimer); observer.disconnect(); window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); canvas.removeEventListener('pointerdown', touchStart); canvas.removeEventListener('pointermove', touchMove); canvas.removeEventListener('pointerup', touchEnd); canvas.removeEventListener('pointercancel', touchEnd); canvas.parentElement?.removeEventListener('click', buttonClick); } };
+  return {
+    state,
+    interact,
+    setTemperature(value) {
+      const next = Number(value);
+      state.experiment.target = clamp(Number.isFinite(next) ? next : 25, -20, 120);
+    },
+    returnToBaseCamp() {
+      clearMovementInput();
+      stopExperiment();
+      state.player.x = 500;
+      state.player.y = 1240;
+      state.player.pose = 'idle';
+      state.panel = '';
+      state.paused = false;
+      state.dialogue = 'Kembali ke Explorer Base Camp. Progress ekspedisi tetap tersimpan.';
+      emit();
+    },
+    dispose() {
+      disposed = true;
+      clearMovementInput();
+      save?.({ ...state, player: { ...state.player }, experiment: { ...state.experiment, heating: false, cooling: false } });
+      cancelAnimationFrame(raf);
+      window.clearTimeout(saveTimer);
+      observer?.disconnect();
+      if (!observer) window.removeEventListener('resize', resize);
+      window.removeEventListener('blur', onWindowBlur);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibilityChange);
+      keyboardTarget.removeEventListener('keydown', keyDown);
+      keyboardTarget.removeEventListener('keyup', keyUp);
+      canvas.removeEventListener('pointerdown', touchStart);
+      canvas.removeEventListener('pointermove', touchMove);
+      canvas.removeEventListener('pointerup', touchEnd);
+      canvas.removeEventListener('pointercancel', touchEnd);
+      canvas.removeEventListener('lostpointercapture', touchEnd);
+      canvas.parentElement?.removeEventListener('click', buttonClick);
+    }
+  };
 }
 
 export const expeditionWorld = WORLD;
