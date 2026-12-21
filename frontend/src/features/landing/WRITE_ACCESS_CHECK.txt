@@ -1,0 +1,1 @@
+GitHub write access verification for the SciQuest7 landing-page task. This marker will be removed in the refactor branch before the pull request is opened.
