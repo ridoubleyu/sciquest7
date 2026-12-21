@@ -233,7 +233,7 @@ export function renderPage({ state, navigate, route }) {
   const startChallenge = async () => {
     if (!model.selected) return;
     if(model.sessionId)await abandonChallengeSession(model.selected.challenge.id,model.sessionId).catch(()=>null);
-    model.workspace = true; model.gamePhase='loading'; model.sessionId=null; model.questions = []; model.answers = {}; model.questionIndex = 0; model.result = null; model.error = ''; model.syncWarning = ''; render();
+    model.workspace = true; model.gamePhase='loading'; model.sessionId=null; model.questions = []; model.answers = {}; model.memoryOpenCards=[]; model.questionIndex = 0; model.result = null; model.error = ''; model.syncWarning = ''; render();
     try {
       const started=await authorizeChallengeStart(model.selected.challenge.id);model.sessionId=started?.session?.id??null;
       if(!model.sessionId)throw new Error('Backend tidak membuat sesi gameplay.');
@@ -331,8 +331,8 @@ export function renderPage({ state, navigate, route }) {
         if(event.target.closest('[data-specimen]')){collectNearby();return;}
         if (event.target.closest('[data-retry]')) { loadMap(); return; }
         if (event.target.closest('[data-close-workspace]')) { if(model.sessionId&&model.selected)await abandonChallengeSession(model.selected.challenge.id,model.sessionId).catch(()=>null);model.sessionId=null;model.workspace = false; model.result = null; model.error = ''; render(); return; }
-        if (event.target.closest('[data-previous]')) { model.questionIndex = Math.max(0, model.questionIndex - 1); model.error = ''; render(); return; }
-        if (event.target.closest('[data-next]')) { model.questionIndex = Math.min(model.questions.length - 1, model.questionIndex + 1); model.error = ''; render(); return; }
+        if (event.target.closest('[data-previous]')) { model.questionIndex = Math.max(0, model.questionIndex - 1); model.memoryOpenCards=[]; model.error = ''; render(); return; }
+        if (event.target.closest('[data-next]')) { model.questionIndex = Math.min(model.questions.length - 1, model.questionIndex + 1); model.memoryOpenCards=[]; model.error = ''; render(); return; }
         const moveSequence=event.target.closest('[data-move-sequence]'); if(moveSequence){const q=model.questions[model.questionIndex];const items=q?.options?.items||optionList(q?.options).map((item)=>({id:item.key,label:item.label}));const order=Array.isArray(model.answers[q.id])?[...model.answers[q.id]]:items.map((item)=>String(item.id));const from=Number(moveSequence.dataset.moveSequence),to=from+Number(moveSequence.dataset.direction);if(to>=0&&to<order.length){[order[from],order[to]]=[order[to],order[from]];model.answers[q.id]=order;render();}return;}
         const memoryCard=event.target.closest('[data-memory-card]');if(memoryCard){const id=memoryCard.dataset.memoryCard;if(model.memoryOpenCards.length<2&&!model.memoryOpenCards.includes(id)){model.memoryOpenCards.push(id);if(model.memoryOpenCards.length===2){const [first,second]=model.memoryOpenCards;const questionId=model.questions[model.questionIndex].id;model.answers[questionId]=pairMemoryCards(model.answers[questionId],first,second);window.setTimeout(()=>{if(!active)return;if(model.memoryOpenCards.length===2)model.memoryOpenCards=[];render();},650);}}render();return;}
         if(event.target.closest('[data-memory-reset]')){const q=model.questions[model.questionIndex];if(q)delete model.answers[q.id];model.memoryOpenCards=[];render();return;}
