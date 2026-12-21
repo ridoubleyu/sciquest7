@@ -20,41 +20,15 @@
 ========================================================= */
 
 const NAVIGATION_ITEMS = Object.freeze([
-  {
-    id: 'home',
-    label: 'Beranda',
-    path: '/',
-  },
-  {
-    id: 'tentang',
-    label: 'Tentang',
-    path: '/#tentang',
-  },
-  {
-    id: 'fitur',
-    label: 'Fitur',
-    path: '/#fitur',
-  },
-  {
-    id: 'cara-belajar',
-    label: 'Cara Belajar',
-    path: '/#cara-belajar',
-  },
-  {
-    id: 'belajar',
-    label: 'Ruang Belajar',
-    path: '/belajar',
-  },
-  {
-    id: 'login',
-    label: 'Login',
-    path: '/login',
-  },
-  {
-    id: 'register',
-    label: 'Daftar',
-    path: '/register',
-  },
+  { id: 'home', label: 'Beranda', path: '/' },
+  { id: 'tentang', label: 'Tentang', path: '/tentang' },
+  { id: 'materi', label: 'Materi', path: '/materi' },
+  { id: 'belajar', label: 'Ruang Belajar', path: '/belajar' },
+  { id: 'tantangan', label: 'Tantangan', path: '/tantangan' },
+  { id: 'expedition', label: 'Expedition Game', path: '/expedition' },
+  { id: 'quiz', label: 'Quiz', path: '/quiz' },
+  { id: 'login', label: 'Login', path: '/login' },
+  { id: 'register', label: 'Daftar', path: '/register' },
 ]);
 
 
@@ -80,14 +54,15 @@ function normalizePath(pathname) {
 function getActiveNavigation(pathname) {
   const path = normalizePath(pathname);
 
-  if (path === '/' || path === '/belajar') {
-    return 'home';
-  }
-
-  if (path === '/materi' || path.startsWith('/materi/')) {
-    return 'materi';
-  }
-
+  if (path === '/') return 'home';
+  if (path === '/belajar') return 'belajar';
+  if (path === '/tentang') return 'tentang';
+  if (path === '/materi' || path.startsWith('/materi/')) return 'materi';
+  if (path === '/tantangan' || path.startsWith('/tantangan/')) return 'tantangan';
+  if (path === '/expedition') return 'expedition';
+  if (path === '/quiz' || path.startsWith('/quiz/')) return 'quiz';
+  if (path === '/login') return 'login';
+  if (path === '/register') return 'register';
   return null;
 }
 
