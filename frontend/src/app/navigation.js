@@ -135,11 +135,7 @@ function getNavigationItemsForState(state) {
   if (auth?.status !== 'authenticated' || !auth.user) {
     return [
       { id: 'home', label: 'Beranda', path: '/#hero', section: 'home', anchorSection: 'hero', indexLabel: '00' },
-      { id: 'tentang', label: 'Tentang', path: '/tentang', section: 'home', indexLabel: '01' },
-      { id: 'materi', label: 'Materi', path: '/materi', section: 'materi', indexLabel: '02' },
-      { id: 'features', label: 'Fitur', path: '/#fitur', section: 'home', anchorSection: 'fitur', indexLabel: '03' },
-      { id: 'how', label: 'Cara Belajar', path: '/#cara-belajar', section: 'home', anchorSection: 'cara-belajar', indexLabel: '04' },
-      { id: 'faq', label: 'FAQ', path: '/#faq', section: 'home', anchorSection: 'faq', indexLabel: '05' },
+      { id: 'materi', label: 'Materi', path: '/#materi', section: 'home', anchorSection: 'materi', indexLabel: '01' },
       { id: 'login', label: 'Login', path: '/login', section: 'auth', indexLabel: 'IN' },
       { id: 'register', label: 'Daftar', path: '/register', section: 'auth', indexLabel: 'UP' },
     ];
