@@ -7,6 +7,7 @@ import { gameDefinition } from '../features/game-engine/registry.js';
 import { adventureAssets } from '../features/game-engine/assets.js';
 import { playGameAudioEvent, playSfx } from '../services/audio-service.js';
 import { pairMemoryCards } from '../features/game-engine/memory.js';
+import { shuffleSequenceIds } from '../features/game-engine/sequence.js';
 import { getLocalStorage, setLocalStorage } from '../utils/storage.js';
 
 const EXPLORER_CHARACTERS = Object.freeze({
@@ -145,8 +146,8 @@ export function renderPage({ state, navigate, route }) {
     if (!found) return `<aside class="sq-quest-mission sq-quest-mission--empty"><span class="sq-quest-mission-icon">⌖</span><div><p class="sq-quest-kicker">MISSION BOARD</p><h2>Pilih titik di peta</h2><p>Setiap penanda menuju tantangan yang tersedia di materi. Detail nilai dan reward mengikuti data sistem.</p></div><a href="/materi" data-route class="sq-quest-text-link">Lihat materi ↗</a></aside>`;
     const { challenge, subchapter, chapter } = found;
     const latest = challenge.latest;
-    const statusText = challenge.progression?.status==='locked' ? challenge.progression.requirement?.message||'Selesaikan prasyarat untuk membuka misi.' : challenge.attemptStatus === 'error' ? 'Riwayat percobaan belum dapat dimuat' : latest ? (latest.passed ? 'Tantangan lulus' : 'Pernah dicoba · masih bisa mengulang') : 'Belum pernah dicoba';
-    return `<aside class="sq-quest-mission" aria-live="polite"><div class="sq-quest-mission-head"><div><p class="sq-quest-kicker">MISSION BOARD · AREA ${String(chapter.chapterOrder || 1).padStart(2, '0')}</p><h2>${esc(challenge.title)}</h2><p>${esc(chapter.title)} <span>›</span> ${esc(subchapter.title)}</p></div><span class="sq-quest-mission-icon">✦</span></div><p class="sq-quest-description">${esc(excerpt(challenge.description || subchapter.content || chapter.description) || 'Tinjau materi pada subbab ini, lalu jawab pertanyaan tantangannya.')}</p><div class="sq-quest-meta"><div><small>PERTANYAAN</small><b>${Number(challenge.questionCount) > 0 ? challenge.questionCount : 'Lihat saat mulai'}</b></div><div><small>AMBANG LULUS</small><b>${Number(challenge.passingScore)}%</b></div><div><small>REWARD SISTEM</small><b>${Number(challenge.xpReward)} XP</b></div></div><div class="sq-quest-mission-status"><span class="sq-status-mark ${latest?.passed ? 'is-passed' : latest ? 'is-tried' : ''}">${challenge.progression?.status==='locked'?'🔒':latest?.passed ? '✓' : latest ? '↻' : '•'}</span><span>${esc(statusText)}</span>${latest ? `<small>Nilai terakhir ${Number(latest.score)}%</small>` : ''}</div>${model.syncWarning ? `<p class="sq-quest-warning" role="status">${esc(model.syncWarning)}</p>` : ''}<div class="sq-quest-mission-actions"><button type="button" class="sq-quest-button" data-start ${['locked','unavailable'].includes(challenge.progression?.status)?'disabled':''}>${challenge.progression?.status==='locked'?'Terkunci':latest?.passed ? 'Ulangi tantangan' : latest ? 'Coba lagi' : 'Mulai tantangan'} <span>→</span></button><a href="/materi/pengalaman?subchapterId=${encodeURIComponent(subchapter.id)}" data-route class="sq-quest-text-link">Buka materi subbab ↗</a></div></aside>`;
+    const statusText = challenge.progression?.status === 'locked' ? challenge.progression.requirement?.message || 'Selesaikan prasyarat untuk membuka misi.' : challenge.attemptStatus === 'error' ? 'Riwayat percobaan belum dapat dimuat' : challenge.progression?.status === 'in_progress' ? 'Ada sesi aktif · mulai ulang untuk bermain' : latest ? (latest.passed ? 'Tantangan lulus' : 'Pernah dicoba · masih bisa mengulang') : 'Belum pernah dicoba';
+    return `<aside class="sq-quest-mission" aria-live="polite"><div class="sq-quest-mission-head"><div><p class="sq-quest-kicker">MISSION BOARD · AREA ${String(chapter.chapterOrder || 1).padStart(2, '0')}</p><h2>${esc(challenge.title)}</h2><p>${esc(chapter.title)} <span>›</span> ${esc(subchapter.title)}</p></div><span class="sq-quest-mission-icon">✦</span></div><p class="sq-quest-description">${esc(excerpt(challenge.description || subchapter.content || chapter.description) || 'Tinjau materi pada subbab ini, lalu jawab pertanyaan tantangannya.')}</p><div class="sq-quest-meta"><div><small>PERTANYAAN</small><b>${Number(challenge.questionCount) > 0 ? challenge.questionCount : 'Lihat saat mulai'}</b></div><div><small>AMBANG LULUS</small><b>${Number(challenge.passingScore)}%</b></div><div><small>REWARD SISTEM</small><b>${Number(challenge.xpReward)} XP</b></div></div><div class="sq-quest-mission-status"><span class="sq-status-mark ${latest?.passed ? 'is-passed' : latest ? 'is-tried' : ''}">${challenge.progression?.status==='locked'?'🔒':latest?.passed ? '✓' : latest ? '↻' : '•'}</span><span>${esc(statusText)}</span>${latest ? `<small>Nilai terbaik ${Number(latest.score)}%</small>` : ''}</div>${model.syncWarning ? `<p class="sq-quest-warning" role="status">${esc(model.syncWarning)}</p>` : ''}<div class="sq-quest-mission-actions"><button type="button" class="sq-quest-button" data-start ${['locked','unavailable'].includes(challenge.progression?.status)?'disabled':''}>${challenge.progression?.status==='locked'?'Terkunci':challenge.progression?.status==='in_progress'?'Mulai ulang sesi':latest?.passed ? 'Ulangi tantangan' : latest ? 'Coba lagi' : 'Mulai tantangan'} <span>→</span></button><a href="/materi/pengalaman?subchapterId=${encodeURIComponent(subchapter.id)}" data-route class="sq-quest-text-link">Buka materi subbab ↗</a></div></aside>`;
   };
 
   const renderWorkspace = () => {
@@ -211,14 +212,73 @@ export function renderPage({ state, navigate, route }) {
     model.loading = true; model.error = ''; render();
     try {
       const [chapters, profile, progress, xp, xpOverview, adventure] = await Promise.all([getAllChapters(), getMyProfile().catch(() => null), getMyProgress().catch(() => null), getXPTransactions({ limit: 1, sourceType: 'challenge' }).catch(() => null), getXPOverview().catch(() => null), getAdventureProgress().catch(() => null)]);
-      const progressionById=new Map((adventure?.missions||[]).map((mission)=>[Number(mission.id),mission]));
+      const progressionById = new Map((adventure?.missions || []).map((mission) => [Number(mission.id), mission]));
+      const hasAdventureSummary = Array.isArray(adventure?.missions) && adventure.missions.length > 0;
+      const missionsBySubchapter = new Map();
+      if (hasAdventureSummary) {
+        for (const mission of adventure.missions) {
+          const subchapterId = Number(mission.subchapterId);
+          if (!missionsBySubchapter.has(subchapterId)) missionsBySubchapter.set(subchapterId, []);
+          missionsBySubchapter.get(subchapterId).push(mission);
+        }
+      }
+
       const grouped = await Promise.all(chapters.map(async (item) => {
         const fullChapter = await getChapterWithSubchapters(item.id);
         const subchapters = await Promise.all(fullChapter.subchapters.map(async (sub) => {
+          if (hasAdventureSummary) {
+            const withProgress = (missionsBySubchapter.get(Number(sub.id)) || []).map((mission) => {
+              const attemptCount = Number(mission.attemptCount || 0);
+              const completed = mission.status === 'completed';
+              const latest = attemptCount > 0
+                ? {
+                    passed: completed,
+                    score: Number(mission.bestScore || 0),
+                    stars: Number(mission.bestStars || 0),
+                    attemptNumber: attemptCount
+                  }
+                : null;
+              return {
+                id: Number(mission.id),
+                subchapterId: Number(mission.subchapterId),
+                title: mission.title,
+                passingScore: Number(mission.passingScore || 70),
+                xpReward: Number(mission.xpReward || 0),
+                type: String(mission.type || 'multiple_choice'),
+                questionCount: Number(mission.questionCount || 0),
+                latest,
+                completed,
+                attemptStatus: 'loaded',
+                progression: mission
+              };
+            });
+            return { ...sub, challenge: withProgress[0] || null, challenges: withProgress };
+          }
+
+          // Compatibility fallback for installations where the adventure
+          // summary has not been configured yet. History is fetched only here.
           const challenge = await getChallengeBySubchapterId(sub.id);
           if (!challenge) return { ...sub, challenge: null };
           const available = challenge?.challenges || (challenge ? [challenge] : []);
-          const withHistory = await Promise.all(available.map(async (item) => { let latest=null,completed=false,attemptStatus='loaded';try{const history=await getChallengeAttempts(item.id);latest=history[0]??null;completed=history.some((attempt)=>attempt.passed);}catch{attemptStatus='error';}return {...item,latest,completed,attemptStatus,progression:progressionById.get(Number(item.id))||null}; }));
+          const withHistory = await Promise.all(available.map(async (entry) => {
+            let latest = null;
+            let completed = false;
+            let attemptStatus = 'loaded';
+            try {
+              const history = await getChallengeAttempts(entry.id);
+              latest = history[0] ?? null;
+              completed = history.some((attempt) => attempt.passed);
+            } catch {
+              attemptStatus = 'error';
+            }
+            return {
+              ...entry,
+              latest,
+              completed,
+              attemptStatus,
+              progression: progressionById.get(Number(entry.id)) || null
+            };
+          }));
           return { ...sub, challenge: withHistory[0] || null, challenges: withHistory };
         }));
         return { ...fullChapter, subchapters };
@@ -252,7 +312,7 @@ export function renderPage({ state, navigate, route }) {
       if(!model.sessionId)throw new Error('Backend tidak membuat sesi gameplay.');
       model.questions = await getChallengeQuestions(model.selected.challenge.id,model.sessionId);
       if (!model.questions.length) throw new Error('Belum ada pertanyaan pada tantangan ini.');
-      if(model.selected.challenge.type==='sequence_mission') for(const q of model.questions){const items=q.options?.items||[];model.answers[q.id]=items.map((item)=>String(item.id));}
+      if(model.selected.challenge.type==='sequence_mission') for(const q of model.questions){const items=q.options?.items||[];model.answers[q.id]=shuffleSequenceIds(items);}
       model.gamePhase='intro';
       if (active) { render(); root.querySelector('.sq-quest-workspace')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
     } catch (error) { model.error = error?.message || 'Pertanyaan belum dapat dimuat.'; model.questions = []; if (active) render(); }
