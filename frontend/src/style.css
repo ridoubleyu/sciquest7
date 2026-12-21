@@ -911,7 +911,6 @@ html.reduce-motion *::after {
 }
 
 /* Avoid rendering a second shell footer below pages with their own full footer. */
-.sq-app:has(.sq-landing) > [data-sq-footer],
 .sq-app:has(.journal-page) > [data-sq-footer] {
   display: none;
 }
