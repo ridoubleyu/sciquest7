@@ -909,3 +909,9 @@ html.reduce-motion *::after {
 .sq-klasifikasi-challenge-container button span {
   pointer-events: none !important;
 }
+
+/* Avoid rendering a second shell footer below pages with their own full footer. */
+.sq-app:has(.sq-landing) > [data-sq-footer],
+.sq-app:has(.journal-page) > [data-sq-footer] {
+  display: none;
+}
