@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expeditionCameraFollow, expeditionGateSpawn, expeditionIntersectsCollider, expeditionRegionAt, moveExpeditionPlayer, nearestExpeditionObject, expeditionWorld, mountExpedition } from './expedition-runtime.js';
+import { advanceExpeditionExperiment, normalizeExpeditionResumeState, expeditionCameraFollow, expeditionGateSpawn, expeditionIntersectsCollider, expeditionRegionAt, moveExpeditionPlayer, nearestExpeditionObject, expeditionWorld, mountExpedition } from './expedition-runtime.js';
 
 test('expedition uses a roomy two-dimensional map with connected world areas', () => {
   assert.equal(expeditionWorld.width, 3800);
@@ -60,4 +60,81 @@ test('canvas runtime renders a frame and starts the mentor quest without browser
     game.dispose();
     for(const name of names){if(old[name]===undefined)delete globalThis[name];else globalThis[name]=old[name];}
   }
+});
+
+
+test('heating only raises temperature toward a higher target and stops at the target', () => {
+  const heated = advanceExpeditionExperiment(
+    { temperature: -8, target: 25, phase: 'padat', heating: true, cooling: false, heatedOnce: true },
+    1
+  );
+  assert.equal(heated.temperature, 6);
+  assert.equal(heated.phase, 'cair');
+  assert.equal(heated.heating, true);
+
+  const reached = advanceExpeditionExperiment(
+    { temperature: 20, target: 25, phase: 'cair', heating: true, cooling: false, heatedOnce: true },
+    1
+  );
+  assert.equal(reached.temperature, 25);
+  assert.equal(reached.heating, false);
+});
+
+test('heating or cooling in the wrong direction stops without snapping temperature', () => {
+  const heater = advanceExpeditionExperiment(
+    { temperature: 25, target: 0, heating: true, cooling: false },
+    0.04
+  );
+  assert.equal(heater.temperature, 25);
+  assert.equal(heater.heating, false);
+
+  const cooler = advanceExpeditionExperiment(
+    { temperature: -8, target: 25, heating: false, cooling: true },
+    0.04
+  );
+  assert.equal(cooler.temperature, -8);
+  assert.equal(cooler.cooling, false);
+});
+
+test('cooling lowers temperature toward a lower target and stops at the target', () => {
+  const cooled = advanceExpeditionExperiment(
+    { temperature: 25, target: -5, heating: false, cooling: true },
+    1
+  );
+  assert.equal(cooled.temperature, 11);
+  assert.equal(cooled.cooling, true);
+
+  const reached = advanceExpeditionExperiment(
+    { temperature: 2, target: -5, heating: false, cooling: true },
+    1
+  );
+  assert.equal(reached.temperature, -5);
+  assert.equal(reached.phase, 'padat');
+  assert.equal(reached.cooling, false);
+});
+
+test('pause freezes the experiment and clears active heater/cooler switches', () => {
+  const paused = advanceExpeditionExperiment(
+    { temperature: 8, target: 25, heating: true, cooling: false, heatedOnce: true },
+    10,
+    true
+  );
+  assert.equal(paused.temperature, 8);
+  assert.equal(paused.heating, false);
+});
+
+test('resuming a saved expedition clears transient overlays and running equipment', () => {
+  const resumed = normalizeExpeditionResumeState({
+    worldVersion: 2,
+    paused: true,
+    panel: 'paused',
+    dialogue: 'old popup',
+    experiment: { temperature: 5, target: 25, heating: true, cooling: true, heatedOnce: true },
+  });
+  assert.equal(resumed.paused, false);
+  assert.equal(resumed.panel, '');
+  assert.equal(resumed.dialogue, '');
+  assert.equal(resumed.experiment.heating, false);
+  assert.equal(resumed.experiment.cooling, false);
+  assert.equal(resumed.experiment.temperature, 5);
 });
