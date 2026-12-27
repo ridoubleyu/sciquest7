@@ -1,10 +1,31 @@
 import '../../styles/landing.css';
+import heroArt from '../../assets/images/brand/sciquest7-hero-art.webp';
+import fireflyMascot from '../../assets/images/brand/sciquest7-mascot.webp';
+import matterCover from '../../assets/images/materials/zat-perubahan/cover-zat-perubahannya.jpg';
+import biologyCover from '../../assets/images/backgrounds/bg-biology-archive.webp';
+import ecologyCover from '../../assets/images/materials/ekologi/cover-ekologi-keanekaragaman.webp';
 
-const ASSET_FILES = import.meta.glob('../../assets/images/Aset SciQuest 7/**/*.png', { eager: true, query: '?url', import: 'default' });
-const assetUrl = (relativePath) => ASSET_FILES[`../../assets/images/Aset SciQuest 7/${relativePath}`] || '';
-const explorer = (file) => assetUrl(`02 Ilustrasi Gaya Penjelajah/${file}`);
-const character = (file) => assetUrl(`01 Karakter dan Maskot/${file}`);
-const cartoon = (file) => assetUrl(`03 Ilustrasi Gaya Kartun/${file}`);
+const explorer = (file) => ({
+  'globe_stand.png': heroArt,
+  'mikroskop.png': matterCover,
+  'atom_stiker.png': fireflyMascot,
+  'daun_pakis.png': ecologyCover,
+  'buku_herbarium.png': biologyCover,
+  'botol_spesimen.png': ecologyCover,
+  'planet_cincin.png': matterCover,
+  'jurnal_kulit.png': biologyCover,
+})[file] || heroArt;
+const character = (file) => ({
+  'maskot_kunang.png': fireflyMascot,
+  'maskot_kaca_pembesar.png': heroArt,
+  'robot_melambai.png': fireflyMascot,
+})[file] || fireflyMascot;
+const cartoon = (file) => ({
+  'labu_erlenmeyer.png': matterCover,
+  'kupu_kupu.png': biologyCover,
+  'bumi_daun.png': ecologyCover,
+  'pohon.png': ecologyCover,
+})[file] || matterCover;
 
 const MATERIALS = [
   {
