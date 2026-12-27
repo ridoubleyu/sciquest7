@@ -1,126 +1,171 @@
 import '../../styles/landing.css';
+import heroArt from '../../assets/images/brand/sciquest7-hero-art.webp';
+import fireflyMascot from '../../assets/images/brand/sciquest7-mascot.webp';
+import matterCover from '../../assets/images/materials/zat-perubahan/cover-zat-perubahannya.jpg';
+import biologyCover from '../../assets/images/backgrounds/bg-biology-archive.webp';
+import ecologyCover from '../../assets/images/materials/ekologi/cover-ekologi-keanekaragaman.webp';
+
+const explorer = (file) => ({
+  'globe_stand.png': heroArt,
+  'mikroskop.png': matterCover,
+  'atom_stiker.png': fireflyMascot,
+  'daun_pakis.png': ecologyCover,
+  'buku_herbarium.png': biologyCover,
+  'botol_spesimen.png': ecologyCover,
+  'planet_cincin.png': matterCover,
+  'jurnal_kulit.png': biologyCover,
+})[file] || heroArt;
+const character = (file) => ({
+  'maskot_kunang.png': fireflyMascot,
+  'maskot_kaca_pembesar.png': heroArt,
+  'robot_melambai.png': fireflyMascot,
+})[file] || fireflyMascot;
+const cartoon = (file) => ({
+  'labu_erlenmeyer.png': matterCover,
+  'kupu_kupu.png': biologyCover,
+  'bumi_daun.png': ecologyCover,
+  'pohon.png': ecologyCover,
+})[file] || matterCover;
 
 const MATERIALS = [
   {
     number: '01',
     title: 'Zat dan Perubahannya',
-    category: 'FISIKA DASAR',
-    description: 'Kenali wujud zat, susunan partikel, dan perubahan yang terjadi saat suhu atau lingkungan berubah.',
-    icon: '◉',
-    theme: 'matter',
-    path: '/materi/zat-dan-perubahannya'
+    category: 'MATERI · FISIKA',
+    description: 'Amati wujud zat, susunan partikel, dan perubahan yang terjadi di sekitar kita.',
+    image: cartoon('labu_erlenmeyer.png'),
+    detail: 'Eksperimen'
   },
   {
     number: '02',
     title: 'Klasifikasi Makhluk Hidup',
-    category: 'KEANEKARAGAMAN HAYATI',
-    description: 'Amati ciri organisme dan pelajari cara mengelompokkan makhluk hidup berdasarkan persamaan serta perbedaannya.',
-    icon: '✿',
-    theme: 'life',
-    path: '/materi/klasifikasi-makhluk-hidup'
+    category: 'MATERI · BIOLOGI',
+    description: 'Kenali ciri organisme dan temukan cara mengelompokkan kehidupan.',
+    image: cartoon('kupu_kupu.png'),
+    detail: 'Observasi'
   },
   {
     number: '03',
     title: 'Ekologi dan Keanekaragaman Hayati',
-    category: 'LINGKUNGAN DAN EKOSISTEM',
-    description: 'Jelajahi komponen ekosistem, hubungan antarmakhluk hidup, dan keseimbangan lingkungan.',
-    icon: '❋',
-    theme: 'ecology',
-    path: '/materi/ekologi-dan-keanekaragaman-hayati'
+    category: 'MATERI · LINGKUNGAN',
+    description: 'Jelajahi hubungan antarmakhluk hidup dan keseimbangan ekosistem.',
+    image: cartoon('bumi_daun.png'),
+    detail: 'Eksplorasi'
   }
 ];
 
-function renderMaterialCards() {
+function materialCards() {
   return MATERIALS.map((item) => `
-    <article class="sq-lp-material sq-lp-paper sq-lp-material--${item.theme}">
-      <div class="sq-lp-specimen" aria-hidden="true"><span>${item.icon}</span><small>SPESIMEN ${item.number}</small></div>
-      <div class="sq-lp-material-copy">
-        <p class="sq-lp-label">${item.category}</p>
+    <article class="sq-lp-topic sq-lp-topic--${item.number}">
+      <div class="sq-lp-topic-art">
+        <span class="sq-lp-topic-index">${item.number}</span>
+        <img src="${item.image}" alt="" loading="lazy" />
+        <span class="sq-lp-topic-detail">${item.detail}</span>
+      </div>
+      <div class="sq-lp-topic-copy">
+        <p class="sq-lp-kicker">${item.category}</p>
         <h3>${item.title}</h3>
         <p>${item.description}</p>
-        <a href="${item.path}" data-landing-link="${item.path}" class="sq-lp-text-link">Lihat materi <span aria-hidden="true">↗</span></a>
+        <a href="/materi" data-landing-link="/materi" class="sq-lp-arrow-link">Jelajahi materi <span aria-hidden="true">↗</span></a>
       </div>
-      <span class="sq-lp-material-number" aria-hidden="true">${item.number}</span>
-    </article>`).join('');
+    </article>
+  `).join('');
 }
-
 
 export function renderLandingPage({ navigate } = {}) {
   const html = `
-    <div class="sq-landing" data-sq-landing>
+    <div class="sq-landing sq-landing--bluegreen" data-sq-landing>
       <section class="sq-lp-hero" id="hero" aria-labelledby="sq-lp-title">
-        <div class="sq-lp-hero-paper" aria-hidden="true"></div>
+        <div class="sq-lp-hero-sky" aria-hidden="true">
+          <span class="sq-lp-sky-orb sq-lp-sky-orb--one"></span>
+          <span class="sq-lp-sky-orb sq-lp-sky-orb--two"></span>
+          <span class="sq-lp-sky-line"></span>
+        </div>
         <div class="sq-container sq-lp-hero-inner">
-          <div class="sq-lp-hero-copy">
-            <p class="sq-lp-label sq-lp-eyebrow"><span></span> AN INTERACTIVE SCIENCE LEARNING PLATFORM</p>
-            <h1 id="sq-lp-title">Jelajahi Sains,<br/><em>Temukan Keajaiban</em><br/>di Setiap Pembelajaran.</h1>
-            <p class="sq-lp-hero-description">SciQuest7 adalah ruang belajar IPA kelas VII untuk menjelajahi materi, memahami konsep, dan menguji rasa ingin tahu.</p>
-            <div class="sq-lp-actions">
-              <a class="sq-lp-button sq-lp-button-primary" href="/register" data-landing-link="/register">Mulai Belajar <span aria-hidden="true">↗</span></a>
-              <a class="sq-lp-button sq-lp-button-secondary" href="/#materi" data-landing-link="/#materi">Lihat Materi <span aria-hidden="true">↓</span></a>
+          <div class="sq-lp-hero-copy" data-lp-reveal>
+            <p class="sq-lp-kicker"><span class="sq-lp-kicker-dot"></span> SCIQUEST7 · RUANG EKSPLORASI IPA KELAS VII</p>
+            <h1 id="sq-lp-title">Dunia sains<br/>ada di <em>sekelilingmu.</em></h1>
+            <p class="sq-lp-hero-description">Lihat lebih dekat, ajukan pertanyaan, dan temukan keajaiban di balik hal-hal sederhana. Belajar IPA dimulai dari rasa ingin tahu.</p>
+            <div class="sq-lp-hero-actions">
+              <a href="/register" data-landing-link="/register" class="sq-lp-cta">Mulai eksplorasi <span aria-hidden="true">↗</span></a>
+              <a href="/materi" data-landing-link="/materi" class="sq-lp-quiet-link">Lihat koleksi materi <span aria-hidden="true">↓</span></a>
             </div>
+            <div class="sq-lp-hero-meta"><span>01 / 03</span><span>AMATI · PELAJARI · TEMUKAN</span></div>
           </div>
-          <div class="sq-lp-hero-visual" aria-label="Ilustrasi bumi, molekul, daun, dan alat eksperimen" role="img">
-            <div class="sq-lp-orbit sq-lp-orbit-one"></div><div class="sq-lp-orbit sq-lp-orbit-two"></div>
-            <div class="sq-lp-earth"><span class="sq-lp-earth-land"></span><span class="sq-lp-earth-shine"></span></div>
-            <div class="sq-lp-atom"><i></i><i></i><b>e−</b></div>
-            <div class="sq-lp-flask"><span></span><i></i></div>
-            <div class="sq-lp-leaf"><i></i><i></i><i></i></div>
-            <div class="sq-lp-hero-card sq-lp-paper"><span class="sq-lp-label">FIELD NOTE · 07</span><strong>Observe<br/>wonder<br/>understand.</strong><span class="sq-lp-hand">mulai dari bertanya</span></div>
-            <span class="sq-lp-glass-bubble sq-lp-bubble-a" aria-hidden="true"></span>
-            <span class="sq-lp-glass-bubble sq-lp-bubble-b" aria-hidden="true"></span>
+
+          <div class="sq-lp-hero-stage" aria-label="Maskot kunang-kunang penjelajah dan koleksi alat sains" role="group">
+            <div class="sq-lp-stage-halo"></div>
+            <div class="sq-lp-stage-landscape"></div>
+            <div class="sq-lp-stage-globe"><img src="${explorer('globe_stand.png')}" alt="" /></div>
+            <div class="sq-lp-stage-mascot"><img src="${character('maskot_kunang.png')}" alt="Maskot kunang-kunang SciQuest7" fetchpriority="high" /></div>
+            <div class="sq-lp-stage-note sq-lp-stage-note--top"><span class="sq-lp-note-number">FIELD NOTE 01</span><strong>Observe<br/>the wonder.</strong><span class="sq-lp-note-mark">✳</span></div>
+            <div class="sq-lp-stage-note sq-lp-stage-note--bottom"><img src="${explorer('mikroskop.png')}" alt="" /><span><b>Look closer.</b><small>Setiap detail punya cerita.</small></span></div>
+            <img class="sq-lp-stage-sticker sq-lp-stage-sticker--atom" src="${explorer('atom_stiker.png')}" alt="" />
+            <img class="sq-lp-stage-sticker sq-lp-stage-sticker--leaf" src="${explorer('daun_pakis.png')}" alt="" />
+            <span class="sq-lp-stage-caption">A LITTLE CURIOSITY GOES A LONG WAY</span>
+          </div>
+        </div>
+        <a class="sq-lp-scroll-cue" href="#intro" aria-label="Gulir untuk mengenal SciQuest7"><span></span> SCROLL TO EXPLORE</a>
+      </section>
+
+      <section class="sq-lp-intro" id="intro" aria-labelledby="sq-lp-intro-title">
+        <div class="sq-container sq-lp-intro-grid">
+          <div class="sq-lp-intro-art" data-lp-reveal>
+            <div class="sq-lp-intro-image"><img src="${explorer('buku_herbarium.png')}" alt="Buku herbarium berisi koleksi tumbuhan" loading="lazy" /></div>
+            <img class="sq-lp-intro-sticker" src="${explorer('botol_spesimen.png')}" alt="" loading="lazy" />
+            <span class="sq-lp-art-label">COLLECTION Nº 01 · NATURE STUDY</span>
+          </div>
+          <div class="sq-lp-intro-copy" data-lp-reveal>
+            <p class="sq-lp-kicker">A SPACE TO WONDER</p>
+            <h2 id="sq-lp-intro-title">Belajar bukan hanya membaca. <em>Ini tentang menemukan.</em></h2>
+            <p>SciQuest7 mengajak siswa kelas VII mengenal IPA melalui materi visual, aktivitas interaktif, kuis, dan pengalaman bermain yang membuat konsep lebih dekat dengan kehidupan sehari-hari.</p>
+            <div class="sq-lp-intro-stats"><div><strong>03</strong><span>TOPIK UTAMA</span></div><div><strong>08</strong><span>FORMAT TANTANGAN</span></div><div><strong>01</strong><span>DUNIA EKSPEDISI</span></div></div>
+            <a href="/tentang" data-landing-link="/tentang" class="sq-lp-arrow-link">Kenali SciQuest7 <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </section>
 
-      <section class="sq-lp-materials sq-lp-section" id="materi" aria-labelledby="sq-lp-materials-title">
+      <section class="sq-lp-materials" id="materi" aria-labelledby="sq-lp-materials-title">
         <div class="sq-container">
-          <div class="sq-lp-section-heading">
-            <div><p class="sq-lp-label">COLLECTION · IPA KELAS VII</p><h2 id="sq-lp-materials-title">Explore the World<br/><em>of Science</em></h2></div>
-            <p>Pilih topik IPA yang ingin kamu pelajari dan mulai eksplorasi.</p>
+          <div class="sq-lp-section-heading" data-lp-reveal>
+            <div><p class="sq-lp-kicker">THE LEARNING COLLECTION · 01—03</p><h2 id="sq-lp-materials-title">Tiga dunia,<br/><em>banyak penemuan.</em></h2></div>
+            <p>Mulai dari perubahan materi hingga kehidupan dan lingkungan. Pilih pintu eksplorasi yang ingin kamu buka.</p>
           </div>
-          <div class="sq-lp-material-grid">${renderMaterialCards()}</div>
-          <div class="sq-lp-section-footnote"><span>03 TOPIK IPA KELAS VII</span><a href="/materi" data-landing-link="/materi">Lihat semua materi <b aria-hidden="true">↗</b></a></div>
+          <div class="sq-lp-topic-grid">${materialCards()}</div>
+          <div class="sq-lp-section-bottom"><span>SCIENCE IS EVERYWHERE</span><a href="/materi" data-landing-link="/materi">Buka semua materi <b aria-hidden="true">↗</b></a></div>
         </div>
       </section>
 
-      <section class="sq-lp-game-experience sq-lp-section" id="game-experience" aria-labelledby="sq-lp-game-title">
+      <section class="sq-lp-world" id="game-experience" aria-labelledby="sq-lp-world-title">
         <div class="sq-container">
-          <div class="sq-lp-section-heading">
-            <div><p class="sq-lp-label">LEARN BY PLAYING · GAME EXPERIENCE</p><h2 id="sq-lp-game-title">Belajar Sains<br/><em>Lewat Petualangan</em></h2></div>
-            <p>SciQuest7 menyediakan dua cara bermain. Keduanya saling melengkapi, tetapi memiliki tujuan dan sistem progres yang berbeda.</p>
-          </div>
-          <div class="sq-lp-game-grid">
-            <article class="sq-lp-game-card sq-lp-game-card--missions">
-              <p class="sq-lp-label">01 · MISSION-BASED GAME</p>
-              <h3>Science Adventure Map</h3>
-              <p>Pilih dunia sesuai materi, ikuti jalur misi, lalu mainkan delapan format: Science Detective, True or False Arena, Unlock the Lab, Science Sorting Lab, Memory Match, Sequence Mission, Science Escape Room, dan Science Boss Battle.</p>
-              <ul><li>Nilai dan kelulusan diperiksa server.</li><li>Misi membuka progres berikutnya.</li><li>XP, bintang, dan pencapaian tercatat pada akun.</li></ul>
-              <a href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan" class="sq-lp-game-link">Masuk ke Adventure Map <span aria-hidden="true">↗</span></a>
+          <div class="sq-lp-world-heading" data-lp-reveal><p class="sq-lp-kicker">PLAY · DISCOVER · PROGRESS</p><h2 id="sq-lp-world-title">Sains juga bisa<br/><em>jadi petualangan.</em></h2><p>Belajar lewat tantangan atau menjelajahi dunia sains secara langsung. Kamu yang menentukan jalurnya.</p></div>
+          <div class="sq-lp-world-grid">
+            <article class="sq-lp-world-card sq-lp-world-card--map" data-lp-reveal>
+              <div class="sq-lp-world-art"><span class="sq-lp-world-index">01 / MISSION</span><img src="${cartoon('pohon.png')}" alt="" loading="lazy" /><img class="sq-lp-world-accent" src="${explorer('planet_cincin.png')}" alt="" loading="lazy" /></div>
+              <div class="sq-lp-world-copy"><p class="sq-lp-kicker">MISSION-BASED CHALLENGE</p><h3>Science Adventure Map</h3><p>Selesaikan misi di berbagai dunia, mainkan delapan jenis tantangan, dan kumpulkan XP serta bintang dari aktivitas yang berhasil kamu selesaikan.</p><a href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan">Masuk ke Adventure Map <span>↗</span></a></div>
             </article>
-            <article class="sq-lp-game-card sq-lp-game-card--expedition">
-              <p class="sq-lp-label">02 · FREE-ROAM EXPLORATION</p>
-              <h3>The Science Expedition</h3>
-              <p>Jelajahi dunia 2D, temui mentor, kumpulkan spesimen, lakukan eksperimen perubahan wujud, dan pulihkan habitat sungai.</p>
-              <ul><li>Gunakan kontrol keyboard atau joystick.</li><li>Inventory, jurnal, dan objektif membantu perjalanan.</li><li>Progres ekspedisi disimpan agar bisa dilanjutkan.</li></ul>
-              <a href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition" class="sq-lp-game-link">Masuk ke Expedition Game <span aria-hidden="true">↗</span></a>
+            <article class="sq-lp-world-card sq-lp-world-card--expedition" data-lp-reveal>
+              <div class="sq-lp-world-art"><span class="sq-lp-world-index">02 / FREE ROAM</span><img src="${character('maskot_kaca_pembesar.png')}" alt="" loading="lazy" /><img class="sq-lp-world-accent" src="${explorer('jurnal_kulit.png')}" alt="" loading="lazy" /></div>
+              <div class="sq-lp-world-copy"><p class="sq-lp-kicker">OPEN WORLD EXPLORATION</p><h3>The Science Expedition</h3><p>Temui mentor, kumpulkan spesimen, lakukan eksperimen, dan bantu menjaga lingkungan dalam petualangan eksplorasi 2D.</p><a href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition">Masuk ke Expedition <span>↗</span></a></div>
             </article>
           </div>
-          <p class="sq-lp-game-note">Catatan: XP dan bintang saat ini berasal dari tantangan pada Science Adventure Map. The Science Expedition menyimpan penyelesaian dan laporan ekspedisi, tetapi belum memberikan XP.</p>
+          <p class="sq-lp-world-note">Progres XP dan bintang berasal dari tantangan Science Adventure Map. The Science Expedition menyimpan progres eksplorasi dan laporan, tetapi belum memberikan XP.</p>
         </div>
       </section>
 
-      <footer class="sq-lp-footer" id="footer">
+      <section class="sq-lp-final">
+        <div class="sq-container sq-lp-final-inner" data-lp-reveal>
+          <div><p class="sq-lp-kicker">YOUR NEXT DISCOVERY STARTS HERE</p><h2>Pertanyaan kecil.<br/><em>Penemuan besar.</em></h2><p>Siap memulai perjalanan sainsmu?</p><a href="/register" data-landing-link="/register" class="sq-lp-cta sq-lp-cta--light">Gabung dan mulai belajar <span>↗</span></a></div>
+          <img src="${character('robot_melambai.png')}" alt="Robot maskot SciQuest7 sedang melambai" loading="lazy" />
+          <span class="sq-lp-final-decoration" aria-hidden="true">S / 7</span>
+        </div>
+      </section>
+
+      <footer class="sq-lp-footer">
         <div class="sq-container">
-          <div class="sq-lp-footer-grid">
-            <div class="sq-lp-footer-brand">
-              <a href="/" data-landing-link="/" class="sq-lp-brand"><span class="sq-lp-brand-mark" aria-hidden="true">S<span>7</span></span><span>SciQuest<small>JURNAL EKSPLORASI IPA</small></span></a>
-              <p>Platform pembelajaran IPA interaktif untuk siswa kelas VII.</p>
-            </div>
-            <nav aria-label="Tautan jelajah"><h2>Explore</h2><a href="/" data-landing-link="/">Beranda</a><a href="/materi" data-landing-link="/materi">Materi</a><a href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan">Tantangan</a><a href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition">Expedition Game</a><a href="/quiz" data-landing-link="/quiz">Quiz</a></nav>
-            <nav aria-label="Tautan akun"><h2>Account</h2><a href="/login" data-landing-link="/login">Login</a><a href="/register" data-landing-link="/register">Daftar</a></nav>
-          </div>
-          <div class="sq-lp-footer-bottom"><span>© ${new Date().getFullYear()} SciQuest7</span><span>Dibuat untuk para penjelajah sains muda.</span></div>
+          <div class="sq-lp-footer-top"><a class="sq-lp-footer-brand" href="/" data-landing-link="/"><span>SQ</span><b>SciQuest7<small>JURNAL EKSPLORASI IPA</small></b></a><p>Ruang eksplorasi IPA untuk rasa ingin tahu tanpa batas.</p></div>
+          <div class="sq-lp-footer-links"><div><b>EXPLORE</b><a href="/materi" data-landing-link="/materi">Materi</a><a href="/tantangan" data-landing-link="/tantangan">Tantangan</a><a href="/quiz" data-landing-link="/quiz">Quiz</a></div><div><b>ACCOUNT</b><a href="/login" data-landing-link="/login">Login</a><a href="/register" data-landing-link="/register">Daftar</a></div><div><b>SCIQUEST7</b><a href="/tentang" data-landing-link="/tentang">Tentang</a><a href="#hero">Kembali ke atas ↑</a></div></div>
+          <div class="sq-lp-footer-bottom"><span>© ${new Date().getFullYear()} SciQuest7</span><span>AMATI · PELAJARI · TEMUKAN</span></div>
         </div>
       </footer>
     </div>`;
@@ -130,18 +175,23 @@ export function renderLandingPage({ navigate } = {}) {
     mount({ outlet } = {}) {
       const page = outlet?.querySelector('[data-sq-landing]');
       if (!page) return;
-      const syncActiveSection = () => {
-        const marker = window.innerHeight * 0.34;
-        let activeId = 'hero';
-        for (const section of page.querySelectorAll('section[id]')) {
-          if (section.getBoundingClientRect().top <= marker) activeId = section.id;
-        }
-        document.querySelectorAll('[data-sq-nav-id][data-sq-section]').forEach((link) => {
-          const active = link.dataset.sqSection === activeId;
-          link.classList.toggle('is-active', active);
-          link.setAttribute('aria-current', active ? 'location' : 'false');
-        });
-      };
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const revealItems = [...page.querySelectorAll('[data-lp-reveal]')];
+      let observer;
+      if (!reducedMotion && 'IntersectionObserver' in window) {
+        observer = new IntersectionObserver((entries, currentObserver) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              currentObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
+        revealItems.forEach((item) => observer.observe(item));
+      } else {
+        revealItems.forEach((item) => item.classList.add('is-visible'));
+      }
+
       const onClick = (event) => {
         const link = event.target.closest('[data-landing-link]');
         if (!link || !page.contains(link) || typeof navigate !== 'function') return;
@@ -150,11 +200,9 @@ export function renderLandingPage({ navigate } = {}) {
         navigate(link.dataset.landingLink);
       };
       page.addEventListener('click', onClick);
-      window.addEventListener('scroll', syncActiveSection, { passive: true });
-      syncActiveSection();
       return () => {
+        observer?.disconnect();
         page.removeEventListener('click', onClick);
-        window.removeEventListener('scroll', syncActiveSection);
       };
     }
   };
