@@ -1,9 +1,10 @@
 import '../../styles/landing.css';
 
-const ASSET = '/src/assets/images/Aset SciQuest 7/';
-const explorer = (file) => `${ASSET}02 Ilustrasi Gaya Penjelajah/${file}`;
-const character = (file) => `${ASSET}01 Karakter dan Maskot/${file}`;
-const cartoon = (file) => `${ASSET}03 Ilustrasi Gaya Kartun/${file}`;
+const ASSET_FILES = import.meta.glob('../../assets/images/Aset SciQuest 7/**/*.png', { eager: true, query: '?url', import: 'default' });
+const assetUrl = (relativePath) => ASSET_FILES[`../../assets/images/Aset SciQuest 7/${relativePath}`] || '';
+const explorer = (file) => assetUrl(`02 Ilustrasi Gaya Penjelajah/${file}`);
+const character = (file) => assetUrl(`01 Karakter dan Maskot/${file}`);
+const cartoon = (file) => assetUrl(`03 Ilustrasi Gaya Kartun/${file}`);
 
 const MATERIALS = [
   {
