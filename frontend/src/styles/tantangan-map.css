@@ -740,3 +740,41 @@ html[data-sq-page="tantangan-world"] .sq-header.is-authenticated .sq-nav-link{
 @media(max-width:820px){.sq-adventure-flow{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:620px){.sq-adventure-flow{grid-template-columns:1fr!important}.sq-adventure-flow li{min-height:0}.sq-quest-answer-review{padding:.75rem}.sq-adventure-free-roam{width:100%}}
 @media(prefers-reduced-motion:reduce){.sq-adventure-free-roam{transition:none}}
+
+
+.sq-expedition-flow-shell{display:grid;gap:1rem;margin:1.2rem 0 2rem}
+.sq-expedition-flow-stepper{position:sticky;top:0;z-index:15;padding:.9rem 1rem;border:1px solid rgba(70,96,72,.18);border-radius:9px 17px 8px 14px;background:rgba(249,247,235,.96);box-shadow:0 9px 24px rgba(40,58,42,.08);backdrop-filter:blur(12px)}
+.sq-expedition-flow-stepper>p{margin:0 0 .65rem;color:#627b61;font:700 .62rem var(--sq-font-mono,monospace);letter-spacing:.1em}
+.sq-expedition-flow-stepper ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:0;padding:0;list-style:none}
+.sq-expedition-flow-stepper li{display:flex;align-items:center;gap:.45rem;min-width:0;color:#909b8b;font-size:.72rem}
+.sq-expedition-flow-stepper li>span{display:grid;flex:0 0 1.65rem;width:1.65rem;height:1.65rem;place-items:center;border:1px solid #d6ddcf;border-radius:50%;background:#fffdf4;font-weight:800}
+.sq-expedition-flow-stepper li.is-active{color:#365e46;font-weight:800}
+.sq-expedition-flow-stepper li.is-active>span{border-color:#668d68;background:#e1eddb;color:#365e46}
+.sq-expedition-flow-stepper li.is-complete>span{border-color:#668d68;background:#668d68;color:#fff}
+.sq-expedition-flow-stage{min-width:0;padding:clamp(1rem,2.7vw,1.8rem);border:1px solid rgba(74,95,70,.16);border-radius:8px 17px 8px 14px;background:linear-gradient(145deg,#fffdf6,#f3f3e8);box-shadow:0 13px 29px rgba(40,58,42,.07);animation:sq-expedition-flow-in .24s ease both}
+.sq-expedition-flow-stage h2{margin:.3rem 0 .6rem;color:#304a3b;font:700 clamp(1.45rem,2.7vw,2.05rem)/1.1 var(--sq-font-editorial,Georgia,serif)}
+.sq-expedition-sim-board{display:grid;grid-template-columns:minmax(145px,.7fr) minmax(0,1.3fr);gap:1rem;align-items:center;margin:1rem 0;padding:1rem;border:1px solid rgba(75,99,70,.15);border-radius:8px 17px 8px 14px;background:#f7f5e8}
+.sq-expedition-sim-art{position:relative;display:grid;min-height:175px;place-items:center;overflow:hidden;border-radius:8px 18px 8px 14px;background:linear-gradient(145deg,#294b49,#71907a);color:#f3e8bb}
+.sq-expedition-sim-art>b{z-index:1;font-size:3.8rem;text-shadow:0 0 20px #fff8}
+.sq-expedition-sim-art>small{position:absolute;bottom:.8rem}
+.sq-expedition-sim-orbit{position:absolute;width:125px;height:125px;border:1px solid #eee5bb;border-radius:50%;box-shadow:0 0 0 18px #fff2,0 0 0 36px #fff1}
+.sq-expedition-sim-options{display:flex;flex-wrap:wrap;gap:.45rem;margin:.7rem 0}
+.sq-expedition-sim-options button{padding:.5rem .8rem;border:1px solid #c6d1bf;border-radius:6px 11px 6px 8px;background:#fffdf6;color:#46634b;cursor:pointer}
+.sq-expedition-sim-options button.is-selected{border-color:#648a68;background:#e1eedc;color:#31553e;font-weight:800}
+.sq-expedition-sim-explanation{padding:.75rem;border-left:3px solid #789a71;background:#eaf1e3;color:#4e674d}
+.sq-expedition-sim-explanation p{margin:.25rem 0 0;color:#6a7869;font-size:.78rem;line-height:1.55}
+.sq-expedition-flow-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem}
+.sq-expedition-feedback{max-width:760px;margin-inline:auto;text-align:center}
+.sq-expedition-feedback-icon{display:grid;width:3.8rem;height:3.8rem;margin:0 auto .8rem;place-items:center;border-radius:50%;background:#e2efdf;color:#38764d;font-size:2rem}
+.sq-expedition-feedback.is-incorrect .sq-expedition-feedback-icon{background:#f6e4dd;color:#a75547}
+.sq-expedition-correct-answer{padding:.8rem;border-radius:8px;background:#eef1e7}
+.sq-expedition-mini-game-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin:1rem 0}
+.sq-expedition-mini-game-item{display:grid;gap:.45rem;padding:.8rem;border:1px solid #dce1d4;border-radius:7px 14px 7px 12px;background:#fffdf6;color:#4b644c}
+.sq-expedition-mini-game-item select{width:100%;padding:.5rem;border:1px solid #c8d3c2;border-radius:6px;background:#f8f7ed;color:#38543e}
+.sq-expedition-mini-game-success{padding:.7rem;border-radius:8px;background:#e2efdf;color:#39714b;font-weight:700}
+.sq-expedition-badge-stage{text-align:center}
+.sq-expedition-badge-icon{display:grid;width:5.5rem;height:5.5rem;margin:1rem auto;place-items:center;border:3px double #c4a25b;border-radius:50%;background:radial-gradient(circle,#fff2c9,#e8d6a6);color:#80683b;font-size:2.6rem;box-shadow:0 9px 25px #8b78402b}
+.sq-expedition-flow-reward{color:#936e33;font-weight:800}
+@keyframes sq-expedition-flow-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.sq-expedition-flow-stepper{padding:.7rem}.sq-expedition-flow-stepper li{flex-direction:column;gap:.2rem;font-size:.62rem;text-align:center}.sq-expedition-flow-stepper li>span{flex-basis:1.5rem;width:1.5rem;height:1.5rem}.sq-expedition-sim-board{grid-template-columns:1fr}.sq-expedition-sim-art{min-height:140px}.sq-expedition-mini-game-board{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.sq-expedition-flow-stage{animation:none}}

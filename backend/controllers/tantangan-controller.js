@@ -748,7 +748,8 @@ export async function submitChallengeAttempt(
 
     const feedback = questions.map((question) => {
       const answer = storedAnswers.find((item) => item.questionId === Number(question.id));
-      return { questionId: Number(question.id), isCorrect: Boolean(answer?.isCorrect),correctUnits:Number(answer?.correctUnits||0),totalUnits:Number(answer?.totalUnits||1), explanation: question.explanation || '' };
+      return { questionId: Number(question.id), isCorrect: Boolean(answer?.isCorrect),correctUnits:Number(answer?.correctUnits||0),totalUnits:Number(answer?.totalUnits||1), correctAnswer: question.correct_answer,
+        explanation: question.explanation || '' };
     });
 
     const totalQuestions = questions.length;
