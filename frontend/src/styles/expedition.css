@@ -73,3 +73,157 @@
 @media(prefers-reduced-motion:reduce) {
   .sq-expedition-joystick, .sq-expedition-joystick-thumb { transition:none; }
 }
+
+
+/* Expedition page scrolling: the briefing is a normal document, not a clipped game viewport. */
+.sq-expedition-app {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+.sq-expedition-menu {
+  height: auto;
+  min-height: calc(100svh - 68px);
+  justify-content: flex-start;
+  overflow: visible;
+}
+.sq-expedition-status {
+  min-height: 1.3em;
+  max-width: 54ch;
+  margin: .65rem auto 0;
+  color: #61766a;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+.sq-expedition-app:has(.sq-expedition-stage:not([hidden])) {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+.sq-expedition-app:has(.sq-expedition-stage:not([hidden])) .sq-expedition-stage {
+  height: 100svh;
+  max-height: 100svh;
+  min-height: 0;
+}
+.sq-expedition-app:has(.sq-expedition-stage:not([hidden])) .sq-expedition-menu {
+  display: none;
+}
+
+/* The briefing uses full-width reading order on small screens and stays scrollable. */
+.sq-expedition-guide-grid article {
+  min-width: 0;
+}
+.sq-expedition-guide-grid article > p {
+  font-size: .76rem;
+  line-height: 1.58;
+}
+.sq-expedition-hud button[data-expedition-action="help"] {
+  border-color: #b7c9ae;
+  background: #e8efdf;
+  color: #315b48;
+}
+.sq-expedition-help-head .sq-expedition-kicker {
+  margin: 0 0 .35rem;
+  font-size: .65rem;
+}
+.sq-expedition-help-head h2 {
+  margin: .2rem 0 .35rem;
+}
+.sq-expedition-help-head > p:last-child {
+  margin: 0;
+  color: #63756b;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+.sq-expedition-help-steps {
+  display: grid;
+  gap: .6rem;
+  margin: .9rem 0;
+  padding: 0;
+  list-style: none;
+}
+.sq-expedition-help-steps li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .55rem;
+  padding: .7rem;
+  border: 1px solid #e0e4d7;
+  border-radius: 12px;
+  background: #fffdf5;
+}
+.sq-expedition-help-steps li > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9eee2;
+  color: #55715d;
+  font-weight: 900;
+}
+.sq-expedition-help-steps li.is-done {
+  border-color: #b8cfb8;
+  background: #f0f5eb;
+}
+.sq-expedition-help-steps li.is-done > span {
+  background: #4d7d5b;
+  color: #fff;
+}
+.sq-expedition-help-steps li > div b {
+  display: block;
+  color: #2f5143;
+  font-size: .82rem;
+}
+.sq-expedition-help-steps li > div p {
+  margin: .18rem 0 0;
+  color: #66766c;
+  font-size: .74rem;
+  line-height: 1.45;
+}
+.sq-expedition-help-steps li > strong {
+  padding-top: .3rem;
+  color: #8b927f;
+  font-size: .57rem;
+  letter-spacing: .08em;
+}
+.sq-expedition-help-steps li.is-done > strong {
+  color: #4d7d5b;
+}
+.sq-expedition-help-controls {
+  margin: .8rem 0;
+  padding: .75rem;
+  border-radius: 12px;
+  background: #e9efe4;
+  color: #52685a;
+  font-size: .73rem;
+}
+.sq-expedition-help-controls b {
+  color: #2f5143;
+}
+.sq-expedition-help-controls p {
+  margin: .3rem 0 0;
+  line-height: 1.45;
+}
+@media (max-width: 780px) {
+  .sq-expedition-app:has(.sq-expedition-stage:not([hidden])) {
+    padding: 0;
+  }
+  .sq-expedition-help-steps li {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .sq-expedition-help-steps li > strong {
+    grid-column: 2;
+    padding-top: 0;
+  }
+}
+
+/* Hide surrounding site chrome only while the open-world canvas is active. */
+html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) .sq-header,
+html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) [data-sq-footer],
+html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) [data-sq-page-toolbar] {
+  display: none !important;
+}
+html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) .sq-main {
+  padding: 0;
+}

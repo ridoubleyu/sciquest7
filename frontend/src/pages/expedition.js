@@ -20,7 +20,7 @@ const createModuleInitialState = (moduleOrder) => {
 const isModuleExpeditionComplete=(snapshot,moduleOrder)=>moduleOrder===1?Boolean(snapshot?.matterComplete):moduleOrder===2?Boolean(snapshot?.questDone&&(snapshot?.discovered||[]).length>=3):moduleOrder===3?Boolean(snapshot?.ecoComplete):false;
 
 export function renderPage({ navigate, state, embedded = false, moduleOrder = 0, missionId = null, onModuleComplete }) {
-  let root, runtime, status = {}, active = true, remoteSave = null, remoteLoaded = false, remoteAvailable = false, remoteTimer = 0, startFresh = false, xpAtStart = null, victoryBusy = false, completionVerified = false, reportSnapshot = null, returningToCamp = false, moduleCompleteSignaled = false, moduleCompletionTimer = 0;
+  let root, runtime, status = {}, active = true, startingGame = false, remoteSave = null, remoteLoaded = false, remoteAvailable = false, remoteTimer = 0, startFresh = false, xpAtStart = null, victoryBusy = false, completionVerified = false, reportSnapshot = null, returningToCamp = false, moduleCompleteSignaled = false, moduleCompletionTimer = 0, victoryTimer = 0;
   const embeddedMode=Boolean(embedded&&[1,2,3].includes(Number(moduleOrder)));
   const embeddedWorldOrder=Number(moduleOrder)||0;
   const userId = String(state?.getState?.().auth?.user?.id || 'guest').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -45,14 +45,14 @@ export function renderPage({ navigate, state, embedded = false, moduleOrder = 0,
     report.hidden = false;
     getXPOverview().then((overview)=>{const value=overview?.totalXP??overview?.xp?.totalXP??overview?.summary?.totalXP;const out=report.querySelector('[data-report-total-xp]');if(out)out.textContent=Number.isFinite(Number(value))?Number(value).toLocaleString('id-ID'):'Tidak tersedia';}).catch(()=>{const out=report.querySelector('[data-report-total-xp]');if(out)out.textContent='Tidak tersedia';});
   };
-  const openReport = (snapshot) => { if(snapshot)reportSnapshot=snapshot; root.querySelector('[data-expedition-stage]').hidden=true;root.querySelector('[data-expedition-menu]').hidden=true;renderReport(); };
+  const openReport = (snapshot) => { window.clearTimeout(victoryTimer); victoryTimer = 0; if(snapshot)reportSnapshot=snapshot; root.querySelector('[data-expedition-stage]').hidden=true;root.querySelector('[data-expedition-menu]').hidden=true;renderReport(); };
   const showVictory = (snapshot, verified, alreadyCompleted = false) => {
     reportSnapshot={...snapshot,character:snapshot.character||selected}; completionVerified=verified;
     const overlay=root.querySelector('[data-expedition-victory]'); if(!overlay)return;
     overlay.querySelector('[data-victory-character]').src=imageFor(reportSnapshot.character,'celebrating');
     overlay.querySelector('[data-victory-verification]').textContent=verified?'Completion tersimpan dan diverifikasi oleh server.':'Completion tersimpan di perangkat; verifikasi server belum tersedia.';
     root.querySelector('[data-expedition-stage]').hidden=false; overlay.hidden=false;
-    if(!alreadyCompleted){playSfx('mission-complete');window.setTimeout(()=>{if(active&&overlay&&!overlay.hidden)openReport(reportSnapshot);},4200);}else openReport(reportSnapshot);
+    if(!alreadyCompleted){playSfx('mission-complete');window.clearTimeout(victoryTimer);victoryTimer=window.setTimeout(()=>{if(active&&overlay&&!overlay.hidden)openReport(reportSnapshot);},4200);}else openReport(reportSnapshot);
   };
   const completeRun = async (snapshot) => {
     if(victoryBusy||returningToCamp)return; victoryBusy=true;
@@ -71,6 +71,17 @@ export function renderPage({ navigate, state, embedded = false, moduleOrder = 0,
     else if (kind === 'journal') panel.innerHTML = `<h2>Field Journal</h2><p>${esc(status.quest || '')}</p><h3>Temuan</h3>${(status.journal || []).map((entry) => `<article><b>${esc(entry.title)}</b><p>${esc(entry.fact)}</p></article>`).join('') || '<p>Belum ada catatan. Temui mentor di base camp.</p>'}<h3>Pencapaian ekspedisi</h3>${(status.achievements||[]).map((id)=>`<article>✦ ${esc(({ 'forest-researcher':'Peneliti Hutan','matter-observer':'Pengamat Perubahan Wujud','habitat-restorer':'Pemulih Habitat' })[id]||id)}</article>`).join('')||'<p>Belum ada pencapaian.</p>'}`;
     else if (kind === 'map') panel.innerHTML = `<h2>Peta Ekspedisi</h2><p>Jelajahi jalur yang sudah terbuka.</p><ol>${['Explorer Base Camp','Living Kingdom','Matter Laboratory','Eco Adventure'].map((label, i) => `<li class="${(status.unlocked || []).includes(['base','living','matter','eco'][i]) ? 'is-open' : 'is-locked'}">${label} · ${(status.unlocked || []).includes(['base','living','matter','eco'][i]) ? 'Terbuka' : 'Terkunci'}</li>`).join('')}</ol>`;
     else if (kind === 'experiment') panel.innerHTML = `<h2>Eksperimen perubahan wujud</h2><p>Bawa es ke meja. Atur target suhu, gunakan pemanas atau pendingin, lalu amati perubahan partikel di dunia.</p><label class="sq-expedition-temp-control">Target suhu <input data-exp-temp type="range" min="-10" max="110" step="1" value="${Math.round(status.experiment?.target ?? 25)}"><span><b data-exp-temp-value>${Math.round(status.experiment?.target ?? 25)}</b> °C</span></label><p>Suhu sampel: <b>${Math.round(status.experiment?.temperature ?? -8)} °C</b> · Wujud: <b>${esc(status.experiment?.phase || 'padat')}</b></p><button data-expedition-action="heater">${status.experiment?.heating ? 'Matikan pemanas' : 'Nyalakan pemanas'}</button><button data-expedition-action="cooler">${status.experiment?.cooling ? 'Matikan pendingin' : 'Nyalakan pendingin'}</button><button class="sq-expedition-secondary" data-expedition-action="close-panel">Kembali ke dunia</button>`;
+    else if (kind === 'help') {
+      const inventory = new Set(status.inventory || []);
+      const discovered = new Set(status.discovered || []);
+      const steps = [
+        { title: 'Mulai quest dan ambil kaca pembesar', done: Boolean(status.questStarted && inventory.has('Kaca pembesar')), detail: 'Temui Mentor Raka di Base Camp, lalu ambil Kaca Pembesar dari meja peralatan.' },
+        { title: 'Temukan tiga spesimen', done: discovered.size >= 3, detail: 'Cari pakis, jamur, dan sampel air kolam di Living Kingdom.' },
+        { title: 'Cairkan sampel es', done: Boolean(status.matterComplete), detail: 'Ambil sampel es, buka Meja Eksperimen, atur target minimal 0°C, lalu nyalakan pemanas.' },
+        { title: 'Pulihkan habitat sungai', done: Boolean(status.ecoComplete), detail: 'Ambil peralatan pemulihan, kumpulkan sampah dan bibit lokal, lalu gunakan semuanya di lokasi sungai.' },
+      ];
+      panel.innerHTML = `<div class="sq-expedition-help-head"><p class="sq-expedition-kicker">FIELD GUIDE · THE SCIENCE EXPEDITION</p><h2>Panduan bermain</h2><p>Ikuti misi berurutan. Dekati objek sampai nama interaksi muncul di bagian bawah layar, lalu tekan tombol interaksi.</p></div><ol class="sq-expedition-help-steps">${steps.map((step, index) => `<li class="${step.done ? 'is-done' : ''}"><span>${step.done ? '✓' : String(index + 1).padStart(2, '0')}</span><div><b>${esc(step.title)}</b><p>${esc(step.detail)}</p></div><strong>${step.done ? 'SELESAI' : 'TARGET'}</strong></li>`).join('')}</ol><div class="sq-expedition-help-controls"><b>Kontrol cepat</b><p><strong>WASD / ↑ ↓ ← →</strong> bergerak · <strong>E / Spasi</strong> interaksi</p><p><strong>I</strong> Inventory · <strong>J</strong> Journal · <strong>M</strong> Peta · <strong>Esc</strong> jeda / tutup panel</p><p>Di HP: gunakan joystick di kiri dan tombol INTERAKSI di kanan.</p></div><button class="sq-expedition-secondary" type="button" data-expedition-action="close-panel">Tutup panduan</button>`;
+    }
     else if (kind === 'paused') panel.innerHTML = `<h2>Ekspedisi dijeda</h2><button data-expedition-action="resume">Lanjutkan</button><a href="/tantangan" data-expedition-route>Kembali ke peta misi</a>`;
   };
   const updateHud = (next) => {
@@ -88,68 +99,80 @@ export function renderPage({ navigate, state, embedded = false, moduleOrder = 0,
     }
   };
   const startGame = async () => {
-    if (!selected || runtime) return;
-    await remoteLoad;
-    if (!active || runtime) return;
-
-    const localSavedAt = Number(saved?.savedAt);
-    const remoteSavedAt = Date.parse(remoteSave?.updatedAt || '');
-    const localIsNewer = !startFresh && Boolean(saved?.state) && (
-      !remoteSave?.state ||
-      (Number.isFinite(localSavedAt) && Number.isFinite(remoteSavedAt) && localSavedAt > remoteSavedAt)
-    );
-    const initialState = embeddedMode
-      ? (!startFresh && saved?.state ? saved.state : createModuleInitialState(embeddedWorldOrder))
-      : startFresh
-        ? null
-        : localIsNewer
-          ? saved.state
-          : remoteSave?.state || saved?.state || null;
-
-    // An offline/local save can be newer than the last server snapshot. Restore
-    // it first, then synchronize it so a reconnect does not roll progress back.
-    if (localIsNewer && remoteAvailable) {
-      try {
-        const synchronized = await putExpeditionSave(initialState);
-        if (synchronized) remoteSave = synchronized;
-      } catch {
-        remoteAvailable = false;
+    if (!selected || runtime || startingGame || !active) return;
+    startingGame = true;
+    const startButton = root?.querySelector('[data-expedition-start]');
+    const statusLine = root?.querySelector('[data-expedition-status]');
+    if (startButton) { startButton.disabled = true; startButton.textContent = 'Menyiapkan ekspedisi…'; }
+    if (statusLine) statusLine.textContent = 'Memulihkan save dan menyiapkan dunia permainan.';
+    try {
+      await remoteLoad;
+      if (!active || runtime) return;
+      const localSavedAt = Number(saved?.savedAt);
+      const remoteSavedAt = Date.parse(remoteSave?.updatedAt || '');
+      const localIsNewer = !startFresh && Boolean(saved?.state) && (!remoteSave?.state || (Number.isFinite(localSavedAt) && Number.isFinite(remoteSavedAt) && localSavedAt > remoteSavedAt));
+      const initialState = embeddedMode
+        ? (!startFresh && saved?.state ? saved.state : createModuleInitialState(embeddedWorldOrder))
+        : startFresh ? null : localIsNewer ? saved.state : remoteSave?.state || saved?.state || null;
+      if (localIsNewer && remoteAvailable) {
+        try { const synchronized = await putExpeditionSave(initialState); if (synchronized) remoteSave = synchronized; }
+        catch { remoteAvailable = false; }
+      }
+      if (!active || runtime) return;
+      setLocalStorage(characterStorageKey, selected);
+      const gameCanvas = root?.querySelector('canvas');
+      if (!gameCanvas) throw new Error('Area permainan tidak ditemukan. Muat ulang halaman lalu coba lagi.');
+      const nextRuntime = mountExpedition(gameCanvas, {
+        character: selected,
+        characterAssets: adventureAssets.characters[selected],
+        initialState,
+        backgrounds: {
+          living: adventureAssets.missions.forestExplorer,
+          garden: adventureAssets.missions.classificationGarden,
+          matter: adventureAssets.missions.matterExperiment,
+          molecular: adventureAssets.missions.molecularPuzzle,
+          eco: adventureAssets.missions.ecosystemBuilder,
+          restoration: adventureAssets.missions.saveEcosystem,
+        },
+        save: (nextState) => {
+          const playerState = { ...nextState, character: selected };
+          saved = { state: playerState, savedAt: Date.now() };
+          setLocalStorage(saveStorageKey, saved);
+          if (remoteAvailable) {
+            window.clearTimeout(remoteTimer);
+            remoteTimer = window.setTimeout(() => {
+              putExpeditionSave(playerState).then((result) => { if (result) remoteSave = result; }).catch(() => { remoteAvailable = false; });
+            }, 1600);
+          }
+        },
+        onUpdate: updateHud,
+        onComplete: embeddedMode ? () => {} : completeRun,
+      });
+      runtime = nextRuntime;
+      root.querySelector('[data-expedition-menu]').hidden = true;
+      root.querySelector('[data-expedition-stage]').hidden = false;
+      if (statusLine) statusLine.textContent = 'Dunia siap. Dekati objek dan tekan E atau INTERAKSI.';
+      try { gameCanvas.focus({ preventScroll: true }); } catch { gameCanvas.focus?.(); }
+    } catch (error) {
+      console.error('[SciQuest7 Expedition] Gagal memulai permainan:', error);
+      if (active && !runtime) {
+        if (statusLine) statusLine.textContent = error?.message || 'Permainan belum dapat dimulai. Coba kembali.';
+        if (root?.querySelector('[data-expedition-menu]')) root.querySelector('[data-expedition-menu]').hidden = false;
+        if (root?.querySelector('[data-expedition-stage]')) root.querySelector('[data-expedition-stage]').hidden = true;
+      }
+    } finally {
+      startingGame = false;
+      if (active && !runtime && startButton) {
+        startButton.disabled = !selected;
+        startButton.textContent = (saved?.state || remoteSave?.state) ? 'Lanjutkan ekspedisi' : 'Mulai petualangan';
       }
     }
-
-    setLocalStorage(characterStorageKey, selected);
-    root.querySelector('[data-expedition-menu]').hidden = true;
-    root.querySelector('[data-expedition-stage]').hidden = false;
-    const characterAssets = adventureAssets.characters[selected];
-    const gameCanvas = root.querySelector('canvas');
-    runtime = mountExpedition(gameCanvas, {
-      character: selected,
-      characterAssets,
-      initialState,
-      backgrounds: {
-        living: adventureAssets.missions.forestExplorer,
-        garden: adventureAssets.missions.classificationGarden,
-        matter: adventureAssets.missions.matterExperiment,
-        molecular: adventureAssets.missions.molecularPuzzle,
-        eco: adventureAssets.missions.ecosystemBuilder,
-        restoration: adventureAssets.missions.saveEcosystem,
-      },
-      save: (nextState) => {
-        const playerState = { ...nextState, character: selected };
-        saved = { state: playerState, savedAt: Date.now() };
-        setLocalStorage(saveStorageKey, saved);
-        if(remoteAvailable){window.clearTimeout(remoteTimer);remoteTimer = window.setTimeout(() => { putExpeditionSave(playerState).then((result) => { if (result) remoteSave = result; }).catch(() => { remoteAvailable=false; }); }, 1600);}
-      },
-      onUpdate: updateHud,
-      onComplete: embeddedMode ? () => {} : completeRun,
-    });
-    try { gameCanvas.focus({ preventScroll: true }); } catch { gameCanvas.focus?.(); }
   };
   return {
     html: '<div data-sq-expedition></div>',
     mount({ outlet }) {
       root = outlet.querySelector('[data-sq-expedition]'); if (!root) return;
-      root.innerHTML = `<main class="sq-expedition-app"><section class="sq-expedition-menu" data-expedition-menu><div class="sq-expedition-brand">SCIQUEST7 <span>THE SCIENCE EXPEDITION</span></div><p class="sq-expedition-kicker">Satu petualangan sains yang berkelanjutan</p><h1>${saved ? 'Lanjutkan petualangan' : 'Mulai ekspedisi'}</h1><p>Pilih penjelajah lalu mulai ekspedisi dunia terbuka 2D. Kamu akan menjelajah, mengumpulkan bukti, melakukan eksperimen, dan memulihkan habitat.</p><section class="sq-expedition-guide" aria-labelledby="sq-expedition-guide-title"><div class="sq-expedition-guide-heading"><p class="sq-expedition-guide-label">PANDUAN SINGKAT · OPEN-WORLD EXPLORATION</p><h2 id="sq-expedition-guide-title">Empat lokasi, satu misi pemulihan.</h2><p>Berangkat dari Base Camp, lalu buka wilayah berikutnya dengan menyelesaikan tujuan sebelumnya.</p></div><div class="sq-expedition-guide-grid"><article><span>01 · BASE CAMP</span><b>Temui mentor</b><p>Mulai quest, periksa peta, inventori, dan Field Journal.</p></article><article><span>02 · LIVING KINGDOM</span><b>Temukan 3 spesimen</b><p>Kumpulkan sampel pakis, jamur, dan air kolam untuk membuka laboratorium.</p></article><article><span>03 · MATTER LAB</span><b>Eksperimen es</b><p>Gunakan pemanas untuk mencairkan es, amati perubahan wujud, lalu buka Eco Adventure.</p></article><article><span>04 · ECO ADVENTURE</span><b>Pulihkan sungai</b><p>Ambil peralatan, kumpulkan sampah, gunakan bibit lokal, dan pulihkan habitat.</p></article></div><div class="sq-expedition-guide-controls"><b>Kontrol</b><span>PC: WASD / tombol arah untuk bergerak · E atau Spasi untuk interaksi.</span><span>HP: joystick di kiri · tombol INTERAKSI di kanan. Inventory, Journal, Peta, dan Jeda tersedia di HUD.</span></div><p class="sq-expedition-guide-note">Mode jelajah bebas menyimpan progress dan achievement game. XP dan bintang misi bab diperoleh melalui kuis penjaga zona pada Peta Ekspedisi.</p></section><div class="sq-expedition-character-select">${Object.entries(characterNames).map(([id, name]) => `<button class="sq-expedition-character${selected === id ? ' is-selected' : ''}" data-character="${id}" aria-pressed="${selected === id}"><img src="${imageFor(id, id === 'girl' ? 'portrait' : 'idle')}" alt=""><b>${name}</b></button>`).join('')}</div><button class="sq-expedition-primary" data-expedition-start ${selected ? '' : 'disabled'}>${saved ? 'Lanjutkan ekspedisi' : 'Mulai petualangan'}</button>${saved ? `<button class="sq-expedition-new" data-expedition-new ${remoteLoaded ? '' : 'disabled'}>Mulai ekspedisi baru</button>` : ''}<button class="sq-expedition-new" data-menu-report hidden>Lihat Laporan Ekspedisi</button><a href="/tantangan" data-expedition-route>Kembali ke Peta Ekspedisi</a></section><section class="sq-expedition-stage" data-expedition-stage hidden><header class="sq-expedition-hud"><a href="/tantangan" data-expedition-route aria-label="Kembali ke peta">←</a><div><small>WILAYAH</small><b data-region>Explorer Base Camp</b></div><div class="sq-expedition-player-id"><img data-player-portrait src="${selected ? imageFor(selected) : ''}" alt=""><span>${selected ? characterNames[selected] : 'Penjelajah'}</span></div><button data-expedition-action="inventory">Inventory <b data-inventory-count>0</b></button><button data-expedition-action="journal">Journal</button><button data-expedition-action="map">Peta</button><button data-open-report hidden>Laporan</button><button data-expedition-action="pause" aria-label="Jeda">Ⅱ</button></header><div class="sq-expedition-quest"><small>OBJECTIVE</small><b data-quest>Temui mentor di base camp.</b></div><canvas tabindex="0" aria-label="Dunia petualangan 2D SciQuest7. Klik area permainan untuk mengaktifkan kontrol keyboard."></canvas><div class="sq-expedition-joystick" data-expedition-joystick aria-hidden="true"><span><i class="sq-expedition-joystick-thumb" data-expedition-joystick-thumb></i></span></div><div class="sq-expedition-dialogue" data-dialogue hidden></div><aside class="sq-expedition-panel" data-expedition-panel hidden></aside><div class="sq-expedition-touch"><span>Gerakkan joystick di kiri · dekati objek dan tekan E</span><button data-expedition-action="interact">INTERAKSI</button><div class="sq-expedition-mobile-shortcuts"><button data-expedition-action="inventory">Bag</button><button data-expedition-action="journal">Journal</button><button data-expedition-action="map">Peta</button><button data-expedition-action="pause">Jeda</button></div></div><section class="sq-expedition-victory" data-expedition-victory hidden><div class="sq-victory-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div><div class="sq-victory-card"><div class="sq-victory-landscape"><span>THE RIVER BREATHES AGAIN</span><i></i><i></i><i></i></div><img data-victory-character alt="Explorer celebrating"><p class="sq-expedition-kicker">SCIQUEST7 — THE SCIENCE EXPEDITION</p><h1>EXPEDITION<br>COMPLETED!</h1><h2>Kamu berhasil menyelesaikan The Science Expedition!</h2><p>Perjalananmu membawa banyak penemuan. Kamu telah menjelajahi alam, melakukan eksperimen, mengenali berbagai organisme, dan membantu memulihkan habitat sungai. Setiap langkahmu membuktikan bahwa sains dapat ditemukan di sekitar kita.</p><small data-victory-verification></small><div class="sq-victory-actions"><button class="sq-expedition-primary" data-victory-base>Kembali ke Base Camp</button><a class="sq-expedition-primary" href="/tantangan" data-expedition-route>Lihat Adventure Map</a><button class="sq-expedition-secondary" data-victory-report>Lihat Laporan Ekspedisi</button><p>MISSION COMPLETE · FIRST EXPEDITION</p></div></div></section></section><section class="sq-expedition-report" data-expedition-report hidden></section></main>`;
+      root.innerHTML = `<main class="sq-expedition-app"><section class="sq-expedition-menu" data-expedition-menu><div class="sq-expedition-brand">SCIQUEST7 <span>THE SCIENCE EXPEDITION</span></div><p class="sq-expedition-kicker">Satu petualangan sains yang berkelanjutan</p><h1>${saved ? 'Lanjutkan petualangan' : 'Mulai ekspedisi'}</h1><p>Pilih penjelajah lalu mulai ekspedisi dunia terbuka 2D. Kamu akan menjelajah, mengumpulkan bukti, melakukan eksperimen, dan memulihkan habitat.</p><section class="sq-expedition-guide" aria-labelledby="sq-expedition-guide-title"><div class="sq-expedition-guide-heading"><p class="sq-expedition-guide-label">PANDUAN SINGKAT · OPEN-WORLD EXPLORATION</p><h2 id="sq-expedition-guide-title">Empat lokasi, satu misi pemulihan.</h2><p>Ikuti misi berurutan. Dekati karakter atau objek sampai petunjuk interaksi muncul, lalu tekan tombol interaksi.</p></div><div class="sq-expedition-guide-grid"><article><span>01 · BASE CAMP</span><b>1. Mulai dari Base Camp</b><p>Dekati Mentor Raka lalu tekan E / INTERAKSI. Setelah quest dimulai, ambil Kaca Pembesar di meja peralatan.</p></article><article><span>02 · LIVING KINGDOM</span><b>2. Cari tiga spesimen</b><p>Bawa kaca pembesar. Dekati pakis, jamur, dan sampel air kolam, lalu tekan E / INTERAKSI untuk mencatat semuanya.</p></article><article><span>03 · MATTER LAB</span><b>3. Cairkan sampel es</b><p>Ambil Sampel Es, bawa ke Meja Eksperimen, atur target minimal 0°C, lalu nyalakan pemanas sampai wujud berubah menjadi cair.</p></article><article><span>04 · ECO ADVENTURE</span><b>4. Pulihkan habitat sungai</b><p>Ambil Peralatan Pemulihan, kumpulkan Sampah Sungai dan Bibit Tumbuhan Lokal. Dekati lokasi pemulihan sungai lalu tekan INTERAKSI.</p></article></div><div class="sq-expedition-guide-controls"><b>Kontrol</b><span><b>PC:</b> WASD atau tombol panah = bergerak · E / Spasi = interaksi · I = Inventory · J = Journal · M = Peta · Esc = jeda atau tutup panel.</span><span><b>HP:</b> geser joystick kiri untuk bergerak · ketuk INTERAKSI saat dekat objek · gunakan tombol Bag, Journal, Peta, dan Panduan.</span></div><p class="sq-expedition-guide-note">Mode jelajah bebas menyimpan progress dan achievement game. XP dan bintang misi bab diperoleh melalui kuis penjaga zona pada Peta Ekspedisi.</p></section><div class="sq-expedition-character-select">${Object.entries(characterNames).map(([id, name]) => `<button class="sq-expedition-character${selected === id ? ' is-selected' : ''}" data-character="${id}" aria-pressed="${selected === id}"><img src="${imageFor(id, id === 'girl' ? 'portrait' : 'idle')}" alt=""><b>${name}</b></button>`).join('')}</div><button class="sq-expedition-primary" data-expedition-start ${selected ? '' : 'disabled'}>${saved ? 'Lanjutkan ekspedisi' : 'Mulai petualangan'}</button><p class="sq-expedition-status" data-expedition-status role="status" aria-live="polite"></p>${saved ? `<button class="sq-expedition-new" data-expedition-new ${remoteLoaded ? '' : 'disabled'}>Mulai ekspedisi baru</button>` : ''}<button class="sq-expedition-new" data-menu-report hidden>Lihat Laporan Ekspedisi</button><a href="/tantangan" data-expedition-route>Kembali ke Peta Ekspedisi</a></section><section class="sq-expedition-stage" data-expedition-stage hidden><header class="sq-expedition-hud"><a href="/tantangan" data-expedition-route aria-label="Kembali ke peta">←</a><div><small>WILAYAH</small><b data-region>Explorer Base Camp</b></div><div class="sq-expedition-player-id"><img data-player-portrait src="${selected ? imageFor(selected) : ''}" alt=""><span>${selected ? characterNames[selected] : 'Penjelajah'}</span></div><button data-expedition-action="inventory">Inventory <b data-inventory-count>0</b></button><button data-expedition-action="journal">Journal</button><button data-expedition-action="map">Peta</button><button data-expedition-action="help" aria-label="Buka panduan bermain">Panduan</button><button data-open-report hidden>Laporan</button><button data-expedition-action="pause" aria-label="Jeda">Ⅱ</button></header><div class="sq-expedition-quest"><small>OBJECTIVE</small><b data-quest>Temui mentor di base camp.</b></div><canvas tabindex="0" aria-label="Dunia petualangan 2D SciQuest7. Klik area permainan untuk mengaktifkan kontrol keyboard."></canvas><div class="sq-expedition-joystick" data-expedition-joystick aria-hidden="true"><span><i class="sq-expedition-joystick-thumb" data-expedition-joystick-thumb></i></span></div><div class="sq-expedition-dialogue" data-dialogue hidden></div><aside class="sq-expedition-panel" data-expedition-panel hidden></aside><div class="sq-expedition-touch"><span>Gerakkan joystick di kiri · dekati objek dan tekan E</span><button data-expedition-action="interact">INTERAKSI</button><div class="sq-expedition-mobile-shortcuts"><button data-expedition-action="inventory">Bag</button><button data-expedition-action="journal">Journal</button><button data-expedition-action="map">Peta</button><button data-expedition-action="help">Panduan</button><button data-expedition-action="pause">Jeda</button></div></div><section class="sq-expedition-victory" data-expedition-victory hidden><div class="sq-victory-confetti" aria-hidden="true">✦　✧　✦　✧　✦</div><div class="sq-victory-card"><div class="sq-victory-landscape"><span>THE RIVER BREATHES AGAIN</span><i></i><i></i><i></i></div><img data-victory-character alt="Explorer celebrating"><p class="sq-expedition-kicker">SCIQUEST7 — THE SCIENCE EXPEDITION</p><h1>EXPEDITION<br>COMPLETED!</h1><h2>Kamu berhasil menyelesaikan The Science Expedition!</h2><p>Perjalananmu membawa banyak penemuan. Kamu telah menjelajahi alam, melakukan eksperimen, mengenali berbagai organisme, dan membantu memulihkan habitat sungai. Setiap langkahmu membuktikan bahwa sains dapat ditemukan di sekitar kita.</p><small data-victory-verification></small><div class="sq-victory-actions"><button class="sq-expedition-primary" data-victory-base>Kembali ke Base Camp</button><a class="sq-expedition-primary" href="/tantangan" data-expedition-route>Lihat Adventure Map</a><button class="sq-expedition-secondary" data-victory-report>Lihat Laporan Ekspedisi</button><p>MISSION COMPLETE · FIRST EXPEDITION</p></div></div></section></section><section class="sq-expedition-report" data-expedition-report hidden></section></main>`;
       if(!embeddedMode){
         const menu=root.querySelector('[data-expedition-menu]'),readyMenu=menu?.innerHTML||'';
         if(menu){
@@ -165,7 +188,10 @@ export function renderPage({ navigate, state, embedded = false, moduleOrder = 0,
           });
         }
       }
+      if (!embeddedMode) {
       const xpChip=document.createElement('div');xpChip.className='sq-expedition-xp';xpChip.innerHTML='<small>XP AKUN</small><b>…</b>';root.querySelector('.sq-expedition-hud')?.insertBefore(xpChip,root.querySelector('[data-expedition-action="inventory"]'));getXPOverview().then((overview)=>{const value=overview?.totalXP??overview?.xp?.totalXP??overview?.summary?.totalXP;xpAtStart=Number.isFinite(Number(value))?Number(value):null;xpChip.querySelector('b').textContent=xpAtStart===null?'—':xpAtStart.toLocaleString('id-ID');}).catch(()=>{xpChip.querySelector('b').textContent='—';});
+      }
+
       const onClick = (event) => {
         const route = event.target.closest('[data-expedition-route]'); if (route) { event.preventDefault(); runtime?.dispose(); runtime=null; navigate?.(route.getAttribute('href')); return; }
         if(event.target.closest('[data-victory-report]')){root.querySelector('[data-expedition-victory]').hidden=true;openReport(reportSnapshot);return;}
@@ -204,7 +230,7 @@ export function renderPage({ navigate, state, embedded = false, moduleOrder = 0,
           root.querySelector('[data-expedition-new]').disabled = false;
         }
       }).catch(() => {});
-      return () => { active = false; window.clearTimeout(moduleCompletionTimer); root?.removeEventListener('click', onClick); root?.removeEventListener('input',onInput); runtime?.dispose(); if(remoteAvailable&&saved?.state)putExpeditionSave(saved.state).catch(()=>{}); window.clearTimeout(remoteTimer); }
+      return () => { active = false; window.clearTimeout(moduleCompletionTimer); window.clearTimeout(victoryTimer); root?.removeEventListener('click', onClick); root?.removeEventListener('input',onInput); runtime?.dispose(); if(remoteAvailable&&saved?.state)putExpeditionSave(saved.state).catch(()=>{}); window.clearTimeout(remoteTimer); }
     },
   };
 }

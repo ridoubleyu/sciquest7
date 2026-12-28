@@ -176,12 +176,12 @@ export function mountExpedition(canvas, { character, characterAssets, background
   const images = {};
   for (const [id, url] of Object.entries(backgrounds)) images[id] = { image: new Image(), url, started: false };
   const poseImages = Object.fromEntries(Object.entries(characterAssets).map(([pose, url]) => { const image = new Image(); image.src = url; return [pose, image]; }));
-  let frame = 0, last = 0, raf = 0, joystick = null, saveTimer = 0, lastSave = 0, disposed = false, lastRegion = '';
+  let frame = 0, lastRenderAt = 0, raf = 0, joystick = null, saveTimer = 0, lastSave = 0, disposed = false, lastRegion = '';
   let viewW = 800, viewH = 500, dpr = 1, cameraX = 0, cameraY = 0, cameraReady = false;
   let poseUntil = 0;
   let ecoTransitionAt = 0;
   const restorationProgress = () => state.ecoComplete ? (ecoTransitionAt ? clamp((performance.now()-ecoTransitionAt)/1900,0,1) : 1) : 0;
-  const resize = () => { const rect = canvas.getBoundingClientRect(); viewW = Math.max(1, rect.width); viewH = Math.max(1, rect.height); dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const resize = () => { const rect = canvas.getBoundingClientRect(); viewW = Math.max(1, rect.width); viewH = Math.max(1, rect.height); dpr = Math.min(1.5, window.devicePixelRatio || 1); canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   const regionAt = (x,y) => WORLD.regions.find((region) => region.id === expeditionRegionAt(x,y)) || WORLD.regions[1];
   lastRegion = regionAt(state.player.x,state.player.y).id;
   const closestObject = () => nearestExpeditionObject(state.player.x,state.player.y);
@@ -541,10 +541,18 @@ export function mountExpedition(canvas, { character, characterAssets, background
     completeMatterIfReady();
   }
 
+  const FRAME_INTERVAL_MS = 1000 / 30;
   function render(time = 0) {
     if (disposed) return;
-    const dt = Math.min(.04, Math.max(0, (time - last) / 1000)); last = time;
-    resizeIfNeeded();
+    if (lastRenderAt && time - lastRenderAt < FRAME_INTERVAL_MS) {
+      raf = requestAnimationFrame(render);
+      return;
+    }
+    const elapsed = lastRenderAt ? time - lastRenderAt : FRAME_INTERVAL_MS;
+    lastRenderAt = time;
+    const dt = Math.min(.04, Math.max(0, elapsed / 1000));
+    // ResizeObserver already handles canvas dimensions; avoid a layout read every frame.
+    if (!observer) resizeIfNeeded();
     if (!state.paused && !state.panel) updatePlayer(dt);
     updateExperiment(dt);
     const currentRegion = regionAt(state.player.x,state.player.y);
@@ -554,7 +562,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
     ({x:cameraX,y:cameraY}=expeditionCameraFollow(cameraX,cameraY,state.player.x,state.player.y,viewW,viewH,dt));
     ctx.clearRect(0, 0, viewW, viewH); ctx.save(); ctx.translate(-cameraX, -cameraY); drawWorld(cameraX, cameraY, time); ctx.restore();
     const near = closestObject();
-    if (near && !state.paused && !state.panel) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); roundRect(viewW / 2 - 128, viewH - 55, 256, 38, 12, '#fff4d9ee'); ctx.fillStyle = '#23493e'; ctx.font = '700 15px Baloo 2, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`[E] ${near.label}`, viewW / 2, viewH - 30); ctx.textAlign = 'left'; }
+    if (near && !state.paused && !state.panel) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); roundRect(viewW / 2 - 128, viewH - 55, 256, 38, 12, '#fff4d9ee'); ctx.fillStyle = '#23493e'; ctx.font = '700 15px Baloo 2, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`[E / SPASI] ${near.label}`, viewW / 2, viewH - 30); ctx.textAlign = 'left'; }
     frame = requestAnimationFrame(render);
   }
   let oldWidth = 0, oldHeight = 0;
@@ -700,7 +708,11 @@ export function mountExpedition(canvas, { character, characterAssets, background
     const action = event.target.closest?.('[data-expedition-action]')?.dataset?.expeditionAction;
     if (!action) return;
     if (action === 'interact') interact();
-    else if (action === 'inventory' || action === 'journal' || action === 'map') {
+    else if (action === 'help') {
+      state.panel = state.panel === 'help' ? '' : 'help';
+      state.paused = false;
+      emit();
+    } else if (action === 'inventory' || action === 'journal' || action === 'map') {
       const nextPanel = state.panel === action ? '' : action;
       if (nextPanel !== 'experiment') stopExperiment();
       state.panel = nextPanel;
