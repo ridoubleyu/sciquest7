@@ -103,9 +103,9 @@ function createAppShell() {
           <button type="button" class="sq-sidebar-toggle" data-sq-sidebar-toggle aria-label="Buka menu navigasi" aria-expanded="false">
             <span aria-hidden="true">☰</span>
           </button>
-          <button type="button" class="sq-global-back" data-sq-global-back aria-label="Kembali ke halaman sebelumnya">
+          <button type="button" class="sq-global-back" data-sq-global-back aria-label="Kembali ke dashboard">
             <span class="sq-global-back-arrow" aria-hidden="true">←</span>
-            <span>Kembali</span>
+            <span>Kembali ke Dashboard</span>
           </button>
           <span class="sq-page-toolbar-caption">SCIQUEST 7 <i>·</i> RUANG EKSPLORASI</span>
         </div>

@@ -492,9 +492,10 @@ export function mountNavigation({ container, navigate, state }) {
     navRoot.classList.toggle('is-sidebar', authenticated);
     appRoot?.classList.toggle('is-authenticated', authenticated);
     workspace?.classList.toggle('is-authenticated', authenticated);
-    if (pageToolbar) pageToolbar.hidden = !authenticated;
-    if (backButton) backButton.hidden = !authenticated;
-    if (sidebarToggle) sidebarToggle.hidden = !authenticated;
+    const isDashboardRoute = currentTrailPath === '/dashboard' || currentTrailPath.startsWith('/dashboard/');
+    if (pageToolbar) pageToolbar.hidden = !authenticated || isDashboardRoute;
+    if (backButton) backButton.hidden = !authenticated || isDashboardRoute;
+    if (sidebarToggle) sidebarToggle.hidden = !authenticated || isDashboardRoute;
 
     const initialEl = navRoot.querySelector('[data-sq-nav-user-initial]');
     const nameEl = navRoot.querySelector('[data-sq-nav-user-name]');
@@ -519,24 +520,17 @@ export function mountNavigation({ container, navigate, state }) {
 
   function getBackFallback() {
     const role = state?.getState?.().auth?.user?.role;
-    const onDashboard = currentTrailPath.startsWith('/dashboard');
-    if (role === 'admin') return onDashboard ? '/admin/pengguna' : '/dashboard/admin';
+    if (role === 'admin') return '/dashboard/admin';
     if (role === 'teacher') return '/profil';
-    return onDashboard ? '/materi' : '/dashboard/siswa';
+    return '/dashboard/siswa';
   }
 
   function handleGlobalBack() {
-    if (routeTrail.length) {
-      const destination = routeTrail.pop();
-      ignoreNextTrailChange = true;
-      navigate(destination, { replace: true });
-      return;
-    }
-    const fallback = getBackFallback();
-    if (normalizePath(fallback) !== currentTrailPath) {
-      ignoreNextTrailChange = true;
-      navigate(fallback, { replace: true });
-    }
+    const destination = getBackFallback();
+    if (normalizePath(destination) === currentTrailPath) return;
+    routeTrail.length = 0;
+    ignoreNextTrailChange = false;
+    navigate(destination, { replace: true });
   }
 
   function handleSidebarToggle() {
@@ -646,6 +640,7 @@ export function mountNavigation({ container, navigate, state }) {
       currentTrailPath = nextPath;
     }
 
+    syncAuthenticatedLayout();
     updateActiveNavigation(container, nextPath);
     if (route.world) container.dataset.world = route.world;
     mobileMenu.close();
