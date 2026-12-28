@@ -992,3 +992,103 @@ html[data-sq-page="tantangan-world"] .sq-header.is-authenticated .sq-nav-link{
 @media(prefers-reduced-motion:reduce){
   .sq-adventure-hero,.sq-adventure-howto--unified,.sq-world-selection,.sq-world-card{animation:none!important;transition:none!important}
 }
+
+
+/* =====================================================================
+   TANTANGAN VIEWPORT WIDTH — MATCH THE STUDENT DASHBOARD
+   Keep the shared authenticated sidebar at its existing width.
+   Let the page workspace and all of its content use the full remaining
+   viewport width, just like the Student Dashboard.
+   This is a width-only correction; page section sizes and styling stay
+   controlled by the existing Tantangan components.
+===================================================================== */
+@media (min-width: 901px) {
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-workspace {
+    display: flex !important;
+    flex: 0 0 calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    flex-direction: column !important;
+    width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-workspace > .sq-main,
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-workspace > .sq-main > .sq-page-content,
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has([data-sq-tantangan]) .sq-quest-topbar,
+  html body:has([data-sq-tantangan]) .sq-quest-page {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has([data-sq-tantangan]) .sq-quest-page {
+    padding-left: clamp(22px, 2.5vw, 42px) !important;
+    padding-right: clamp(22px, 2.5vw, 42px) !important;
+  }
+}
+
+@media (max-width: 900px) {
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated,
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-workspace,
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-main,
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-page-content,
+  html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-page-content > .sq-page-enter {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has([data-sq-tantangan]) .sq-quest-topbar,
+  html body:has([data-sq-tantangan]) .sq-quest-page {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin-inline: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
