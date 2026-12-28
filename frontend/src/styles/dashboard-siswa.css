@@ -897,3 +897,21 @@ html body:has(.sq-student-layout) .sq-student-content {
     padding-inline: 14px !important;
   }
 }
+
+
+/* Dashboard full-bleed cards: remove the outer left/right content gutter
+   on desktop. Individual cards retain their own internal padding. */
+@media (min-width: 901px) {
+  html body:has(.sq-student-layout) .sq-student-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-section-heading {
+    padding-left: clamp(16px, 1.8vw, 28px) !important;
+    padding-right: clamp(16px, 1.8vw, 28px) !important;
+  }
+}
