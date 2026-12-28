@@ -14,6 +14,140 @@ const chapterPath = (chapter) => {
   if (title.includes('ekologi')) return '/materi/ekologi-dan-keanekaragaman-hayati';
   return '/materi';
 };
+function makeLessonBookPages(lesson, coverUrl = '') {
+  const blocks = Array.isArray(lesson?.contentBlocks) ? [...lesson.contentBlocks] : [];
+
+  if (!blocks.length && lesson?.intro) {
+    blocks.push({ type: 'opening', content: { title: 'Pengantar', body: lesson.intro } });
+  }
+  if (!blocks.length && lesson?.content) {
+    blocks.push({ type: 'text', content: { body: lesson.content } });
+  }
+  if (coverUrl && !blocks.some((block) => block?.type === 'image')) {
+    blocks.unshift({
+      type: 'image',
+      content: { src: coverUrl, alt: lesson?.coverAlt || lesson?.title || 'Ilustrasi materi' }
+    });
+  }
+
+  const splitText = (value, maxLength = 620) => {
+    const paragraphs = String(value || '').split(/\n\s*\n/).filter(Boolean);
+    const chunks = [];
+    let current = '';
+
+    for (const paragraph of paragraphs) {
+      if (paragraph.length <= maxLength) {
+        if (current && current.length + paragraph.length + 2 > maxLength) {
+          chunks.push(current);
+          current = '';
+        }
+        current = current ? current + '\n\n' + paragraph : paragraph;
+        continue;
+      }
+
+      const sentences = paragraph.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [paragraph];
+      for (const sentence of sentences) {
+        const part = sentence.trim();
+        if (current && current.length + part.length + 1 > maxLength) {
+          chunks.push(current);
+          current = '';
+        }
+        if (part.length <= maxLength) {
+          current = current ? current + ' ' + part : part;
+          continue;
+        }
+        const words = part.split(/\s+/);
+        let wordChunk = '';
+        for (const word of words) {
+          if (wordChunk && wordChunk.length + word.length + 1 > maxLength) {
+            chunks.push(wordChunk);
+            wordChunk = '';
+          }
+          wordChunk = wordChunk ? wordChunk + ' ' + word : word;
+        }
+        if (wordChunk) {
+          if (current) chunks.push(current);
+          current = wordChunk;
+        }
+      }
+    }
+
+    if (current) chunks.push(current);
+    return chunks.length ? chunks : [''];
+  };
+
+  const expandedBlocks = [];
+  for (const block of blocks) {
+    const content = block?.content && typeof block.content === 'object' ? block.content : {};
+    const body = String(content.body || content.text || content.description || '');
+    const canSplit = ['opening', 'text', 'note', 'example', 'summary', 'simulation'].includes(block?.type);
+    const parts = canSplit && body.length > 720 ? splitText(body) : [body];
+
+    if (parts.length === 1) {
+      expandedBlocks.push(block);
+      continue;
+    }
+
+    parts.forEach((part, index) => {
+      expandedBlocks.push({
+        ...block,
+        content: {
+          ...content,
+          body: part,
+          title: index === 0 ? content.title : '',
+          objective: index === 0 ? content.objective : ''
+        }
+      });
+    });
+  }
+
+  const pages = [];
+  let currentPage = [];
+  let currentLength = 0;
+  const flushPage = () => {
+    if (currentPage.length) pages.push(currentPage);
+    currentPage = [];
+    currentLength = 0;
+  };
+
+  for (const block of expandedBlocks) {
+    const content = block?.content && typeof block.content === 'object' ? block.content : {};
+    const body = String(content.body || content.text || content.description || '');
+    const blockLength = body.length + String(content.title || '').length + 100;
+    const isMedia = block?.type === 'image' || block?.type === 'video';
+
+    if (currentPage.length && (
+      currentPage.length >= 2 ||
+      currentLength + blockLength > 880 ||
+      isMedia
+    )) {
+      flushPage();
+    }
+
+    currentPage.push(block);
+    currentLength += blockLength;
+    if (isMedia || currentLength >= 820) flushPage();
+  }
+  flushPage();
+
+  return pages.length ? pages : [[{
+    type: 'text',
+    content: { body: 'Catatan pembelajaran belum tersedia di server.' }
+  }]];
+}
+
+function isCompactBookLayout() {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 620px)').matches;
+}
+
+function getBookStepCount(lesson) {
+  const coverUrl = lesson?.coverUrl ? resolveMaterialMediaUrl(lesson.coverUrl) : '';
+  const pageCount = makeLessonBookPages(lesson, coverUrl).length;
+  return isCompactBookLayout() ? pageCount : Math.max(1, Math.ceil(pageCount / 2));
+}
+
 export function renderPage({ navigate } = {}) {
   const params = new URLSearchParams(window.location.search);
   const subchapterId = Number(params.get('subchapterId'));
