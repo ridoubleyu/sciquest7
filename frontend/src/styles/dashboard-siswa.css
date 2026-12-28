@@ -915,3 +915,156 @@ html body:has(.sq-student-layout) .sq-student-content {
     padding-right: clamp(16px, 1.8vw, 28px) !important;
   }
 }
+
+
+/* =====================================================================
+   FINAL DASHBOARD WIDTH FIX — SIZE EVERY ANCESTOR, NOT JUST THE CARDS
+   Desktop: app row = sidebar + remaining workspace.
+   Mobile: app/workspace/main = full viewport width.
+   Applies only when the student dashboard route is mounted.
+===================================================================== */
+html body:has(.sq-student-layout),
+html body:has(.sq-student-layout) #app {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+  box-sizing: border-box !important;
+}
+
+html body:has(.sq-student-layout) .sq-app.is-authenticated,
+html body:has(.sq-student-layout) .sq-shell {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 901px) {
+  html body:has(.sq-student-layout) .sq-app.is-authenticated {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    min-height: 100svh !important;
+    height: auto !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-header.is-authenticated {
+    position: sticky !important;
+    inset: 0 auto auto 0 !important;
+    flex: 0 0 var(--sq-auth-nav-width, 282px) !important;
+    width: var(--sq-auth-nav-width, 282px) !important;
+    min-width: var(--sq-auth-nav-width, 282px) !important;
+    max-width: var(--sq-auth-nav-width, 282px) !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+    margin: 0 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-app.is-authenticated.is-sidebar-collapsed .sq-header.is-authenticated {
+    flex-basis: 86px !important;
+    width: 86px !important;
+    min-width: 86px !important;
+    max-width: 86px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-workspace {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-self: stretch !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-main,
+  html body:has(.sq-student-layout) .sq-page-content,
+  html body:has(.sq-student-layout) .sq-page-content > .sq-page-enter {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout,
+  html body:has(.sq-student-layout) .sq-student-layout > .sq-student-main,
+  html body:has(.sq-student-layout) .sq-student-content {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-content {
+    padding: 22px 0 54px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-hero,
+  html body:has(.sq-student-layout) .sq-student-overview,
+  html body:has(.sq-student-layout) .sq-student-section,
+  html body:has(.sq-student-layout) .sq-student-continue-card,
+  html body:has(.sq-student-layout) .sq-student-material-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+@media (max-width: 900px) {
+  html body:has(.sq-student-layout) #app,
+  html body:has(.sq-student-layout) .sq-app.is-authenticated,
+  html body:has(.sq-student-layout) .sq-shell,
+  html body:has(.sq-student-layout) .sq-workspace,
+  html body:has(.sq-student-layout) .sq-main,
+  html body:has(.sq-student-layout) .sq-page-content,
+  html body:has(.sq-student-layout) .sq-page-content > .sq-page-enter,
+  html body:has(.sq-student-layout) .sq-student-layout,
+  html body:has(.sq-student-layout) .sq-student-layout > .sq-student-main {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-workspace {
+    min-height: 100svh !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-main {
+    min-height: 0 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-content {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 16px 14px 34px !important;
+  }
+}
