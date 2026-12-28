@@ -856,173 +856,45 @@ function createProfileArtwork(profileData) {
 ========================================================= */
 
 function createProfileIdentity(profileData, { canEditProfile = false } = {}) {
-  const { user, progress, xp } = profileData;
-
+  const { user, xp, progress } = profileData;
   const avatarHTML = user.avatar
-    ? `
-      <img
-        src="${escapeHTML(user.avatar)}"
-        alt="Foto profil"
-        class="sq-profile-avatar-image"
-      />
-    `
-    : `
-      <span class="sq-profile-avatar-initials" data-sq-profile-initials>
-        ${escapeHTML(user.initials)}
-      </span>
-    `;
+    ? `<img src="${escapeHTML(user.avatar)}" alt="Foto profil" class="sq-profile-avatar-image" />`
+    : `<span class="sq-profile-avatar-initials" data-sq-profile-initials>${escapeHTML(user.initials)}</span>`;
 
-  const metaTags = [
-    `<span class="sq-profile-identity-pill">${escapeHTML(user.title)}</span>`,
-    `<span class="sq-profile-identity-pill">Level ${escapeHTML(xp.available ? String(xp.level) : '—')}</span>`,
-    `<span class="sq-profile-identity-pill">Progres ${escapeHTML(progress.available ? `${progress.completionPercentage}%` : '—')}</span>`
-  ];
-
-  if (user.joinedLabel) {
-    metaTags.push(
-      `<span class="sq-profile-identity-pill">Bergabung ${escapeHTML(user.joinedLabel)}</span>`
-    );
-  }
-
-  if (canEditProfile) {
-    metaTags.push(`
-      <button
-        type="button"
-        class="sq-profile-identity-pill"
-        data-sq-profile-edit-toggle
-        aria-expanded="false"
-        style="cursor: pointer;"
-      >
-        ✎ Edit Profil
-      </button>
-    `);
-    metaTags.push(`
-      <button type="button" class="sq-profile-identity-pill" data-sq-profile-logout style="cursor:pointer;">
-        Keluar dari akun
-      </button>
-    `);
-  }
-
-  const editFormHTML = canEditProfile
-    ? `
-      <form
-        data-sq-profile-edit-form
-        hidden
-        style="
-          margin-top: 0.9rem;
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 0.6rem;
-        "
-      >
-        <input
-          type="text"
-          name="name"
-          value="${escapeHTML(user.name)}"
-          minlength="2"
-          maxlength="100"
-          required
-          aria-label="Nama lengkap"
-          placeholder="Masukkan nama tampilan (2–100 karakter)"
-          style="
-            padding: 0.55rem 0.85rem;
-            border-radius: 10px;
-            border: 1px solid rgba(45, 90, 76, 0.35);
-            background: rgba(255, 255, 255, 0.9);
-            font: inherit;
-            font-size: 0.92rem;
-            min-width: 220px;
-          "
-        />
-        <input
-          type="email"
-          name="email"
-          value="${escapeHTML(user.email || '')}"
-          maxlength="150"
-          required
-          autocomplete="email"
-          aria-label="Email akun"
-          placeholder="nama@email.com"
-          style="padding: 0.55rem 0.85rem; border-radius: 10px; border: 1px solid rgba(45, 90, 76, 0.35); background: rgba(255, 255, 255, 0.9); font: inherit; font-size: 0.92rem; min-width: 0; width: 100%;"
-        />
-        <button
-          type="submit"
-          data-sq-profile-edit-submit
-          class="sq-profile-footer-button sq-profile-footer-button--primary"
-          style="padding: 0.55rem 1rem; font-size: 0.85rem; cursor: pointer;"
-        >
-          Simpan
-        </button>
-        <button
-          type="button"
-          data-sq-profile-edit-cancel
-          class="sq-profile-footer-button sq-profile-footer-button--secondary"
-          style="padding: 0.55rem 0.9rem; font-size: 0.85rem; cursor: pointer;"
-        >
-          Batal
-        </button>
-        <span
-          data-sq-profile-edit-feedback
-          role="status"
-          aria-live="polite"
-          style="width: 100%; font-size: 0.85rem;"
-        ></span>
-      </form>
-    `
-    : '';
+  const roleLabel = user.roleLabel || user.role || 'Tamu';
+  const editFormHTML = canEditProfile ? `
+    <form data-sq-profile-edit-form hidden class="sq-profile-edit-form">
+      <label>Nama lengkap
+        <input type="text" name="name" value="${escapeHTML(user.name)}" minlength="2" maxlength="100" required autocomplete="name" />
+      </label>
+      <label>Email
+        <input type="email" name="email" value="${escapeHTML(user.email || '')}" maxlength="150" required autocomplete="email" />
+      </label>
+      <div class="sq-profile-edit-actions">
+        <button type="submit" data-sq-profile-edit-submit>Simpan Perubahan</button>
+        <button type="button" data-sq-profile-edit-cancel>Batal</button>
+      </div>
+      <span data-sq-profile-edit-feedback role="status" aria-live="polite"></span>
+    </form>
+  ` : '';
 
   return `
-    <section class="sq-profile-identity">
-
-      <div class="sq-profile-identity-main">
-
-        <div class="sq-profile-avatar">
-          ${avatarHTML}
-          <span
-            class="sq-profile-avatar-status"
-            aria-label="Profil pengguna"
-          ></span>
-        </div>
-
-        <div class="sq-profile-identity-information">
-
-          <div class="sq-profile-identity-topbar">
-            <span class="sq-profile-identity-eyebrow">
-              YOUR LEARNING JOURNEY
-            </span>
-            <span class="sq-profile-identity-code">
-              SCIQUEST · VII
-            </span>
-          </div>
-
-          <h1>
-            Halo, <em data-sq-profile-display-name>${escapeHTML(user.name)}</em>!
-          </h1>
-
-          <p class="sq-profile-account-email" data-sq-profile-email>${escapeHTML(user.email || 'Email tidak tersedia')}</p>
-          <p class="sq-profile-account-role">Role akun: <strong>${escapeHTML(user.roleLabel || user.role || 'Tamu')}</strong></p>
-
-          <div class="sq-profile-identity-meta">
-            ${metaTags.join('')}
-          </div>
-
-          ${editFormHTML}
-
-          <span class="sq-profile-identity-caption">
-            Terus jelajahi, pelajari, dan temukan hal baru bersama SciQuest 7.
-          </span>
-
-        </div>
-
+    <div class="sq-profile-pin-owner">
+      <div class="sq-profile-owner-avatar">
+        ${avatarHTML}
+        <span class="sq-profile-avatar-status" aria-label="Profil pengguna"></span>
       </div>
-
-      <div class="sq-profile-identity-art">
-        ${createProfileArtwork(profileData)}
+      <div class="sq-profile-owner-information">
+        <small>SCIQUEST 7 · AKUN BELAJAR</small>
+        <h2 data-sq-profile-display-name>${escapeHTML(user.name)}</h2>
+        <p data-sq-profile-email>${escapeHTML(user.email || 'Email tidak tersedia')}</p>
       </div>
-
-    </section>
+      <span class="sq-profile-owner-role">${escapeHTML(roleLabel)}</span>
+      <span class="sq-profile-owner-meta" title="Level dan progres">
+        LV. ${escapeHTML(xp.available ? String(xp.level) : '—')} · ${escapeHTML(progress.available ? String(progress.completionPercentage) + '%' : '—')} progres
+      </span>
+    </div>
+    ${editFormHTML}
   `;
 }
 
@@ -1369,7 +1241,7 @@ function createXPSection(profileData) {
 
 function createBadgeSection() {
   return `
-    <section class="sq-profile-panel sq-profile-badges-panel" aria-label="Koleksi Lencana">
+    <section id="sq-profile-badges" class="sq-profile-panel sq-profile-badges-panel" aria-label="Koleksi Lencana">
       <div data-sq-profile-badges></div>
     </section>
   `;
@@ -1459,24 +1331,121 @@ function createProfilePageHTML(
     canEditProfile = false
   } = {}
 ) {
+  const logoutAction = canEditProfile ? `
+    <button type="button" data-sq-profile-logout class="sq-profile-more-logout">Keluar dari akun</button>
+  ` : '';
+
+  const editAction = canEditProfile ? `
+    <button type="button" class="sq-profile-icon-action" data-sq-profile-edit-toggle aria-expanded="false" title="Edit profil" aria-label="Edit profil">✎</button>
+  ` : '';
+
   return `
     <main class="sq-profile-page">
-      ${createProfileIdentity(profileData, { canEditProfile })}
-      ${createProfileStatusBanner(notices)}
-      <div class="sq-profile-main-content">
-        ${createProfileIntroduction(profileData)}
-        <div class="sq-profile-content-grid">
-          <div class="sq-profile-primary-column">
+      <div class="sq-profile-pin-layout">
+        <aside class="sq-profile-pin-visual" aria-label="Visual profil SciQuest 7">
+          <div class="sq-profile-pin-visual-topbar">
+            <span class="sq-profile-pin-brand"><i>✦</i> SCIQUEST 7</span>
+            <span>PROFILE JOURNAL · 07</span>
+          </div>
+          <div class="sq-profile-pin-visual-board">
+            <div class="sq-profile-pin-visual-nav">
+              <span>RUANG BELAJAR</span>
+              <span>EXPLORE · LEARN · DISCOVER</span>
+            </div>
+            <div class="sq-profile-pin-visual-heading">
+              <small>YOUR PERSONAL LEARNING SPACE</small>
+              <h2>Grow with<br /><em>Curiosity.</em></h2>
+              <p>Setiap langkah kecil adalah bagian dari perjalanan sainsmu.</p>
+            </div>
+            <div class="sq-profile-pin-character">
+              ${createProfileArtwork(profileData)}
+            </div>
+            <div class="sq-profile-pin-visual-bottom">
+              <div>
+                <small>SCIENCE EXPLORER</small>
+                <strong>Belajar · Bermain · Menemukan</strong>
+              </div>
+              <img src="${explorerBoyCharacter}" alt="" loading="lazy" />
+            </div>
+            <span class="sq-profile-pin-deco sq-profile-pin-deco--one">✧</span>
+            <span class="sq-profile-pin-deco sq-profile-pin-deco--two">◇</span>
+          </div>
+          <div class="sq-profile-pin-visual-caption">
+            <span>SCIQUEST 7</span>
+            <span>AMATI · PELAJARI · TEMUKAN</span>
+          </div>
+        </aside>
+
+        <section class="sq-profile-pin-details" aria-label="Detail profil belajar">
+          <nav class="sq-profile-pin-actions" aria-label="Aksi profil">
+            <div class="sq-profile-pin-action-group">
+              ${editAction}
+              <a class="sq-profile-icon-action" href="#sq-profile-badges" title="Lihat lencana" aria-label="Lihat lencana">◇</a>
+              <button type="button" class="sq-profile-icon-action" data-sq-profile-share title="Bagikan profil" aria-label="Bagikan profil">↥</button>
+              <details class="sq-profile-more-menu">
+                <summary title="Menu lainnya" aria-label="Menu lainnya">•••</summary>
+                <div class="sq-profile-more-menu-popover">
+                  <a href="/pengaturan" data-sq-link>Pengaturan akun</a>
+                  ${logoutAction}
+                </div>
+              </details>
+            </div>
+            <a class="sq-profile-save-action" href="/progres" data-sq-link>Lihat Progres</a>
+          </nav>
+          <p class="sq-profile-share-feedback" data-sq-profile-share-feedback role="status" aria-live="polite"></p>
+
+          ${createProfileIdentity(profileData, { canEditProfile })}
+          ${createProfileStatusBanner(notices)}
+
+          <header class="sq-profile-pin-heading">
+            <h1>Profil Belajar</h1>
+            <span>SCIQUEST 7 · RUANG EKSPLORASI</span>
+          </header>
+
+          <section class="sq-profile-pin-description">
+            <h2>Keterangan</h2>
+            <p>Ruang personal untuk melihat identitas, perjalanan belajar, level, XP, dan pencapaianmu di SciQuest 7.</p>
+          </section>
+
+          <div class="sq-profile-pin-divider"></div>
+
+          <section class="sq-profile-pin-activity" aria-label="Ringkasan aktivitas belajar">
+            <div class="sq-profile-pin-section-heading">
+              <h2>Ringkasan Aktivitas</h2>
+              <span>DATA AKUN</span>
+            </div>
+            ${createProfileIntroduction(profileData)}
+          </section>
+
+          <section class="sq-profile-pin-learning" aria-label="Detail perjalanan belajar">
+            <div class="sq-profile-pin-section-heading">
+              <h2>Perjalanan Belajar</h2>
+              <span>DETAIL</span>
+            </div>
             ${createProgressSection()}
-            ${createBadgeSection()}
-          </div>
-          <div class="sq-profile-secondary-column">
             ${createXPSection(profileData)}
+            ${createBadgeSection()}
             ${createStatisticsSection()}
+          </section>
+
+          <div class="sq-profile-pin-divider"></div>
+
+          <div class="sq-profile-pin-composer">
+            <a href="/materi" data-sq-link class="sq-profile-composer-main">
+              <span>Mulai perjalanan belajar berikutnya...</span>
+              <strong aria-hidden="true">↗</strong>
+            </a>
+            <a href="/quiz" data-sq-link title="Mulai kuis" aria-label="Mulai kuis">✎</a>
+            <a href="/expedition" data-sq-link title="Buka ekspedisi" aria-label="Buka ekspedisi">⌖</a>
           </div>
-        </div>
+
+          <footer class="sq-profile-pin-footer">
+            <span>SCIQUEST 7</span>
+            <span>TERUS BERTUMBUH · TERUS MENJELAJAH</span>
+            <a href="/tentang" data-sq-link>Tentang</a>
+          </footer>
+        </section>
       </div>
-      ${createProfileFooter(profileData)}
     </main>
   `;
 }
@@ -1932,6 +1901,39 @@ export async function renderPage({ state, navigate } = {}) {
       mountProfileComponents(root, components);
 
       clickHandler = (event) => {
+        const shareButton = event.target.closest('[data-sq-profile-share]');
+        if (shareButton) {
+          event.preventDefault();
+          const feedback = root.querySelector('[data-sq-profile-share-feedback]');
+          const shareData = {
+            title: 'Profil Belajar SciQuest 7',
+            text: 'Lihat perjalanan belajar di SciQuest 7.',
+            url: window.location.href
+          };
+          shareButton.disabled = true;
+          const shareTask = async () => {
+            try {
+              if (navigator.share) {
+                await navigator.share(shareData);
+                if (feedback) feedback.textContent = 'Profil berhasil dibagikan.';
+              } else if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(shareData.url);
+                if (feedback) feedback.textContent = 'Tautan profil berhasil disalin.';
+              } else if (feedback) {
+                feedback.textContent = 'Fitur berbagi tidak tersedia di browser ini.';
+              }
+            } catch (error) {
+              if (error?.name !== 'AbortError' && feedback) {
+                feedback.textContent = 'Profil belum dapat dibagikan. Coba lagi.';
+              }
+            } finally {
+              shareButton.disabled = false;
+            }
+          };
+          shareTask();
+          return;
+        }
+
         const logoutButton = event.target.closest('[data-sq-profile-logout]');
         if (logoutButton) {
           event.preventDefault();
