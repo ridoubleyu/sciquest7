@@ -1,9 +1,11 @@
 import '../styles/materi-journal.css';
+import '../styles/dashboard-siswa.css';
 import heroArt from '../assets/images/brand/sciquest7-hero-art.webp';
 import matterCover from '../assets/images/materials/zat-perubahan/cover-zat-perubahannya.jpg';
 import biologyCover from '../assets/images/backgrounds/bg-biology-archive.webp';
 import ecologyCover from '../assets/images/materials/ekologi/cover-ekologi-keanekaragaman.webp';
 import { getAllChapters, getChapterWithSubchapters, resolveMaterialMediaUrl } from '../services/materi-service.js';
+import { logout } from '../services/auth-service.js';
 
 const WORLDS = [
   { key: 'zat', no: '01', theme: 'matter', title: 'Zat dan Perubahannya', category: 'FISIKA DASAR', summary: 'Mengenal wujud zat dan perubahan yang terjadi di sekitar kita.', cover: matterCover, match: /zat|materi|perubah/i, path: '/materi/zat-dan-perubahannya', note: 'Catatan laboratorium' },
@@ -27,7 +29,7 @@ function renderWorldCard(world, chapter, index) {
   </article>`;
 }
 
-function render() {
+function renderJournalPage() {
   return `<div class="sq-page sq-materials-page journal-page" data-sq-materials-page>
     <section class="journal-hero" aria-labelledby="journal-title">
       <div class="journal-hero-grid" aria-hidden="true"></div><span class="journal-hero-sun" aria-hidden="true"></span>
@@ -51,11 +53,56 @@ function render() {
   </div>`;
 }
 
+
+function render(state) {
+  const auth = state?.getState?.().auth;
+  const authenticated = auth?.status === 'authenticated' && Boolean(auth.user);
+  if (!authenticated) {
+    return '<div class="sq-public-materials-shell" data-sq-materials-shell>' + renderJournalPage() + '</div>';
+  }
+  const user = auth.user || {};
+  const displayName = String(user.name || 'Penjelajah Sains');
+  const email = String(user.email || 'Akun siswa');
+  const initial = displayName.trim().charAt(0).toUpperCase() || 'S';
+
+  return '<div class="sq-student-layout sq-materials-layout" data-sq-materials-shell>' +
+    '<button class="sq-student-backdrop" type="button" data-dashboard-close aria-label="Tutup menu"></button>' +
+    '<aside class="sq-student-sidebar" aria-label="Menu belajar siswa">' +
+      '<a class="sq-student-brand" href="/dashboard/siswa" data-journal-link="/dashboard/siswa"><span class="sq-student-brand-mark">S7</span><span>SciQuest<span>7</span></span></a>' +
+      '<p class="sq-student-nav-caption">MY LEARNING SPACE</p>' +
+      '<nav class="sq-student-nav" aria-label="Navigasi ruang belajar">' +
+        '<a class="sq-student-nav-link" href="/dashboard/siswa" data-journal-link="/dashboard/siswa"><span>⌂</span><b>Dashboard</b></a>' +
+        '<a class="sq-student-nav-link is-active" href="/materi" data-journal-link="/materi" aria-current="page"><span>◈</span><b>Materi Belajar</b></a>' +
+        '<a class="sq-student-nav-link" href="/quiz" data-journal-link="/quiz"><span>Q</span><b>Kuis</b></a>' +
+        '<a class="sq-student-nav-link" href="/tantangan" data-journal-link="/tantangan"><span>✦</span><b>Peta Tantangan</b></a>' +
+        '<a class="sq-student-nav-link" href="/progres" data-journal-link="/progres"><span>▤</span><b>Progres Belajar</b></a>' +
+        '<a class="sq-student-nav-link" href="/profil" data-journal-link="/profil"><span>◎</span><b>Profil Saya</b></a>' +
+        '<button class="sq-student-nav-link sq-student-logout" type="button" data-dashboard-logout><span>↗</span><b>Logout</b></button>' +
+      '</nav>' +
+      '<div class="sq-student-sidebar-note"><span>✧</span><p>Stay curious.<br/><em>Keep discovering.</em></p></div>' +
+      '<div class="sq-student-sidebar-user"><span class="sq-student-avatar">' + esc(initial) + '</span><div><strong>' + esc(displayName) + '</strong><small>' + esc(email) + '</small></div></div>' +
+    '</aside>' +
+    '<main class="sq-student-main sq-materials-main">' +
+      '<header class="sq-student-topbar">' +
+        '<button class="sq-student-menu-toggle" type="button" data-dashboard-toggle aria-expanded="false" aria-label="Buka menu siswa"><span></span><span></span><span></span></button>' +
+        '<div class="sq-student-breadcrumb"><span>MY LEARNING SPACE</span><b>/</b><strong>Materi Belajar</strong></div>' +
+        '<span class="sq-student-xp-pill sq-materials-level">✦ IPA KELAS VII</span>' +
+        '<div class="sq-student-top-user"><span class="sq-student-avatar">' + esc(initial) + '</span><div><strong>' + esc(displayName) + '</strong><small>Siswa</small></div><a href="/profil" data-journal-link="/profil" class="sq-student-profile-chevron" aria-label="Buka profil">⌄</a></div>' +
+      '</header>' +
+      '<div class="sq-student-content sq-materials-content">' + renderJournalPage() + '</div>' +
+    '</main>' +
+  '</div>';
+}
+
 export function renderPage({ state, navigate }) {
   return {
-    html: render(),
+    html: render(state),
     async mount({ outlet }) {
-      const root = outlet.querySelector('[data-sq-materials-page]');
+      const shell = outlet.querySelector('[data-sq-materials-shell]');
+      const root = shell?.querySelector('[data-sq-materials-page]');
+      if (!shell || !root) return;
+      const layout = shell.querySelector('.sq-student-layout');
+      const menuToggle = shell.querySelector('[data-dashboard-toggle]');
       const list = root.querySelector('[data-journal-worlds]');
       const index = root.querySelector('[data-journal-index]');
       let disposed = false;
@@ -69,6 +116,24 @@ export function renderPage({ state, navigate }) {
       });
 
       function routeClick(event) {
+        if (event.target.closest('[data-dashboard-toggle]') && layout) {
+          const isOpen = !layout.classList.contains('is-drawer-open');
+          layout.classList.toggle('is-drawer-open', isOpen);
+          menuToggle?.setAttribute('aria-expanded', String(isOpen));
+          menuToggle?.setAttribute('aria-label', isOpen ? 'Tutup menu siswa' : 'Buka menu siswa');
+          return;
+        }
+        if (event.target.closest('[data-dashboard-close]') && layout) {
+          layout.classList.remove('is-drawer-open');
+          menuToggle?.setAttribute('aria-expanded', 'false');
+          menuToggle?.setAttribute('aria-label', 'Buka menu siswa');
+          return;
+        }
+        if (event.target.closest('[data-dashboard-logout]')) {
+          logout({ state });
+          navigate('/login', { replace: true });
+          return;
+        }
         const scrollLink = event.target.closest('[data-journal-scroll]');
         if (scrollLink && root.contains(scrollLink)) {
           const selector = scrollLink.getAttribute('href');
@@ -83,13 +148,15 @@ export function renderPage({ state, navigate }) {
         }
 
         const link = event.target.closest('[data-journal-link]');
-        if (!link || !root.contains(link)) return;
+        if (!link || !shell.contains(link)) return;
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
         const destination = link.dataset.journalLink || link.getAttribute('href');
         if (!destination || destination.startsWith('#')) return;
 
         event.preventDefault();
+        layout?.classList.remove('is-drawer-open');
+        menuToggle?.setAttribute('aria-expanded', 'false');
         navigate(destination);
       }
 
@@ -104,7 +171,7 @@ export function renderPage({ state, navigate }) {
         root.style.setProperty('--pointer-y', '0px');
       }
 
-      root.addEventListener('click', routeClick);
+      shell.addEventListener('click', routeClick);
       root.querySelector('.journal-hero').addEventListener('pointermove', parallax, { passive: true });
       root.querySelector('.journal-hero').addEventListener('pointerleave', resetParallax);
       try {
@@ -157,7 +224,7 @@ export function renderPage({ state, navigate }) {
       state?.setActiveMaterial?.(null);
       return () => {
         disposed = true; observer?.disconnect();
-        root.removeEventListener('click', routeClick); root.removeEventListener('click', retry);
+        shell.removeEventListener('click', routeClick); root.removeEventListener('click', retry);
         root.querySelector('.journal-hero')?.removeEventListener('pointermove', parallax);
         root.querySelector('.journal-hero')?.removeEventListener('pointerleave', resetParallax);
       };

@@ -304,96 +304,6 @@ body:has(.journal-page) [data-sq-footer]{display:none!important}
 .journal-footer-bottom{border-color:rgba(237,255,245,.2);color:#a9d0c6}
 .journal-footer-bottom b{color:#bde89d}
 
-/* Dashboard-style authenticated sidebar on this page and its child pages. */
-html[data-sq-page="materi"] .sq-header.is-authenticated{
-  position:sticky;top:0;left:0;z-index:var(--sq-z-header);
-  display:block;flex:0 0 282px;width:282px;height:100svh;min-height:100svh;
-  border:0;border-right:1px solid rgba(204,239,233,.17);
-  background:
-    radial-gradient(ellipse at 0% 0%,rgba(81,181,185,.32),transparent 38%),
-    radial-gradient(ellipse at 95% 90%,rgba(150,194,120,.2),transparent 36%),
-    linear-gradient(165deg,#203f56 0%,#245467 53%,#176c70 100%);
-  box-shadow:10px 0 32px rgba(17,62,77,.12);backdrop-filter:none;transform:none;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated:before{
-  content:"";position:absolute;z-index:-1;right:-110px;top:22%;width:260px;aspect-ratio:1;
-  border:1px solid rgba(194,242,222,.2);border-radius:43% 57% 63% 37%;transform:rotate(28deg);
-  box-shadow:0 0 0 18px rgba(206,246,225,.035),0 0 0 42px rgba(206,246,225,.025);
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-navbar{
-  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
-  gap:1.25rem;width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:25px 17px 20px;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-top{
-  display:flex;align-items:center;justify-content:flex-start;gap:.4rem;min-height:54px;padding:0 7px;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-brand-wordmark{
-  width:150px;max-height:44px;object-position:left center;filter:brightness(0) invert(1);
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-world-badge{display:none}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-user-card{
-  display:flex;align-items:center;gap:.8rem;padding:13px 12px;
-  border:1px solid rgba(209,247,233,.2);border-radius:17px 5px 17px 5px;
-  background:linear-gradient(135deg,rgba(215,250,237,.15),rgba(165,221,221,.08));
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-user-avatar{
-  flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(255,255,255,.56);
-  border-radius:13px 4px 13px 4px;color:#fff;background:linear-gradient(145deg,#61d1c2,#237fac);
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-user-copy strong{color:#f2fffa}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-user-copy small{color:#a9dcd1}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-online-dot{background:#9be28b}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-panel{
-  position:relative;top:auto;left:auto;right:auto;display:flex;visibility:visible;opacity:1;
-  flex:1 1 auto;flex-direction:column;align-items:stretch;min-width:0;max-width:none;
-  margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;transform:none;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-section-label{
-  display:block;margin:0 9px 10px;color:#9dd4cd;font:800 .62rem/1.4 var(--sq-font-mono,monospace);letter-spacing:.18em;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-list{display:flex;flex-direction:column;align-items:stretch;gap:.52rem;width:100%;margin:0;padding:0;list-style:none}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-item{width:100%;opacity:1;transform:none}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-link{
-  position:relative;display:flex;align-items:center;justify-content:flex-start;gap:.82rem;
-  width:100%;min-height:50px;padding:.65rem .78rem;border:1px solid transparent;border-radius:14px 5px 14px 5px;
-  color:#d4e8e4;background:rgba(235,255,248,.035);
-  font:650 .88rem/1.25 var(--sq-font-body,sans-serif);text-decoration:none;box-shadow:none;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-link:hover{
-  padding-left:.78rem;border-color:rgba(198,245,225,.17);color:#fff;background:rgba(229,251,242,.12);transform:translateX(3px);
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-link.is-active{
-  padding-left:.78rem;border-color:rgba(219,251,234,.76);color:#17475b;
-  background:linear-gradient(110deg,#f1fbf4,#d8f0e6);
-  box-shadow:0 6px 16px rgba(5,32,50,.17),inset 3px 0 #80c98b;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-icon{
-  display:grid;place-items:center;flex:0 0 2rem;width:2rem;height:2rem;
-  border:1px solid rgba(203,243,231,.2);border-radius:11px 4px 11px 4px;
-  color:#c0eedc;background:rgba(197,239,225,.12);font-size:.9rem;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-link.is-active .sq-nav-icon{
-  color:#fff;background:linear-gradient(145deg,#178b91,#287da0);
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-indicator{
-  top:12px;bottom:12px;left:auto;right:10px;width:3px;height:auto;border-radius:10px;
-  background:#a7ebc5;transform:scaleY(0);
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-link.is-active .sq-nav-indicator{transform:scaleY(1)}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-bottom{
-  display:flex;align-items:center;gap:.7rem;margin-top:auto;padding:14px 8px 0;
-  border-top:1px solid rgba(203,243,232,.17);color:#dff7ef;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-nav-bottom-mark{
-  display:grid;place-items:center;width:31px;height:31px;border-radius:10px 3px;
-  background:rgba(177,239,215,.14);color:#a5e6c5;
-}
-html[data-sq-page="materi"] .sq-header.is-authenticated .sq-menu-toggle{display:none}
-html[data-sq-page="materi"] .sq-header.is-authenticated:after{
-  top:4%;right:0;bottom:4%;left:auto;width:3px;height:auto;
-  background:linear-gradient(180deg,#5dd6c3,#8fc978,#45b5db);opacity:.9;transform:scaleY(.88);
-}
-
 /* Every material card has a full-card hit target; text links remain separately focusable. */
 .journal-world-hit-area{touch-action:manipulation}
 .journal-world-hit-area:focus-visible{outline:4px solid #2faaa4;outline-offset:-6px}
@@ -442,4 +352,111 @@ html[data-sq-page="materi"] .sq-header.is-authenticated:after{
   html[data-sq-page="materi"]{scroll-behavior:auto}
   .journal-page *{animation:none!important;transition:none!important}
   .journal-world,.journal-world.is-visible{opacity:1!important;transform:none!important}
+}
+
+/* =========================================================
+   MATERI — REUSE THE DASHBOARD STUDENT SHELL
+   Sidebar, profile, and topbar use dashboard-siswa.css.
+========================================================= */
+body:has(.sq-materials-layout) .sq-header,
+body:has(.sq-materials-layout) .sq-page-toolbar,
+body:has(.sq-materials-layout) [data-sq-footer]{display:none!important}
+body:has(.sq-materials-layout) .sq-app.is-authenticated{
+  display:block!important;width:100%;min-height:100svh;height:auto;overflow-x:clip;
+}
+body:has(.sq-materials-layout) .sq-workspace,
+body:has(.sq-materials-layout) .sq-main,
+body:has(.sq-materials-layout) .sq-page-content,
+body:has(.sq-materials-layout) .sq-page-content>.sq-page-enter{
+  display:block!important;width:100%;min-width:0;height:auto!important;min-height:100svh!important;
+  max-height:none!important;flex:1 1 100%;margin:0;padding:0!important;overflow:visible!important;
+}
+.sq-materials-layout{
+  grid-template-columns:clamp(258px,18.5vw,304px) minmax(0,1fr);
+  width:100%;min-height:100svh;
+}
+.sq-materials-main{width:100%;min-width:0;min-height:100svh}
+.sq-materials-main .sq-student-topbar{
+  top:0;min-height:67px;padding:.7rem clamp(1.1rem,3vw,2.6rem);
+  background:rgba(248,252,246,.93);
+}
+.sq-materials-main .sq-student-breadcrumb strong{color:#174c60}
+.sq-materials-main .sq-student-xp-pill{
+  border:1px solid rgba(149,174,108,.35);color:#587849;
+  background:linear-gradient(135deg,#f2f6de,#e4f0d8);
+}
+.sq-materials-main .sq-student-top-user strong{color:#194d60}
+.sq-materials-main .sq-student-top-user small{color:#69909a}
+.sq-materials-main .sq-student-profile-chevron{color:#378c93}
+.sq-materials-layout .sq-student-content.sq-materials-content{
+  width:100%!important;max-width:none!important;margin:0!important;padding:0!important;
+  overflow:visible!important;
+}
+.sq-materials-content>.journal-page{
+  display:block;width:100%;max-width:none;min-width:0;margin:0;overflow:visible;
+  background:#eaf4ee;
+}
+.sq-materials-content .journal-container{
+  width:min(1460px,calc(100% - 88px));max-width:none;
+}
+.sq-materials-content .journal-hero{
+  width:100%;min-height:clamp(520px,64svh,650px);height:auto;
+  border:0;border-radius:0;box-shadow:none;
+}
+.sq-materials-content .journal-hero-layout{
+  width:min(1460px,calc(100% - 88px));min-height:clamp(520px,64svh,650px);
+  grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);
+  gap:clamp(28px,3.8vw,66px);padding:clamp(40px,4.8vw,68px) 0;
+}
+.sq-materials-content .journal-hero h1{
+  max-width:720px;font-size:clamp(3.25rem,4.6vw,5.15rem);
+  line-height:.94;letter-spacing:-.06em;
+}
+.sq-materials-content .journal-kicker{margin-bottom:clamp(13px,1.7vh,22px);font-size:.58rem}
+.sq-materials-content .journal-lede{
+  max-width:500px;margin:clamp(17px,2.1vh,25px) 0 0;
+  font-size:clamp(.82rem,.95vw,.94rem);line-height:1.68;
+}
+.sq-materials-content .journal-actions{gap:10px;margin-top:clamp(18px,2.8vh,29px)}
+.sq-materials-content .journal-button{min-height:45px;padding:0 16px;gap:17px;font-size:.7rem}
+.sq-materials-content .journal-stats{gap:17px;margin-top:clamp(20px,3vh,31px)}
+.sq-materials-content .journal-stats strong{font-size:2rem}
+.sq-materials-content .journal-stats span{font-size:.53rem}
+.sq-materials-content .journal-hero-art{
+  width:100%;height:clamp(350px,47vh,480px);min-height:0;max-height:500px;
+}
+.sq-materials-content .journal-hero-image{border-width:7px}
+.sq-materials-content .journal-note{padding:9px 12px;font-size:.53rem}
+.sq-materials-content .journal-note--top b{font-size:.9rem}
+.sq-materials-content .journal-collections,
+.sq-materials-content .journal-index{padding:clamp(60px,6.5vw,92px) 0}
+.sq-materials-content .journal-section-heading{gap:34px;margin-bottom:36px}
+.sq-materials-content .journal-section-heading h2,
+.sq-materials-content .journal-index-heading h2{font-size:clamp(2.2rem,3.6vw,3.55rem);line-height:.98}
+.sq-materials-content .journal-section-heading>p{font-size:.8rem;line-height:1.7}
+.sq-materials-content .journal-world{min-height:330px}
+.sq-materials-content .journal-world-copy{padding:clamp(22px,2.4vw,34px)}
+.sq-materials-content .journal-world-copy h3{font-size:clamp(1.6rem,2.1vw,2.1rem)}
+.sq-materials-content .journal-world-copy>p{font-size:.82rem;line-height:1.6}
+.sq-materials-content .journal-index .journal-container{grid-template-columns:.75fr 1.25fr}
+@media(max-width:1100px) and (min-width:761px){
+  .sq-materials-layout{grid-template-columns:250px minmax(0,1fr)}
+  .sq-materials-content .journal-container,
+  .sq-materials-content .journal-hero-layout{width:calc(100% - 52px)}
+  .sq-materials-content .journal-hero h1{font-size:clamp(3rem,5vw,4.3rem)}
+  .sq-materials-content .journal-hero-art{height:390px}
+  .sq-materials-content .journal-world{min-height:300px}
+}
+@media(max-width:760px){
+  .sq-materials-main .sq-student-topbar{flex-wrap:wrap}
+  .sq-materials-main .sq-student-breadcrumb{flex:1}
+  .sq-materials-main .sq-student-xp-pill{margin-left:auto}
+  .sq-materials-content .journal-hero{min-height:0}
+  .sq-materials-content .journal-hero-layout{
+    width:calc(100% - 34px);min-height:0;grid-template-columns:1fr;
+    gap:15px;padding:34px 0 42px;
+  }
+  .sq-materials-content .journal-hero h1{font-size:clamp(2.8rem,10vw,4rem)}
+  .sq-materials-content .journal-hero-art{height:270px;min-height:250px}
+  .sq-materials-content .journal-container{width:calc(100% - 34px)}
 }
