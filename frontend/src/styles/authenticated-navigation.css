@@ -1,0 +1,269 @@
+/* =========================================================
+   SCIQUEST 7 — GLOBAL AUTHENTICATED SIDEBAR
+   Match the student dashboard on every authenticated page.
+   Visual-only stylesheet: routing and interaction handlers stay
+   in navigation.js and retain their existing data attributes.
+========================================================= */
+
+:root{
+  --sq-auth-nav-width:clamp(258px,18.5vw,304px);
+  --sq-auth-nav-deep:#203f56;
+  --sq-auth-nav-mid:#245467;
+  --sq-auth-nav-teal:#176c70;
+  --sq-auth-nav-text:#e4f4ef;
+  --sq-auth-nav-muted:#a8d9d0;
+  --sq-auth-nav-active:#edf9f0;
+  --sq-auth-nav-ink:#17475b;
+  --sq-auth-nav-mint:#a7ebc5;
+}
+
+/* Desktop shell: fixed visual proportions, dashboard-matching sidebar. */
+html body .sq-app.is-authenticated{
+  display:flex!important;flex-direction:row!important;align-items:stretch!important;
+  min-height:100svh;
+}
+html body .sq-header.is-authenticated{
+  position:sticky!important;top:0!important;left:0!important;z-index:1000!important;
+  display:block!important;flex:0 0 var(--sq-auth-nav-width)!important;
+  width:var(--sq-auth-nav-width)!important;max-width:var(--sq-auth-nav-width)!important;
+  height:100svh!important;min-height:100svh!important;max-height:100svh!important;
+  overflow:hidden!important;isolation:isolate;
+  border:0!important;border-right:1px solid rgba(204,239,233,.17)!important;
+  color:var(--sq-auth-nav-text)!important;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(81,181,185,.32),transparent 38%),
+    radial-gradient(ellipse at 95% 90%,rgba(150,194,120,.2),transparent 36%),
+    linear-gradient(165deg,var(--sq-auth-nav-deep) 0%,var(--sq-auth-nav-mid) 53%,var(--sq-auth-nav-teal) 100%)!important;
+  box-shadow:10px 0 32px rgba(17,62,77,.12)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  opacity:1!important;filter:none!important;transform:none;
+}
+html body .sq-header.is-authenticated:before{
+  content:"";position:absolute;z-index:-1;right:-112px;top:22%;
+  width:260px;aspect-ratio:1;
+  border:1px solid rgba(194,242,222,.2);
+  border-radius:43% 57% 63% 37%;transform:rotate(28deg);
+  box-shadow:0 0 0 18px rgba(206,246,225,.035),0 0 0 42px rgba(206,246,225,.025);
+  pointer-events:none;
+}
+html body .sq-header.is-authenticated:after{
+  top:4%!important;right:0!important;bottom:4%!important;left:auto!important;
+  width:3px!important;height:auto!important;
+  background:linear-gradient(180deg,#5dd6c3,#8fc978,#45b5db)!important;
+  opacity:.95!important;transform:scaleY(.88)!important;transform-origin:center;
+}
+
+/* Brand header */
+html body .sq-header.is-authenticated .sq-navbar{
+  position:relative;z-index:1;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:1.15rem!important;
+  width:100%!important;max-width:none!important;height:100%!important;min-height:0!important;
+  margin:0!important;padding:clamp(1.35rem,2.5vh,1.9rem) 17px 18px!important;
+}
+html body .sq-header.is-authenticated .sq-nav-top{
+  order:0;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:.55rem!important;min-height:55px!important;padding:0 7px!important;
+}
+html body .sq-header.is-authenticated .sq-brand{
+  max-width:100%;color:#fff!important;text-decoration:none!important;
+}
+html body .sq-header.is-authenticated .sq-brand-wordmark{
+  display:block;width:150px!important;max-width:100%;max-height:44px!important;
+  object-fit:contain;object-position:left center;
+  filter:brightness(0) invert(1)!important;opacity:1!important;
+}
+html body .sq-header.is-authenticated .sq-brand-explorer-pair img{
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.2));opacity:1!important;
+}
+html body .sq-header.is-authenticated .sq-nav-world-badge{display:none!important}
+html body .sq-header.is-authenticated .sq-menu-toggle{display:none!important}
+
+/* Navigation list occupies the middle space. */
+html body .sq-header.is-authenticated .sq-nav-panel{
+  order:1;position:relative!important;inset:auto!important;
+  display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+  flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;
+  min-width:0!important;min-height:0!important;max-width:none!important;
+  margin:0!important;padding:0 2px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;
+  transform:none!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:rgba(169,231,211,.48) transparent;
+}
+html body .sq-header.is-authenticated .sq-nav-panel::-webkit-scrollbar{width:5px}
+html body .sq-header.is-authenticated .sq-nav-panel::-webkit-scrollbar-thumb{
+  border-radius:8px;background:rgba(169,231,211,.48)
+}
+html body .sq-header.is-authenticated .sq-nav-section-label{
+  display:block!important;margin:0 9px 12px!important;
+  color:#9dd4cd!important;
+  font:800 .61rem/1.45 var(--sq-font-mono,monospace)!important;
+  letter-spacing:.18em!important;opacity:1!important;
+}
+html body .sq-header.is-authenticated .sq-nav-list{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:.42rem!important;width:100%!important;margin:0!important;padding:0!important;list-style:none!important;
+}
+html body .sq-header.is-authenticated .sq-nav-item{
+  display:block!important;width:100%!important;margin:0!important;
+  opacity:1!important;filter:none!important;transform:none!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link{
+  position:relative;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:.82rem!important;width:100%!important;min-height:49px!important;
+  margin:0!important;padding:.48rem .72rem!important;
+  border:1px solid transparent!important;border-radius:14px 5px 14px 5px!important;
+  color:#d8ebe6!important;background:rgba(235,255,248,.045)!important;
+  text-align:left!important;text-decoration:none!important;white-space:normal!important;
+  font:700 .86rem/1.25 var(--sq-font-body,sans-serif)!important;
+  letter-spacing:0!important;opacity:1!important;filter:none!important;
+  box-shadow:none!important;cursor:pointer;
+  transition:transform .18s ease,color .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link:hover{
+  padding-left:.72rem!important;transform:translateX(3px)!important;
+  border-color:rgba(198,245,225,.2)!important;
+  color:#fff!important;background:rgba(229,251,242,.13)!important;
+  box-shadow:0 5px 14px rgba(0,31,49,.12)!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link:focus-visible{
+  outline:3px solid #8de0c2!important;outline-offset:3px!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link.is-active{
+  border-color:rgba(226,252,237,.88)!important;
+  color:var(--sq-auth-nav-ink)!important;
+  background:linear-gradient(110deg,#f1fbf4 0%,#d9f0e7 100%)!important;
+  box-shadow:0 6px 16px rgba(5,32,50,.17),inset 3px 0 #80c98b!important;
+  font-weight:800!important;
+}
+html body .sq-header.is-authenticated .sq-nav-icon{
+  display:grid!important;place-items:center!important;flex:0 0 35px!important;
+  width:35px!important;height:35px!important;margin:0!important;padding:0!important;
+  border:1px solid rgba(203,243,231,.23)!important;border-radius:11px 4px 11px 4px!important;
+  color:#c0eedc!important;background:rgba(197,239,225,.13)!important;
+  font:800 .96rem/1 var(--sq-font-body,sans-serif)!important;
+  opacity:1!important;filter:none!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link.is-active .sq-nav-icon{
+  color:#fff!important;background:linear-gradient(145deg,#178b91,#287da0)!important;
+  border-color:rgba(255,255,255,.5)!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link .sq-nav-label{
+  display:block!important;flex:1 1 auto!important;min-width:0!important;
+  color:inherit!important;opacity:1!important;visibility:visible!important;
+  font:inherit!important;text-shadow:none!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link .sq-nav-index{display:none!important}
+html body .sq-header.is-authenticated .sq-nav-indicator{
+  top:11px!important;right:10px!important;bottom:11px!important;left:auto!important;
+  width:3px!important;height:auto!important;border-radius:8px!important;
+  background:#a7ebc5!important;opacity:0!important;transform:scaleY(0)!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link.is-active .sq-nav-indicator{
+  opacity:1!important;transform:scaleY(1)!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link--passive{
+  color:#c3dfd8!important;cursor:default!important;
+}
+html body .sq-header.is-authenticated .sq-nav-link--passive .sq-nav-icon{opacity:.95!important}
+
+/* Logout is distinct, but still readable within the same navigation system. */
+html body .sq-header.is-authenticated .sq-nav-logout{
+  margin-top:.72rem!important;border-color:rgba(255,205,193,.17)!important;
+  color:#ffe2da!important;background:rgba(144,61,66,.16)!important;
+}
+html body .sq-header.is-authenticated .sq-nav-logout .sq-nav-icon{
+  color:#ffe2da!important;background:rgba(234,145,138,.16)!important;
+  border-color:rgba(255,222,218,.2)!important;
+}
+html body .sq-header.is-authenticated .sq-nav-logout:hover{
+  color:#fff!important;background:rgba(165,61,61,.27)!important;
+}
+
+/* The existing bottom brand block becomes the scrapbook footer accent;
+   account information is anchored below it, like the dashboard. */
+html body .sq-header.is-authenticated .sq-nav-bottom{
+  order:2;display:flex!important;align-items:center!important;gap:.7rem!important;
+  margin:1rem 2px 0!important;padding:12px 10px!important;
+  border:1px solid rgba(211,247,227,.2)!important;border-radius:12px 4px 12px 4px!important;
+  color:#d5eee4!important;
+  background:linear-gradient(125deg,rgba(234,255,245,.14),rgba(216,241,226,.07))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.1)!important;
+}
+html body .sq-header.is-authenticated .sq-nav-bottom-mark{
+  display:grid!important;place-items:center!important;flex:0 0 31px!important;
+  width:31px!important;height:31px!important;border-radius:10px 3px 10px 3px!important;
+  color:#a5e6c5!important;background:rgba(177,239,215,.14)!important;
+}
+html body .sq-header.is-authenticated .sq-nav-bottom strong{
+  display:block!important;color:#e8fbf4!important;
+  font:800 .65rem var(--sq-font-mono,monospace)!important;letter-spacing:.1em!important;
+}
+html body .sq-header.is-authenticated .sq-nav-bottom small{
+  display:block!important;margin-top:3px!important;color:#a8d9d0!important;
+  font:600 .48rem var(--sq-font-mono,monospace)!important;letter-spacing:.08em!important;
+}
+html body .sq-header.is-authenticated .sq-nav-user-card{
+  order:3;display:flex!important;align-items:center!important;gap:.8rem!important;
+  flex:0 0 auto!important;min-width:0!important;margin:0 2px 2px!important;padding:11px 10px!important;
+  border:1px solid rgba(209,247,233,.2)!important;border-radius:15px 5px 15px 5px!important;
+  background:linear-gradient(135deg,rgba(215,250,237,.15),rgba(165,221,221,.08))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 22px rgba(0,30,50,.1)!important;
+  opacity:1!important;filter:none!important;
+}
+html body .sq-header.is-authenticated .sq-nav-user-avatar{
+  display:grid!important;place-items:center!important;flex:0 0 40px!important;
+  width:40px!important;height:40px!important;
+  border:1px solid rgba(255,255,255,.62)!important;border-radius:13px 4px 13px 4px!important;
+  color:#fff!important;background:linear-gradient(145deg,#61d1c2,#237fac)!important;
+  font:800 1rem var(--sq-font-body,sans-serif)!important;
+  box-shadow:0 5px 14px rgba(0,25,45,.2)!important;opacity:1!important;
+}
+html body .sq-header.is-authenticated .sq-nav-user-copy{
+  display:grid!important;gap:.2rem!important;min-width:0!important;
+}
+html body .sq-header.is-authenticated .sq-nav-user-copy strong{
+  overflow:hidden!important;color:#f2fffa!important;font-size:.8rem!important;
+  font-weight:800!important;text-overflow:ellipsis!important;white-space:nowrap!important;opacity:1!important;
+}
+html body .sq-header.is-authenticated .sq-nav-user-copy small{
+  color:#b4e1d8!important;font-size:.65rem!important;text-transform:capitalize!important;opacity:1!important;
+}
+html body .sq-header.is-authenticated .sq-nav-online-dot{
+  width:8px!important;height:8px!important;flex:0 0 8px!important;margin-left:auto!important;
+  border-radius:50%!important;background:#a8eb8f!important;
+  box-shadow:0 0 0 4px rgba(155,226,139,.13)!important;opacity:1!important;
+}
+
+/* Keep the desktop sidebar readable and stable on compact laptop widths. */
+@media(min-width:901px) and (max-width:1100px){
+  :root{--sq-auth-nav-width:250px}
+  html body .sq-header.is-authenticated .sq-navbar{padding-right:13px!important;padding-left:13px!important}
+  html body .sq-header.is-authenticated .sq-nav-link{font-size:.8rem!important;gap:.68rem!important}
+  html body .sq-header.is-authenticated .sq-nav-icon{flex-basis:32px!important;width:32px!important;height:32px!important}
+}
+
+/* Preserve the existing slide-in mobile drawer behavior, only strengthen its skin. */
+@media(max-width:900px){
+  html body .sq-app.is-authenticated{display:block!important;min-height:100svh}
+  html body .sq-header.is-authenticated{
+    position:fixed!important;top:0!important;left:0!important;bottom:0!important;
+    width:min(84vw,292px)!important;max-width:min(84vw,292px)!important;
+    height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+    flex:0 0 min(84vw,292px)!important;
+    transform:translateX(-105%);
+    transition:transform .28s cubic-bezier(.2,.75,.25,1);
+    box-shadow:18px 0 45px rgba(0,24,40,.28)!important;
+  }
+  html body .sq-header.is-authenticated.is-mobile-open{transform:translateX(0)!important}
+  html body .sq-header.is-authenticated .sq-navbar{height:100%!important;min-height:0!important;padding:19px 15px 16px!important}
+  html body .sq-header.is-authenticated .sq-nav-panel{flex:1 1 auto!important}
+  html body .sq-header.is-authenticated .sq-nav-link{min-height:47px!important;font-size:.82rem!important}
+  html body .sq-header.is-authenticated .sq-nav-user-card{margin-top:0!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body .sq-header.is-authenticated *,
+  html body .sq-header.is-authenticated *:before,
+  html body .sq-header.is-authenticated *:after{transition-duration:.01ms!important}
+}

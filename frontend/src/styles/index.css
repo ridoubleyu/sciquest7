@@ -138,6 +138,13 @@
 
 @import './responsive.css';
 
+/* =========================================================
+16. GLOBAL AUTHENTICATED SIDEBAR THEME
+   Final precedence across all page-level stylesheets.
+========================================================= */
+
+@import './authenticated-navigation.css';
+
 
 /* =========================================================
 15. MASTER MOTION & ATMOSPHERIC LAYERING
