@@ -57,24 +57,12 @@ export function renderPage({ navigate } = {}) {
       return;
     }
     if (loading) {
-    setPageHTML(`<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}">
-      <div class="sq-world-shell">
-        ${intro}
-        <div class="sq-world-main-grid">
-          ${learningContent}
-          <aside class="sq-world-side-note">
-            <span class="sq-world-eyebrow">CATATAN PENJELAJAH</span>
-            <h2>${esc(world.companion)}</h2>
-            <p>${esc(world.companionRole)}.</p>
-            <p><strong>Suasana:</strong> ${esc(world.atmosphere)}</p>
-            <p><strong>Format materi:</strong> ${esc(world.format)}</p>
-            <p><strong>Komposisi:</strong> ${esc(world.layout)}</p>
-            <p><strong>Lingkungan:</strong> ${esc(world.environment)}</p>
-          </aside>
+      setPageHTML(`<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}">
+        <div class="sq-world-loading" role="status" aria-busy="true">
+          <span>${esc(world.companion)}</span><i></i><i></i><i></i>
+          <p>Menyiapkan catatan ${esc(world.title)} dari SciQuest7…</p>
         </div>
-        ${navigation}
-      </div>
-    </main>`);
+      </main>`);
       return;
     }
     if (pageError) {
@@ -131,7 +119,24 @@ export function renderPage({ navigate } = {}) {
       <div data-sq-learning-video></div>
     </section>`;
     const navigation = `<nav class="sq-world-subnav" aria-label="Navigasi antar submateri"><a href="${chapterHref}" data-world-route>← Kembali ke bab</a>${previous ? `<a href="/materi/pengalaman?subchapterId=${previous.id}" data-world-route>← ${esc(previous.title)}</a>` : '<span>Awal bab</span>'}${next ? `<a class="is-next" href="/materi/pengalaman?subchapterId=${next.id}" data-world-route>Submateri berikutnya: ${esc(next.title)} →</a>` : `<a class="is-next" href="/materi" data-world-route>Jelajahi bab lainnya →</a>`}</nav>`;
-    setPageHTML(`<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}"><div class="sq-world-shell">${intro}<div class="sq-world-main-grid">${learningContent}<aside class="sq-world-side-note"><span class="sq-world-eyebrow">TEMAN EKSPEDISI</span><h2>${esc(world.companion)}</h2><p>${esc(world.companionRole)}.</p><p><strong>Suasana:</strong> ${esc(world.atmosphere)}</p><p><strong>Format:</strong> ${esc(world.format)}</p><p><strong>Komposisi:</strong> ${esc(world.layout)}</p><p><strong>Kepribadian:</strong> ${esc(world.personality)}</p></aside></div>${progressError ? `<p class="sq-world-notice" role="alert">Status progres akun belum dapat dimuat. ${esc(progressError)} <button type="button" data-world-retry>Coba lagi</button></p>` : ''}${renderActivity(world, activityValues, activityFeedback)}${notice ? `<p class="sq-world-notice" role="status">${esc(notice)}</p>` : ''}${serverPassed && !savedProgress ? `<section class="sq-world-completion"><span>✦</span><h2>Discovery unlocked</h2><p>Tantangan dinilai lulus oleh server. Simpan penyelesaian subbab ini ke progres akunmu.</p><button type="button" class="sq-world-button" data-world-complete ${busy ? 'disabled' : ''}>${busy ? 'Menyimpan…' : 'Catat subbab selesai'}</button></section>` : ''}${renderChallenge(challenge, questions, attempts, challengeState, challengeError, savedProgress)}${renderAdventureMissions(adventureMissions, adventureState, selectedMissionId, subchapterId, lesson.chapterId)}<section class="sq-world-reflection-panel"><span class="sq-world-eyebrow">JURNAL REFLEKSI · TIDAK DISIMPAN</span><label for="sq-world-reflection">Apa satu hal yang baru kamu temukan di dunia ini?</label><textarea id="sq-world-reflection" rows="3" placeholder="Catatan ini hanya untuk refleksimu di halaman ini."></textarea></section>${navigation}</div></main>`);
+    setPageHTML(`<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}">
+      <div class="sq-world-shell">
+        ${intro}
+        <div class="sq-world-main-grid">
+          ${learningContent}
+          <aside class="sq-world-side-note">
+            <span class="sq-world-eyebrow">CATATAN PENJELAJAH</span>
+            <h2>${esc(world.companion)}</h2>
+            <p>${esc(world.companionRole)}.</p>
+            <p><strong>Suasana:</strong> ${esc(world.atmosphere)}</p>
+            <p><strong>Format materi:</strong> ${esc(world.format)}</p>
+            <p><strong>Komposisi:</strong> ${esc(world.layout)}</p>
+            <p><strong>Lingkungan:</strong> ${esc(world.environment)}</p>
+          </aside>
+        </div>
+        ${navigation}
+      </div>
+    </main>`);
   };
 
   const load = async () => {
