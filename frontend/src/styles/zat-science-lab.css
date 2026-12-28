@@ -283,3 +283,438 @@ html:has(.sq-zat-page) .sq-nav-world-badge { color: #38548a; border-color: rgba(
   .sq-zat-page .sq-zat-molecule-orbit,.sq-zat-page .sq-zat-hero-glass,.sq-zat-page .sq-zat-hero-particle,.sq-zat-page .sq-zat-hero-glow,.sq-zat-page .sq-zat-hero-orbit { animation: none !important; }
   .sq-zat-page .sq-api-experience-link,.sq-zat-page .sq-zat-method-card,.sq-zat-page .sq-zat-method-link b,.sq-zat-page .sq-zat-start-button,.sq-zat-page .sq-zat-secondary-button { transition: none !important; }
 }
+
+
+/* =========================================================
+   FIELD JOURNAL ART DIRECTION — ZAT DAN PERUBAHANNYA
+   Page-scoped visual refresh. Learning behavior is untouched.
+========================================================= */
+.sq-zat-page {
+  --zat-ink: #18394b;
+  --zat-muted: #607987;
+  --zat-paper: #fffdf7;
+  --zat-sky: #e9f7fc;
+  --zat-blue: #438eaf;
+  --zat-teal: #3d9295;
+  --zat-border: rgba(59, 125, 151, .2);
+  background: #f1f8fa;
+  color: var(--zat-ink);
+}
+.sq-zat-page .sq-container { width: min(100% - 52px, 1200px); }
+
+/* Hero: open sky, layered paper and an illustrated explorer sticker. */
+.sq-zat-page .sq-zat-hero {
+  min-height: 690px;
+  padding: 34px 0 74px;
+  background:
+    radial-gradient(ellipse at 78% 22%, rgba(126, 211, 224, .31), transparent 30%),
+    radial-gradient(ellipse at 6% 87%, rgba(170, 211, 222, .3), transparent 33%),
+    linear-gradient(125deg, #e5f5fb 0%, #f7fbfa 54%, #f4f7ed 100%);
+  border-bottom: 1px solid rgba(73, 142, 162, .14);
+}
+.sq-zat-page .sq-zat-hero::before {
+  opacity: .48;
+  background-image:
+    radial-gradient(circle, rgba(67, 142, 175, .25) 1px, transparent 1.7px),
+    linear-gradient(135deg, transparent 0 68%, rgba(255,255,255,.5) 68% 69%, transparent 69%);
+  background-size: 29px 29px, 100% 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.sq-zat-page .sq-zat-hero::after {
+  right: auto; left: -230px; bottom: -410px;
+  border-color: rgba(61,146,149,.17);
+  box-shadow: 0 0 0 44px rgba(61,146,149,.045), 0 0 0 92px rgba(67,142,175,.035);
+}
+.sq-zat-page .sq-zat-hero-glow--one { background: radial-gradient(circle, rgba(104,196,214,.3), transparent 70%); }
+.sq-zat-page .sq-zat-hero-glow--two { background: radial-gradient(circle, rgba(182,207,164,.24), transparent 70%); }
+.sq-zat-page .sq-zat-hero-orbit { border-color: rgba(61,146,149,.16); }
+.sq-zat-page .sq-zat-breadcrumb {
+  margin-bottom: clamp(26px, 5vh, 48px);
+  color: #728b96;
+}
+.sq-zat-page .sq-zat-breadcrumb a { color: #3d829d; }
+.sq-zat-page .sq-zat-breadcrumb a:hover { color: #286d76; }
+.sq-zat-page .sq-zat-breadcrumb [aria-current="page"] { color: #244a5d; }
+.sq-zat-page .sq-zat-eyebrow,
+.sq-zat-page .sq-zat-hero-copy .sq-zat-eyebrow { color: #3f8297; }
+.sq-zat-page .sq-zat-hero-copy .sq-zat-eyebrow::before { background: #6ab7bf; }
+.sq-zat-page .sq-zat-hero-title {
+  color: #193d52;
+  font-size: clamp(3.45rem, 5.4vw, 5.1rem);
+  line-height: .98;
+}
+.sq-zat-page .sq-zat-hero-title span {
+  color: #428e9b;
+  background: linear-gradient(95deg,#347f96 0%,#4b9ca0 54%,#7b9b73 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.sq-zat-page .sq-zat-hero-subtitle { color: #31596b; }
+.sq-zat-page .sq-zat-hero-description { color: #5c7885; }
+.sq-zat-page .sq-zat-hero-meta span {
+  border: 1px solid rgba(71,145,163,.2);
+  border-radius: 7px 15px 7px 15px;
+  background: rgba(255,255,255,.66);
+  color: #4a7787;
+  backdrop-filter: blur(10px);
+}
+.sq-zat-page .sq-zat-start-button {
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 8px 18px 8px 18px;
+  background: linear-gradient(120deg,#3f8da3,#4b9d99);
+  box-shadow: 0 12px 26px rgba(56,132,151,.2);
+}
+.sq-zat-page .sq-zat-start-button:hover { color:#fff; box-shadow:0 16px 30px rgba(56,132,151,.28); }
+.sq-zat-page .sq-zat-secondary-button {
+  border: 1px solid rgba(63,133,153,.3);
+  border-radius: 8px 18px 8px 18px;
+  background: rgba(255,255,255,.45);
+  color: #3f788d;
+}
+.sq-zat-page .sq-zat-secondary-button:hover { background:#fff; color:#245e70; border-color:#6ab7bf; }
+
+.sq-zat-page .sq-zat-hero-visual {
+  min-height: 452px;
+  overflow: visible;
+  border: 1px solid rgba(86,151,164,.2);
+  border-radius: 34px 12px 34px 12px;
+  background-color: rgba(255,255,255,.48);
+  background-image:
+    radial-gradient(circle at 48% 60%, rgba(255,255,255,.82), transparent 48%),
+    url("../assets/images/zat-editorial/molecule.webp"),
+    url("../assets/images/zat-editorial/microscope.webp"),
+    url("../assets/images/zat-editorial/leather-journal.webp");
+  background-repeat: no-repeat;
+  background-size: auto, 100px auto, 66px auto, 84px auto;
+  background-position: center, 83% 13%, 10% 70%, 88% 82%;
+  box-shadow: 0 20px 44px rgba(45,102,122,.09), inset 0 1px 0 #fff;
+}
+.sq-zat-page .sq-zat-hero-visual::before {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  left: 50%; bottom: -3px;
+  width: min(72%, 330px);
+  height: 88%;
+  transform: translateX(-50%);
+  background: url("../assets/images/zat-editorial/explorer-firefly.webp") center bottom / contain no-repeat;
+  filter: drop-shadow(0 17px 15px rgba(39,88,103,.16));
+  pointer-events: none;
+}
+.sq-zat-page .sq-zat-hero-visual::after {
+  content: "FIELD NOTE  /  01";
+  position: absolute;
+  z-index: 5;
+  left: 12px; top: 16px;
+  padding: 9px 12px;
+  border: 1px dashed rgba(68,132,148,.42);
+  border-radius: 4px 12px 4px 12px;
+  background: #fffdf3;
+  color: #57818c;
+  font: 700 .58rem var(--sq-font-mono,monospace);
+  letter-spacing: .12em;
+  transform: rotate(-4deg);
+  box-shadow: 0 6px 14px rgba(44,92,107,.1);
+}
+.sq-zat-page .sq-zat-hero-glass,
+.sq-zat-page .sq-zat-hero-label,
+.sq-zat-page .sq-zat-hero-readout,
+.sq-zat-page .sq-zat-hero-scale { display: none !important; }
+
+/* A journal divider introduces the actual chapter content. */
+.sq-zat-page .sq-zat-transition {
+  padding: 66px 0 42px;
+  background: linear-gradient(180deg,#f4faf9 0%,#fbfcf7 100%);
+}
+.sq-zat-page .sq-zat-transition-inner::before {
+  background: repeating-linear-gradient(90deg,rgba(69,139,151,.42) 0 5px,transparent 5px 10px);
+}
+.sq-zat-page .sq-zat-transition .sq-zat-eyebrow { color:#548994; }
+.sq-zat-page .sq-zat-transition h2 { color:#1e4557; }
+.sq-zat-page .sq-zat-transition h2 em { color:#4b969b; }
+.sq-zat-page .sq-zat-transition p { color:#627d86; }
+.sq-zat-page .sq-zat-transition-mark { color:rgba(62,139,151,.4); }
+
+/* Backend-fed chapter cards: paper surface and clearly framed illustrations. */
+.sq-zat-page #sq-chapter-learning {
+  padding: 30px 0 72px;
+  background-color: #edf7fa;
+  background-image: radial-gradient(rgba(75,145,164,.13) .8px,transparent .8px);
+  background-size: 18px 18px;
+}
+.sq-zat-page #sq-chapter-learning .sq-api-learning--journey {
+  padding: clamp(22px,3.5vw,42px);
+  border: 1px solid rgba(68,137,157,.2);
+  border-radius: 26px 8px 26px 8px;
+  background: #fffdf8;
+  box-shadow: 0 19px 42px rgba(42,96,112,.08);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-journey-heading h2 { color:#1e4557; }
+.sq-zat-page #sq-chapter-learning .sq-api-journey-heading p { color:#637d87; }
+.sq-zat-page #sq-chapter-learning .sq-api-journey-kicker { color:#4d8999; }
+.sq-zat-page #sq-chapter-learning .sq-api-journey-count { color:#3e7f92; border-color:rgba(62,127,146,.22); background:#e9f6f8; }
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link {
+  border: 1px solid rgba(71,139,157,.2);
+  border-radius: 7px 20px 7px 20px;
+  background:#fff;
+  box-shadow:0 10px 24px rgba(35,84,103,.07);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:hover {
+  border-color:rgba(61,146,149,.48);
+  box-shadow:0 18px 30px rgba(35,84,103,.12);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art {
+  background:
+    radial-gradient(circle at 78% 26%,rgba(255,255,255,.45),transparent 26%),
+    linear-gradient(135deg,#5aa4b4,#8bc9c7);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:nth-child(2) .sq-api-experience-art {
+  background:radial-gradient(circle at 78% 26%,rgba(255,255,255,.55),transparent 26%),linear-gradient(135deg,#86b5c9,#b5d9d6);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:nth-child(3) .sq-api-experience-art {
+  background:radial-gradient(circle at 78% 26%,rgba(255,255,255,.48),transparent 26%),linear-gradient(135deg,#527e91,#78a9a7);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-copy strong { color:#23485a; }
+.sq-zat-page #sq-chapter-learning .sq-api-experience-copy small { color:#657d86; }
+.sq-zat-page #sq-chapter-learning .sq-api-experience-footer { color:#438b98; }
+.sq-zat-page #sq-chapter-learning .sq-api-journey-details { border-color:rgba(71,139,157,.2); background:#f1f8f6; }
+.sq-zat-page #sq-chapter-learning .sq-api-journey-details > summary { color:#3e7784; }
+
+/* Learning objectives: three distinct paper cards, not one flat row. */
+.sq-zat-page .sq-zat-objectives {
+  padding:72px 0 78px;
+  background:
+    radial-gradient(circle at 7% 18%,rgba(178,215,216,.26),transparent 25%),
+    linear-gradient(180deg,#fbfcf7,#f0f8fa);
+}
+.sq-zat-page .sq-zat-objectives-heading h2,
+.sq-zat-page .sq-zat-section-heading h2,
+.sq-zat-page .sq-zat-facts-heading h2 { color:#1d4558; }
+.sq-zat-page .sq-zat-objectives-heading p,
+.sq-zat-page .sq-zat-section-heading p,
+.sq-zat-page .sq-zat-facts-heading>p { color:#647d86; }
+.sq-zat-page .sq-zat-objective-card {
+  position:relative;
+  min-height:260px;
+  padding:26px 24px 24px;
+  border:1px solid rgba(72,139,156,.2);
+  border-radius:22px 7px 22px 7px;
+  background:#fffdf7;
+  box-shadow:0 13px 28px rgba(38,91,108,.08);
+}
+.sq-zat-page .sq-zat-objective-card::before {
+  content:"";
+  position:absolute;
+  top:-7px; left:28px;
+  width:48px; height:15px;
+  border:1px solid rgba(111,160,164,.18);
+  background:rgba(205,231,224,.68);
+  transform:rotate(-4deg);
+}
+.sq-zat-page .sq-zat-objective-card:nth-child(2) { background:#f9fcf7; }
+.sq-zat-page .sq-zat-objective-card:nth-child(3) { background:#f3fafb; }
+.sq-zat-page .sq-zat-objective-number { color:rgba(61,130,147,.24); }
+.sq-zat-page .sq-zat-objective-icon {
+  width:58px; height:58px;
+  display:grid; place-items:center;
+  color:transparent;
+  font-size:0;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:contain;
+}
+.sq-zat-page .sq-zat-objective-card:nth-child(1) .sq-zat-objective-icon { background-image:url("../assets/images/zat-editorial/molecule.webp"); }
+.sq-zat-page .sq-zat-objective-card:nth-child(2) .sq-zat-objective-icon { background-image:url("../assets/images/zat-editorial/microscope.webp"); }
+.sq-zat-page .sq-zat-objective-card:nth-child(3) .sq-zat-objective-icon { background-image:url("../assets/images/zat-editorial/leather-journal.webp"); }
+.sq-zat-page .sq-zat-objective-card h3 { color:#244b5c; }
+.sq-zat-page .sq-zat-objective-card p { color:#657e87; }
+
+/* Six learning paths: bright illustrated cards with unmistakable boundaries. */
+.sq-zat-page .sq-zat-methods {
+  padding:76px 0 82px;
+  background:
+    radial-gradient(ellipse at 92% 4%,rgba(161,210,211,.28),transparent 30%),
+    linear-gradient(140deg,#e8f4f6,#f5f8ef 75%,#e8f4f6);
+  color:#24485a;
+}
+.sq-zat-page .sq-zat-methods::before {
+  opacity:.12;
+  background-image:radial-gradient(circle,rgba(56,125,143,.65) 1px,transparent 1.5px);
+  background-size:38px 38px;
+}
+.sq-zat-page .sq-zat-methods-heading .sq-zat-eyebrow { color:#4e8792; }
+.sq-zat-page .sq-zat-methods-heading h2 { color:#1e4557; }
+.sq-zat-page .sq-zat-methods-heading p { color:#657e87; }
+.sq-zat-page .sq-zat-methods-grid { gap:17px; }
+.sq-zat-page .sq-zat-method-card {
+  min-height:252px;
+  border:1px solid rgba(66,132,150,.2);
+  border-radius:20px 7px 20px 7px;
+  background:#fffdf8;
+  color:#25495a;
+  box-shadow:0 12px 27px rgba(33,83,99,.075);
+  backdrop-filter:none;
+}
+.sq-zat-page .sq-zat-method-card:hover {
+  transform:translateY(-5px) rotate(-.35deg);
+  border-color:rgba(56,137,150,.45);
+  background:#fff;
+  box-shadow:0 19px 32px rgba(33,83,99,.13);
+  color:#1f5364;
+}
+.sq-zat-page .sq-zat-method-card-link { color:inherit; }
+.sq-zat-page .sq-zat-method-art {
+  height:104px;
+  margin:0 -17px 14px;
+  padding:0 17px;
+  background:linear-gradient(120deg,#d9eff3,#edf5e8);
+}
+.sq-zat-page .sq-zat-method-card:nth-child(2) .sq-zat-method-art { background:linear-gradient(120deg,#e0edf6,#e9f4ec); }
+.sq-zat-page .sq-zat-method-card:nth-child(3) .sq-zat-method-art { background:linear-gradient(120deg,#d9eff0,#edf4f5); }
+.sq-zat-page .sq-zat-method-card:nth-child(4) .sq-zat-method-art { background:linear-gradient(120deg,#e3f0e9,#dceef2); }
+.sq-zat-page .sq-zat-method-card:nth-child(5) .sq-zat-method-art { background:linear-gradient(120deg,#e5f1f4,#f3f2e7); }
+.sq-zat-page .sq-zat-method-card:nth-child(6) .sq-zat-method-art { background:linear-gradient(120deg,#dceef2,#e8f1e8); }
+.sq-zat-page .sq-zat-method-art::before {
+  width:124px; height:68px;
+  border-color:rgba(67,132,148,.25);
+}
+.sq-zat-page .sq-zat-method-art::after {
+  width:98px; height:46px;
+  border-color:rgba(121,167,151,.35);
+}
+.sq-zat-page .sq-zat-method-icon {
+  width:58px; height:58px;
+  border:0; border-radius:0;
+  background-color:transparent;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:contain;
+  box-shadow:none;
+}
+.sq-zat-page .sq-zat-method-icon::before,
+.sq-zat-page .sq-zat-method-icon::after { display:none; }
+.sq-zat-page .sq-zat-method-card:nth-child(1) .sq-zat-method-icon { background-image:url("../assets/images/zat-editorial/leather-journal.webp"); }
+.sq-zat-page .sq-zat-method-card:nth-child(2) .sq-zat-method-icon { background-image:url("../assets/images/zat-editorial/microscope.webp"); }
+.sq-zat-page .sq-zat-method-card:nth-child(3) .sq-zat-method-icon { background-image:url("../assets/images/zat-editorial/molecule.webp"); }
+.sq-zat-page .sq-zat-method-card:nth-child(4) .sq-zat-method-icon { background-image:url("../assets/images/zat-editorial/molecule.webp"); }
+.sq-zat-page .sq-zat-method-card:nth-child(5) .sq-zat-method-icon { background-image:url("../assets/images/zat-editorial/explorer-firefly.webp"); }
+.sq-zat-page .sq-zat-method-card:nth-child(6) .sq-zat-method-icon { background-image:url("../assets/images/zat-editorial/leather-journal.webp"); }
+.sq-zat-page .sq-zat-method-index { color:#64828d; }
+.sq-zat-page .sq-zat-method-number { color:#4c9298; }
+.sq-zat-page .sq-zat-method-card strong { color:#24495a; }
+.sq-zat-page .sq-zat-method-description { color:#637c86; }
+.sq-zat-page .sq-zat-method-link { color:#428b97; }
+
+/* Workbench: panels are separated, readable and intentionally tactile. */
+.sq-zat-page .sq-zat-laboratory {
+  padding:78px 0 84px;
+  background:
+    radial-gradient(ellipse at 5% 5%,rgba(180,219,216,.25),transparent 30%),
+    linear-gradient(145deg,#f2f8f5,#e8f4f8);
+}
+.sq-zat-page .sq-zat-laboratory .sq-zat-eyebrow { color:#4c8992; }
+.sq-zat-page .sq-zat-laboratory .sq-zat-section-heading h2 { color:#1e4557; }
+.sq-zat-page .sq-zat-laboratory .sq-zat-section-heading p { color:#627d87; }
+.sq-zat-page .sq-zat-simulator-panel,
+.sq-zat-page .sq-zat-temperature-panel {
+  border:1px solid rgba(69,137,153,.22);
+  border-radius:22px 8px 22px 8px;
+  background:#fffdf8;
+  box-shadow:0 17px 36px rgba(33,83,99,.09);
+  color:#274a5b;
+  backdrop-filter:none;
+}
+.sq-zat-page .sq-zat-panel-header h3 { color:#21485a; }
+.sq-zat-page .sq-zat-panel-index { color:#438a96; }
+.sq-zat-page .sq-zat-live-indicator { color:#4c8992; }
+.sq-zat-page .sq-zat-temperature-intro,
+.sq-zat-page .sq-zat-temperature-note,
+.sq-zat-page .sq-zat-simulator-caption { color:#637e87; }
+.sq-zat-page .sq-zat-temperature-note {
+  padding:12px 14px;
+  border:1px dashed rgba(69,137,153,.28);
+  border-radius:6px 14px 6px 14px;
+  background:#eff8f6;
+}
+
+/* Phase changes and science facts remain bright enough to read as learning sheets. */
+.sq-zat-page .sq-zat-phase-section {
+  padding:78px 0 84px;
+  background:linear-gradient(180deg,#eaf5f8,#fbfcf8 76%);
+}
+.sq-zat-page .sq-zat-phase-container {
+  border:1px solid rgba(69,137,153,.2);
+  border-radius:24px 8px 24px 8px;
+  background:#fffdf8;
+  box-shadow:0 18px 40px rgba(33,83,99,.08);
+}
+.sq-zat-page .sq-zat-facts-section {
+  padding:78px 0;
+  background:linear-gradient(130deg,#edf7f6,#f7f8ef 62%,#eaf4f8);
+}
+.sq-zat-page .sq-zat-facts-section .sq-zat-eyebrow { color:#4b8790; }
+.sq-zat-page .sq-zat-facts-heading h2 { color:#1f4658; }
+.sq-zat-page .sq-zat-facts-heading>p { color:#627c85; }
+.sq-zat-page .sq-zat-facts-container {
+  border:1px solid rgba(68,135,152,.2);
+  border-radius:24px 8px 24px 8px;
+  background:#fffdf8;
+  box-shadow:0 17px 38px rgba(33,83,99,.09);
+}
+.sq-zat-page .sq-zat-closing-cta { padding:54px 0; background:#f1f8f8; }
+.sq-zat-page .sq-zat-closing-inner {
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:26px 9px 26px 9px;
+  background:
+    radial-gradient(circle at 90% 12%,rgba(255,255,255,.42),transparent 26%),
+    linear-gradient(115deg,#d9eef1,#e8f1df 72%,#d9eef1);
+  box-shadow:0 16px 34px rgba(50,108,119,.11);
+}
+.sq-zat-page .sq-zat-closing-inner .sq-zat-eyebrow { color:#4a8991; }
+.sq-zat-page .sq-zat-closing-inner h2 { color:#21495a; }
+.sq-zat-page .sq-zat-closing-inner p { color:#5e7881; }
+.sq-zat-page .sq-zat-closing-button {
+  border:1px solid rgba(255,255,255,.85);
+  border-radius:8px 16px 8px 16px;
+  background:#3f8994;
+  color:#fff;
+}
+.sq-zat-page .sq-zat-closing-button:hover { background:#2f737e; color:#fff; }
+
+@media (max-width: 800px) {
+  .sq-zat-page .sq-container { width:min(100% - 36px,680px); }
+  .sq-zat-page .sq-zat-hero { padding:25px 0 48px; }
+  .sq-zat-page .sq-zat-hero-visual {
+    min-height:360px;
+    width:min(100%,520px);
+    margin:12px auto 0;
+    background-size:auto,82px auto,54px auto,72px auto;
+  }
+  .sq-zat-page .sq-zat-hero-visual::before { width:min(68%,270px); height:86%; }
+  .sq-zat-page .sq-zat-methods-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sq-zat-page .sq-zat-objectives-grid { gap:14px; }
+}
+@media (max-width: 560px) {
+  .sq-zat-page .sq-container { width:min(100% - 30px,440px); }
+  .sq-zat-page .sq-zat-hero-title { font-size:clamp(2.85rem,12vw,3.75rem); }
+  .sq-zat-page .sq-zat-hero-visual { min-height:300px; border-radius:24px 8px 24px 8px; }
+  .sq-zat-page .sq-zat-hero-visual::before { width:min(72%,225px); }
+  .sq-zat-page .sq-zat-hero-visual::after { top:10px; left:9px; font-size:.5rem; }
+  .sq-zat-page .sq-zat-objectives-grid,
+  .sq-zat-page .sq-zat-methods-grid { grid-template-columns:1fr; }
+  .sq-zat-page .sq-zat-objective-card { min-height:220px; }
+  .sq-zat-page .sq-zat-method-card,
+  .sq-zat-page .sq-zat-method-card-link { min-height:220px; }
+  .sq-zat-page .sq-zat-methods { padding:56px 0 62px; }
+  .sq-zat-page .sq-zat-objectives,
+  .sq-zat-page .sq-zat-laboratory,
+  .sq-zat-page .sq-zat-phase-section,
+  .sq-zat-page .sq-zat-facts-section { padding-block:58px; }
+  .sq-zat-page .sq-zat-closing-inner { align-items:flex-start; flex-direction:column; }
+  .sq-zat-page .sq-zat-closing-button { width:100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sq-zat-page .sq-zat-hero-visual,
+  .sq-zat-page .sq-zat-objective-card,
+  .sq-zat-page .sq-zat-method-card { transition:none !important; }
+}
