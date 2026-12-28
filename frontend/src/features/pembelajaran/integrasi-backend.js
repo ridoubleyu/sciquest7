@@ -69,32 +69,6 @@ function normalizeTitle(value) {
   return String(value ?? '').trim().toLocaleLowerCase('id').replace(/\s+/g, ' ');
 }
 
-function isMultiSelect(question) {
-  return ['multi_select', 'multiple', 'multiple_select'].includes(
-    String(question.questionType ?? '').toLowerCase()
-  );
-}
-
-function optionEntries(options) {
-  if (Array.isArray(options)) {
-    return options.map((option, index) => {
-      if (option && typeof option === 'object') {
-        const value = option.value ?? option.id ?? option.key ?? option.label ?? index;
-        const label = option.label ?? option.text ?? option.value ?? option.key ?? value;
-        return { value: String(value), label: String(label) };
-      }
-      return { value: String(option), label: String(option) };
-    });
-  }
-  if (options && typeof options === 'object') {
-    return Object.entries(options).map(([value, label]) => ({
-      value: String(value),
-      label: String(label)
-    }));
-  }
-  return [];
-}
-
 function putMessage(container, message, kind = 'status', action = '') {
   container.innerHTML = `<p class="sq-api-learning-status" role="${kind === 'error' ? 'alert' : 'status'}">${escapeHTML(message)}${action}</p>`;
 }

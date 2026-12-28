@@ -363,8 +363,7 @@ function renderLearningMethods() {
     ['02', 'Video pembelajaran', 'Tonton video pendamping pada halaman setiap submateri.', 'video', 'sq-chapter-learning'],
     ['03', 'Visualisasi konsep', 'Amati model partikel dan alur perubahan wujud zat.', 'visual', 'sq-zat-phase-section'],
     ['04', 'Simulasi eksperimen', 'Atur suhu dan lihat perubahan gerak partikel secara langsung.', 'experiment', 'sq-zat-laboratory'],
-    ['05', 'Tantangan interaktif', 'Gunakan aktivitas dan tantangan yang tersedia di materi bab.', 'challenge', 'sq-chapter-learning'],
-    ['06', 'Quiz pemahaman', 'Uji pemahaman konsep setelah menyelesaikan materi.', 'quiz', '/quiz']
+    ['05', 'Catatan materi', 'Baca kembali penjelasan dan submateri yang dimuat dari server.', 'notes', 'sq-chapter-learning']
   ];
   return `
     <section class="sq-zat-methods" aria-labelledby="sq-zat-methods-title">
@@ -372,17 +371,17 @@ function renderLearningMethods() {
         <header class="sq-zat-methods-heading">
           <span class="sq-zat-eyebrow">SCIENCE EXPLORATION INDEX</span>
           <h2 id="sq-zat-methods-title">Observe. Experiment. Discover.</h2>
-          <p>Jelajahi zat lewat materi, video, visualisasi, eksperimen, tantangan, dan quiz yang tersedia di SciQuest7.</p>
+          <p>Pelajari zat melalui catatan materi, video pembelajaran, visualisasi konsep, dan simulasi eksperimen.</p>
         </header>
         <div class="sq-zat-methods-grid">
           ${methods.map(([number, title, description, icon, target]) => `
             <article class="sq-zat-method-card" data-method="${icon}">
-              <a class="sq-zat-method-card-link" href="${target.startsWith('/') ? target : `#${target}`}" ${target.startsWith('/') ? `data-sq-zat-navigation="${target}"` : `data-sq-zat-scroll="${target}"`} aria-label="${title}${target === '/quiz' ? '' : ', jelajahi bagian'}">
+              <a class="sq-zat-method-card-link" href="${target.startsWith('/') ? target : `#${target}`}" ${target.startsWith('/') ? `data-sq-zat-navigation="${target}"` : `data-sq-zat-scroll="${target}"`} aria-label="${title}, jelajahi bagian materi">
                 <span class="sq-zat-method-art" aria-hidden="true"><span class="sq-zat-method-icon sq-zat-method-icon--${icon}"></span><span class="sq-zat-method-index">${number}</span></span>
                 <span class="sq-zat-method-number">METHOD / ${number}</span>
                 <strong>${title}</strong>
                 <span class="sq-zat-method-description">${description}</span>
-                <span class="sq-zat-method-link">${target === '/quiz' ? 'Buka quiz' : 'Lihat alur belajar'} <b aria-hidden="true">&#8599;</b></span>
+                <span class="sq-zat-method-link">Lihat bagian materi <b aria-hidden="true">&#8599;</b></span>
               </a>
             </article>
           `).join('')}

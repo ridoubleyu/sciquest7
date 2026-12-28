@@ -700,3 +700,21 @@
   .sq-book-close{font-size:.61rem}.sq-book-count{font-size:.49rem}
 }
 @media(prefers-reduced-motion:reduce){.sq-book-open-view,.sq-book-spread .sq-book-leaf{animation:none!important;transition:none!important}}
+
+
+/* Video remains a learning resource beside the pocket-book content. */
+.sq-world-video-slot {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(53,72,55,.15);
+  border-radius: 7px 15px 6px 13px;
+  background: rgba(255,253,246,.92);
+  box-shadow: 0 8px 20px rgba(42,57,44,.055);
+}
+.sq-world-video-slot > .sq-world-eyebrow {
+  display: block;
+  margin-bottom: .65rem;
+}
+.sq-world-video-slot [data-sq-learning-video] {
+  min-width: 0;
+}

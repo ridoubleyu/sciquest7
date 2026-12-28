@@ -468,11 +468,11 @@ function createEcosystemPageHTML() {
         </p>
 
         <a
-          href="/quiz"
-          class="sq-ekologi-quiz-button"
+          href="/materi"
+          class="sq-ekologi-material-button"
           data-sq-link
         >
-          Uji Pemahamanmu
+          Jelajahi Materi Lainnya
           <span aria-hidden="true">→</span>
         </a>
 

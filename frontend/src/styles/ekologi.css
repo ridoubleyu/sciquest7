@@ -3736,7 +3736,7 @@
   line-height: 1.8;
 }
 
-.sq-ekologi-quiz-button {
+.sq-ekologi-material-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3762,19 +3762,19 @@
     background var(--sq-eco-transition);
 }
 
-.sq-ekologi-quiz-button:hover {
+.sq-ekologi-material-button:hover {
   transform: translateY(-3px);
 
   color: #fff;
   background: #395b40;
 }
 
-.sq-ekologi-quiz-button span {
+.sq-ekologi-material-button span {
   font-size: 17px;
   transition: transform var(--sq-eco-transition);
 }
 
-.sq-ekologi-quiz-button:hover span {
+.sq-ekologi-material-button:hover span {
   transform: translateX(4px);
 }
 

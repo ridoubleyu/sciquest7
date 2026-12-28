@@ -50,10 +50,6 @@ import {
 
 
 import {
-  createClassificationChallenge,
-} from '../../features/klasifikasi/tantangan-klasifikasi.js';
-
-import {
   mountChapterLearning,
   renderChapterContainer,
 } from '../../features/pembelajaran/integrasi-backend.js';
@@ -767,100 +763,6 @@ function renderOrganismDetail(organismDetail) {
 }
 
 
-/* =========================================================
-06. CLASSIFICATION CHALLENGE
-========================================================= */
-
-function renderClassificationChallenge(challenge) {
-
-  return `
-
-    <section class="sq-klasifikasi-challenge-section sq-3d-scene">
-
-      <div class="sq-container">
-
-
-        <div class="sq-klasifikasi-challenge-wrapper sq-surface-3d">
-
-
-          <div class="sq-klasifikasi-challenge-copy">
-
-
-            <span class="sq-klasifikasi-challenge-eyebrow">
-
-              UJI HASIL PENGAMATAN
-
-            </span>
-
-
-            <h2>
-
-              Bisakah kamu mengelompokkannya?
-
-            </h2>
-
-
-            <p>
-
-              Gunakan pengetahuanmu tentang ciri-ciri
-
-              organisme untuk menyelesaikan tantangan
-
-              klasifikasi dan temukan seberapa baik
-
-              kamu mengenali makhluk hidup.
-
-            </p>
-
-
-            <div class="sq-klasifikasi-challenge-meta">
-
-              <span>
-
-                <span class="sq-star-sparkle" aria-hidden="true">✦</span>
-
-                Tantangan Interaktif
-
-              </span>
-
-
-              <span>
-
-                <span class="sq-float-gentle" aria-hidden="true">◈</span>
-
-                Umpan Balik Langsung
-
-              </span>
-
-            </div>
-
-
-          </div>
-
-
-          <div
-
-            class="sq-klasifikasi-challenge-container sq-3d-depth-1"
-
-            data-sq-klasifikasi-challenge
-
-          >
-
-            ${challenge.html}
-
-          </div>
-
-
-        </div>
-
-      </div>
-
-    </section>
-
-  `;
-
-}
-
 function renderFieldNotes() {
   return `
     <section class="sq-klasifikasi-field-notes" aria-labelledby="sq-field-notes-title">
@@ -926,7 +828,7 @@ function renderLearningMethod() {
   const activities = [
     ['01', 'Materi interaktif', 'Pelajari catatan bab dan submateri yang tersedia dari server.'],
     ['02', 'Koleksi visual', 'Amati detail organisme pada atlas spesimen halaman ini.'],
-    ['03', 'Tantangan klasifikasi', 'Latih pengamatanmu melalui tantangan interaktif dan umpan balik.'],
+    ['03', 'Catatan spesimen', 'Baca kembali ciri-ciri organisme dan dasar pengelompokannya.'],
   ];
   return `<section class="sq-klasifikasi-method"><div class="sq-container"><header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">CATATAN KEGIATAN</span><h2>Learn through exploration</h2><p>Belajar dengan mengamati, membaca, dan mencoba.</p></header><div class="sq-method-notes">${activities.map(([number,title,copy]) => `<article><span>${number}</span><div><h3>${title}</h3><p>${copy}</p></div><b aria-hidden="true">✳</b></article>`).join('')}</div></div></section>`;
 }
@@ -991,23 +893,6 @@ export function renderPage({ state, navigate }) {
 
 
   /* ================================================
-     CREATE CLASSIFICATION CHALLENGE
-  ================================================ */
-
-  const challenge = createClassificationChallenge({
-
-    organisms: ORGANISMS,
-
-    onSelect: (organismId) => {
-
-      organismDetail.selectOrganism(organismId);
-
-    },
-
-  });
-
-
-  /* ================================================
      COMPLETE PAGE HTML
   ================================================ */
 
@@ -1056,13 +941,6 @@ export function renderPage({ state, navigate }) {
       ${renderOrganismDetail(
 
         organismDetail
-
-      )}
-
-
-      ${renderClassificationChallenge(
-
-        challenge
 
       )}
 
@@ -1129,13 +1007,6 @@ export function renderPage({ state, navigate }) {
       -------------------------------------------- */
 
       mountFeature({ root: outlet, feature: organismDetail, selector: '[data-sq-organism-detail]', cleanupFunctions, label: 'Detail organisme' });
-
-
-      /* --------------------------------------------
-         MOUNT CLASSIFICATION CHALLENGE
-      -------------------------------------------- */
-
-      mountFeature({ root: outlet, feature: challenge, selector: '[data-sq-klasifikasi-challenge]', cleanupFunctions, label: 'Tantangan klasifikasi' });
 
       const specimenDialog = outlet.querySelector('[data-sq-specimen-dialog]');
       const openSpecimen = (event) => {
