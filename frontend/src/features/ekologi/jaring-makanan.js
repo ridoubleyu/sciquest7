@@ -845,8 +845,9 @@ function createFoodWebHTML(
         <span aria-hidden="true">↗</span>
 
         <p>
-          Ikuti arah panah untuk melihat perpindahan energi.
-          Klik organisme untuk membaca informasinya.
+          Pilih ekosistem di atas, lalu pilih organisme pada diagram.
+          Arah panah menunjukkan perpindahan energi: dari organisme
+          yang dimakan menuju organisme yang memakannya.
         </p>
       </div>
 

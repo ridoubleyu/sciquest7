@@ -4405,3 +4405,697 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* =========================================================
+   CHAPTER 03 — ECOLOGY PAGE POLISH
+   Full-width workspace, clear learning sequence, balanced
+   interactive panels, and consistent responsive behaviour.
+========================================================= */
+
+/* Full workspace beside the authenticated sidebar. */
+html body #app:has(.sq-ekologi-page) {
+  display: block !important;
+  width: 100vw !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body #app:has(.sq-ekologi-page) > .sq-app.is-authenticated {
+  display: flex !important;
+  flex: 0 0 100vw !important;
+  flex-flow: row nowrap !important;
+  align-items: stretch !important;
+  width: 100vw !important;
+  min-width: 100vw !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+}
+@media (min-width: 901px) {
+  html body #app:has(.sq-ekologi-page) > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    display: block !important;
+    flex: 0 0 var(--sq-auth-nav-width, 282px) !important;
+    width: var(--sq-auth-nav-width, 282px) !important;
+    min-width: var(--sq-auth-nav-width, 282px) !important;
+    max-width: var(--sq-auth-nav-width, 282px) !important;
+  }
+  html body #app:has(.sq-ekologi-page) > .sq-app.is-authenticated > .sq-workspace {
+    display: flex !important;
+    flex: 0 0 calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    flex-direction: column !important;
+    width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html body #app:has(.sq-ekologi-page) > .sq-app.is-authenticated.is-sidebar-collapsed {
+    --sq-auth-nav-width: 86px;
+  }
+  html body #app:has(.sq-ekologi-page) > .sq-app.is-authenticated.is-sidebar-collapsed > .sq-workspace {
+    flex-basis: calc(100vw - 86px) !important;
+    width: calc(100vw - 86px) !important;
+    max-width: calc(100vw - 86px) !important;
+  }
+}
+html body #app:has(.sq-ekologi-page) .sq-workspace > .sq-main,
+html body #app:has(.sq-ekologi-page) .sq-workspace > .sq-main > .sq-page-content,
+html body #app:has(.sq-ekologi-page) .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body #app:has(.sq-ekologi-page) .sq-ekologi-page {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+@media (max-width: 900px) {
+  html body #app:has(.sq-ekologi-page) > .sq-app.is-authenticated {
+    display: block !important;
+    width: 100vw !important;
+    min-width: 0 !important;
+    max-width: 100vw !important;
+  }
+  html body #app:has(.sq-ekologi-page) > .sq-app.is-authenticated > .sq-workspace,
+  html body #app:has(.sq-ekologi-page) .sq-workspace > .sq-main,
+  html body #app:has(.sq-ekologi-page) .sq-workspace > .sq-main > .sq-page-content,
+  html body #app:has(.sq-ekologi-page) .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter,
+  html body #app:has(.sq-ekologi-page) .sq-ekologi-page {
+    width: 100vw !important;
+    min-width: 0 !important;
+    max-width: 100vw !important;
+    margin-inline: 0 !important;
+  }
+}
+
+/* Page foundation and section rhythm. */
+.sq-ekologi-page {
+  --eco-section-width: 1280px;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  overflow-x: clip;
+  overflow-y: visible;
+  background: #f5f6ef;
+}
+.sq-ekologi-page section {
+  scroll-margin-top: 24px;
+}
+.sq-ekologi-section-intro {
+  width: min(100%, var(--eco-section-width));
+  max-width: var(--eco-section-width);
+  margin: 0 auto clamp(26px, 3vw, 38px);
+}
+.sq-ekologi-section-intro .sq-section-heading {
+  max-width: 760px;
+}
+.sq-ekologi-section-intro .sq-section-heading-title {
+  margin: 0;
+  color: #344d3b;
+  font-size: clamp(2.1rem, 3.6vw, 3.3rem);
+  line-height: 1.07;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.sq-ekologi-section-intro .sq-section-heading-description {
+  max-width: 66ch;
+  margin: .75rem 0 0;
+  color: #6b796b;
+  font-size: .91rem;
+  line-height: 1.72;
+}
+.sq-ekologi-section-intro .sq-section-eyebrow {
+  margin-bottom: .65rem;
+  color: #789076;
+  font-size: .63rem;
+  letter-spacing: .16em;
+}
+.sq-ekologi-map-section,
+.sq-ekologi-components-section,
+.sq-ekologi-food-web-section,
+.sq-ekologi-simulation-section,
+.sq-ekologi-objectives-section {
+  padding: clamp(58px, 6.5vw, 92px) clamp(22px, 5.2vw, 84px);
+}
+.sq-ekologi-map-section > *,
+.sq-ekologi-components-section > *,
+.sq-ekologi-food-web-section > *,
+.sq-ekologi-simulation-section > *,
+.sq-ekologi-objectives-section > * {
+  width: min(100%, var(--eco-section-width));
+  max-width: var(--eco-section-width);
+  margin-inline: auto;
+}
+
+/* Hero proportions and title hierarchy. */
+.sq-ekologi-hero {
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 4vw, 62px);
+  align-items: center;
+  min-height: clamp(540px, 67svh, 690px);
+  padding: clamp(42px, 5.6vw, 76px) clamp(24px, 5.2vw, 84px);
+}
+.sq-ekologi-hero-content {
+  width: 100%;
+  max-width: 650px;
+}
+.sq-ekologi-breadcrumb {
+  gap: 9px;
+  margin-bottom: clamp(24px, 3.4vw, 42px);
+  font-size: .68rem;
+  letter-spacing: .045em;
+}
+.sq-ekologi-hero-heading h1,
+.sq-ekologi-hero-heading h2 {
+  max-width: 690px;
+  font-size: clamp(3.2rem, 5.2vw, 5.6rem);
+  line-height: .99;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.sq-ekologi-hero-heading p {
+  max-width: 56ch;
+  margin-top: 19px;
+  color: #637467;
+  font-size: clamp(.9rem, 1.05vw, 1rem);
+  line-height: 1.78;
+}
+.sq-ekologi-hero-meta {
+  gap: 12px;
+  margin-top: 23px;
+}
+.sq-ekologi-meta-item {
+  font-size: .61rem;
+  letter-spacing: .1em;
+}
+.sq-ekologi-start-button {
+  min-height: 50px;
+  margin-top: 26px;
+  padding-inline: 21px;
+  border-radius: 8px 18px 8px 18px;
+  font-size: .78rem;
+}
+.sq-ekologi-hero-visual {
+  width: 100%;
+  min-width: 0;
+  max-width: 760px;
+  justify-self: end;
+}
+.sq-ekologi-landscape {
+  width: 100%;
+  min-height: clamp(360px, 39vw, 500px);
+  border-radius: 44% 44% 22px 22px / 29% 29% 22px 22px;
+  box-shadow: 0 22px 55px rgba(57, 81, 61, .13);
+}
+.sq-ekologi-floating-label {
+  max-width: min(210px, 42%);
+  border: 1px solid rgba(255,255,255,.7);
+  box-shadow: 0 9px 24px rgba(48,72,51,.12);
+}
+.sq-ekologi-hero-decoration {
+  pointer-events: none;
+}
+
+/* Learning sequence navigation. */
+.sq-ekologi-quick-nav {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 13px clamp(18px, 4vw, 58px);
+  border-top: 1px solid rgba(70, 96, 72, .09);
+  border-bottom: 1px solid rgba(70, 96, 72, .12);
+  background: rgba(255, 254, 249, .96);
+}
+.sq-ekologi-quick-nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: min(100%, var(--eco-section-width));
+  margin-inline: auto;
+}
+.sq-ekologi-quick-nav-label {
+  flex: 0 0 auto;
+  margin-right: 8px;
+  color: #879381;
+  font: 700 .57rem/1.3 var(--sq-font-mono, monospace);
+  letter-spacing: .13em;
+}
+.sq-ekologi-quick-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px 13px 7px 13px;
+  color: #5c725d;
+  font-size: .69rem;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.sq-ekologi-quick-nav a i {
+  color: #92a48b;
+  font: 700 .58rem var(--sq-font-mono, monospace);
+  font-style: normal;
+}
+.sq-ekologi-quick-nav a:hover {
+  transform: translateY(-1px);
+  border-color: #dce5d7;
+  background: #eff4eb;
+  color: #34543c;
+}
+.sq-ekologi-quick-nav a:focus-visible {
+  outline: 3px solid rgba(95,139,105,.5);
+  outline-offset: 2px;
+}
+
+/* Objectives: uniform cards and clearer copy. */
+.sq-ekologi-objectives-section {
+  padding-top: clamp(54px, 5.8vw, 78px);
+  padding-bottom: clamp(60px, 6.3vw, 86px);
+  background: #fbfaf5;
+}
+.sq-ekologi-objectives {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: clamp(11px, 1.35vw, 18px);
+}
+.sq-ekologi-objective-card {
+  min-width: 0;
+  min-height: 205px;
+  padding: clamp(18px, 1.7vw, 24px);
+  border-radius: 13px 21px 13px 21px;
+  box-shadow: 0 8px 24px rgba(51,72,51,.045);
+}
+.sq-ekologi-objective-card:hover {
+  transform: translateY(-3px);
+}
+.sq-ekologi-objective-top {
+  margin-bottom: 17px;
+}
+.sq-ekologi-objective-card h3 {
+  font-size: clamp(.9rem, 1.1vw, 1rem);
+  line-height: 1.3;
+}
+.sq-ekologi-objective-card p {
+  font-size: .77rem;
+  line-height: 1.65;
+}
+
+/* Matching appearance for all interactive learning panels. */
+.sq-ekologi-map-widget,
+.sq-ekologi-components-widget,
+.sq-ekologi-food-web-widget,
+.sq-ekologi-environment-widget {
+  width: 100%;
+  min-width: 0;
+  padding: clamp(17px, 2.2vw, 28px);
+  border: 1px solid rgba(68,98,73,.13);
+  border-radius: 16px 24px 16px 24px;
+  background: #fffefa;
+  box-shadow: 0 12px 34px rgba(52,75,56,.065);
+}
+.sq-ekologi-map-widget-header,
+.sq-ekologi-components-widget-header,
+.sq-food-widget-header,
+.sq-environment-widget-header {
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.sq-ekologi-map-widget-header h3,
+.sq-ekologi-components-widget-header h3,
+.sq-food-widget-header h3,
+.sq-environment-widget-header h3 {
+  font-size: clamp(1.45rem, 2.3vw, 2rem);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+}
+.sq-ekologi-map-widget-header p,
+.sq-ekologi-components-widget-header p,
+.sq-food-widget-header p,
+.sq-environment-widget-header p {
+  max-width: 62ch;
+  font-size: .78rem;
+  line-height: 1.65;
+}
+.sq-ekologi-map-kicker,
+.sq-ekologi-components-kicker,
+.sq-food-widget-kicker,
+.sq-environment-widget-kicker {
+  font-size: .59rem;
+  letter-spacing: .14em;
+}
+.sq-ekologi-map-counter,
+.sq-ekologi-components-total,
+.sq-food-widget-count {
+  border: 1px solid rgba(76,106,78,.1);
+  border-radius: 12px;
+}
+
+/* Interactive map and detail panel. */
+.sq-ekologi-map-layout {
+  grid-template-columns: minmax(0, 1.45fr) minmax(270px, .82fr);
+  gap: 15px;
+}
+.sq-ekologi-map-canvas {
+  min-height: clamp(350px, 38vw, 480px);
+  border: 1px solid rgba(79,110,84,.12);
+  border-radius: 13px 19px 13px 19px;
+}
+.sq-ekologi-map-detail {
+  min-height: 0;
+  padding: clamp(17px, 1.7vw, 23px);
+  border-radius: 13px 19px 13px 19px;
+}
+.sq-ekologi-map-marker {
+  max-width: clamp(112px, 13vw, 168px);
+}
+.sq-ekologi-map-marker:focus-visible {
+  z-index: 10;
+  outline: 3px solid #f3d88f;
+  outline-offset: 3px;
+}
+
+/* Biotic/abiotic explorer and specimen cards. */
+.sq-ekologi-components-intro {
+  gap: 13px;
+  margin-bottom: 18px;
+}
+.sq-ekologi-component-type {
+  padding: 16px 18px;
+  border-radius: 11px 17px 11px 17px;
+}
+.sq-ekologi-component-type strong {
+  font-size: .84rem;
+}
+.sq-ekologi-component-type p {
+  font-size: .72rem;
+  line-height: 1.55;
+}
+.sq-ekologi-component-filters {
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.sq-ekologi-component-filter,
+.sq-food-scenario-button {
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 7px 13px 7px 13px;
+  font-size: .72rem;
+}
+.sq-ekologi-component-filter:focus-visible,
+.sq-food-scenario-button:focus-visible,
+.sq-ekologi-map-marker:focus-visible,
+.sq-environment-scenario-card:focus-visible,
+.sq-environment-reset-button:focus-visible {
+  outline: 3px solid rgba(94,132,96,.55);
+  outline-offset: 3px;
+}
+.sq-ekologi-component-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.sq-ekologi-component-card {
+  min-width: 0;
+  min-height: 190px;
+  border-radius: 11px 17px 11px 17px;
+}
+.sq-ekologi-component-card-body h4 {
+  line-height: 1.25;
+}
+.sq-ekologi-component-detail-grid {
+  gap: 14px;
+}
+
+/* Food-web instructions and graph. */
+.sq-ekologi-food-web-note,
+.sq-ekologi-simulation-intro,
+.sq-ekologi-map-introduction {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 17px;
+  border-radius: 10px 16px 10px 16px;
+}
+.sq-ekologi-food-web-note p,
+.sq-ekologi-simulation-intro p,
+.sq-ekologi-map-introduction p {
+  font-size: .77rem;
+  line-height: 1.65;
+}
+.sq-food-scenario-list {
+  gap: 8px;
+}
+.sq-food-diagram {
+  border-radius: 12px 18px 12px 18px;
+}
+.sq-food-diagram-canvas {
+  min-width: 0;
+  min-height: clamp(390px, 42vw, 510px);
+}
+.sq-food-node {
+  max-width: calc(100% - 8px);
+}
+.sq-food-detail-card {
+  border-radius: 11px 17px 11px 17px;
+}
+
+/* Environment simulation controls and results. */
+.sq-environment-scenario-grid {
+  gap: 11px;
+}
+.sq-environment-scenario-card {
+  min-height: 116px;
+  padding: 14px;
+  border-radius: 10px 16px 10px 16px;
+}
+.sq-environment-scenario-card:hover {
+  transform: translateY(-2px);
+}
+.sq-environment-control,
+.sq-environment-result-section,
+.sq-environment-explanation {
+  border-radius: 11px 17px 11px 17px;
+}
+.sq-environment-metrics {
+  gap: 11px;
+}
+.sq-environment-metric-card {
+  min-width: 0;
+  border-radius: 10px 15px 10px 15px;
+}
+.sq-environment-range {
+  min-height: 22px;
+  cursor: pointer;
+}
+.sq-environment-reset-button {
+  min-height: 40px;
+  padding: 8px 13px;
+  border-radius: 7px 13px 7px 13px;
+  font-size: .72rem;
+}
+
+/* Editorial close to finish the chapter. */
+.sq-ekologi-closing-section {
+  min-height: 350px;
+  padding: clamp(58px, 6.5vw, 86px) 24px;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(188,208,176,.24), transparent 30%),
+    radial-gradient(circle at 84% 85%, rgba(192,215,198,.27), transparent 29%),
+    linear-gradient(135deg, #e9efe4, #e1eadf);
+}
+.sq-ekologi-closing-section h2 {
+  font-size: clamp(2.7rem, 5vw, 4.25rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.sq-ekologi-closing-description {
+  max-width: 58ch;
+  font-size: .84rem;
+  line-height: 1.7;
+}
+.sq-ekologi-material-button {
+  min-height: 46px;
+  border-radius: 7px 16px 7px 16px;
+  font-size: .76rem;
+}
+
+/* Responsive layouts. */
+@media (max-width: 1180px) {
+  .sq-ekologi-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+    gap: 24px;
+  }
+  .sq-ekologi-objectives {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sq-ekologi-map-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(250px, .85fr);
+  }
+  .sq-ekologi-component-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .sq-ekologi-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    padding: 48px clamp(22px, 5vw, 44px) 54px;
+  }
+  .sq-ekologi-hero-visual {
+    justify-self: center;
+  }
+  .sq-ekologi-landscape {
+    min-height: clamp(300px, 48vw, 410px);
+  }
+  .sq-ekologi-quick-nav {
+    padding-inline: 16px;
+  }
+  .sq-ekologi-quick-nav-inner {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #c6d3c0 transparent;
+  }
+  .sq-ekologi-quick-nav-label {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    padding: 8px 8px 8px 0;
+    background: #fffefa;
+  }
+  .sq-ekologi-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-ekologi-map-canvas {
+    min-height: clamp(330px, 52vw, 430px);
+  }
+  .sq-ekologi-component-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sq-food-diagram-canvas {
+    min-height: 430px;
+  }
+}
+@media (max-width: 680px) {
+  .sq-ekologi-hero {
+    padding: 36px 18px 42px;
+  }
+  .sq-ekologi-hero-heading h1,
+  .sq-ekologi-hero-heading h2 {
+    font-size: clamp(2.65rem, 10.5vw, 3.8rem);
+  }
+  .sq-ekologi-hero-heading p {
+    font-size: .86rem;
+    line-height: 1.7;
+  }
+  .sq-ekologi-hero-meta {
+    gap: 9px;
+    margin-top: 19px;
+  }
+  .sq-ekologi-meta-item {
+    font-size: .55rem;
+  }
+  .sq-ekologi-quick-nav-inner {
+    gap: 5px;
+  }
+  .sq-ekologi-quick-nav-label {
+    font-size: .5rem;
+  }
+  .sq-ekologi-quick-nav a {
+    min-height: 35px;
+    padding: 6px 8px;
+    font-size: .64rem;
+  }
+  .sq-ekologi-objectives,
+  .sq-ekologi-components-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-ekologi-objective-card {
+    min-height: 0;
+    padding: 17px;
+  }
+  .sq-ekologi-map-widget,
+  .sq-ekologi-components-widget,
+  .sq-ekologi-food-web-widget,
+  .sq-ekologi-environment-widget {
+    padding: 15px;
+    border-radius: 12px 18px 12px 18px;
+  }
+  .sq-ekologi-map-widget-header,
+  .sq-ekologi-components-widget-header,
+  .sq-food-widget-header,
+  .sq-environment-widget-header {
+    gap: 10px;
+  }
+  .sq-ekologi-map-canvas {
+    min-height: 320px;
+  }
+  .sq-ekologi-component-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .sq-ekologi-component-card {
+    min-height: 178px;
+    padding: 11px;
+  }
+  .sq-food-diagram-canvas {
+    min-height: 400px;
+  }
+  .sq-food-node {
+    width: min(84px, 22vw);
+    min-height: 72px;
+  }
+  .sq-ekologi-simulation-intro {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 420px) {
+  .sq-ekologi-hero {
+    padding-inline: 15px;
+  }
+  .sq-ekologi-quick-nav {
+    padding-inline: 11px;
+  }
+  .sq-ekologi-objectives-section,
+  .sq-ekologi-map-section,
+  .sq-ekologi-components-section,
+  .sq-ekologi-food-web-section,
+  .sq-ekologi-simulation-section {
+    padding-inline: 14px;
+  }
+  .sq-ekologi-map-widget,
+  .sq-ekologi-components-widget,
+  .sq-ekologi-food-web-widget,
+  .sq-ekologi-environment-widget {
+    padding: 12px;
+  }
+  .sq-ekologi-map-widget-header {
+    align-items: flex-start;
+  }
+  .sq-ekologi-map-marker {
+    max-width: 82px;
+  }
+  .sq-food-node {
+    width: 68px;
+    min-height: 66px;
+  }
+  .sq-ekologi-closing-section h2 {
+    font-size: 2.45rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sq-ekologi-quick-nav a,
+  .sq-ekologi-objective-card,
+  .sq-environment-scenario-card {
+    transition: none !important;
+  }
+}

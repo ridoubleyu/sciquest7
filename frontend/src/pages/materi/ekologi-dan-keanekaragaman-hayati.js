@@ -198,7 +198,10 @@ function createEcosystemPageHTML() {
     title: 'Ekologi dan Keanekaragaman Hayati',
     description:
       'Setiap makhluk hidup memiliki peran. Temukan bagaimana organisme, lingkungan, dan alam saling terhubung membentuk keseimbangan kehidupan.',
-    align: 'left'
+    align: 'left',
+    level: 1,
+    id: 'ekologi-page-title',
+    className: 'sq-ekologi-hero-section-heading'
   });
 
   const objectiveHeading = createSectionHeading({
@@ -206,7 +209,8 @@ function createEcosystemPageHTML() {
     title: 'Apa yang Akan Kamu Pelajari?',
     description:
       'Kenali hubungan yang membentuk kehidupan di sekitar kita.',
-    align: 'center'
+    align: 'center',
+    id: 'ekologi-objectives-title'
   });
 
   const mapHeading = createSectionHeading({
@@ -214,7 +218,8 @@ function createEcosystemPageHTML() {
     title: 'Jelajahi Dunia Ekosistem',
     description:
       'Amati berbagai lingkungan dan temukan organisme yang hidup di dalamnya. Pilih bagian ekosistem untuk melihat informasi lebih lanjut.',
-    align: 'left'
+    align: 'left',
+    id: 'ekologi-map-title'
   });
 
   const componentHeading = createSectionHeading({
@@ -222,7 +227,8 @@ function createEcosystemPageHTML() {
     title: 'Apa Saja yang Membentuk Ekosistem?',
     description:
       'Ekosistem tersusun atas komponen biotik dan abiotik yang saling berinteraksi.',
-    align: 'center'
+    align: 'center',
+    id: 'ekologi-components-title'
   });
 
   const foodWebHeading = createSectionHeading({
@@ -230,7 +236,8 @@ function createEcosystemPageHTML() {
     title: 'Jaring-Jaring Makanan',
     description:
       'Lihat bagaimana energi berpindah dari satu organisme ke organisme lainnya melalui hubungan makan dan dimakan.',
-    align: 'left'
+    align: 'left',
+    id: 'ekologi-food-web-title'
   });
 
   const simulationHeading = createSectionHeading({
@@ -238,7 +245,8 @@ function createEcosystemPageHTML() {
     title: 'Bagaimana Jika Lingkungan Berubah?',
     description:
       'Coba ubah kondisi lingkungan dan amati bagaimana perubahan tersebut dapat memengaruhi kehidupan dalam ekosistem.',
-    align: 'center'
+    align: 'center',
+    id: 'ekologi-simulation-title'
   });
 
   return `
@@ -248,7 +256,7 @@ function createEcosystemPageHTML() {
            HERO
       ================================================ -->
 
-      <section class="sq-ekologi-hero">
+      <section class="sq-ekologi-hero" aria-labelledby="ekologi-page-title">
 
         <div class="sq-ekologi-hero-content">
 
@@ -298,10 +306,26 @@ function createEcosystemPageHTML() {
 
 
       <!-- ===============================================
+           EXPLORATION QUICK NAV
+      ================================================ -->
+
+      <nav class="sq-ekologi-quick-nav" aria-label="Navigasi bagian materi ekologi">
+        <div class="sq-ekologi-quick-nav-inner">
+          <span class="sq-ekologi-quick-nav-label">ALUR EKSPLORASI</span>
+          <a href="#ekologi-tujuan"><i>01</i><span>Tujuan</span></a>
+          <a href="#ekologi-exploration"><i>02</i><span>Ekosistem</span></a>
+          <a href="#ekologi-komponen"><i>03</i><span>Komponen</span></a>
+          <a href="#ekologi-jaring-makanan"><i>04</i><span>Jaring makanan</span></a>
+          <a href="#ekologi-simulasi"><i>05</i><span>Simulasi</span></a>
+        </div>
+      </nav>
+
+
+      <!-- ===============================================
            LEARNING OBJECTIVES
       ================================================ -->
 
-      <section class="sq-ekologi-objectives-section">
+      <section class="sq-ekologi-objectives-section" id="ekologi-tujuan" aria-labelledby="ekologi-objectives-title">
 
         <div class="sq-ekologi-section-intro">
           ${objectiveHeading}
@@ -319,6 +343,7 @@ function createEcosystemPageHTML() {
       <section
         class="sq-ekologi-map-section"
         id="ekologi-exploration"
+        aria-labelledby="ekologi-map-title"
       >
 
         <div class="sq-ekologi-section-intro">
@@ -331,9 +356,8 @@ function createEcosystemPageHTML() {
           </div>
 
           <p>
-            Setiap ekosistem memiliki karakteristik dan organisme
-            yang berbeda. Pilih salah satu lingkungan untuk
-            memulai penjelajahan.
+            Pilih penanda pada peta untuk melihat ciri lingkungan,
+            contoh organisme, dan karakteristik ekosistem tersebut.
           </p>
         </div>
 
@@ -349,7 +373,7 @@ function createEcosystemPageHTML() {
            BIOTIC AND ABIOTIC COMPONENTS
       ================================================ -->
 
-      <section class="sq-ekologi-components-section">
+      <section class="sq-ekologi-components-section" id="ekologi-komponen" aria-labelledby="ekologi-components-title">
 
         <div class="sq-ekologi-section-intro">
           ${componentHeading}
@@ -387,7 +411,7 @@ function createEcosystemPageHTML() {
            FOOD WEB
       ================================================ -->
 
-      <section class="sq-ekologi-food-web-section">
+      <section class="sq-ekologi-food-web-section" id="ekologi-jaring-makanan" aria-labelledby="ekologi-food-web-title">
 
         <div class="sq-ekologi-section-intro">
           ${foodWebHeading}
@@ -415,7 +439,7 @@ function createEcosystemPageHTML() {
            ENVIRONMENT SIMULATION
       ================================================ -->
 
-      <section class="sq-ekologi-simulation-section">
+      <section class="sq-ekologi-simulation-section" id="ekologi-simulasi" aria-labelledby="ekologi-simulation-title">
 
         <div class="sq-ekologi-section-intro">
           ${simulationHeading}
@@ -427,9 +451,9 @@ function createEcosystemPageHTML() {
           </div>
 
           <p>
-            Lingkungan dapat mengalami perubahan akibat faktor alam
-            maupun aktivitas manusia. Amati dampaknya melalui
-            simulasi berikut.
+            Pilih skenario, geser tingkat perubahan lingkungan,
+            lalu amati indikator dan dampaknya terhadap ekosistem.
+            Simulasi ini bersifat konseptual, bukan pengukuran lapangan.
           </p>
         </div>
 
@@ -454,7 +478,7 @@ function createEcosystemPageHTML() {
         </div>
 
         <p class="sq-ekologi-closing-eyebrow">
-          JAGA KESEIMBANGAN ALAM
+          CATATAN AKHIR · JAGA KESEIMBANGAN ALAM
         </p>
 
         <h2>
