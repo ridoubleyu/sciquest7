@@ -1190,6 +1190,6 @@ html body:has(.sq-student-layout) .sq-shell {
 @media (min-width: 901px) {
   html body:has(.sq-student-layout) .sq-app.is-authenticated .sq-workspace .sq-student-content {
     padding-left: 0.25rem !important;
-    padding-right: 0.25rem !important;
+    padding-right: 0.55rem !important;
   }
 }
