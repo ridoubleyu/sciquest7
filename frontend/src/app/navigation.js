@@ -33,15 +33,7 @@ const NAVIGATION_ITEMS = [
     section: 'materi',
     indexLabel: '03',
   },
-  { id: 'tantangan', label: 'Tantangan', path: '/tantangan', section: 'tantangan', indexLabel: 'TQ' },
-  { id: 'expedition', label: 'Expedition Game', path: '/expedition', section: 'tantangan', indexLabel: 'EX' },
-  {
-    id: 'quiz',
-    label: 'Quiz',
-    path: '/quiz',
-    section: 'quiz',
-    indexLabel: 'QZ',
-  },
+  { id: 'tantangan', label: 'Ekspedisi Sains', path: '/tantangan', section: 'tantangan', indexLabel: 'EX' },
   { id: 'progres', label: 'Progres', path: '/progres', section: 'dashboard', indexLabel: 'PG' },
   {
     id: 'profil',
@@ -106,12 +98,7 @@ function getActiveNavigation(pathname) {
     return 'materi';
   }
 
-  if (path === '/quiz' || path.startsWith('/quiz/')) {
-    return 'quiz';
-  }
-
-  if (path === '/expedition' || path.startsWith('/expedition/')) return 'expedition';
-  if (path === '/tantangan' || path.startsWith('/tantangan/')) return 'tantangan';
+  if (path === '/quiz' || path.startsWith('/quiz/') || path === '/expedition' || path.startsWith('/expedition/') || path === '/tantangan' || path.startsWith('/tantangan/')) return 'tantangan';
   if (path.startsWith('/admin/pengguna')) return 'admin-users';
   if (path.startsWith('/admin/materi') || path.startsWith('/admin/submateri')) return 'admin-materials';
   if (path.startsWith('/admin/kuis')) return 'admin-quizzes';
@@ -156,11 +143,9 @@ function getNavigationItemsForState(state) {
   const studentItems = [
     { id: 'dashboard', label: 'Dashboard', path: '/dashboard/siswa', indexLabel: 'DB' },
     { id: 'materi', label: 'Materi Belajar', path: '/materi', indexLabel: '01' },
-    { id: 'quiz', label: 'Kuis', path: '/quiz', indexLabel: '02' },
-    { id: 'tantangan', label: 'Peta Tantangan', path: '/tantangan', indexLabel: '03' },
-    { id: 'expedition', label: 'Expedition Game', path: '/expedition', indexLabel: '04' },
-    { id: 'progres', label: 'Progres Belajar', path: '/progres', indexLabel: '05' },
-    { id: 'profil', label: 'Profil Saya', path: '/profil', indexLabel: '06' },
+    { id: 'tantangan', label: 'Ekspedisi Sains', path: '/tantangan', indexLabel: '02' },
+    { id: 'progres', label: 'Progres Belajar', path: '/progres', indexLabel: '03' },
+    { id: 'profil', label: 'Profil Saya', path: '/profil', indexLabel: '04' },
   ];
   const adminItems = [
     { id: 'dashboard', label: 'Dashboard Admin', path: '/dashboard/admin', indexLabel: 'DB' },
@@ -272,14 +257,10 @@ function updateActiveNavigation(container, pathname) {
       badgeEl.textContent = MATERIAL_WORLD_BADGES[normalized];
     } else if (activeId === 'materi') {
       badgeEl.textContent = '3 MATERI';
-    } else if (activeId === 'quiz') {
-      badgeEl.textContent = 'KUIS';
     } else if (activeId === 'profil') {
       badgeEl.textContent = 'PROFIL';
     } else if (activeId === 'tantangan') {
-      badgeEl.textContent = 'TANTANGAN';
-    } else if (activeId === 'expedition') {
-      badgeEl.textContent = 'EXPEDITION';
+      badgeEl.textContent = 'EKSPEDISI';
     } else if (activeId === 'progres') {
       badgeEl.textContent = 'PROGRES';
     } else if (activeId === 'pengaturan') {

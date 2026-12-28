@@ -711,3 +711,32 @@ html[data-sq-page="tantangan-world"] .sq-header.is-authenticated .sq-nav-link{
   .sq-quest-page *,.sq-quest-page *:before,.sq-quest-page *:after,
   .sq-quest-topbar *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Unified Ekspedisi Sains: illustrated field map + cinematic quest journal. */
+.sq-adventure-howto--unified{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(64,89,72,.22);background:linear-gradient(112deg,rgba(248,246,232,.97),rgba(230,238,225,.94)),url('../assets/images/backgrounds/bg-paper-texture.jpeg') center/cover}
+.sq-adventure-howto--unified::after{position:absolute;z-index:-1;right:-3rem;bottom:-4rem;width:18rem;aspect-ratio:1;border:1px solid rgba(92,127,101,.16);border-radius:50%;box-shadow:0 0 0 18px rgba(92,127,101,.045),0 0 0 38px rgba(92,127,101,.035);content:''}
+.sq-adventure-flow{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.7rem!important}
+.sq-adventure-flow li{position:relative;min-height:118px;padding:1rem!important;border:1px solid rgba(58,83,69,.16)!important;border-radius:7px 15px 6px 13px!important;background:rgba(255,254,247,.86)!important;box-shadow:0 8px 20px rgba(48,67,50,.045)}
+.sq-adventure-flow li::before{display:grid;width:1.65rem;height:1.65rem;place-items:center;border:1px solid #c7b98f;border-radius:50%;background:#f4edda;color:#856e3e}
+.sq-adventure-flow li b{font:700 1rem/1.2 var(--sq-font-editorial,Georgia,serif)!important}
+.sq-adventure-flow li span{font-size:.74rem!important}
+.sq-adventure-free-roam{display:grid;gap:.2rem;max-width:620px;margin-top:.6rem;padding:1rem 1.15rem;border:1px solid rgba(43,79,75,.28);border-radius:8px 18px 8px 14px;background:linear-gradient(110deg,#203f3c,#315c56 65%,#54786b);color:#fff8e7;text-decoration:none;box-shadow:0 12px 24px rgba(32,62,54,.14);transition:transform .2s,box-shadow .2s}
+.sq-adventure-free-roam:hover{transform:translateY(-2px);box-shadow:0 16px 28px rgba(32,62,54,.2)}
+.sq-adventure-free-roam>span{color:#d7c18c;font:700 .58rem var(--sq-font-mono,monospace);letter-spacing:.12em}
+.sq-adventure-free-roam>b{font:700 1.12rem var(--sq-font-editorial,Georgia,serif)}
+.sq-adventure-free-roam>b i{float:right;font-style:normal}
+.sq-adventure-free-roam>small{color:#d6e1d7;font-size:.72rem;line-height:1.5}
+.sq-quest-answer-review-list{display:grid;gap:.65rem;margin:1.25rem 0;text-align:left}
+.sq-quest-answer-review-list>h3{margin:0 0 .2rem;color:#304c40;font:700 1.25rem var(--sq-font-editorial,Georgia,serif)}
+.sq-quest-answer-review{padding:.85rem 1rem;border:1px solid #d9e1d5;border-left:4px solid #7c9b78;border-radius:7px 13px 7px 11px;background:#fffdf6}
+.sq-quest-answer-review.is-incorrect{border-left-color:#c77a62;background:#fff9f5}
+.sq-quest-answer-review>header{display:flex;justify-content:space-between;gap:.8rem;align-items:center;margin-bottom:.35rem;color:#6d7d6c;font:700 .62rem var(--sq-font-mono,monospace);letter-spacing:.08em}
+.sq-quest-answer-review.is-correct>header>b{color:#3c8158}
+.sq-quest-answer-review.is-incorrect>header>b{color:#b65e4e}
+.sq-quest-answer-review h3{margin:.2rem 0 .35rem;color:#35493d;font-size:.9rem;line-height:1.45}
+.sq-quest-answer-review p{margin:0;color:#68766a;font-size:.78rem;line-height:1.6}
+.sq-quest-answer-review.is-correct>header>b::before{content:''}
+@media(max-width:820px){.sq-adventure-flow{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:620px){.sq-adventure-flow{grid-template-columns:1fr!important}.sq-adventure-flow li{min-height:0}.sq-quest-answer-review{padding:.75rem}.sq-adventure-free-roam{width:100%}}
+@media(prefers-reduced-motion:reduce){.sq-adventure-free-roam{transition:none}}

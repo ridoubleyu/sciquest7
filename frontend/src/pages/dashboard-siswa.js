@@ -2,7 +2,6 @@ import '../styles/dashboard-siswa.css';
 import { getMyProfile } from '../services/profil-service.js';
 import { getMyProgress, getXPTransactions, getLearningActivityHistory } from '../services/progres-service.js';
 import { getAllChapters } from '../services/materi-service.js';
-import { getAllQuizzes } from '../services/kuis-service.js';
 import { getChallengeBySubchapterId, getLatestChallengeAttempt } from '../services/tantangan-service.js';
 import { logout } from '../services/auth-service.js';
 import mascotImage from '../assets/images/brand/sciquest7-mascot.webp';
@@ -95,10 +94,6 @@ function renderChapterCard(chapter, progress) {
   </article>`;
 }
 
-function renderQuizCard(quiz) {
-  return `<article class="sq-student-quiz-card" data-search-item data-search-group="quizzes" data-search-text="${escapeAttribute(quiz.title.toLowerCase())}"><span class="sq-student-quiz-mark" aria-hidden="true">Q</span><div><span class="sq-student-eyebrow">KUIS TERSEDIA</span><h3>${escapeHTML(quiz.title)}</h3><p>Nilai kelulusan ${safeNumber(quiz.passingScore)}% · Reward ${safeNumber(quiz.xpReward)} XP</p></div><a href="/quiz?quizId=${encodeURIComponent(quiz.id)}" data-dashboard-route aria-label="Mulai kuis ${escapeAttribute(quiz.title)}">Mulai ↗</a></article>`;
-}
-
 function renderActivityList(activity) {
   if (!activity.length) return `<div class="sq-student-empty"><span aria-hidden="true">✧</span><h3>Your exploration starts here!</h3><p>Belum ada aktivitas belajar yang tercatat. Mulai dari satu materi untuk membuka jurnal eksplorasimu.</p><a class="sq-student-text-link" href="/materi" data-dashboard-route>Jelajahi materi <span aria-hidden="true">↗</span></a></div>`;
   return `<ol class="sq-student-activity-list">${activity.map((item) => `<li><span class="sq-student-activity-icon" aria-hidden="true">${escapeHTML(item.icon)}</span><div class="sq-student-activity-copy"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.kind)}${item.date ? ` · ${escapeHTML(formatDate(item.date))}` : ''}</span></div>${item.xp !== null ? `<b>+${item.xp} XP</b>` : ''}</li>`).join('')}</ol>`;
@@ -114,7 +109,6 @@ export function renderPage({ state, navigate }) {
     progress: { status: 'loading', value: null, error: '' },
     rewards: { status: 'loading', value: null, error: '' },
     materials: { status: 'loading', value: null, error: '' },
-    quizzes: { status: 'loading', value: null, error: '' },
     challenge: { status: 'loading', value: null, error: '' },
     activities: { status: 'loading', value: null, error: '' }
   };
@@ -149,7 +143,6 @@ export function renderPage({ state, navigate }) {
     progress: () => getMyProgress(),
     rewards: () => getXPTransactions({ limit: 5 }),
     materials: () => getAllChapters(),
-    quizzes: () => getAllQuizzes(),
     challenge: challengeLoader,
     activities: () => getLearningActivityHistory({ limit: 10 })
   };
@@ -157,8 +150,7 @@ export function renderPage({ state, navigate }) {
   const renderSidebarItems = () => `
     <a class="sq-student-nav-link is-active" href="/dashboard/siswa" data-dashboard-route aria-current="page"><span>⌂</span><b>Dashboard</b></a>
     <a class="sq-student-nav-link" href="/materi" data-dashboard-route><span>◈</span><b>Materi Belajar</b></a>
-    <a class="sq-student-nav-link" href="/quiz" data-dashboard-route><span>Q</span><b>Kuis</b></a>
-    <a class="sq-student-nav-link" href="/tantangan" data-dashboard-route><span>✦</span><b>Peta Tantangan</b></a>
+    <a class="sq-student-nav-link" href="/tantangan" data-dashboard-route><span>✧</span><b>Ekspedisi Sains</b></a>
     <a class="sq-student-nav-link" href="/progres" data-dashboard-route><span>▤</span><b>Progres Belajar</b></a>
     <a class="sq-student-nav-link" href="/profil" data-dashboard-route><span>◎</span><b>Profil Saya</b></a>
     <button class="sq-student-nav-link sq-student-logout" type="button" data-dashboard-logout><span>↗</span><b>Logout</b></button>`;
@@ -202,7 +194,7 @@ export function renderPage({ state, navigate }) {
           <div class="sq-student-sidebar-user"><span class="sq-student-avatar">${escapeHTML(initial)}</span><div><strong>${escapeHTML(name)}</strong><small>${escapeHTML(email || 'Akun siswa')}</small></div></div>
         </aside>
         <div class="sq-student-main">
-          <header class="sq-student-topbar"><button class="sq-student-menu-toggle" type="button" data-dashboard-toggle aria-expanded="${drawerOpen}" aria-label="${drawerOpen ? 'Tutup' : 'Buka'} menu siswa"><span></span><span></span><span></span></button><div class="sq-student-breadcrumb"><span>MY LEARNING SPACE</span><b>/</b><strong>Dashboard</strong></div><label class="sq-student-search"><span aria-hidden="true">⌕</span><input type="search" data-dashboard-search placeholder="Cari materi atau kuis…" value="${escapeAttribute(query)}" aria-label="Cari materi atau kuis"></label><div class="sq-student-top-user"><span class="sq-student-xp-pill">✦ <strong>${rewardsState.status === 'success' ? `${safeNumber(xp?.totalXP)} XP` : rewardsState.status === 'error' ? 'XP —' : 'XP …'}</strong></span><span class="sq-student-avatar">${escapeHTML(initial)}</span><div><strong>${escapeHTML(name)}</strong><small>Siswa</small></div><a href="/profil" data-dashboard-route class="sq-student-profile-chevron" aria-label="Buka profil">⌄</a></div></header>
+          <header class="sq-student-topbar"><button class="sq-student-menu-toggle" type="button" data-dashboard-toggle aria-expanded="${drawerOpen}" aria-label="${drawerOpen ? 'Tutup' : 'Buka'} menu siswa"><span></span><span></span><span></span></button><div class="sq-student-breadcrumb"><span>MY LEARNING SPACE</span><b>/</b><strong>Dashboard</strong></div><label class="sq-student-search"><span aria-hidden="true">⌕</span><input type="search" data-dashboard-search placeholder="Cari materi atau ekspedisi…" value="${escapeAttribute(query)}" aria-label="Cari materi atau kuis"></label><div class="sq-student-top-user"><span class="sq-student-xp-pill">✦ <strong>${rewardsState.status === 'success' ? `${safeNumber(xp?.totalXP)} XP` : rewardsState.status === 'error' ? 'XP —' : 'XP …'}</strong></span><span class="sq-student-avatar">${escapeHTML(initial)}</span><div><strong>${escapeHTML(name)}</strong><small>Siswa</small></div><a href="/profil" data-dashboard-route class="sq-student-profile-chevron" aria-label="Buka profil">⌄</a></div></header>
           <div class="sq-student-content">
             <section class="sq-student-hero" aria-labelledby="sq-student-title"><div class="sq-student-hero-copy"><p class="sq-student-eyebrow">YOUR PERSONAL EXPLORATION HUB</p><h1 id="sq-student-title">Hello, <em>${escapeHTML(name)}</em>!</h1><p>Siap menemukan sesuatu yang baru hari ini? Pilih satu rasa ingin tahu dan mulai jelajahimu.</p>${profileState.status === 'error' ? `<p class="sq-student-profile-alert" role="status">Detail profil belum dapat dimuat. Nama berasal dari sesi terverifikasi. <button type="button" data-dashboard-retry="profile">Coba lagi</button></p>` : ''}<a class="sq-student-button" href="/materi" data-dashboard-route>Mulai eksplorasi <span aria-hidden="true">↗</span></a></div><div class="sq-student-hero-art"><span class="sq-student-orbit sq-student-orbit--one" aria-hidden="true"></span><span class="sq-student-orbit sq-student-orbit--two" aria-hidden="true"></span><img class="sq-student-mascot" src="${mascotImage}" alt="Maskot sains SciQuest7 menyambut ${escapeAttribute(name)} untuk belajar hari ini"><span class="sq-student-bubble sq-student-bubble--one" aria-hidden="true"></span><span class="sq-student-bubble sq-student-bubble--two" aria-hidden="true"></span><span class="sq-student-bubble sq-student-bubble--three" aria-hidden="true"></span><span class="sq-student-star" aria-hidden="true">✦</span><span class="sq-student-hero-tag">FIELD NOTE · ${escapeHTML(String(profile?.role || stateUser.role || 'STUDENT').toUpperCase())}</span></div><span class="sq-student-hero-tape" aria-hidden="true"></span></section>
 
@@ -220,8 +212,29 @@ export function renderPage({ state, navigate }) {
 
             <section class="sq-student-section" aria-labelledby="sq-student-material-title"><div class="sq-student-section-heading"><div><p class="sq-student-eyebrow">DISCOVER SOMETHING NEW</p><h2 id="sq-student-material-title">Explore Materials</h2></div><a href="/materi" data-dashboard-route class="sq-student-text-link">Katalog materi <span aria-hidden="true">↗</span></a></div>${materialsState.status === 'loading' ? '<div class="sq-student-material-grid"><div class="sq-student-skeleton" role="status" aria-busy="true"><i></i><i></i></div><div class="sq-student-skeleton" aria-hidden="true"><i></i><i></i></div><div class="sq-student-skeleton" aria-hidden="true"><i></i><i></i></div></div>' : materialsState.status === 'error' ? sectionMessage('materi', materialsState, 'materials') : materials.length ? `<div class="sq-student-material-grid">${materials.map((chapter) => renderChapterCard(chapter, progressMap.get(Number(chapter.id)))).join('')}</div><p class="sq-student-filter-empty" data-search-empty="materials" hidden>Tidak ada materi yang cocok dengan pencarianmu.</p>` : '<div class="sq-student-empty"><span>✧</span><h3>Katalog masih kosong</h3><p>Materi akan muncul di sini setelah tersedia di katalog SciQuest7.</p></div>'}</section>
 
-            <div class="sq-student-feature-grid"><section class="sq-student-section sq-student-feature-panel" aria-labelledby="sq-student-quiz-title"><div class="sq-student-section-heading"><div><p class="sq-student-eyebrow">CHECK WHAT YOU KNOW</p><h2 id="sq-student-quiz-title">Quiz Corner</h2></div><a href="/quiz" data-dashboard-route class="sq-student-text-link">Semua kuis <span aria-hidden="true">↗</span></a></div>${sectionMessage('kuis', parts.quizzes, 'quizzes') || (parts.quizzes.status === 'loading' ? '<div class="sq-student-skeleton" role="status" aria-busy="true"><i></i><i></i></div>' : parts.quizzes.value?.length ? `<div class="sq-student-quiz-list">${parts.quizzes.value.slice(0, 3).map(renderQuizCard).join('')}</div><p class="sq-student-filter-empty" data-search-empty="quizzes" hidden>Tidak ada kuis yang cocok dengan pencarianmu.</p>` : '<div class="sq-student-empty"><span>Q</span><h3>Belum ada kuis tersedia</h3><p>Kuis akan tampil di sini saat tersedia.</p></div>')}</section>
-              <section class="sq-student-section sq-student-feature-panel" aria-labelledby="sq-student-challenge-title"><div class="sq-student-section-heading"><div><p class="sq-student-eyebrow">A LITTLE SCIENCE QUEST</p><h2 id="sq-student-challenge-title">Challenge Spot</h2></div><div class="sq-student-section-links"><a href="/tantangan" data-dashboard-route class="sq-student-text-link">Adventure Map <span aria-hidden="true">↗</span></a><a href="/expedition" data-dashboard-route class="sq-student-text-link">Expedition Game <span aria-hidden="true">↗</span></a></div></div>${progressState.status === 'loading' && parts.challenge.status === 'loading' ? '<div class="sq-student-skeleton" role="status" aria-busy="true"><i></i><i></i></div>' : challengeMarkup}</section></div>
+            <section class="sq-student-section sq-student-expedition-panel" aria-labelledby="sq-student-expedition-title">
+              <div class="sq-student-section-heading">
+                <div><p class="sq-student-eyebrow">ONE MAP · MANY DISCOVERIES</p><h2 id="sq-student-expedition-title">Ekspedisi Sains</h2></div>
+                <a href="/tantangan" data-dashboard-route class="sq-student-text-link">Buka peta ekspedisi <span aria-hidden="true">↗</span></a>
+              </div>
+              <article class="sq-student-expedition-card">
+                <div class="sq-student-expedition-art" aria-hidden="true"><span>SCIQUEST 7</span><img src="${mascotImage}" alt=""></div>
+                <div class="sq-student-expedition-copy">
+                  <p class="sq-student-eyebrow">3 DUNIA SAINS · MISI INTERAKTIF · KUIS PENJAGA ZONA</p>
+                  <h3>Jelajahi dunia, selesaikan misi, buka perjalanan berikutnya.</h3>
+                  <p>Pilih dunia berdasarkan bab IPA, mainkan misi eksplorasi, lalu hadapi kuis penjaga zona. Jawaban dinilai server dan hasilnya tercatat sebagai progres, bintang, serta XP.</p>
+                  <ol><li><b>Jelajahi peta</b><span>Pilih zona sains.</span></li><li><b>Mainkan misi</b><span>Amati, susun, cocokkan, dan temukan.</span></li><li><b>Buka gerbang</b><span>Jawab kuis dan kumpulkan reward.</span></li></ol>
+                  <div class="sq-student-expedition-actions">
+                    <a class="sq-student-button sq-student-button--dark" href="/tantangan" data-dashboard-route>Mulai Ekspedisi Sains <span aria-hidden="true">↗</span></a>
+                    <a class="sq-student-text-link" href="/expedition" data-dashboard-route>Mode jelajah bebas 2D</a>
+                  </div>
+                </div>
+              </article>
+              <div class="sq-student-expedition-next">
+                <span class="sq-student-eyebrow">REKOMENDASI MISI</span>
+                ${progressState.status === 'loading' && parts.challenge.status === 'loading' ? '<div class="sq-student-skeleton" role="status" aria-busy="true"><i></i><i></i></div>' : challengeMarkup}
+              </div>
+            </section>
 
             <section class="sq-student-section sq-student-activity-section" aria-labelledby="sq-student-activity-title"><div class="sq-student-section-heading"><div><p class="sq-student-eyebrow">A JOURNAL OF WHAT YOU DID</p><h2 id="sq-student-activity-title">Your Recent Activities</h2></div><a href="/progres" data-dashboard-route class="sq-student-text-link">Riwayat lengkap <span aria-hidden="true">↗</span></a></div>${parts.activities.status === 'loading' ? '<div class="sq-student-skeleton" role="status" aria-busy="true"><i></i><i></i></div>' : parts.activities.status === 'error' ? sectionMessage('aktivitas', parts.activities, 'activities') : renderActivityList(activity)}</section>
 
@@ -235,7 +248,7 @@ export function renderPage({ state, navigate }) {
 
   const applySearch = (value) => {
     query = String(value || '').trim().toLowerCase();
-    const counts = { materials: 0, quizzes: 0 };
+    const counts = { materials: 0 };
     root?.querySelectorAll('[data-search-item]').forEach((item) => {
       const shown = !query || (item.dataset.searchText || '').includes(query);
       item.hidden = !shown;
@@ -306,7 +319,7 @@ export function renderPage({ state, navigate }) {
       root.addEventListener('click', onClick);
       root.addEventListener('input', onInput);
       render();
-      ['profile', 'progress', 'rewards', 'materials', 'quizzes', 'activities'].forEach(loadPart);
+      ['profile', 'progress', 'rewards', 'materials', 'activities'].forEach(loadPart);
       return () => {
         active = false;
         root?.removeEventListener('click', onClick);

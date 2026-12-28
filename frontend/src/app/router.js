@@ -601,6 +601,9 @@ export function createRouter({ outlet, state }) {
     let normalized = normalizePath(pathname);
     let route = resolveRoute(normalized);
     const requestedUrl = new URL(pathname, window.location.origin);
+    if (normalized === '/quiz' || normalized.startsWith('/quiz/')) {
+      return navigate('/tantangan', { replace: true });
+    }
     const auth = state?.getState?.().auth;
 
     if ((route.requiresAuth || route.allowedRoles) && auth?.status !== 'authenticated') {

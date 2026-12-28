@@ -1193,3 +1193,24 @@ html body:has(.sq-student-layout) .sq-shell {
     padding-right: 1.75rem !important;
   }
 }
+
+
+/* Single student entry point for every game and quiz activity. */
+.sq-student-expedition-panel{margin-top:1.7rem}
+.sq-student-expedition-card{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr);overflow:hidden;border:1px solid rgba(55,83,65,.2);border-radius:7px 18px 7px 15px;background:#f8f5e9;box-shadow:0 12px 26px rgba(47,67,49,.07)}
+.sq-student-expedition-art{position:relative;display:grid;min-height:270px;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 82%,#8ba78a 0,transparent 42%),linear-gradient(145deg,#244947,#52796c 58%,#b2c6a1)}
+.sq-student-expedition-art::before{position:absolute;inset:0;background-image:radial-gradient(#fff9 .8px,transparent 1px);background-size:13px 13px;opacity:.3;content:''}
+.sq-student-expedition-art>span{position:absolute;top:1rem;left:1rem;color:#f6edcf;font:700 .62rem var(--sq-font-mono,monospace);letter-spacing:.16em}
+.sq-student-expedition-art img{position:relative;z-index:1;width:min(74%,220px);max-height:230px;object-fit:contain;filter:drop-shadow(0 14px 14px #142c2870)}
+.sq-student-expedition-copy{align-self:center;padding:clamp(1.1rem,3vw,2rem)}
+.sq-student-expedition-copy h3{max-width:35ch;margin:.25rem 0 .55rem;color:#30473a;font:700 clamp(1.35rem,2.4vw,2rem)/1.08 var(--sq-font-editorial,'Cormorant Garamond',Georgia,serif)}
+.sq-student-expedition-copy>p:not(.sq-student-eyebrow){max-width:68ch;color:#6c786d;font-size:.76rem;line-height:1.65}
+.sq-student-expedition-copy ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.9rem 0 1rem;padding:0;list-style:none}
+.sq-student-expedition-copy li{display:grid;gap:.2rem;padding:.65rem;border:1px solid rgba(58,83,69,.13);background:#fffdf5}
+.sq-student-expedition-copy li b{color:#45674e;font-size:.7rem}
+.sq-student-expedition-copy li span{color:#7a8579;font-size:.62rem;line-height:1.4}
+.sq-student-expedition-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem}
+.sq-student-expedition-next{margin-top:.85rem;padding:.9rem 1rem;border:1px dashed rgba(68,97,71,.22);background:rgba(255,253,246,.6)}
+.sq-student-expedition-next>.sq-student-eyebrow{display:block;margin-bottom:.5rem}
+.sq-student-expedition-next .sq-student-challenge-card{max-width:760px}
+@media(max-width:720px){.sq-student-expedition-card{grid-template-columns:1fr}.sq-student-expedition-art{min-height:175px}.sq-student-expedition-art img{width:145px;max-height:165px}.sq-student-expedition-copy ol{grid-template-columns:1fr}.sq-student-expedition-copy{padding:1rem}}
