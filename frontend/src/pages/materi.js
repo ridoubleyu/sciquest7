@@ -21,6 +21,7 @@ function renderWorldCard(world, chapter, index) {
   const subchapters = chapter?.subchapters || [];
   const target = world.path;
   return `<article class="journal-world journal-world--${world.theme} ${index % 2 ? 'is-reversed' : ''}" data-journal-reveal>
+    <a class="journal-world-hit-area" href="${target}" data-journal-link="${target}" aria-label="Buka materi ${esc(title)}"><span class="journal-sr-only">Buka ${esc(title)}</span></a>
     <div class="journal-world-art"><span class="journal-tape" aria-hidden="true"></span><div class="journal-photo"><img src="${esc(cover)}" alt="${esc(alt)}" loading="lazy"><span class="journal-photo-caption">${esc(world.note)}</span></div><span class="journal-stamp">COLLECTION<br><strong>${world.no}</strong></span><span class="journal-art-orbit" aria-hidden="true"></span></div>
     <div class="journal-world-copy"><div class="journal-world-meta"><span>${world.no} / COLLECTION</span><span>${esc(world.category)}</span></div><h3>${esc(title)}</h3><p>${esc(description)}</p><div class="journal-count"><strong data-world-count="${world.key}">${subchapters.length}</strong><span>submateri tersedia</span><i></i><span>Jelajahi sesuai ritmemu</span></div><a class="journal-text-link" href="${target}" data-journal-link="${target}">Jelajahi materi <span aria-hidden="true">↗</span></a></div>
   </article>`;
@@ -69,18 +70,27 @@ export function renderPage({ state, navigate }) {
 
       function routeClick(event) {
         const scrollLink = event.target.closest('[data-journal-scroll]');
-        if (scrollLink) {
+        if (scrollLink && root.contains(scrollLink)) {
           const selector = scrollLink.getAttribute('href');
           if (selector?.startsWith('#')) {
             const destination = root.querySelector(selector);
-            if (destination) { event.preventDefault(); destination.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }
+            if (destination) {
+              event.preventDefault();
+              destination.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+            }
           }
           return;
         }
+
         const link = event.target.closest('[data-journal-link]');
-        if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (!link || !root.contains(link)) return;
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+        const destination = link.dataset.journalLink || link.getAttribute('href');
+        if (!destination || destination.startsWith('#')) return;
+
         event.preventDefault();
-        navigate(link.dataset.journalLink);
+        navigate(destination);
       }
 
       function parallax(event) {
