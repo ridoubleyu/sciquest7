@@ -1,4 +1,8 @@
 import '../../styles/landing.css';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import studentBoy from '../../assets/images/landing/siswa_seragam-landing.webp';
+import studentGirl from '../../assets/images/landing/siswi_seragam-landing.webp';
 import heroArt from '../../assets/images/brand/sciquest7-hero-art.webp';
 import fireflyMascot from '../../assets/images/brand/sciquest7-mascot.webp';
 import matterCover from '../../assets/images/materials/zat-perubahan/cover-zat-perubahannya.jpg';
@@ -75,6 +79,7 @@ function materialCards() {
 export function renderLandingPage({ navigate } = {}) {
   const html = `
     <div class="sq-landing sq-landing--bluegreen" data-sq-landing>
+      <div class="sq-lp-scroll-progress" data-lp-scroll-progress aria-hidden="true"></div>
       <section class="sq-lp-hero" id="hero" aria-labelledby="sq-lp-title">
         <div class="sq-lp-hero-sky" aria-hidden="true">
           <span class="sq-lp-sky-orb sq-lp-sky-orb--one"></span>
@@ -97,9 +102,14 @@ export function renderLandingPage({ navigate } = {}) {
             <div class="sq-lp-stage-halo"></div>
             <div class="sq-lp-stage-landscape"></div>
             <div class="sq-lp-stage-globe"><img src="${explorer('globe_stand.png')}" alt="" /></div>
-            <div class="sq-lp-stage-mascot"><img src="${character('maskot_kunang.png')}" alt="Maskot kunang-kunang SciQuest7" fetchpriority="high" /></div>
+            <div class="sq-lp-stage-mascot" data-lp-parallax="0.5"><img src="${character('maskot_kunang.png')}" alt="Maskot kunang-kunang SciQuest7" fetchpriority="high" /></div>
+            <div class="sq-lp-stage-students" data-lp-parallax="0.28" aria-hidden="true">
+              <img class="sq-lp-student sq-lp-student--boy" src="${studentBoy}" alt="" fetchpriority="high" />
+              <img class="sq-lp-student sq-lp-student--girl" src="${studentGirl}" alt="" fetchpriority="high" />
+              <span class="sq-lp-student-caption">MEET YOUR FELLOW EXPLORERS</span>
+            </div>
             <div class="sq-lp-stage-note sq-lp-stage-note--top"><span class="sq-lp-note-number">FIELD NOTE 01</span><strong>Observe<br/>the wonder.</strong><span class="sq-lp-note-mark">✳</span></div>
-            <div class="sq-lp-stage-note sq-lp-stage-note--bottom"><img src="${explorer('mikroskop.png')}" alt="" /><span><b>Look closer.</b><small>Setiap detail punya cerita.</small></span></div>
+            <div class="sq-lp-stage-note sq-lp-stage-note--bottom" data-lp-float><img src="${explorer('mikroskop.png')}" alt="" /><span><b>Look closer.</b><small>Setiap detail punya cerita.</small></span></div>
             <img class="sq-lp-stage-sticker sq-lp-stage-sticker--atom" src="${explorer('atom_stiker.png')}" alt="" />
             <img class="sq-lp-stage-sticker sq-lp-stage-sticker--leaf" src="${explorer('daun_pakis.png')}" alt="" />
             <span class="sq-lp-stage-caption">A LITTLE CURIOSITY GOES A LONG WAY</span>
@@ -175,10 +185,92 @@ export function renderLandingPage({ navigate } = {}) {
     mount({ outlet } = {}) {
       const page = outlet?.querySelector('[data-sq-landing]');
       if (!page) return;
+
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const revealItems = [...page.querySelectorAll('[data-lp-reveal]')];
       let observer;
-      if (!reducedMotion && 'IntersectionObserver' in window) {
+      let motionContext;
+      const revealItems = [...page.querySelectorAll('[data-lp-reveal]')];
+
+      if (reducedMotion) {
+        revealItems.forEach((item) => item.classList.add('is-visible'));
+      } else {
+        try {
+          page.classList.add('has-gsap-motion');
+          gsap.registerPlugin(ScrollTrigger);
+          motionContext = gsap.context(() => {
+            const hero = page.querySelector('.sq-lp-hero');
+            const heroTimeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
+            heroTimeline
+              .from('.sq-lp-hero-copy > .sq-lp-kicker', { y: 24, autoAlpha: 0, duration: 0.65 })
+              .from('.sq-lp-hero h1', { y: 38, autoAlpha: 0, duration: 0.85 }, '-=0.3')
+              .from('.sq-lp-hero-description', { y: 22, autoAlpha: 0, duration: 0.65 }, '-=0.45')
+              .from('.sq-lp-hero-actions > *', { y: 18, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, '-=0.35')
+              .from('.sq-lp-stage-mascot', { y: 56, rotate: -7, scale: 0.92, autoAlpha: 0, duration: 1.05 }, '-=0.75')
+              .from('.sq-lp-stage-students .sq-lp-student', { y: 46, rotate: 5, autoAlpha: 0, stagger: 0.14, duration: 0.8 }, '-=0.75')
+              .from('.sq-lp-stage-globe', { y: -28, rotate: 15, autoAlpha: 0, duration: 0.85 }, '-=0.8')
+              .from('.sq-lp-stage-note, .sq-lp-stage-sticker', { scale: 0.82, autoAlpha: 0, stagger: 0.08, duration: 0.55 }, '-=0.6');
+
+            if (hero) {
+              gsap.to('.sq-lp-stage-mascot', {
+                y: -38, rotate: 3, ease: 'none',
+                scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 }
+              });
+              gsap.to('.sq-lp-stage-students', {
+                y: -24, ease: 'none',
+                scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1.2 }
+              });
+              gsap.to('.sq-lp-stage-globe', {
+                y: 54, rotate: 22, ease: 'none',
+                scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1.4 }
+              });
+            }
+
+            revealItems.forEach((item) => {
+              gsap.fromTo(item, { autoAlpha: 0, y: 42 }, {
+                autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out',
+                onStart: () => item.classList.add('is-visible'),
+                scrollTrigger: { trigger: item, start: 'top 86%', once: true }
+              });
+            });
+
+            gsap.from('.sq-lp-topic', {
+              y: 72, rotate: (index) => index % 2 ? 2.5 : -2.5,
+              autoAlpha: 0, stagger: 0.16, duration: 0.85, ease: 'power3.out',
+              scrollTrigger: { trigger: '.sq-lp-topic-grid', start: 'top 82%', once: true }
+            });
+            gsap.from('.sq-lp-world-card', {
+              x: (index) => index % 2 ? 64 : -64, rotate: (index) => index % 2 ? 1.5 : -1.5,
+              autoAlpha: 0, stagger: 0.18, duration: 0.9, ease: 'power3.out',
+              scrollTrigger: { trigger: '.sq-lp-world-grid', start: 'top 82%', once: true }
+            });
+            gsap.to('[data-lp-float]', {
+              y: -12, rotate: -2, duration: 2.8, repeat: -1, yoyo: true, ease: 'sine.inOut'
+            });
+            gsap.to('[data-lp-scroll-progress]', {
+              scaleX: 1, ease: 'none',
+              scrollTrigger: { trigger: page, start: 'top top', end: 'bottom bottom', scrub: 0.25 }
+            });
+
+            if (window.matchMedia('(min-width: 1100px)').matches) {
+              const introArt = page.querySelector('.sq-lp-intro-art');
+              const introGrid = page.querySelector('.sq-lp-intro-grid');
+              if (introArt && introGrid) {
+                ScrollTrigger.create({
+                  trigger: introGrid, start: 'top top+=118', end: 'bottom bottom-=40',
+                  pin: introArt, pinSpacing: false, invalidateOnRefresh: true
+                });
+              }
+            }
+          }, page);
+        } catch (error) {
+          page.classList.remove('has-gsap-motion');
+          console.warn('[SciQuest7] GSAP landing motion unavailable; using reveal fallback.', error);
+          motionContext?.revert();
+          motionContext = null;
+        }
+      }
+
+      if (!motionContext && !reducedMotion && 'IntersectionObserver' in window) {
         observer = new IntersectionObserver((entries, currentObserver) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -188,7 +280,7 @@ export function renderLandingPage({ navigate } = {}) {
           });
         }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
         revealItems.forEach((item) => observer.observe(item));
-      } else {
+      } else if (!motionContext) {
         revealItems.forEach((item) => item.classList.add('is-visible'));
       }
 
@@ -202,6 +294,8 @@ export function renderLandingPage({ navigate } = {}) {
       page.addEventListener('click', onClick);
       return () => {
         observer?.disconnect();
+        motionContext?.revert();
+        page.classList.remove('has-gsap-motion');
         page.removeEventListener('click', onClick);
       };
     }

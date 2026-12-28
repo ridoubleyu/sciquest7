@@ -1,4 +1,6 @@
 import wordmark from '../assets/images/brand/sciquest7-wordmark.webp';
+import studentBoy from '../assets/images/landing/siswa_seragam-landing.webp';
+import studentGirl from '../assets/images/landing/siswi_seragam-landing.webp';
 
 /* =========================================================
    SCIQUEST 7
@@ -178,6 +180,10 @@ function createNavigationMarkup(state) {
       >
 
         <img class="sq-brand-wordmark" src="${wordmark}" alt="SciQuest 7" />
+        <span class="sq-brand-explorer-pair" aria-hidden="true">
+          <img src="${studentBoy}" alt="" />
+          <img src="${studentGirl}" alt="" />
+        </span>
 
       </a>
 
