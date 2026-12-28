@@ -460,3 +460,27 @@ body:has(.sq-materials-layout) .sq-page-content>.sq-page-enter{
   .sq-materials-content .journal-hero-art{height:270px;min-height:250px}
   .sq-materials-content .journal-container{width:calc(100% - 34px)}
 }
+
+
+/* Materi page: preserve its existing left inset, set the right inset to 0.50rem. */
+.sq-materials-content .journal-container,
+.sq-materials-content .journal-hero-layout {
+  width: calc(100% - var(--sq-materi-left-inset, 44px) - .5rem) !important;
+  max-width: none !important;
+  margin-left: var(--sq-materi-left-inset, 44px) !important;
+  margin-right: .5rem !important;
+}
+
+@media (max-width: 1100px) and (min-width: 761px) {
+  .sq-materials-content .journal-container,
+  .sq-materials-content .journal-hero-layout {
+    --sq-materi-left-inset: 26px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sq-materials-content .journal-container,
+  .sq-materials-content .journal-hero-layout {
+    --sq-materi-left-inset: 17px;
+  }
+}
