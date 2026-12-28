@@ -825,3 +825,75 @@ html body:has(.sq-student-layout) .sq-student-content {
   position: relative;
   z-index: 1;
 }
+
+
+/* =====================================================================
+   DASHBOARD ONLY — REMOVE THE UNUSED CREAM FOLIO AREA
+   Fill the full viewport after the shared sidebar and remove the
+   decorative outer paper frame on this page only.
+===================================================================== */
+html body:has(.sq-student-layout) #app {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-color: #edf5ef !important;
+  background-image:
+    radial-gradient(ellipse at 88% 8%, rgba(74,174,183,.12), transparent 36rem),
+    radial-gradient(ellipse at 12% 92%, rgba(151,193,132,.14), transparent 40rem),
+    linear-gradient(135deg, #edf5ef 0%, #e3f0ef 56%, #eaf2e5 100%) !important;
+}
+
+html body:has(.sq-student-layout) .sq-shell {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+html body:has(.sq-student-layout) .sq-shell::after {
+  display: none !important;
+  content: none !important;
+}
+
+html body:has(.sq-student-layout) .sq-workspace {
+  flex: 1 1 0 !important;
+  width: calc(100% - var(--sq-auth-nav-width, 282px)) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-main,
+html body:has(.sq-student-layout) .sq-student-content {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-content {
+  padding-inline: clamp(22px, 2.5vw, 42px) !important;
+}
+
+@media (max-width: 900px) {
+  html body:has(.sq-student-layout) #app,
+  html body:has(.sq-student-layout) .sq-shell,
+  html body:has(.sq-student-layout) .sq-workspace {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-workspace {
+    flex: 1 1 auto !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-content {
+    padding-inline: 14px !important;
+  }
+}
