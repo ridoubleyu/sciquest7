@@ -159,7 +159,6 @@ export function renderPage({ state, navigate }) {
     <a class="sq-student-nav-link" href="/materi" data-dashboard-route><span>◈</span><b>Materi Belajar</b></a>
     <a class="sq-student-nav-link" href="/quiz" data-dashboard-route><span>Q</span><b>Kuis</b></a>
     <a class="sq-student-nav-link" href="/tantangan" data-dashboard-route><span>✦</span><b>Peta Tantangan</b></a>
-    <a class="sq-student-nav-link" href="/expedition" data-dashboard-route><span>✥</span><b>Expedition Game</b></a>
     <a class="sq-student-nav-link" href="/progres" data-dashboard-route><span>▤</span><b>Progres Belajar</b></a>
     <a class="sq-student-nav-link" href="/profil" data-dashboard-route><span>◎</span><b>Profil Saya</b></a>
     <button class="sq-student-nav-link sq-student-logout" type="button" data-dashboard-logout><span>↗</span><b>Logout</b></button>`;
