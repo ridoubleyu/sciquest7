@@ -5809,3 +5809,28 @@
   .sq-zat-page .sq-zat-objective-card,
   .sq-zat-page .sq-zat-method-card { transform:none; transition:none !important; }
 }
+
+
+/* =========================================================
+   FINAL PAGE WIDTH — USE THE AVAILABLE VIEWPORT
+   Keep the Matter chapter broad and leave only a 0.75rem
+   right-side gutter instead of the old 440px/1180px cap.
+========================================================= */
+.sq-zat-page {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+.sq-zat-page .sq-container {
+  width: calc(100% - 1.5rem) !important;
+  min-width: 0;
+  max-width: none !important;
+  margin-left: .75rem !important;
+  margin-right: .75rem !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box;
+}
