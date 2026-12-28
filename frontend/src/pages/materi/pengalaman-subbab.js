@@ -88,6 +88,18 @@ function makeLessonBookPages(lesson, coverUrl) {
   return pages.length ? pages : [[{ type: 'text', content: { body: 'Catatan pembelajaran belum tersedia.' } }]];
 }
 
+
+function isCompactBookLayout() {
+  return typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 620px)').matches;
+}
+
+function getBookStepCount(lesson) {
+  const count = makeLessonBookPages(lesson, lesson?.coverUrl ? resolveMaterialMediaUrl(lesson.coverUrl) : '').length;
+  return isCompactBookLayout() ? count : Math.max(1, Math.ceil(count / 2));
+}
+
 function renderActivity(world, activityValues, feedback) {
   const activity = world.activity;
   const optionList = (name = 'answer', input = 'radio') => activity.options.map((option, index) => { const current = activityValues[name]; const selected = Array.isArray(current) ? current.includes(option.value) : current === option.value; return `<label class="sq-world-option sq-world-option--${index + 1}"><input type="${input}" name="${name}" value="${escAttr(option.value)}" ${selected ? 'checked' : ''}><span class="sq-world-option-mark" aria-hidden="true">${String.fromCharCode(65 + index)}</span><span>${esc(option.label)}</span></label>`; }).join('');
@@ -208,7 +220,8 @@ export function renderPage({ navigate } = {}) {
     const intro = `<header class="sq-world-opening sq-world-opening--${world.activity.type}"><div class="sq-world-opening-copy"><nav class="sq-world-breadcrumb" aria-label="Navigasi halaman"><a href="/dashboard" data-world-route>Dashboard</a><span>/</span><a href="/materi" data-world-route>Materi</a><span>/</span><a href="${chapterHref}" data-world-route>${esc(chapter.title)}</a><span>/</span><span aria-current="page">Subbab ${subchapterId}</span></nav><span class="sq-world-eyebrow">UNIQUE LEARNING WORLD · ${esc(world.format)}</span><p class="sq-world-kicker">${esc(world.environment)}</p><h1>${esc(lesson.title)}</h1><p class="sq-world-story">${esc(world.story)}</p><p class="sq-world-objective"><strong>Tujuan eksplorasi</strong> ${esc(world.objective)}</p><div class="sq-world-guide-line"><span class="sq-world-companion" aria-hidden="true"><i>${esc(world.companionMark)}</i></span><span><strong>${esc(world.companion)}</strong><small>${esc(world.companionRole)} · karakter fiksi pendamping</small></span></div><a class="sq-world-button sq-world-start" href="#sq-world-content">Mulai eksplorasi <span aria-hidden="true">↔</span></a></div><aside class="sq-world-opening-art" aria-label="${escAttr(world.companion)} berada di ${escAttr(world.environment)}"><div class="sq-world-art-orbit"></div><div class="sq-world-art-orbit sq-world-art-orbit--two"></div><div class="sq-world-art-specimen">${renderCompanionArt(subchapterId)}</div><span class="sq-world-art-caption">${esc(world.atmosphere)}</span><span class="sq-world-index">${String(subchapterId).padStart(2, '0')} / 09</span></aside><span class="sq-world-paper-label">SCIQUEST7 · FIELD NOTES</span></header>`;
     const lessonCover = lesson.coverUrl ? resolveMaterialMediaUrl(lesson.coverUrl) : '';
     const bookPages = makeLessonBookPages(lesson, lessonCover);
-    const totalSpreads = Math.max(1, Math.ceil(bookPages.length / 2));
+    const compactBook = isCompactBookLayout();
+    const totalSpreads = compactBook ? bookPages.length : Math.max(1, Math.ceil(bookPages.length / 2));
     bookSpread = Math.min(bookSpread, totalSpreads - 1);
     const renderBookPage = (index, side) => {
       const blocks = bookPages[index];
@@ -219,12 +232,12 @@ export function renderPage({ navigate } = {}) {
         <footer class="sq-book-leaf-footer"><span>JURNAL EKSPLORASI</span><span>${index + 1}</span></footer>
       </article>`;
     };
-    const leftPage = bookSpread * 2;
-    const rightPage = leftPage + 1;
+    const leftPage = compactBook ? -1 : bookSpread * 2;
+    const rightPage = compactBook ? bookSpread : leftPage + 1;
     const markup = bookOpened
       ? `<div class="sq-book-open-view">
           <div class="sq-book-spread" data-book-turn="${bookTurnDirection}" aria-label="Buku materi terbuka">
-            ${renderBookPage(leftPage, 'left')}
+            ${compactBook ? '' : renderBookPage(leftPage, 'left')}
             ${renderBookPage(rightPage, 'right')}
             <span class="sq-book-center-spine" aria-hidden="true"></span>
           </div>
@@ -232,7 +245,7 @@ export function renderPage({ navigate } = {}) {
             <button type="button" class="sq-book-control sq-book-close" data-book-close>Tutup buku <span aria-hidden="true">×</span></button>
             <div class="sq-book-paging">
               <button type="button" class="sq-book-control" data-book-prev ${bookSpread === 0 ? 'disabled' : ''} aria-label="Halaman sebelumnya">←</button>
-              <span class="sq-book-count" aria-live="polite">SPREAD ${bookSpread + 1} / ${totalSpreads}</span>
+              <span class="sq-book-count" aria-live="polite">${compactBook ? `PAGE ${bookSpread + 1} / ${totalSpreads}` : `SPREAD ${bookSpread + 1} / ${totalSpreads}`}</span>
               <button type="button" class="sq-book-control" data-book-next ${bookSpread >= totalSpreads - 1 ? 'disabled' : ''} aria-label="Halaman berikutnya">→</button>
             </div>
           </nav>
@@ -312,8 +325,7 @@ export function renderPage({ navigate } = {}) {
         if (event.target.closest('[data-book-close]')) { bookOpened = false; bookSpread = 0; bookTurnDirection = 'close'; render(); return; }
         if (event.target.closest('[data-book-prev]') && bookSpread > 0) { bookSpread -= 1; bookTurnDirection = 'backward'; render(); return; }
         if (event.target.closest('[data-book-next]')) {
-          const count = lesson ? makeLessonBookPages(lesson, lesson.coverUrl ? resolveMaterialMediaUrl(lesson.coverUrl) : '').length : 1;
-          const spreads = Math.max(1, Math.ceil(count / 2));
+          const spreads = lesson ? getBookStepCount(lesson) : 1;
           if (bookSpread < spreads - 1) { bookSpread += 1; bookTurnDirection = 'forward'; render(); }
           return;
         }
@@ -372,8 +384,7 @@ export function renderPage({ navigate } = {}) {
       const onKeyDown = (event) => {
         if (!bookOpened || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         if (event.target.matches('input, textarea, select, [contenteditable="true"]')) return;
-        const count = lesson ? makeLessonBookPages(lesson, lesson.coverUrl ? resolveMaterialMediaUrl(lesson.coverUrl) : '').length : 1;
-        const spreads = Math.max(1, Math.ceil(count / 2));
+        const spreads = lesson ? getBookStepCount(lesson) : 1;
         if (event.key === 'ArrowLeft' && bookSpread > 0) { event.preventDefault(); bookSpread -= 1; bookTurnDirection = 'backward'; render(); }
         else if (event.key === 'ArrowRight' && bookSpread < spreads - 1) { event.preventDefault(); bookSpread += 1; bookTurnDirection = 'forward'; render(); }
       };
