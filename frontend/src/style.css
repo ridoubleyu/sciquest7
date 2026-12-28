@@ -925,3 +925,22 @@ html.reduce-motion *::after {
 .sq-profile-collapsible[open] > summary { border-bottom:1px solid rgba(49,72,57,.12); }
 .sq-profile-collapsible[open] > summary span { transform:rotate(180deg); }
 .sq-profile-collapsible > section { padding:1rem 1.15rem; }
+
+
+/* Keep the fixed global mascot above each route's stacking context. */
+body .sq-app.sq-shell > .sq-robot-companion {
+  position: fixed;
+  z-index: 80;
+}
+body .sq-app.sq-shell > .sq-robot-companion--expedition {
+  right: clamp(1rem, 2vw, 2rem);
+  bottom: clamp(1rem, 3vh, 2rem);
+  width: clamp(62px, 6vw, 84px);
+}
+@media (max-width: 760px) {
+  body .sq-app.sq-shell > .sq-robot-companion--expedition {
+    right: .65rem;
+    bottom: 7.75rem;
+    width: 56px;
+  }
+}
