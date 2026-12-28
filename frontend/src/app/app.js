@@ -437,19 +437,31 @@ function attachOutletMotion(pageOutlet) {
     subtree: false
   });
 
-  const mascot = document.createElement('aside');
-  mascot.className = 'sq-robot-companion';
-  mascot.dataset.sqRobotCompanion = '';
-  mascot.setAttribute('aria-label', 'Maskot robot SciQuest 7');
-  mascot.innerHTML = `
-    <img src="${robotMascot}" alt="Robot maskot SciQuest 7 sedang memberi semangat" loading="eager" decoding="async">
-    <span class="sq-robot-companion-tip" aria-hidden="true">Yuk, eksplorasi sains!</span>
-  `;
-  document.querySelector('[data-sq-app]')?.append(mascot);
+  const createMascot = () => {
+    const appRoot = document.querySelector('[data-sq-app]');
+    if (!appRoot || appRoot.querySelector('[data-sq-robot-companion]')) return;
+    const mascot = document.createElement('aside');
+    mascot.className = 'sq-robot-companion sq-robot-companion--visible';
+    mascot.dataset.sqRobotCompanion = '';
+    mascot.setAttribute('aria-label', 'Maskot robot SciQuest 7');
+    mascot.innerHTML = `
+      <img src="${robotMascot}" alt="Robot maskot SciQuest 7 sedang memberi semangat" loading="eager" decoding="async">
+      <span class="sq-robot-companion-tip" aria-hidden="true">Yuk, eksplorasi sains!</span>
+    `;
+    appRoot.append(mascot);
+  };
+  createMascot();
+  const handlePageRendered = () => {
+    createMascot();
+    const mascot = document.querySelector('[data-sq-robot-companion]');
+    mascot?.classList.add('sq-robot-companion--visible');
+  };
+  window.addEventListener('sciquest:page-rendered', handlePageRendered);
 
   return () => {
     observer.disconnect();
-    mascot.remove();
+    window.removeEventListener('sciquest:page-rendered', handlePageRendered);
+    document.querySelector('[data-sq-robot-companion]')?.remove();
   };
 }
 
