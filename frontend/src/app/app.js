@@ -16,7 +16,7 @@ import { createAppState } from './state.js';
 import { createRouter } from './router.js';
 import { mountNavigation } from './navigation.js';
 import { initializeAudioManager } from '../services/audio-service.js';
-import robotMascot from '../assets/images/brand/sciquest7-mascot.png';
+import robotMascot from '../assets/images/Aset SciQuest 7/01 Karakter dan Maskot/maskot robot jempol.webp';
 
 import {
   isAuthenticated,
