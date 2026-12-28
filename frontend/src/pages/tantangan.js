@@ -46,6 +46,34 @@ const optionList = (value) => Array.isArray(value)
     : { key: String.fromCharCode(65 + i), label: String(item) })
   : Object.entries(value ?? {}).map(([key, label]) => ({ key, label: String(label) }));
 
+const parseStructuredAnswer=(raw)=>{
+  if(typeof raw!=='string')return raw;
+  const value=raw.trim();
+  if(!value||!['{','['].includes(value[0]))return raw;
+  try{return JSON.parse(value)}catch{return raw}
+};
+const formatCorrectAnswer=(question,challengeType,raw)=>{
+  const answer=parseStructuredAnswer(raw),mode=gameDefinition(challengeType).mode;
+  if(mode==='boolean')return answer===true||String(answer).toLowerCase()==='true'?'BENAR':'SALAH';
+  if(mode==='matching'&&answer&&typeof answer==='object'&&!Array.isArray(answer)){
+    const cards=question?.options?.cards||[];
+    return Object.entries(answer).filter(([a,b])=>String(a).localeCompare(String(b))<0).map(([a,b])=>{
+      const left=cards.find(x=>String(x.id)===String(a)),right=cards.find(x=>String(x.id)===String(b));
+      return `${left?.label||left?.name||a} ↔ ${right?.label||right?.name||b}`;
+    }).join(' · ');
+  }
+  if(mode==='sorting'&&answer&&typeof answer==='object'&&!Array.isArray(answer)){
+    const items=question?.options?.items||[],categories=question?.options?.categories||[];
+    return items.map(item=>{const cat=categories.find(x=>String(x.id)===String(answer[item.id]));return `${item.label||item.name||item.id}: ${cat?.label||cat?.name||answer[item.id]||'—'}`;}).join(' · ');
+  }
+  if(mode==='sequence'&&Array.isArray(answer)){
+    const items=question?.options?.items||[];
+    return answer.map(id=>items.find(x=>String(x.id)===String(id))?.label||String(id)).join(' → ');
+  }
+  const options=optionList(Array.isArray(question?.options?.choices)?question.options.choices:question?.options);
+  return options.find(x=>String(x.key)===String(answer))?.label||String(answer??'');
+};
+
 export function renderPage({ state, navigate, route }) {
   let root;
   let active = true;
@@ -107,13 +135,27 @@ export function renderPage({ state, navigate, route }) {
       if (challenge.attemptStatus === 'error') return 'unknown';
       const status = challenge.progression?.status;
       if (status === 'in_progress') return 'progress';
-      if (status === 'locked' || status === 'unavailable') return status;
+      if (status === 'locked') return 'available';
+      if (status === 'unavailable') return 'unavailable';
       if (status === 'completed' || challenge.completed || challenge.latest?.passed) return 'completed';
       return challenge.latest ? 'progress' : 'available';
     };
-    const statusText = { unknown: 'Status belum termuat', completed: 'Selesai', progress: 'Sesi sebelumnya aktif · mulai ulang untuk bermain', available: 'Tersedia', locked:'Terkunci', unavailable:'Konten belum siap' };
+    const statusText = { unknown: 'Status belum termuat', completed: 'Selesai', progress: 'Sesi sebelumnya aktif · mulai ulang untuk bermain', available: 'Tersedia', unavailable: 'Konten belum siap' };
     const slots = Math.max(5, missions.length);
     const worldIndex = ADVENTURE_WORLDS.findIndex((item) => item.order === world.order);
+    const expeditionAccess=model.adventure?.expeditionAccess||null;
+    const expeditionKnown=Boolean(expeditionAccess&&Number.isFinite(Number(expeditionAccess.totalSubchapters)));
+    const expeditionUnlocked=expeditionAccess?.unlocked===true;
+    const expeditionDone=Number(expeditionAccess?.completedSubchapters||0),expeditionTotal=Number(expeditionAccess?.totalSubchapters||0);
+    const expeditionPercent=Number(expeditionAccess?.progressPercentage||0),expeditionMissing=Number(expeditionAccess?.missingChallengeSubchapters||0);
+    const expeditionCard=`<section class="sq-expedition-access-card ${expeditionUnlocked?'is-unlocked':'is-locked'}" aria-label="Akses Expedition Game 2D">
+      <div class="sq-expedition-access-emblem" aria-hidden="true">${expeditionUnlocked?'✦':'🔒'}</div>
+      <div class="sq-expedition-access-copy"><p class="sq-quest-kicker">OPEN-WORLD ADVENTURE · 2D</p><h2>Expedition Game</h2>
+        <p>Jelajahi dunia SciQuest7 dengan karakter pilihanmu, temui mentor, kumpulkan spesimen, dan selesaikan misi di lingkungan 2D.</p>
+        <div class="sq-expedition-access-progress"><span><i style="width:${expeditionKnown?Math.min(100,Math.max(0,expeditionPercent)):0}%"></i></span><b>${expeditionKnown?`${expeditionDone}/${expeditionTotal} subbab selesai`:'Memuat progres subbab…'}</b></div>
+        ${expeditionMissing?`<small class="sq-expedition-access-note">${expeditionMissing} subbab belum memiliki tantangan terpublikasi.</small>`:''}
+        ${expeditionUnlocked?'<a class="sq-quest-button" href="/expedition" data-route>Masuk ke Expedition Game 2D →</a>':`<button class="sq-quest-button" type="button" disabled aria-disabled="true">🔒 Expedition Game Terkunci</button><small class="sq-expedition-access-note">Selesaikan minimal satu tantangan di setiap subbab pada ketiga dunia untuk membuka game ini.</small>`}
+      </div><div class="sq-expedition-access-art" aria-hidden="true"><span>EXPLORE</span><b>THE<br>WORLD</b><i>↗</i></div></section>`;
     const adjacent = (offset) => {
       const item = ADVENTURE_WORLDS[worldIndex + offset];
       const target = item && model.chapters.find((candidate) => candidate.chapterOrder === item.order);
@@ -123,8 +165,9 @@ export function renderPage({ state, navigate, route }) {
       <div class="sq-world-hero"><img src="${world.heroImage||world.image}" alt="Lingkungan petualangan ${esc(world.name)}" fetchpriority="high"><div class="sq-world-hero-shade"></div><a class="sq-world-back sq-world-back--hero" href="/tantangan" data-route>← Science Adventure Map</a><div class="sq-world-hero-copy"><p class="sq-world-eyebrow">WORLD 0${world.order} · ${esc(world.material)}</p><h1>${esc(world.name)}</h1><p class="sq-world-hero-tagline">${esc(world.tagline)}</p><p>${esc(world.description)}</p><div class="sq-world-hero-facts"><span>✦ ${xp ? Number(xp.totalXP).toLocaleString('id-ID') : '—'} XP</span><span>${xp ? `Level ${Number(xp.level)}` : 'Level —'}</span><span>${progress.passed}/${progress.total} misi selesai</span></div></div><img class="sq-world-lumi" src="${world.illustrationImage||lumiArt}" alt="Ilustrasi ${esc(world.name)}"></div>
       ${model.introVisible ? `<section class="sq-world-story sq-world-story--intro${model.introClosing ? ' is-closing' : ''}" aria-labelledby="sq-world-story-title"><div class="sq-world-story-paper"><span class="sq-world-story-label">LUMI'S FIELD NOTE · WORLD 0${world.order}</span><div class="sq-world-story-copy"><p class="sq-world-greeting">${esc(world.greeting)}</p><h2 id="sq-world-story-title">Your expedition begins here</h2><p>${esc(world.story)}</p></div><img src="${lumiArt}" alt="" aria-hidden="true"><button type="button" class="sq-quest-button" data-start-exploration>${world.order === 2 ? 'EXPLORE THE KINGDOM' : world.order === 3 ? 'ENTER THE ECOSYSTEM' : 'START EXPLORATION'} <span>→</span></button></div></section>` : ''}
       <section class="sq-world-progress-panel" aria-label="Progres ${esc(world.name)}"><div class="sq-world-progress-copy"><p class="sq-quest-kicker">WORLD PROGRESS</p><h2>Your expedition log</h2><p>Progres dihitung dari riwayat challenge milik akunmu.</p></div><div class="sq-world-progress-metrics"><div><b>${progress.total}</b><span>Misi tersedia</span></div><div><b>${progress.hasUnknown ? '—' : progress.passed}</b><span>Selesai</span></div><div><b>${progress.hasUnknown ? '—' : progress.available}</b><span>Belum tuntas</span></div><div><b>${progress.hasUnknown ? '—' : Number(progress.locked || 0)}</b><span>Terkunci</span></div></div><div class="sq-world-progress-meter"><span role="progressbar" aria-label="Progres world" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.hasUnknown ? 0 : progress.percentage}"><i style="width:${progress.hasUnknown ? 0 : progress.percentage}%"></i></span><b>${progress.hasUnknown ? 'Status belum lengkap' : `${progress.percentage}%`}</b></div><p class="sq-world-reward-note">Reward yang tercatat pada challenge dunia ini: <b>${rewardXP} XP</b> total nilai reward challenge. XP diberikan oleh server setelah lulus.</p></section>
-      <section class="sq-world-journey" id="sq-world-missions" aria-labelledby="sq-world-missions-title"><header><div><p class="sq-quest-kicker">MISSION EXPLORATION MAP</p><h2 id="sq-world-missions-title">Follow the discovery trail</h2><p>${missions.length} misi terpublikasi. Kunci misi mengikuti prasyarat yang tersimpan.</p></div><span class="sq-world-count">${String(progress.passed).padStart(2,'0')} / ${progress.total}<br><small>missions complete</small></span></header><div class="sq-mission-path sq-mission-path--${world.theme}"><svg class="sq-mission-trail" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"><path d="M35 115 C130 115 110 45 220 45 S315 165 420 165 S515 55 620 55 S715 150 820 150 S900 92 970 92"/></svg>${Array.from({ length: slots }, (_, index) => { const mission = missions[index]; const idea = world.missionIdeas[index] || { name: `Mission ${String(index + 1).padStart(2,'0')}`, type: 'Challenge', description: '' }; if (!mission) return `<article class="sq-mission-node sq-mission-node--empty" style="--mission-index:${index}" aria-label="Mission slot ${index + 1} belum memiliki challenge"><span class="sq-mission-node-number">${String(index + 1).padStart(2,'0')}</span><div class="sq-mission-card"><p class="sq-quest-kicker">MISSION ${String(index + 1).padStart(2,'0')} · NOT AVAILABLE</p><h3>${esc(idea.name)}</h3><p>${esc(idea.description)}</p><span class="sq-mission-status">Belum ada challenge terpublikasi pada relasi submateri.</span></div></article>`; const { challenge, subchapter } = mission; const status = missionStatus(challenge); const kind = ({ guess_image: 'Tebak Gambar', true_false: 'Benar atau Salah', multiple_choice: 'Pilihan Ganda' })[challenge.type] || challenge.type || idea.type; return `<article class="sq-mission-node sq-mission-node--${status}" style="--mission-index:${index}"><span class="sq-mission-node-number">${status === 'completed' ? '✓' : status==='locked'?'🔒':String(index + 1).padStart(2,'0')}</span><div class="sq-mission-card"><p class="sq-quest-kicker">MISSION ${String(index + 1).padStart(2,'0')} · ${esc(kind)}</p><h3>${esc(challenge.title)}</h3><span class="sq-mission-theme">${esc(idea.name)} · ${esc(subchapter.title)}</span><p>${esc(challenge.progression?.requirement?.message||excerpt(challenge.description || `${idea.description} Tantangan ini terhubung dengan submateri ${subchapter.title}.`, 145))}</p><div class="sq-mission-card-footer"><span class="sq-mission-status"><i aria-hidden="true"></i>${statusText[status]}</span><b>✦ ${Number(challenge.xpReward)} XP · ${'★'.repeat(challenge.progression?.bestStars||0)}</b></div><button type="button" class="sq-quest-button" data-world-play="${challenge.id}" ${['unknown','locked','unavailable'].includes(status) ? 'disabled aria-disabled="true"' : ''}>${status === 'completed' ? 'Play again' : status === 'progress' ? 'Mulai ulang sesi' : status === 'locked' ? 'Locked' : status === 'unknown' ? 'Status unavailable' : 'Play mission'} <span>→</span></button></div></article>`; }).join('')}</div></section>
-      ${earned === requiredMissions.length && requiredMissions.length ? `<section class="sq-world-complete"><span>✦</span><div><p class="sq-quest-kicker">WORLD COMPLETE</p><h2>Expedition complete!</h2><p>Semua misi wajib yang tersedia di dunia ini telah lulus.</p></div></section>` : ''}
+      <section class="sq-world-journey" id="sq-world-missions" aria-labelledby="sq-world-missions-title"><header><div><p class="sq-quest-kicker">MISSION EXPLORATION MAP</p><h2 id="sq-world-missions-title">Follow the discovery trail</h2><p>${missions.length} tantangan terpublikasi. Semua tantangan yang sudah dipublikasikan dapat dijelajahi.</p></div><span class="sq-world-count">${String(progress.passed).padStart(2,'0')} / ${progress.total}<br><small>missions complete</small></span></header><div class="sq-mission-path sq-mission-path--${world.theme}"><svg class="sq-mission-trail" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden="true"><path d="M35 115 C130 115 110 45 220 45 S315 165 420 165 S515 55 620 55 S715 150 820 150 S900 92 970 92"/></svg>${Array.from({ length: slots }, (_, index) => { const mission = missions[index]; const idea = world.missionIdeas[index] || { name: `Mission ${String(index + 1).padStart(2,'0')}`, type: 'Challenge', description: '' }; if (!mission) return `<article class="sq-mission-node sq-mission-node--empty" style="--mission-index:${index}" aria-label="Mission slot ${index + 1} belum memiliki challenge"><span class="sq-mission-node-number">${String(index + 1).padStart(2,'0')}</span><div class="sq-mission-card"><p class="sq-quest-kicker">MISSION ${String(index + 1).padStart(2,'0')} · NOT AVAILABLE</p><h3>${esc(idea.name)}</h3><p>${esc(idea.description)}</p><span class="sq-mission-status">Belum ada challenge terpublikasi pada relasi submateri.</span></div></article>`; const { challenge, subchapter } = mission; const status = missionStatus(challenge); const kind = ({ guess_image: 'Tebak Gambar', true_false: 'Benar atau Salah', true_false_arena: 'Benar atau Salah', memory_match: 'Mencocokkan', multiple_choice: 'Pilihan Ganda' })[challenge.type] || challenge.type || idea.type; return `<article class="sq-mission-node sq-mission-node--${status}" style="--mission-index:${index}"><span class="sq-mission-node-number">${status === 'completed' ? '✓' : status==='locked'?'🔒':String(index + 1).padStart(2,'0')}</span><div class="sq-mission-card"><p class="sq-quest-kicker">MISSION ${String(index + 1).padStart(2,'0')} · ${esc(kind)}</p><h3>${esc(challenge.title)}</h3><span class="sq-mission-theme">${esc(idea.name)} · ${esc(subchapter.title)}</span><p>${esc(challenge.progression?.requirement?.message||excerpt(challenge.description || `${idea.description} Tantangan ini terhubung dengan submateri ${subchapter.title}.`, 145))}</p><div class="sq-mission-card-footer"><span class="sq-mission-status"><i aria-hidden="true"></i>${statusText[status]}</span><b>✦ ${Number(challenge.xpReward)} XP · ${'★'.repeat(challenge.progression?.bestStars||0)}</b></div><button type="button" class="sq-quest-button" data-world-play="${challenge.id}" ${['unknown','unavailable'].includes(status) ? 'disabled aria-disabled="true"' : ''}>${status === 'completed' ? 'Play again' : status === 'progress' ? 'Mulai ulang sesi' : status === 'locked' ? 'Locked' : status === 'unknown' ? 'Status unavailable' : 'Play mission'} <span>→</span></button></div></article>`; }).join('')}</div></section>
+      ${expeditionCard}
+      ${earned === requiredMissions.length} && requiredMissions.length ? `<section class="sq-world-complete"><span>✦</span><div><p class="sq-quest-kicker">WORLD COMPLETE</p><h2>Expedition complete!</h2><p>Semua misi wajib yang tersedia di dunia ini telah lulus.</p></div></section>` : ''}
       <nav class="sq-world-footer" aria-label="Navigasi antar world"><a href="/tantangan" data-route>← Kembali ke Adventure Map</a><div>${adjacent(-1)}${adjacent(1)}</div></nav>
     </section>`;
   };
@@ -216,24 +259,7 @@ export function renderPage({ state, navigate, route }) {
     if(!item)return '';
     const question=model.questions[model.questionIndex];
     const game=gameDefinition(model.selected.challenge.type);
-    const raw=item.correctAnswer;
-    let answer='';
-    if(game.mode==='boolean'){
-      answer=raw===true||String(raw).toLowerCase()==='true'?'BENAR':'SALAH';
-    }else if(game.mode==='sequence'&&Array.isArray(raw)){
-      const items=question?.options?.items||[];
-      answer=raw.map((id)=>items.find((entry)=>String(entry.id)===String(id))?.label||String(id)).join(' → ');
-    }else if(game.mode==='sorting'&&raw&&typeof raw==='object'){
-      const items=question?.options?.items||[];
-      const categories=question?.options?.categories||[];
-      answer=items.map((entry)=>{const value=raw[entry.id];const category=categories.find((option)=>String(option.id)===String(value));return (entry.label||entry.name||entry.id)+': '+(category?.label||category?.name||value||'—');}).join(' · ');
-    }else if(game.mode==='matching'&&raw&&typeof raw==='object'){
-      const cards=question?.options?.cards||[];
-      answer=Object.entries(raw).map(([key,value])=>{const left=cards.find((card)=>String(card.id)===String(key));const right=cards.find((card)=>String(card.id)===String(value));return (left?.label||left?.name||key)+' ↔ '+(right?.label||right?.name||String(value));}).join(' · ');
-    }else{
-      const options=optionList(Array.isArray(question?.options?.choices)?question.options.choices:question?.options);
-      answer=options.find((option)=>String(option.key)===String(raw))?.label||String(raw??'');
-    }
+    const answer=formatCorrectAnswer(question,model.selected.challenge.type,item.correctAnswer);
     return '<section class="sq-expedition-flow-stage sq-expedition-feedback '+(item.isCorrect?'is-correct':'is-incorrect')+'" role="status" aria-live="polite">'
       + '<div class="sq-expedition-feedback-icon">'+(item.isCorrect?'✓':'×')+'</div>'
       + '<p class="sq-quest-kicker">HASIL SOAL '+(model.questionIndex+1)+'</p>'
@@ -246,7 +272,8 @@ export function renderPage({ state, navigate, route }) {
   const renderFlowResult = () => {
     const result=model.result||{};
     const review=(result.feedback||[]).map((item,index)=>{
-      const answer=typeof item.correctAnswer==='string'?item.correctAnswer:JSON.stringify(item.correctAnswer);
+      const question=model.questions.find((entry)=>String(entry.id)===String(item.questionId));
+      const answer=formatCorrectAnswer(question,model.selected?.challenge?.type,item.correctAnswer);
       return `<article class="sq-quest-answer-review ${item.isCorrect?'is-correct':'is-incorrect'}"><header><span>SOAL ${index+1}</span><b>${item.isCorrect?'✓ BENAR':'× SALAH'}</b></header><p><b>Jawaban benar:</b> ${esc(answer)}</p><p>${esc(item.explanation||'')}</p></article>`;
     }).join('');
     return `<section class="sq-expedition-flow-stage"><p class="sq-quest-kicker">HASIL KUIS</p><h2>${result.passed?'Gerbang zona terbuka!':'Belum lulus, coba lagi!'}</h2>
@@ -331,7 +358,8 @@ export function renderPage({ state, navigate, route }) {
     const game=gameDefinition(model.selected.challenge.type);
     const incompleteSorting=game.mode==='sorting'&&(!answer||(question.options?.items||[]).some((entry)=>!answer[entry.id]));
     const incompleteSequence=game.mode==='sequence'&&(!Array.isArray(answer)||answer.length!==(question.options?.items||[]).length);
-    if(answer===undefined||answer===null||answer===''||incompleteSorting||incompleteSequence){model.error='Lengkapi jawaban terlebih dahulu.';render();return;}
+    const incompleteMatching=game.mode==='matching'&&(!answer||typeof answer!=='object'||(question.options?.cards||[]).some((card)=>!answer[card.id]));
+    if(answer===undefined||answer===null||answer===''||incompleteSorting||incompleteSequence||incompleteMatching){model.error='Lengkapi jawaban terlebih dahulu.';render();return;}
     model.submitting=true;model.error='';render();
     try{
       model.instantFeedback=await checkChallengeAnswer(model.selected.challenge.id,model.sessionId,question.id,answer);
@@ -373,7 +401,7 @@ export function renderPage({ state, navigate, route }) {
         return `<article class="sq-quest-answer-review ${isCorrect ? 'is-correct' : 'is-incorrect'}">
           <header><span>SOAL ${index + 1}</span><b>${isCorrect ? '✓ BENAR' : '× SALAH'}</b></header>
           <h3>${esc(question?.question || 'Pertanyaan misi')}</h3>
-          <p><b>Jawaban benar:</b> ${esc(typeof item.correctAnswer==='string'?item.correctAnswer:JSON.stringify(item.correctAnswer))}</p><p>${esc(explanation)}</p>
+          <p><b>Jawaban benar:</b> ${esc(formatCorrectAnswer(question,model.selected.challenge.type,item.correctAnswer))}</p><p>${esc(explanation)}</p>
         </article>`;
       }).join('');
       return `<section class="sq-quest-workspace sq-quest-result" aria-live="polite"><div class="sq-quest-result-mark ${passed ? 'is-passed' : 'is-failed'}">${passed ? '✓' : '↻'}</div><p class="sq-quest-kicker">HASIL KUIS PENJAGA ZONA · ATTEMPT #${Number(model.result.attemptNumber||1)}</p><h2>${passed ? 'Gerbang zona terbuka!' : 'Coba lagi, penjelajah!'}</h2><p>Nilai server: <b>${Number(model.result.score)}%</b> · ${Number(model.result.correctCount)} dari ${Number(model.result.totalQuestions)} jawaban benar.</p><div class="sq-result-stars" aria-label="${Number(model.result.stars||0)} bintang diperoleh">${'★'.repeat(Number(model.result.stars||0))}${'☆'.repeat(3-Number(model.result.stars||0))}</div><div class="sq-quest-result-reward">${passed ? `✦ ${Number(model.result.xpEarned)} XP tercatat` : `Ambang lulus ${Number(model.result.passingScore)}%`} · best ${Number(model.result.bestStars||model.result.stars||0)} ★</div><section class="sq-quest-answer-review-list" aria-label="Hasil setiap soal"><h3>Jawaban dan pembahasan</h3>${reviewMarkup || '<p class="sq-quest-feedback">Ringkasan benar/salah belum disediakan oleh server untuk percobaan ini.</p>'}</section>${model.syncWarning ? `<p class="sq-quest-warning" role="status">${esc(model.syncWarning)}</p>` : ''}<div class="sq-quest-workspace-nav"><button type="button" class="sq-quest-button sq-quest-button--quiet" data-close-workspace>Kembali ke peta</button>${returnTo?`<a class="sq-quest-button" href="${esc(returnTo)}" data-route>Kembali ke materi</a>`:''}<button type="button" class="sq-quest-button" data-start>Main lagi</button></div></section>`;

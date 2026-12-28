@@ -1,14 +1,14 @@
-const parseIds = (value) => {
-  try { const ids=typeof value==='string'?JSON.parse(value):value; return Array.isArray(ids)?[...new Set(ids.map(Number).filter((id)=>Number.isInteger(id)&&id>0))]:[]; }
-  catch { return []; }
-};
-
 export async function checkMissionAccess(executor,userId,challenge) {
   if(challenge.status && challenge.status!=='published') return {allowed:false,reason:'Misi ini belum dipublikasikan.'};
-  if(challenge.prerequisite_subchapter_id){const [[row]]=await executor.execute('SELECT is_completed FROM student_subchapter_progress WHERE user_id=? AND subchapter_id=? LIMIT 1',[userId,challenge.prerequisite_subchapter_id]);if(Number(row?.is_completed)!==1)return {allowed:false,reason:'Selesaikan submateri prasyarat terlebih dahulu.',requirement:{type:'subchapter',id:Number(challenge.prerequisite_subchapter_id)}};}
-  const ids=parseIds(challenge.prerequisite_challenge_ids);
-  for(const id of ids){const [[done]]=await executor.execute('SELECT id FROM challenge_attempts WHERE user_id=? AND challenge_id=? AND passed=1 LIMIT 1',[userId,id]);if(!done)return {allowed:false,reason:'Selesaikan misi prasyarat terlebih dahulu.',requirement:{type:'mission',id}};}
   return {allowed:true,reason:''};
+}
+
+export function calculateExpeditionAccess(subchapters=[]) {
+  const items=Array.isArray(subchapters)?subchapters:[];
+  const completed=items.filter(item=>Boolean(Number(item.completed)||item.completed===true)).length;
+  const missing=items.filter(item=>!(Number(item.has_challenge)||item.hasChallenge===true));
+  const total=items.length;
+  return {unlocked:total>0&&completed===total&&missing.length===0,completedSubchapters:completed,totalSubchapters:total,remainingSubchapters:Math.max(0,total-completed),missingChallengeSubchapters:missing.length,missingSubchapterTitles:missing.map(item=>'Subbab #' + (item.id||'')),progressPercentage:total?Math.round(completed/total*100):0};
 }
 
 export function calculateStars(score,passed,challenge){
