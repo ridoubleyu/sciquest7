@@ -1053,7 +1053,6 @@ html[data-sq-page="tantangan-world"] .sq-header.is-authenticated .sq-nav-link{
 
   html body:has([data-sq-tantangan]) .sq-quest-topbar,
   html body:has([data-sq-tantangan]) .sq-quest-page {
-    display: block;
     width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -1074,7 +1073,6 @@ html[data-sq-page="tantangan-world"] .sq-header.is-authenticated .sq-nav-link{
   html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-main,
   html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-page-content,
   html body:has([data-sq-tantangan]) .sq-app.is-authenticated .sq-page-content > .sq-page-enter {
-    display: block !important;
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
