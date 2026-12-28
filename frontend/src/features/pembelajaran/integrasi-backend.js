@@ -15,8 +15,6 @@ const styles = `
   .sq-api-learning select,.sq-api-learning button{font:inherit}
   .sq-api-learning select{width:100%;padding:.7rem;border:1px solid #d9d5e5;border-radius:10px;background:white}
   .sq-api-learning-content{padding:1rem;border-radius:14px;background:#f7f6fa;white-space:pre-wrap;line-height:1.7}
-  .sq-api-learning-question{padding:1rem;margin:.75rem 0;border:1px solid #e5e1ed;border-radius:14px}
-  .sq-api-learning-option{display:flex;gap:.55rem;align-items:flex-start;margin:.55rem 0}
   .sq-api-learning-action{display:inline-flex;align-items:center;padding:.7rem 1rem;border:0;border-radius:999px;background:#7666b7;color:white;font-weight:700;cursor:pointer}
   .sq-api-learning-action:disabled{opacity:.65;cursor:wait}
   .sq-api-learning-link{color:#6555a4;font-weight:700}
