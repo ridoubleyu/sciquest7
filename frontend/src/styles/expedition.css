@@ -669,3 +669,179 @@ html[data-sq-page="expedition"] body .sq-expedition-menu {
     display: none !important;
   }
 }
+
+
+/* =========================================================
+   VIEWPORT-ANCHORED GAME STAGE — FINAL LAYOUT FIX
+   The previous percentage-width chain inherited a narrower
+   parent and left a large unused beige area. Anchor the stage
+   directly to the app viewport instead of another content box.
+========================================================= */
+@media (min-width: 901px) {
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body {
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-app.is-authenticated {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: visible !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-app.is-authenticated > .sq-header.is-authenticated {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 1000 !important;
+    flex: 0 0 var(--sq-auth-nav-width, 282px) !important;
+    width: var(--sq-auth-nav-width, 282px) !important;
+    min-width: var(--sq-auth-nav-width, 282px) !important;
+    max-width: var(--sq-auth-nav-width, 282px) !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-app.is-authenticated > .sq-workspace,
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-app.is-authenticated > .sq-workspace > .sq-main,
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-app.is-authenticated .sq-page-content,
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-app.is-authenticated .sq-page-content > .sq-page-enter {
+    position: static !important;
+    display: block !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-expedition-app {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-expedition-stage {
+    position: fixed !important;
+    z-index: 50 !important;
+    inset: 0 0 0 var(--sq-auth-nav-width, 282px) !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-expedition-stage > canvas {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-robot-companion {
+    display: none !important;
+  }
+}
+
+/* Collapsed sidebar: use its actual 86px rail. Small screens keep the
+   drawer above the game and the game itself spans the viewport. */
+@media (min-width: 901px) {
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) .sq-app.is-sidebar-collapsed {
+    --sq-auth-nav-width: 86px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-app.is-authenticated {
+    position: relative !important;
+    display: block !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-app.is-authenticated > .sq-header.is-authenticated {
+    position: fixed !important;
+    z-index: 1000 !important;
+    inset: 0 auto 0 0 !important;
+    width: min(84vw, 292px) !important;
+    min-width: min(84vw, 292px) !important;
+    max-width: min(84vw, 292px) !important;
+    height: 100dvh !important;
+    transform: translateX(-105%);
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-workspace,
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-main,
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-page-content,
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-page-enter,
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-expedition-app {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-expedition-stage {
+    position: fixed !important;
+    z-index: 50 !important;
+    inset: 0 !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-expedition-stage > canvas {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+  }
+
+  html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) body .sq-robot-companion {
+    display: none !important;
+  }
+}
