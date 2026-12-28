@@ -296,16 +296,6 @@ export function renderPage({ state, navigate, route }) {
     return `<section class="sq-expedition-flow-shell"><nav class="sq-expedition-flow-stepper" aria-label="Tahapan ekspedisi"><p>WORLD 0${order} · ${esc(model.selected?.subchapter?.title||'Ekspedisi Sains')}</p><ol>${stages.map(([id,label],i)=>`<li class="${i<current?'is-complete':i===current?'is-active':''}"><span>${i<current?'✓':i+1}</span><b>${label}</b></li>`).join('')}</ol></nav><div class="sq-expedition-flow-stage-host" data-flow-stage>${content}</div></section>`;
   };
 
-  const beginSequentialMission = (challengeId) => {
-    const found=model.chapters.flatMap((chapter)=>chapter.subchapters.flatMap((subchapter)=>allSubChallenges(subchapter).map((challenge)=>({challenge,subchapter,chapter})))).find((item)=>Number(item.challenge.id)===Number(challengeId));
-    if(!found)return;
-    model.selected=found;model.activeWorldId=Number(found.chapter.id);model.flowItems=flowItemsForChapter(found.chapter);
-    model.flowIndex=model.flowItems.findIndex((item)=>Number(item.challenge.id)===Number(challengeId));
-    model.flowEnabled=true;model.flowStage='simulation';model.simulationChoice='';model.instantFeedback=null;model.miniGameAnswers={};model.workspace=false;
-    model.questions=[];model.answers={};model.questionIndex=0;model.result=null;model.sessionId=null;model.error='';model.flowBadge=null;
-    render();root.querySelector('[data-flow-stage]')?.scrollIntoView({behavior:'smooth',block:'start'});
-  };
-
   const startSequentialQuiz = async () => {
     if(!model.selected)return;
     if(model.sessionId)await abandonChallengeSession(model.selected.challenge.id,model.sessionId).catch(()=>null);
