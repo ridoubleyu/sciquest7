@@ -4,16 +4,7 @@ import {
   getChapterWithSubchapters,
   resolveMaterialMediaUrl
 } from '../../services/materi-service.js';
-import {
-  getChallengeBySubchapterId,
-  getChallengeQuestions,
-  getChallengeAttempts,
-  submitChallengeAttempt
-} from '../../services/tantangan-service.js';
-import {
-  getMyProgress,
-  markSubchapterCompleted
-} from '../../services/progres-service.js';
+import { getMyProgress } from '../../services/progres-service.js';
 
 const styles = `
   .sq-api-learning{max-width:1080px;margin:2rem auto;padding:1.25rem;border:1px solid rgba(112,101,165,.18);border-radius:22px;background:rgba(255,255,255,.82);color:inherit}
@@ -206,278 +197,116 @@ export function mountChapterLearning({ container, chapterTitle, navigate, closin
   let disposed = false;
   let chapter = null;
   let subchapters = [];
-  let progressById = new Map();
-  let progressAvailable = !isAuthenticated();
-  let selectedSubchapterId = null;
-  let questions = [];
-  let challenge = null;
-  let busy = false;
-  let statusText = '';
-  let statusKind = 'status';
-  let attemptHistory = [];
+  let completedIds = new Set();
+  let progressError = '';
 
-  const statusMarkup = () => statusText
-    ? `<p class="sq-api-learning-status" role="${statusKind === 'error' ? 'alert' : 'status'}">${escapeHTML(statusText)}</p>`
-    : '';
+  const updateClosingCTA = () => {
+    const action = closingCTA?.querySelector('[data-api-continue-learning]');
+    if (!action) return;
+    const next = subchapters.find((item) => !completedIds.has(Number(item.id))) || subchapters[0];
+    const path = next
+      ? (isAuthenticated()
+        ? \`/materi/pengalaman?subchapterId=\${encodeURIComponent(next.id)}\`
+        : \`/login?returnTo=\${encodeURIComponent(\`/materi/pengalaman?subchapterId=\${next.id}\`)}\`)
+      : '/materi';
+    action.href = path;
+    action.textContent = next
+      ? (isAuthenticated() ? 'Lanjutkan membaca materi' : 'Masuk dan mulai membaca')
+      : 'Jelajahi koleksi materi lainnya';
+  };
 
   const render = () => {
     if (disposed) return;
     if (!chapter) {
-      const continueAction = closingCTA?.querySelector('[data-api-continue-learning]');
-      if (continueAction) {
-        continueAction.href = isAuthenticated() ? '/materi' : '/login';
-        continueAction.textContent = isAuthenticated() ? 'Jelajahi materi lain' : 'Masuk untuk Mulai Belajar';
-      }
-      putMessage(container, 'Memuat materi dan progres dari server...');
+      putMessage(container, 'Memuat daftar submateri dari server…');
       return;
     }
-    if (!subchapters.length) {
-      const continueAction = closingCTA?.querySelector('[data-api-continue-learning]');
-      if (continueAction) {
-        continueAction.href = isAuthenticated() ? '/materi' : '/login';
-        continueAction.textContent = isAuthenticated() ? 'Jelajahi materi lain' : 'Masuk untuk Mulai Belajar';
-      }
-      container.innerHTML = `<section class="sq-api-learning"><h2>Materi dari server</h2><p class="sq-api-learning-status">Bab belum memiliki subbab di server. Aktivitas interaktif pada halaman ini tetap tersedia.</p></section>`;
-      return;
-    }
-    const selected = subchapters.find((item) => item.id === selectedSubchapterId) || subchapters[0];
-    const completed = progressById.get(selected.id) === true;
-    const challengePassed = attemptHistory.some((attempt) => attempt.passed === true);
-    const loggedIn = isAuthenticated();
-    const nextIncomplete = subchapters.find((item) => progressById.get(item.id) !== true);
-    const continueSubchapter = nextIncomplete || subchapters[0];
-    const continuePath = !loggedIn
-      ? `/login?returnTo=${encodeURIComponent(`/materi/pengalaman?subchapterId=${continueSubchapter.id}`)}`
-      : !progressAvailable
-        ? '/progres'
-        : nextIncomplete
-          ? `/materi/pengalaman?subchapterId=${nextIncomplete.id}`
-          : '/progres';
-    const continueAction = closingCTA?.querySelector('[data-api-continue-learning]');
-    if (continueAction) {
-      continueAction.href = continuePath;
-      continueAction.textContent = !loggedIn ? 'Masuk dan Mulai Belajar' : progressAvailable && nextIncomplete ? 'Lanjutkan Belajar' : 'Lihat Progres';
-    }
-    container.innerHTML = `
+
+    const cards = subchapters.map((item, index) => {
+      const id = Number(item.id);
+      const path = \`/materi/pengalaman?subchapterId=\${encodeURIComponent(id)}\`;
+      const done = completedIds.has(id);
+      const number = String(Number(item.subchapterOrder) || index + 1).padStart(2, '0');
+      const cover = item.coverUrl ? resolveMaterialMediaUrl(item.coverUrl) : '';
+      const duration = Number(item.durationMinutes ?? item.duration);
+      return \`<a class="sq-api-experience-link" href="\${path}" data-api-experience-link aria-label="Baca \${escapeHTML(item.title || \`Submateri \${number}\`)}">
+        <span class="sq-api-experience-art" aria-hidden="true"><span class="sq-api-experience-number">\${number}</span>\${cover ? \`<img class="sq-api-experience-image" src="\${escapeHTML(cover)}" alt="" loading="lazy">\` : '<span></span><span></span><span></span>'}</span>
+        <span class="sq-api-experience-copy"><strong>\${escapeHTML(item.title || \`Submateri \${number}\`)}</strong><small>\${escapeHTML(item.summary || 'Baca catatan dan penjelasan pada submateri ini.')}</small></span>
+        <span class="sq-api-experience-footer"><span class="sq-api-experience-status">\${done ? 'Sudah dibaca' : 'Materi tersedia'}</span><span>\${Number.isFinite(duration) && duration > 0 ? \`\${duration} menit · \` : ''}Buka materi →</span></span>
+      </a>\`;
+    }).join('');
+
+    container.innerHTML = \`
       <section class="sq-api-learning sq-api-learning--journey" aria-labelledby="sq-api-learning-title">
         <header class="sq-api-journey-heading">
-          <p class="sq-api-journey-kicker">SCIQUEST7 &middot; JURNAL EKSPLORASI</p>
+          <p class="sq-api-journey-kicker">SCIQUEST7 · JURNAL EKSPLORASI</p>
           <h2 id="sq-api-learning-title">Jelajahi Materi</h2>
-          <p>Temukan berbagai konsep tentang ${escapeHTML(chapter.title || 'materi IPA')} melalui rangkaian pembelajaran yang interaktif.</p>
-          <span class="sq-api-journey-count">${subchapters.length} submateri tersedia</span>
+          <p>Baca setiap submateri tentang \${escapeHTML(chapter.title || chapterTitle || 'materi IPA')}. Penjelasan, ilustrasi, dan video pembelajaran tersusun dalam catatan masing-masing.</p>
+          <span class="sq-api-journey-count">\${subchapters.length} submateri tersedia</span>
         </header>
-        ${statusMarkup()}
-        <nav class="sq-api-experience-list" id="sq-api-experience-list" aria-label="Learning journey submateri">${subchapters.map((item, index) => {
-          const id = Number(item.id);
-          const path = `/materi/pengalaman?subchapterId=${encodeURIComponent(id)}`;
-          const isCompleted = progressById.get(id) === true;
-          const status = !loggedIn ? 'Masuk untuk simpan progres' : !progressAvailable ? 'Status belum tersedia' : isCompleted ? 'Selesai' : 'Belum selesai';
-          const number = String(Number(item.subchapterOrder) || index + 1).padStart(2, '0');
-          const cover = item.coverUrl ? resolveMaterialMediaUrl(item.coverUrl) : '';
-          const duration = Number(item.durationMinutes ?? item.duration);
-          return `<a class="sq-api-experience-link" href="${path}" data-api-experience-link aria-label="Buka materi ${escapeHTML(item.title || `Submateri ${number}`)}"><span class="sq-api-experience-art" aria-hidden="true"><span class="sq-api-experience-number">${number}</span>${cover ? `<img class="sq-api-experience-image" src="${escapeHTML(cover)}" alt="" loading="lazy">` : '<span></span><span></span><span></span>'}</span><span class="sq-api-experience-copy"><strong>${escapeHTML(item.title || `Submateri ${number}`)}</strong><small>${escapeHTML(item.summary || 'Buka catatan belajar untuk melihat materi.')}</small></span><span class="sq-api-experience-footer"><span class="sq-api-experience-status">${escapeHTML(status)}</span><span>${Number.isFinite(duration) && duration > 0 ? `${duration} menit &middot; ` : ''}Mulai belajar &rarr;</span></span></a>`;
-        }).join('')}</nav>
-        <details class="sq-api-journey-details">
-          <summary>Materi, tantangan, dan aktivitas bab</summary>
-          <p class="sq-api-learning-muted">Pilih subbab untuk melihat catatan dari server, status belajar, serta tantangan yang tersedia.</p>
-          <div class="sq-api-learning-grid">
-            <div><label for="sq-api-subchapter"><strong>Pilih subbab</strong></label>
-              <select id="sq-api-subchapter" data-api-subchapter>
-                ${subchapters.map((item, index) => `<option value="${item.id}" ${item.id === selected.id ? 'selected' : ''}>${index + 1}. ${escapeHTML(item.title || `Subbab ${index + 1}`)}${progressById.get(item.id) ? ' &middot; Selesai' : ''}</option>`).join('')}
-              </select>
-              <p class="sq-api-learning-muted small">Status: ${completed ? 'Selesai' : 'Belum selesai'}</p>
-              ${loggedIn
-                ? completed
-                  ? '<button class="sq-api-learning-action" type="button" disabled>Subbab sudah selesai</button>'
-                  : challengePassed
-                    ? `<button class="sq-api-learning-action" type="button" data-api-complete ${busy ? 'disabled' : ''}>${busy ? 'Menyimpan...' : 'Catat subbab selesai'}</button>`
-                    : '<p class="sq-api-learning-muted small">Selesaikan tantangan server dan capai nilai lulus sebelum mencatat subbab selesai.</p>'
-                : '<p class="sq-api-learning-muted">Masuk untuk menyimpan progres dan mengirim jawaban.</p>'}
-            </div>
-            <div><h3>${escapeHTML(selected.title || 'Subbab')}</h3>
-              <div class="sq-api-learning-content">${selected.summary ? `<p class="sq-api-learning-summary"><strong>Ringkasan:</strong> ${escapeHTML(selected.summary)}</p>` : ''}${selected.intro ? `<p class="sq-api-learning-intro">${escapeHTML(selected.intro)}</p>` : ''}${selected.coverUrl ? `<img class="sq-api-material-cover" src="${escapeHTML(resolveMaterialMediaUrl(selected.coverUrl))}" alt="${escapeHTML(selected.coverAlt || '')}" loading="lazy">` : ''}${renderStructuredContent(selected.contentBlocks, selected.content)}</div>
-            </div>
-          </div>
-          <div data-api-challenge-area>
-            ${challenge ? renderChallengeMarkup(challenge, questions, loggedIn, busy, attemptHistory) : '<p class="sq-api-learning-status" role="status">Memeriksa tantangan subbab...</p>'}
-          </div>
-        </details>
-      </section>`;
+        \${progressError ? \`<p class="sq-api-learning-status" role="status">\${escapeHTML(progressError)} Daftar materi tetap dapat dibuka.</p>\` : ''}
+        <nav class="sq-api-experience-list" id="sq-api-experience-list" aria-label="Daftar submateri">
+          \${cards || '<p class="sq-api-learning-status">Submateri untuk bab ini sedang disiapkan.</p>'}
+        </nav>
+      </section>\`;
+    updateClosingCTA();
   };
 
-  const loadProgress = async () => {
-    if (!isAuthenticated()) { progressById = new Map(); progressAvailable = true; return; }
-    const progress = await getMyProgress();
-    const chapterProgress = progress.materials.find((item) => item.chapterId === chapter.id);
-    progressById = new Map((chapterProgress?.subchapters || []).map((item) => [item.subchapterId, item.isCompleted]));
-    progressAvailable = true;
-  };
-
-  const loadChallenge = async (subchapterId) => {
-    challenge = null;
-    questions = [];
-    attemptHistory = [];
-    render();
-    try {
-      const found = await getChallengeBySubchapterId(subchapterId);
-      if (disposed || selectedSubchapterId !== subchapterId) return;
-      if (!found) {
-        challenge = false;
-        render();
-        const area = container.querySelector('[data-api-challenge-area]');
-        if (area) area.innerHTML = '<p class="sq-api-learning-status">Belum ada tantangan untuk subbab ini.</p>';
-        return;
-      }
-      challenge = found;
-      questions = await getChallengeQuestions(found.id);
-      if (disposed || selectedSubchapterId !== subchapterId) return;
-      if (isAuthenticated()) {
-        try { attemptHistory = await getChallengeAttempts(found.id); }
-        catch (error) { statusText = error?.message || 'Riwayat tantangan gagal dimuat.'; statusKind = 'error'; }
-      }
-      render();
-    } catch (error) {
-      if (disposed || selectedSubchapterId !== subchapterId) return;
-      challenge = false;
-      render();
-      const area = container.querySelector('[data-api-challenge-area]');
-      if (area) area.innerHTML = `<p class="sq-api-learning-status" role="alert">${escapeHTML(error?.message || 'Tantangan gagal dimuat.')}</p><button class="sq-api-learning-action" type="button" data-api-challenge-retry>Coba lagi</button>`;
-    }
-  };
-
-  const onChange = (event) => {
-    if (!event.target.matches('[data-api-subchapter]')) return;
-    selectedSubchapterId = Number(event.target.value);
-    statusText = '';
-    render();
-    loadChallenge(selectedSubchapterId);
-  };
-
-  const onClick = async (event) => {
+  const onClick = (event) => {
     const experienceLink = event.target.closest('[data-api-experience-link]');
     if (experienceLink && typeof navigate === 'function' && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       navigate(experienceLink.getAttribute('href'));
       return;
     }
-    if (event.target.closest('[data-api-material-retry]')) {
-      chapter = null;
-      statusText = '';
-      init();
-      return;
+    if (event.target.closest('[data-api-material-retry]')) init();
+    const continueLink = event.target.closest('[data-api-continue-learning]');
+    if (continueLink && typeof navigate === 'function' && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      navigate(continueLink.getAttribute('href'));
     }
-    if (event.target.closest('[data-api-challenge-retry]')) {
-      loadChallenge(selectedSubchapterId);
-      return;
-    }
-    if (event.target.closest('[data-api-login]')) {
-      if (typeof navigate === 'function') navigate('/login');
-      return;
-    }
-    if (event.target.closest('[data-api-complete]')) {
-      if (!isAuthenticated()) { statusText = 'Sesi login tidak tersedia. Silakan masuk kembali.'; statusKind = 'error'; render(); return; }
-      if (!attemptHistory.some((attempt) => attempt.passed === true)) { statusText = 'Tantangan subbab harus lulus terlebih dahulu.'; statusKind = 'error'; render(); return; }
-      busy = true; statusText = ''; render();
-      try {
-        const saved = await markSubchapterCompleted(selectedSubchapterId);
-        progressById.set(selectedSubchapterId, saved.progress?.isCompleted === true);
-        progressAvailable = true;
-        statusText = 'Progres subbab tersimpan di akunmu.'; statusKind = 'status';
-      } catch (error) {
-        statusText = error?.message || 'Progres gagal disimpan.'; statusKind = 'error';
-      } finally { busy = false; render(); }
-      return;
-    }
-    const form = event.target.closest('[data-api-challenge-form]');
-    if (!form) return;
-    event.preventDefault();
-    if (!isAuthenticated()) {
-      statusText = 'Masuk terlebih dahulu untuk mengirim jawaban.'; statusKind = 'error'; render(); return;
-    }
-    const answers = questions.map((question) => {
-      const values = Array.from(form.querySelectorAll(`[name="question-${question.id}"]:checked`)).map((input) => input.value);
-      return {
-        questionId: question.id,
-        questionType: question.questionType,
-        answer: isMultiSelect(question) ? values : (values[0] ?? '')
-      };
-    });
-    busy = true; statusText = 'Mengirim jawaban untuk dinilai…'; statusKind = 'status'; render();
-    try {
-      const result = await submitChallengeAttempt(challenge.id, answers);
-      statusText = `Hasil dari server: nilai ${Number(result.score ?? 0)}; ${result.passed ? 'lulus' : 'belum lulus'}.${result.xpAwarded ? ` XP bertambah ${Number(result.xpEarned ?? 0)}.` : result.passed ? ' Reward untuk tantangan ini sebelumnya sudah diberikan.' : ''}`;
-      statusKind = 'status';
-      attemptHistory = await getChallengeAttempts(challenge.id).catch(() => attemptHistory);
-    } catch (error) {
-      statusText = error?.message || 'Jawaban gagal dikirim.'; statusKind = 'error';
-    } finally { busy = false; render(); }
   };
-
-  const onClosingCTAClick = (event) => {
-    const link = event.target.closest('[data-api-continue-learning]');
-    if (!link || typeof navigate !== 'function' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    navigate(link.getAttribute('href'));
-  };
-
-  container.addEventListener('change', onChange);
-  container.addEventListener('click', onClick);
-  container.addEventListener('submit', onClick);
-  closingCTA?.addEventListener('click', onClosingCTAClick);
 
   const init = async () => {
     try {
       const chapters = await getAllChapters();
+      if (disposed) return;
       chapter = chapters.find((item) => normalizeTitle(item.title) === normalizeTitle(chapterTitle)) || null;
       if (!chapter) {
-        if (!disposed) putMessage(container, `Bab “${chapterTitle}” belum ditemukan di server. Konten interaktif lokal tetap tersedia.`);
+        putMessage(container, \`Bab “\${chapterTitle}” belum ditemukan di server.\`, 'error', ' <button class="sq-api-learning-action" type="button" data-api-material-retry>Coba lagi</button>');
         return;
       }
       const completeChapter = await getChapterWithSubchapters(chapter.id);
       if (disposed) return;
       chapter = completeChapter;
       subchapters = completeChapter.subchapters || [];
-      selectedSubchapterId = subchapters[0]?.id ?? null;
+      completedIds = new Set();
+      progressError = '';
       if (isAuthenticated()) {
-        try { await loadProgress(); }
-        catch (error) { progressAvailable = false; statusText = error?.message || 'Progres belum dapat dimuat.'; statusKind = 'error'; }
+        try {
+          const progress = await getMyProgress();
+          const chapterProgress = (progress.materials || []).find((item) => Number(item.chapterId) === Number(chapter.id));
+          completedIds = new Set((chapterProgress?.subchapters || [])
+            .filter((item) => item.isCompleted)
+            .map((item) => Number(item.subchapterId)));
+        } catch (error) {
+          progressError = error?.message || 'Status baca belum dapat dimuat.';
+        }
       }
       render();
-      if (selectedSubchapterId) await loadChallenge(selectedSubchapterId);
     } catch (error) {
-      if (!disposed) putMessage(container, error?.message || 'Materi dari server gagal dimuat.', 'error', ' <button class="sq-api-learning-action" type="button" data-api-material-retry>Coba lagi</button>');
+      if (!disposed) putMessage(container, error?.message || 'Daftar materi gagal dimuat.', 'error', ' <button class="sq-api-learning-action" type="button" data-api-material-retry>Coba lagi</button>');
     }
   };
+
+  container.addEventListener('click', onClick);
+  closingCTA?.addEventListener('click', onClick);
   init();
   return () => {
     disposed = true;
-    container.removeEventListener('change', onChange);
     container.removeEventListener('click', onClick);
-    container.removeEventListener('submit', onClick);
-    closingCTA?.removeEventListener('click', onClosingCTAClick);
+    closingCTA?.removeEventListener('click', onClick);
   };
-}
-
-function renderChallengeMarkup(challenge, questions, loggedIn, busy, attempts) {
-  if (challenge === false) return '<p class="sq-api-learning-status">Belum ada tantangan untuk subbab ini.</p>';
-  if (!challenge) return '<p class="sq-api-learning-status" role="status">Memuat tantangan…</p>';
-  if (!questions.length) return `<h3>${escapeHTML(challenge.title || 'Tantangan')}</h3><p class="sq-api-learning-status">Belum ada soal tantangan.</p>`;
-  const questionsMarkup = questions.map((question, index) => {
-    const options = optionEntries(question.options);
-    const inputType = isMultiSelect(question) ? 'checkbox' : 'radio';
-    return `<fieldset class="sq-api-learning-question"><legend><strong>${index + 1}. ${escapeHTML(question.question)}</strong></legend>
-      ${options.map((option) => `<label class="sq-api-learning-option"><input type="${inputType}" name="question-${question.id}" value="${escapeHTML(option.value)}"><span>${escapeHTML(option.label)}</span></label>`).join('')}
-    </fieldset>`;
-  }).join('');
-  const historyMarkup = attempts.length
-    ? `<p class="sq-api-learning-muted small">Percobaan tercatat: ${attempts.length} · Terakhir: nilai ${Number(attempts[0].score ?? 0)} (${attempts[0].passed ? 'lulus' : 'belum lulus'}).</p>`
-    : (loggedIn ? '<p class="sq-api-learning-muted small">Belum ada percobaan yang tercatat.</p>' : '');
-  return `<div class="sq-api-learning-catalog"><h3>${escapeHTML(challenge.title || 'Tantangan subbab')}</h3>${challenge.description ? `<p>${escapeHTML(challenge.description)}</p>` : ''}
-    <p class="sq-api-learning-muted small">Nilai kelulusan: ${Number(challenge.passingScore ?? 70)} · Reward yang ditentukan server: ${Number(challenge.xpReward ?? 0)} XP</p>
-    ${historyMarkup}
-    <form data-api-challenge-form>${questionsMarkup}
-      ${loggedIn ? `<button class="sq-api-learning-action" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Mengirim…' : 'Kirim jawaban'}</button>` : '<p class="sq-api-learning-muted">Silakan <button class="sq-api-learning-link" type="button" data-api-login>masuk</button> untuk mengerjakan dan menyimpan tantangan.</p>'}
-    </form></div>`;
 }
 
 export function renderCatalogContainer() {
