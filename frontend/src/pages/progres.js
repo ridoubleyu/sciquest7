@@ -1,6 +1,8 @@
 import '../styles/progres.css';
+import '../styles/dashboard-siswa.css';
 import { getMyProfile } from '../services/profil-service.js';
 import { getMyProgress, getXPTransactions, getLearningActivityHistory } from '../services/progres-service.js';
+import { logout } from '../services/auth-service.js';
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const num = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
@@ -28,6 +30,7 @@ export function renderPage({ state, navigate }) {
 
   const authUser = state?.getState?.().auth?.user ?? {};
   const userName = () => model.profile.value?.name || authUser.name || 'Siswa';
+  const userEmail = () => model.profile.value?.email || authUser.email || 'Akun siswa';
   const renderLoading = (height = 100) => `<div class="sq-progress-skeleton" style="min-height:${height}px" role="status" aria-busy="true"><span></span><span></span></div>`;
   const retry = (key, message) => `<div class="sq-progress-error" role="alert"><p>${esc(message || 'Bagian ini belum dapat dimuat.')}</p><button type="button" data-retry="${key}">Coba lagi</button></div>`;
 
@@ -45,11 +48,31 @@ export function renderPage({ state, navigate }) {
     };
   };
 
-  const renderSidebar = () => `<aside class="sq-progress-sidebar"><a href="/dashboard/siswa" class="sq-progress-brand" data-route><span>S7</span><b>SciQuest<span>7</span></b></a><p>MY LEARNING SPACE</p><nav aria-label="Navigasi siswa"><a href="/dashboard/siswa" data-route>⌂ <span>Dashboard</span></a><a href="/materi" data-route>◈ <span>Materi</span></a><a href="/quiz" data-route>Q <span>Quiz</span></a><a href="/tantangan" data-route>✦ <span>Tantangan</span></a><a href="/progres" class="is-active" aria-current="page" data-route>▤ <span>Progres Belajar</span></a><a href="/profil" data-route>◎ <span>Profil</span></a></nav><div class="sq-progress-sidebar-note">Keep curious.<br><em>Keep discovering.</em></div></aside>`;
+  const renderSidebar = () => `<aside class="sq-progress-sidebar sq-student-sidebar" aria-label="Menu belajar siswa">
+    <a href="/dashboard/siswa" class="sq-student-brand" data-route><span class="sq-student-brand-mark">S7</span><span>SciQuest<span>7</span></span></a>
+    <p class="sq-student-nav-caption">MY LEARNING SPACE</p>
+    <nav class="sq-student-nav" aria-label="Navigasi siswa">
+      <a href="/dashboard/siswa" class="sq-student-nav-link" data-route><span>⌂</span><b>Dashboard</b></a>
+      <a href="/materi" class="sq-student-nav-link" data-route><span>◈</span><b>Materi Belajar</b></a>
+      <a href="/quiz" class="sq-student-nav-link" data-route><span>Q</span><b>Kuis</b></a>
+      <a href="/tantangan" class="sq-student-nav-link" data-route><span>✦</span><b>Peta Tantangan</b></a>
+      <a href="/expedition" class="sq-student-nav-link" data-route><span>✥</span><b>Expedition Game</b></a>
+      <a href="/progres" class="sq-student-nav-link is-active" aria-current="page" data-route><span>▤</span><b>Progres Belajar</b></a>
+      <a href="/profil" class="sq-student-nav-link" data-route><span>◎</span><b>Profil Saya</b></a>
+      <button type="button" class="sq-student-nav-link sq-student-logout" data-progress-logout><span>↗</span><b>Logout</b></button>
+    </nav>
+    <div class="sq-student-sidebar-note"><span>✧</span><p>Stay curious.<br/><em>Keep discovering.</em></p></div>
+    <div class="sq-student-sidebar-user"><span class="sq-student-avatar">${esc(userName().trim().charAt(0).toUpperCase() || 'S')}</span><div><strong>${esc(userName())}</strong><small>${esc(userEmail())}</small></div></div>
+  </aside>`;
 
   const renderTopbar = () => {
     const avatar = safeAvatar(model.profile.value?.avatarUrl);
-    return `<header class="sq-progress-topbar"><div class="sq-progress-crumb"><a href="/dashboard/siswa" data-route>Dashboard</a><span>/</span><b>Progres Belajar</b></div><div class="sq-progress-user">${avatar ? `<img src="${esc(avatar)}" alt="Avatar ${esc(userName())}">` : `<span class="sq-progress-avatar">${esc(userName().trim().charAt(0).toUpperCase() || 'S')}</span>`}<span><b>${esc(userName())}</b><small>Siswa</small></span></div></header>`;
+    const initial = userName().trim().charAt(0).toUpperCase() || 'S';
+    return `<header class="sq-progress-topbar sq-student-topbar">
+      <button class="sq-student-menu-toggle" type="button" data-progress-toggle aria-expanded="false" aria-label="Buka menu siswa"><span></span><span></span><span></span></button>
+      <div class="sq-student-breadcrumb"><span>MY LEARNING SPACE</span><b>/</b><strong>Progres Belajar</strong></div>
+      <div class="sq-student-top-user">${avatar ? `<img class="sq-student-avatar" src="${esc(avatar)}" alt="Avatar ${esc(userName())}">` : `<span class="sq-student-avatar">${esc(initial)}</span>`}<div><strong>${esc(userName())}</strong><small>Siswa</small></div><a href="/profil" data-route class="sq-student-profile-chevron" aria-label="Buka profil">⌄</a></div>
+    </header>`;
   };
 
   const renderOverview = () => {
@@ -135,7 +158,8 @@ export function renderPage({ state, navigate }) {
 
   const render = () => {
     if (!root || !active) return;
-    root.innerHTML = `${renderSidebar()}<div class="sq-progress-main">${renderTopbar()}<main class="sq-progress-content"><header class="sq-progress-hero"><div><p class="sq-progress-eyebrow">SCIQUEST7 · STUDENT ANALYTICS</p><h1>My Learning Journey</h1><p>Pantau materi selesai, aktivitas, hasil quiz, tantangan, dan XP akunmu.</p><a href="/dashboard/siswa" data-route class="sq-progress-back">← Kembali ke Dashboard</a></div><div class="sq-progress-hero-art" aria-hidden="true"><span>◌</span><i>✦</i><b>◈</b></div></header><section class="sq-progress-section" aria-labelledby="sq-progress-overview"><div class="sq-progress-section-head"><div><small>YOUR SNAPSHOT</small><h2 id="sq-progress-overview">Learning Overview</h2></div></div>${renderOverview()}</section><div class="sq-progress-grid sq-progress-grid--main"><section class="sq-progress-section" aria-labelledby="sq-progress-material-title"><div class="sq-progress-section-head"><div><small>SMALL STEPS, REAL LEARNING</small><h2 id="sq-progress-material-title">Your Learning Progress</h2></div></div>${renderMaterialProgress()}</section><section class="sq-progress-section" aria-labelledby="sq-progress-xp-title"><div class="sq-progress-section-head"><div><small>REWARDS FROM REAL ACTIVITY</small><h2 id="sq-progress-xp-title">Experience Points</h2></div></div>${renderXP()}</section></div><div class="sq-progress-grid sq-progress-grid--secondary"><section class="sq-progress-section" aria-labelledby="sq-progress-activity-title"><div class="sq-progress-section-head"><div><small>A JOURNAL OF WHAT YOU DID</small><h2 id="sq-progress-activity-title">Recent Learning Activities</h2></div></div>${renderActivities()}</section><div class="sq-progress-column"><section class="sq-progress-section" aria-labelledby="sq-progress-quiz-title"><div class="sq-progress-section-head"><div><small>CHECK WHAT YOU KNOW</small><h2 id="sq-progress-quiz-title">Quiz Performance</h2></div></div>${renderQuizPerformance()}</section><section class="sq-progress-section" aria-labelledby="sq-progress-challenge-title"><div class="sq-progress-section-head"><div><small>SCIENCE QUESTS</small><h2 id="sq-progress-challenge-title">Challenge Achievements</h2></div></div>${renderChallengePerformance()}</section></div></div><section class="sq-progress-section sq-progress-insights-section" aria-labelledby="sq-progress-insights-title"><div class="sq-progress-section-head"><div><small>NEXT STEP</small><h2 id="sq-progress-insights-title">Learning Insights</h2></div></div>${renderInsights()}</section><footer class="sq-progress-footer">Data progres dan hasil aktivitas diambil dari akunmu yang sedang login.</footer></main></div>`;
+    root.classList.add('sq-student-layout');
+    root.innerHTML = `<button class="sq-student-backdrop" type="button" data-progress-close aria-label="Tutup menu"></button>${renderSidebar()}<div class="sq-progress-main sq-student-main">${renderTopbar()}<main class="sq-progress-content sq-student-content"><header class="sq-progress-hero"><div><p class="sq-progress-eyebrow">SCIQUEST7 · STUDENT ANALYTICS</p><h1>My Learning Journey</h1><p>Pantau materi selesai, aktivitas, hasil quiz, tantangan, dan XP akunmu.</p><a href="/dashboard/siswa" data-route class="sq-progress-back">← Kembali ke Dashboard</a></div><div class="sq-progress-hero-art" aria-hidden="true"><span>◌</span><i>✦</i><b>◈</b></div></header><section class="sq-progress-section" aria-labelledby="sq-progress-overview"><div class="sq-progress-section-head"><div><small>YOUR SNAPSHOT</small><h2 id="sq-progress-overview">Learning Overview</h2></div></div>${renderOverview()}</section><div class="sq-progress-grid sq-progress-grid--main"><section class="sq-progress-section" aria-labelledby="sq-progress-material-title"><div class="sq-progress-section-head"><div><small>SMALL STEPS, REAL LEARNING</small><h2 id="sq-progress-material-title">Your Learning Progress</h2></div></div>${renderMaterialProgress()}</section><section class="sq-progress-section" aria-labelledby="sq-progress-xp-title"><div class="sq-progress-section-head"><div><small>REWARDS FROM REAL ACTIVITY</small><h2 id="sq-progress-xp-title">Experience Points</h2></div></div>${renderXP()}</section></div><div class="sq-progress-grid sq-progress-grid--secondary"><section class="sq-progress-section" aria-labelledby="sq-progress-activity-title"><div class="sq-progress-section-head"><div><small>A JOURNAL OF WHAT YOU DID</small><h2 id="sq-progress-activity-title">Recent Learning Activities</h2></div></div>${renderActivities()}</section><div class="sq-progress-column"><section class="sq-progress-section" aria-labelledby="sq-progress-quiz-title"><div class="sq-progress-section-head"><div><small>CHECK WHAT YOU KNOW</small><h2 id="sq-progress-quiz-title">Quiz Performance</h2></div></div>${renderQuizPerformance()}</section><section class="sq-progress-section" aria-labelledby="sq-progress-challenge-title"><div class="sq-progress-section-head"><div><small>SCIENCE QUESTS</small><h2 id="sq-progress-challenge-title">Challenge Achievements</h2></div></div>${renderChallengePerformance()}</section></div></div><section class="sq-progress-section sq-progress-insights-section" aria-labelledby="sq-progress-insights-title"><div class="sq-progress-section-head"><div><small>NEXT STEP</small><h2 id="sq-progress-insights-title">Learning Insights</h2></div></div>${renderInsights()}</section><footer class="sq-progress-footer">Data progres dan hasil aktivitas diambil dari akunmu yang sedang login.</footer></main></div>`;
   };
 
   const load = async (key) => {
@@ -173,13 +197,35 @@ export function renderPage({ state, navigate }) {
   };
 
   return {
-    html: '<div class="sq-progress-app" data-sq-progress></div>',
+    html: '<div class="sq-progress-app sq-student-layout" data-sq-progress></div>',
     mount({ outlet }) {
       root = outlet.querySelector('[data-sq-progress]');
       if (!root) return;
       const onClick = (event) => {
+        if (event.target.closest('[data-progress-toggle]')) {
+          const isOpen = !root.classList.contains('is-drawer-open');
+          root.classList.toggle('is-drawer-open', isOpen);
+          root.querySelector('[data-progress-toggle]')?.setAttribute('aria-expanded', String(isOpen));
+          return;
+        }
+        if (event.target.closest('[data-progress-close]')) {
+          root.classList.remove('is-drawer-open');
+          root.querySelector('[data-progress-toggle]')?.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        if (event.target.closest('[data-progress-logout]')) {
+          logout({ state });
+          navigate?.('/login', { replace: true });
+          return;
+        }
         const route = event.target.closest('[data-route]');
-        if (route) { event.preventDefault(); navigate?.(route.getAttribute('href')); return; }
+        if (route) {
+          event.preventDefault();
+          root.classList.remove('is-drawer-open');
+          root.querySelector('[data-progress-toggle]')?.setAttribute('aria-expanded', 'false');
+          navigate?.(route.getAttribute('href'));
+          return;
+        }
         const retryButton = event.target.closest('[data-retry]');
         if (retryButton) { load(retryButton.dataset.retry); return; }
         if (event.target.closest('[data-xp-more]')) { loadMore('xp', 12); return; }

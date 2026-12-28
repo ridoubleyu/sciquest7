@@ -110,7 +110,8 @@ function getActiveNavigation(pathname) {
     return 'quiz';
   }
 
-  if (path === '/tantangan' || path.startsWith('/tantangan/') || path === '/expedition') return 'tantangan';
+  if (path === '/expedition' || path.startsWith('/expedition/')) return 'expedition';
+  if (path === '/tantangan' || path.startsWith('/tantangan/')) return 'tantangan';
   if (path.startsWith('/admin/pengguna')) return 'admin-users';
   if (path.startsWith('/admin/materi') || path.startsWith('/admin/submateri')) return 'admin-materials';
   if (path.startsWith('/admin/kuis')) return 'admin-quizzes';
@@ -154,11 +155,11 @@ function getNavigationItemsForState(state) {
   const role = auth.user.role;
   const studentItems = [
     { id: 'dashboard', label: 'Dashboard', path: '/dashboard/siswa', indexLabel: 'DB' },
-    { id: 'materi', label: 'Materi', path: '/materi', indexLabel: '01' },
-    { id: 'tantangan', label: 'Science Adventure', path: '/tantangan', indexLabel: '02' },
-    { id: 'expedition', label: 'Expedition Game', path: '/expedition', indexLabel: '03' },
-    { id: 'quiz', label: 'Quiz', path: '/quiz', indexLabel: '04' },
-    { id: 'progres', label: 'Progres', path: '/progres', indexLabel: '05' },
+    { id: 'materi', label: 'Materi Belajar', path: '/materi', indexLabel: '01' },
+    { id: 'quiz', label: 'Kuis', path: '/quiz', indexLabel: '02' },
+    { id: 'tantangan', label: 'Peta Tantangan', path: '/tantangan', indexLabel: '03' },
+    { id: 'expedition', label: 'Expedition Game', path: '/expedition', indexLabel: '04' },
+    { id: 'progres', label: 'Progres Belajar', path: '/progres', indexLabel: '05' },
     { id: 'profil', label: 'Profil Saya', path: '/profil', indexLabel: '06' },
   ];
   const adminItems = [
@@ -277,6 +278,8 @@ function updateActiveNavigation(container, pathname) {
       badgeEl.textContent = 'PROFIL';
     } else if (activeId === 'tantangan') {
       badgeEl.textContent = 'TANTANGAN';
+    } else if (activeId === 'expedition') {
+      badgeEl.textContent = 'EXPEDITION';
     } else if (activeId === 'progres') {
       badgeEl.textContent = 'PROGRES';
     } else if (activeId === 'pengaturan') {

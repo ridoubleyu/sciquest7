@@ -75,7 +75,8 @@ function render(state) {
         '<a class="sq-student-nav-link is-active" href="/materi" data-journal-link="/materi" aria-current="page"><span>◈</span><b>Materi Belajar</b></a>' +
         '<a class="sq-student-nav-link" href="/quiz" data-journal-link="/quiz"><span>Q</span><b>Kuis</b></a>' +
         '<a class="sq-student-nav-link" href="/tantangan" data-journal-link="/tantangan"><span>✦</span><b>Peta Tantangan</b></a>' +
-        '<a class="sq-student-nav-link" href="/progres" data-journal-link="/progres"><span>▤</span><b>Progres Belajar</b></a>' +
+        '<a class="sq-student-nav-link" href="/expedition" data-journal-link="/expedition"><span>✥</span><b>Expedition Game</b></a>' +
+        '<a class="sq-student-nav-link" href="/progres" data-journal-link="/progres"><span>▤</span><b>Progres Belajar</b></a>'
         '<a class="sq-student-nav-link" href="/profil" data-journal-link="/profil"><span>◎</span><b>Profil Saya</b></a>' +
         '<button class="sq-student-nav-link sq-student-logout" type="button" data-dashboard-logout><span>↗</span><b>Logout</b></button>' +
       '</nav>' +
