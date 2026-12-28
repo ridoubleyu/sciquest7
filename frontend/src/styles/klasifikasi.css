@@ -6434,3 +6434,108 @@ html:has(body .sq-klasifikasi-page) body .sq-klasifikasi-page {
     margin: 0 !important;
   }
 }
+
+
+/* =========================================================
+   FINAL VIEWPORT FLEX PAIR — CLASSIFICATION PAGE
+   The app and workspace must occupy the full browser width.
+   Earlier width:100% overrides could shrink with their flex
+   parent. Give the sidebar and workspace explicit, additive
+   flex-bases so the page always reaches the viewport edge.
+========================================================= */
+html body #app:has(.sq-klasifikasi-page) {
+  display: block !important;
+  width: 100vw !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body #app:has(.sq-klasifikasi-page) > .sq-app.is-authenticated {
+  display: flex !important;
+  flex: 0 0 100vw !important;
+  flex-flow: row nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100vw !important;
+  min-width: 100vw !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+}
+
+@media (min-width: 901px) {
+  html body #app:has(.sq-klasifikasi-page) > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    display: block !important;
+    flex: 0 0 var(--sq-auth-nav-width, 282px) !important;
+    width: var(--sq-auth-nav-width, 282px) !important;
+    min-width: var(--sq-auth-nav-width, 282px) !important;
+    max-width: var(--sq-auth-nav-width, 282px) !important;
+  }
+
+  html body #app:has(.sq-klasifikasi-page) > .sq-app.is-authenticated > .sq-workspace {
+    display: flex !important;
+    flex: 0 0 calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body #app:has(.sq-klasifikasi-page) > .sq-app.is-authenticated.is-sidebar-collapsed {
+    --sq-auth-nav-width: 86px;
+  }
+
+  html body #app:has(.sq-klasifikasi-page) > .sq-app.is-authenticated.is-sidebar-collapsed > .sq-workspace {
+    flex-basis: calc(100vw - 86px) !important;
+    width: calc(100vw - 86px) !important;
+    max-width: calc(100vw - 86px) !important;
+  }
+}
+
+html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main,
+html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main > .sq-page-content,
+html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter,
+html body #app:has(.sq-klasifikasi-page) .sq-klasifikasi-page,
+html body #app:has(.sq-klasifikasi-page) .sq-klasifikasi-page > .sq-world,
+html body #app:has(.sq-klasifikasi-page) .sq-klasifikasi-page > .sq-world > section {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main,
+html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main > .sq-page-content,
+html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+  padding: 0 !important;
+}
+
+html body #app:has(.sq-klasifikasi-page) .sq-klasifikasi-page {
+  overflow: clip !important;
+}
+
+@media (max-width: 900px) {
+  html body #app:has(.sq-klasifikasi-page) > .sq-app.is-authenticated {
+    display: block !important;
+    width: 100vw !important;
+    min-width: 0 !important;
+    max-width: 100vw !important;
+  }
+
+  html body #app:has(.sq-klasifikasi-page) > .sq-app.is-authenticated > .sq-workspace,
+  html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main,
+  html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main > .sq-page-content,
+  html body #app:has(.sq-klasifikasi-page) .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter,
+  html body #app:has(.sq-klasifikasi-page) .sq-klasifikasi-page {
+    width: 100vw !important;
+    min-width: 0 !important;
+    max-width: 100vw !important;
+    margin-inline: 0 !important;
+  }
+}
