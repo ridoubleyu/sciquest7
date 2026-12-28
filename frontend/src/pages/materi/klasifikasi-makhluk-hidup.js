@@ -813,7 +813,7 @@ function renderSpecimenGallery() {
   return `
     <section class="sq-klasifikasi-gallery" aria-labelledby="sq-gallery-title">
       <div class="sq-container">
-        <header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">ARSIP VISUAL · 05 CATATAN</span><h2 id="sq-gallery-title">A world full of life</h2><p>Keanekaragaman kehidupan hadir dalam aneka bentuk dan habitat—siap diamati lebih dekat.</p></header>
+        <header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">ARSIP VISUAL · 05 CATATAN</span><h2 id="sq-gallery-title">Satu dunia, beragam kehidupan</h2><p>Keanekaragaman kehidupan hadir dalam aneka bentuk dan habitat—siap diamati lebih dekat.</p></header>
         <div class="sq-specimen-gallery">${specimens.map((item) => `<figure class="sq-specimen-tile sq-specimen-tile--${item.className}"><button type="button" data-sq-specimen-open data-image="${item.src}" data-alt="${item.alt}" aria-label="Perbesar: ${item.title}"><img src="${item.src}" alt="${item.alt}" loading="lazy"><span class="sq-specimen-zoom" aria-hidden="true">↗</span></button><figcaption><span>${item.number}</span><strong>${item.title}</strong></figcaption></figure>`).join('')}</div>
       </div>
       <dialog class="sq-specimen-dialog" data-sq-specimen-dialog aria-label="Tampilan spesimen"><button type="button" data-sq-specimen-close aria-label="Tutup gambar">×</button><img alt=""></dialog>
@@ -821,7 +821,7 @@ function renderSpecimenGallery() {
 }
 
 function renderHabitatStory() {
-  return `<section class="sq-klasifikasi-habitat" aria-labelledby="sq-habitat-title"><div class="sq-habitat-image" style="--habitat-image:url('${meadowHabitat}')" role="img" aria-label="Lanskap padang rumput dan pegunungan"></div><div class="sq-habitat-note"><span class="sq-klasifikasi-eyebrow">FIELD NOTE · HABITAT</span><h2 id="sq-habitat-title">Every living thing has a place.</h2><p>Perhatikan beragam organisme yang dapat ditemukan pada lingkungan berbeda. Habitat memberi konteks untuk mengamati bentuk dan ciri kehidupan.</p><a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Lihat koleksi organisme <span aria-hidden="true">→</span></a></div><span class="sq-habitat-index" aria-hidden="true">OBSERVATION<br>02 / 05</span></section>`;
+  return `<section class="sq-klasifikasi-habitat" aria-labelledby="sq-habitat-title"><div class="sq-habitat-image" style="--habitat-image:url('${meadowHabitat}')" role="img" aria-label="Lanskap padang rumput dan pegunungan"></div><div class="sq-habitat-note"><span class="sq-klasifikasi-eyebrow">FIELD NOTE · HABITAT</span><h2 id="sq-habitat-title">Setiap makhluk hidup memiliki habitat.</h2><p>Perhatikan beragam organisme yang dapat ditemukan pada lingkungan berbeda. Habitat memberi konteks untuk mengamati bentuk dan ciri kehidupan.</p><a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Lihat koleksi organisme <span aria-hidden="true">→</span></a></div><span class="sq-habitat-index" aria-hidden="true">OBSERVATION<br>02 / 05</span></section>`;
 }
 
 function renderLearningMethod() {
@@ -834,7 +834,7 @@ function renderLearningMethod() {
 }
 
 function renderFinalCTA() {
-  return `<section class="sq-klasifikasi-closing" data-sq-klasifikasi-closing aria-labelledby="sq-closing-title"><div class="sq-closing-leaf sq-closing-leaf--one" aria-hidden="true">❧</div><div class="sq-closing-leaf sq-closing-leaf--two" aria-hidden="true">❧</div><div class="sq-container"><span>FIELD JOURNAL · ENTRY 02</span><h2 id="sq-closing-title">Your next discovery starts here.</h2><p>Kenali keanekaragaman makhluk hidup dan temukan keunikan setiap organisme melalui perjalanan belajar SciQuest7.</p><a href="/login" data-api-continue-learning>Masuk dan Mulai Belajar <span aria-hidden="true">→</span></a></div></section>`;
+  return `<section class="sq-klasifikasi-closing" data-sq-klasifikasi-closing aria-labelledby="sq-closing-title"><div class="sq-closing-leaf sq-closing-leaf--one" aria-hidden="true">❧</div><div class="sq-closing-leaf sq-closing-leaf--two" aria-hidden="true">❧</div><div class="sq-container"><span>FIELD JOURNAL · ENTRY 02</span><h2 id="sq-closing-title">Penemuan berikutnya dimulai dari sini.</h2><p>Kenali keanekaragaman makhluk hidup dan temukan keunikan setiap organisme melalui perjalanan belajar SciQuest7.</p><a href="/login" data-api-continue-learning>Masuk dan Mulai Belajar <span aria-hidden="true">→</span></a></div></section>`;
 }
 
 
@@ -913,39 +913,24 @@ export function renderPage({ state, navigate }) {
 
       ${renderClassificationHero()}
 
-
-      ${renderFieldNotes()}
-
+      ${renderClassificationObjectives()}
 
       ${renderChapterContainer()}
 
-
       ${renderClassificationProcess()}
 
+      ${renderOrganismAtlas(
+        classificationFilter,
+        organismCards
+      )}
+
+      ${renderOrganismDetail(organismDetail)}
+
+      ${renderFieldNotes()}
 
       ${renderSpecimenGallery()}
 
-
       ${renderHabitatStory()}
-
-
-      ${renderOrganismAtlas(
-
-        classificationFilter,
-
-        organismCards
-
-      )}
-
-
-      ${renderOrganismDetail(
-
-        organismDetail
-
-      )}
-
-      ${renderLearningMethod()}
-
 
       ${renderFinalCTA()}
 

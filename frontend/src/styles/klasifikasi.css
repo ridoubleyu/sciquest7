@@ -5356,3 +5356,960 @@ html:has(.sq-klasifikasi-page) .sq-header{background:rgba(255,253,245,.94);borde
 .sq-specimen-tile--plant img,.sq-specimen-tile--insect img,.sq-specimen-tile--fungi img{transform:scale(1.9);transform-origin:center 12%}
 .sq-specimen-tile--plant:hover img{transform:scale(2.05)}.sq-specimen-tile--insect:hover img{transform:scale(2.05)}.sq-specimen-tile--fungi:hover img{transform:scale(2.05)}
 .sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-link:nth-child(1) .sq-api-experience-art,.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-link:nth-child(2) .sq-api-experience-art,.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-link:nth-child(3) .sq-api-experience-art{background-size:cover,auto 200%}
+
+
+/* =========================================================
+   CHAPTER 02 — CLASSIFICATION PAGE POLISH
+   Clean hierarchy, consistent cards, balanced imagery and
+   predictable responsive layout. Scoped to this chapter only.
+========================================================= */
+.sq-klasifikasi-page {
+  --klasifikasi-ink: #353d32;
+  --klasifikasi-muted: #687365;
+  --klasifikasi-sage: #718765;
+  --klasifikasi-sage-dark: #435b42;
+  --klasifikasi-paper: #fffdf7;
+  --klasifikasi-border: rgba(69, 91, 65, .16);
+  --klasifikasi-shadow: 0 12px 32px rgba(42, 57, 42, .07);
+  width: 100%;
+  min-width: 0;
+  overflow: clip;
+  color: var(--klasifikasi-ink);
+  background: #f6f2e8;
+  font-family: var(--sq-font-body, 'DM Sans', sans-serif);
+}
+
+.sq-klasifikasi-page .sq-container {
+  width: min(1240px, calc(100% - clamp(32px, 6vw, 104px)));
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+.sq-klasifikasi-page section {
+  scroll-margin-top: 82px;
+}
+
+.sq-klasifikasi-page :where(h1, h2, h3, p) {
+  overflow-wrap: anywhere;
+}
+
+.sq-klasifikasi-page :where(button, a, input) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sq-klasifikasi-page :where(a, button):focus-visible {
+  outline: 3px solid rgba(89, 126, 79, .62);
+  outline-offset: 3px;
+}
+
+/* Hero: editorial title + one controlled specimen composition. */
+.sq-klasifikasi-page .sq-klasifikasi-hero {
+  min-height: clamp(590px, 66vw, 700px);
+  padding: clamp(30px, 4vw, 48px) 0 clamp(58px, 6vw, 78px);
+  align-items: center;
+  background-color: #f4f0e5;
+  background-image:
+    radial-gradient(rgba(65, 74, 53, .055) .75px, transparent .75px),
+    radial-gradient(ellipse at 82% 42%, rgba(183, 199, 160, .38), transparent 42%),
+    linear-gradient(110deg, #f7f3e9 0%, #edf0e5 100%);
+  background-size: 10px 10px, auto, auto;
+}
+
+.sq-klasifikasi-page .sq-klasifikasi-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 clamp(30px, 4vw, 52px);
+  color: #7a806f;
+  font-size: .74rem;
+  line-height: 1.45;
+}
+
+.sq-klasifikasi-page .sq-klasifikasi-breadcrumb a {
+  color: #5c7553;
+  text-decoration: none;
+}
+.sq-klasifikasi-page .sq-klasifikasi-breadcrumb a:hover {
+  color: #324d36;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sq-klasifikasi-page .sq-klasifikasi-hero-content {
+  grid-template-columns: minmax(0, 1.04fr) minmax(300px, .96fr);
+  gap: clamp(26px, 5vw, 68px);
+  align-items: center;
+}
+
+.sq-klasifikasi-page .sq-klasifikasi-hero-copy {
+  max-width: 620px;
+}
+.sq-klasifikasi-page .sq-klasifikasi-hero-title {
+  max-width: 640px;
+  font-size: clamp(3.1rem, 5.7vw, 5.7rem);
+  line-height: .99;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+.sq-klasifikasi-page .sq-klasifikasi-hero-title span {
+  color: #536d4d;
+}
+.sq-klasifikasi-page .sq-klasifikasi-hero-subtitle {
+  margin-top: 18px;
+  font-size: clamp(1.08rem, 1.8vw, 1.45rem);
+}
+.sq-klasifikasi-page .sq-klasifikasi-hero-description {
+  max-width: 54ch;
+  margin-top: 14px;
+  font-size: .9rem;
+  line-height: 1.8;
+}
+.sq-klasifikasi-page .sq-klasifikasi-start-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 12px 20px;
+  border: 1px solid #536d4d;
+  border-radius: 8px;
+  background: #536d4d;
+  color: #fffdf7;
+  font-size: .82rem;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(56, 79, 52, .14);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.sq-klasifikasi-page .sq-klasifikasi-start-button:hover {
+  transform: translateY(-2px);
+  background: #405b41;
+  box-shadow: 0 12px 24px rgba(56, 79, 52, .2);
+}
+.sq-klasifikasi-page .sq-klasifikasi-journal-link {
+  margin: 0 0 0 14px;
+  color: #526849;
+  font-size: .8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sq-klasifikasi-page .sq-klasifikasi-journal-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sq-klasifikasi-page .sq-klasifikasi-hero-visual {
+  width: 100%;
+  min-width: 0;
+  min-height: 440px;
+  margin: 0;
+}
+.sq-klasifikasi-page .sq-klasifikasi-specimen-board {
+  width: min(100%, 460px);
+  aspect-ratio: 1.08 / 1;
+}
+.sq-klasifikasi-page .sq-klasifikasi-specimen-frame {
+  width: 72%;
+  height: 88%;
+  border-radius: 3px;
+  background: #fffdf7;
+  box-shadow: 0 18px 38px rgba(55, 61, 43, .16), 7px 7px #d7c59a88;
+}
+.sq-klasifikasi-page .sq-klasifikasi-specimen-plant {
+  height: 78%;
+  background: #e7e9dc;
+}
+.sq-klasifikasi-page .sq-klasifikasi-specimen-plant > img {
+  object-fit: contain;
+  object-position: center;
+  transform: scale(1.12);
+  transform-origin: center;
+  filter: saturate(.84);
+}
+.sq-klasifikasi-page .sq-klasifikasi-floating-specimen {
+  width: clamp(120px, 14vw, 164px);
+  padding: 9px;
+  border-radius: 3px;
+  background: #fffdf7;
+  box-shadow: 0 12px 26px rgba(55, 61, 43, .13);
+}
+.sq-klasifikasi-page .sq-klasifikasi-floating-specimen > img {
+  width: 100%;
+  height: 96px;
+  object-fit: contain;
+  transform: none;
+}
+.sq-klasifikasi-page .sq-klasifikasi-hero-note {
+  padding: 8px 12px;
+  border: 1px solid #d2d9c8;
+  border-radius: 4px;
+  background: #e5eadc;
+  color: #495b43;
+  font-size: .58rem;
+}
+
+/* Consistent vertical rhythm across the learning sections. */
+.sq-klasifikasi-page .sq-klasifikasi-objectives,
+.sq-klasifikasi-page #sq-chapter-learning,
+.sq-klasifikasi-page .sq-klasifikasi-process,
+.sq-klasifikasi-page .sq-klasifikasi-atlas,
+.sq-klasifikasi-page .sq-klasifikasi-detail-section,
+.sq-klasifikasi-page .sq-klasifikasi-field-notes,
+.sq-klasifikasi-page .sq-klasifikasi-gallery,
+.sq-klasifikasi-page .sq-klasifikasi-method {
+  padding-block: clamp(58px, 7vw, 92px);
+}
+
+.sq-klasifikasi-page .sq-klasifikasi-objectives {
+  display: block !important;
+  background: #fbf9f2;
+}
+
+.sq-klasifikasi-page .sq-klasifikasi-section-heading {
+  max-width: 760px;
+  margin: 0 auto clamp(26px, 3.5vw, 42px);
+  text-align: center;
+}
+.sq-klasifikasi-page .sq-klasifikasi-section-heading .sq-klasifikasi-eyebrow {
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.sq-klasifikasi-page .sq-klasifikasi-section-heading h2 {
+  color: #3d4938;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.sq-klasifikasi-page .sq-klasifikasi-section-heading > p {
+  max-width: 62ch;
+  margin: 12px auto 0;
+  color: #71786c;
+  font-size: .9rem;
+  line-height: 1.75;
+}
+
+.sq-klasifikasi-page .sq-klasifikasi-objectives-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+}
+.sq-klasifikasi-page .sq-klasifikasi-objective-card {
+  min-height: 205px;
+  padding: clamp(18px, 2.3vw, 27px);
+  border: 1px solid #e0e2d5;
+  border-radius: 14px;
+  background: #fffdf7;
+  box-shadow: 0 8px 22px rgba(53, 67, 47, .05);
+}
+.sq-klasifikasi-page .sq-klasifikasi-objective-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(53, 67, 47, .09);
+}
+.sq-klasifikasi-page .sq-klasifikasi-objective-card h3 {
+  font-size: 1.18rem;
+  line-height: 1.25;
+}
+.sq-klasifikasi-page .sq-klasifikasi-objective-card p {
+  max-width: 38ch;
+  font-size: .8rem;
+  line-height: 1.65;
+}
+
+/* Server-backed chapter links use one consistent card size and alignment. */
+.sq-klasifikasi-page #sq-chapter-learning {
+  background: #f3f0e6;
+  border-block: 1px solid rgba(65, 74, 53, .1);
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-learning--journey {
+  width: min(1240px, calc(100% - clamp(32px, 6vw, 104px)));
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0;
+  background: transparent;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-journey-heading {
+  max-width: 760px;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-journey-heading h2 {
+  color: #3d4938;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  line-height: 1.08;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-journey-heading p {
+  margin-inline: auto;
+  color: #71786c;
+  font-size: .88rem;
+  line-height: 1.7;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-journey-count {
+  border-color: #d6ddcf;
+  background: #fffdf7;
+  color: #536d4d;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-list {
+  width: 100%;
+  max-width: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+  margin: 0 auto;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 148px auto 1fr auto;
+  grid-template-areas: "art" "copy" "spacer" "foot";
+  align-content: stretch;
+  min-width: 0;
+  min-height: 320px;
+  padding: 0;
+  border: 1px solid #e0e2d7;
+  border-radius: 14px;
+  background: #fffdf8;
+  color: #3d4938;
+  box-shadow: 0 8px 22px rgba(53, 67, 47, .055);
+  transform: none !important;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-link:hover,
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-link:focus-visible {
+  border-color: #aab99c;
+  box-shadow: 0 14px 28px rgba(53, 67, 47, .11);
+  transform: translateY(-3px) !important;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-art {
+  grid-area: art;
+  min-height: 148px;
+  background: linear-gradient(135deg, #e5eadf, #f0e7d7);
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-art::before,
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-art::after {
+  border-color: rgba(83, 109, 77, .18);
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-number {
+  color: #4b6447;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-copy {
+  grid-area: copy;
+  display: grid;
+  gap: .4rem;
+  padding: 14px 16px 0;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-copy strong {
+  color: #394a36;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-copy small {
+  color: #72796d;
+  font-size: .76rem;
+  line-height: 1.55;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-footer {
+  grid-area: foot;
+  align-self: end;
+  padding: 12px 16px 14px;
+  border-top: 1px solid #edf0e7;
+  color: #536d4d;
+  font-size: .72rem;
+}
+.sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-status {
+  background: #edf2e8;
+  color: #536d4d;
+}
+
+/* Four-step method: one neat process strip. */
+.sq-klasifikasi-page .sq-klasifikasi-process {
+  background: #e9eee3;
+}
+.sq-klasifikasi-page .sq-process-flow {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.sq-klasifikasi-page .sq-process-flow li {
+  min-height: 210px;
+  padding: 20px 18px;
+  border: 1px solid rgba(83, 109, 77, .15);
+  border-radius: 12px;
+  background: rgba(255, 253, 247, .72);
+}
+.sq-klasifikasi-page .sq-process-flow li + li::before {
+  display: none;
+}
+.sq-klasifikasi-page .sq-process-sketch {
+  margin: 16px 0 10px;
+  font-size: 2.3rem;
+}
+.sq-klasifikasi-page .sq-process-flow h3 {
+  font-size: 1.35rem;
+}
+.sq-klasifikasi-page .sq-process-flow p {
+  margin-bottom: 0;
+  font-size: .78rem;
+  line-height: 1.55;
+}
+
+/* Atlas controls: clear filter hierarchy and comfortable touch targets. */
+.sq-klasifikasi-page .sq-klasifikasi-atlas {
+  background: #f8f6ed;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter {
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid #e0e3d8;
+  border-radius: 16px;
+  background: #fffdf8;
+  box-shadow: 0 10px 26px rgba(49, 62, 45, .055);
+  backdrop-filter: none;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-heading {
+  margin-bottom: 14px;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-heading h3 {
+  font-size: 1.3rem;
+}
+.sq-klasifikasi-page .sq-klasifikasi-search {
+  min-height: 48px;
+  border-color: #dfe4d9;
+  border-radius: 10px;
+  background: #fafaf5;
+}
+.sq-klasifikasi-page .sq-klasifikasi-search-input {
+  font-size: .84rem;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-list {
+  gap: 8px;
+  margin-top: 14px;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-color: #e0e4d9;
+  background: #fbfaf5;
+  color: #62705d;
+  font-size: .75rem;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-button[aria-pressed="true"] {
+  border-color: #758e68;
+  background: #eaf0e4;
+  color: #405b3e;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-result {
+  margin-top: 12px;
+  color: #788273;
+  font-size: .72rem;
+}
+
+/* Specimen cards: stable height, balanced artwork and readable metadata. */
+.sq-klasifikasi-page .sq-klasifikasi-organism-container {
+  margin-top: 18px;
+}
+.sq-klasifikasi-page .sq-organism-card-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+}
+.sq-klasifikasi-page .sq-organism-card {
+  min-height: 390px;
+  padding: 10px;
+  border: 1px solid #e0e2d7;
+  border-radius: 13px;
+  background: #fffdf8;
+  color: #394438;
+  box-shadow: 0 7px 20px rgba(50, 62, 46, .05);
+}
+.sq-klasifikasi-page .sq-organism-card:hover {
+  transform: translateY(-3px);
+  border-color: #afc09f;
+  box-shadow: 0 13px 25px rgba(50, 62, 46, .1);
+}
+.sq-klasifikasi-page .sq-organism-card[aria-pressed="true"] {
+  border-color: #718b65;
+  box-shadow: 0 0 0 2px rgba(113, 139, 101, .15), 0 12px 24px rgba(50, 62, 46, .08);
+}
+.sq-klasifikasi-page .sq-organism-card-stamp {
+  top: 18px;
+  left: 18px;
+  padding: 6px 8px;
+  border-radius: 7px;
+}
+.sq-klasifikasi-page .sq-organism-card-art {
+  min-height: 174px;
+  border-radius: 9px;
+}
+.sq-klasifikasi-page .sq-organism-art-frame {
+  height: 160px;
+  padding: 12px;
+}
+.sq-klasifikasi-page .sq-organism-artwork {
+  width: 100%;
+  max-width: 190px;
+  max-height: 150px;
+}
+.sq-klasifikasi-page .sq-organism-card-content {
+  padding: 14px 8px 8px;
+}
+.sq-klasifikasi-page .sq-organism-card-name {
+  margin-top: 6px;
+  font-size: 1.18rem;
+  line-height: 1.2;
+}
+.sq-klasifikasi-page .sq-organism-card-scientific {
+  font-size: .68rem;
+}
+.sq-klasifikasi-page .sq-organism-card-description {
+  margin-top: 8px;
+  font-size: .72rem;
+  line-height: 1.55;
+  -webkit-line-clamp: 3;
+}
+.sq-klasifikasi-page .sq-organism-card-meta {
+  gap: 10px;
+  padding-top: 12px;
+}
+.sq-klasifikasi-page .sq-organism-meta-label {
+  font-size: .48rem;
+}
+.sq-klasifikasi-page .sq-organism-card-meta strong {
+  font-size: .65rem;
+}
+.sq-klasifikasi-page .sq-organism-card-footer {
+  margin: 8px 8px 3px;
+  padding-top: 10px;
+}
+.sq-klasifikasi-page .sq-organism-card-action {
+  font-size: .7rem;
+}
+
+/* Detail panel: comfortable text column and contained specimen artwork. */
+.sq-klasifikasi-page .sq-klasifikasi-detail-section {
+  background: #f1efe5;
+}
+.sq-klasifikasi-page .sq-klasifikasi-detail-container {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sq-klasifikasi-page .sq-organism-detail-panel {
+  grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr);
+  gap: clamp(16px, 2.5vw, 28px);
+  padding: 18px;
+  border: 1px solid #e0e2d7;
+  border-radius: 16px;
+  background: #fffdf8;
+  box-shadow: 0 10px 28px rgba(50, 62, 46, .065);
+}
+.sq-klasifikasi-page .sq-organism-detail-visual {
+  min-height: 360px;
+  padding: 18px;
+  border-radius: 11px;
+}
+.sq-klasifikasi-page .sq-organism-detail-artwork {
+  max-width: 290px;
+  max-height: 270px;
+}
+.sq-klasifikasi-page .sq-organism-detail-content {
+  padding: 8px 8px 6px;
+}
+.sq-klasifikasi-page .sq-organism-detail-description {
+  font-size: .82rem;
+  line-height: 1.75;
+}
+.sq-klasifikasi-page .sq-organism-detail-section-inner {
+  margin-top: 18px;
+}
+.sq-klasifikasi-page .sq-organism-taxonomy-item,
+.sq-klasifikasi-page .sq-organism-meta-item {
+  border-radius: 9px;
+  background: #f7f8f2;
+}
+.sq-klasifikasi-page .sq-organism-detail-empty {
+  min-height: 220px;
+  padding: 30px;
+  border: 1px dashed #cbd5c2;
+  border-radius: 14px;
+  background: rgba(255, 253, 247, .78);
+  text-align: center;
+}
+
+/* Field notes and image gallery: keep the scrapbook feeling without collisions. */
+.sq-klasifikasi-page .sq-klasifikasi-field-notes {
+  background: #f6f2e8;
+}
+.sq-klasifikasi-page .sq-field-notes-layout {
+  min-height: 360px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(220px, .9fr) minmax(150px, .62fr);
+  gap: clamp(14px, 2.7vw, 30px);
+}
+.sq-klasifikasi-page .sq-field-notes-copy h2 {
+  font-size: clamp(2.25rem, 4vw, 3.65rem);
+  line-height: 1.04;
+}
+.sq-klasifikasi-page .sq-field-note-photo {
+  padding: 8px 8px 34px;
+  box-shadow: 0 10px 24px rgba(51, 55, 39, .13);
+}
+.sq-klasifikasi-page .sq-field-note-photo--large {
+  transform: rotate(-1.4deg);
+}
+.sq-klasifikasi-page .sq-field-note-photo--small {
+  margin: 0 0 0 -12px;
+  transform: translateY(38px) rotate(1.8deg);
+}
+.sq-klasifikasi-page .sq-field-note-photo img {
+  height: 218px;
+}
+.sq-klasifikasi-page .sq-field-note-photo--small img {
+  height: 168px;
+}
+.sq-klasifikasi-page .sq-field-note-stamp {
+  top: 0;
+  right: 3%;
+  width: 68px;
+  height: 68px;
+  background: rgba(255, 253, 247, .82);
+}
+.sq-klasifikasi-page .sq-klasifikasi-gallery {
+  background: #fffdf7;
+}
+.sq-klasifikasi-page .sq-specimen-gallery {
+  grid-template-columns: 1.05fr .95fr .95fr;
+  grid-template-rows: 220px 190px;
+  gap: 13px;
+}
+.sq-klasifikasi-page .sq-specimen-tile {
+  border: 1px solid #e0e1d5;
+  border-radius: 11px;
+  background: #e9ede2;
+}
+.sq-klasifikasi-page .sq-specimen-tile--plant img,
+.sq-klasifikasi-page .sq-specimen-tile--insect img,
+.sq-klasifikasi-page .sq-specimen-tile--fungi img {
+  object-fit: contain;
+  padding: 18px;
+  transform: none;
+  transform-origin: center;
+}
+.sq-klasifikasi-page .sq-specimen-tile--plant:hover img,
+.sq-klasifikasi-page .sq-specimen-tile--insect:hover img,
+.sq-klasifikasi-page .sq-specimen-tile--fungi:hover img {
+  transform: scale(1.045);
+}
+.sq-klasifikasi-page .sq-specimen-tile--forest img,
+.sq-klasifikasi-page .sq-specimen-tile--water img {
+  object-fit: cover;
+  transform: none;
+}
+.sq-klasifikasi-page .sq-specimen-tile--forest:hover img,
+.sq-klasifikasi-page .sq-specimen-tile--water:hover img {
+  transform: scale(1.035);
+}
+.sq-klasifikasi-page .sq-specimen-tile::after {
+  background: linear-gradient(transparent 35%, rgba(27, 40, 29, .7));
+}
+.sq-klasifikasi-page .sq-specimen-zoom {
+  opacity: .85;
+}
+.sq-klasifikasi-page .sq-specimen-dialog {
+  z-index: 1300;
+  margin: auto;
+  border-radius: 14px;
+}
+.sq-klasifikasi-page .sq-klasifikasi-habitat {
+  min-height: 440px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+  gap: 24px;
+  padding: clamp(52px, 6vw, 76px) max(24px, calc((100vw - 1240px) / 2));
+}
+.sq-klasifikasi-page .sq-habitat-image {
+  inset: 8% 35% 8% max(24px, calc((100vw - 1240px) / 2));
+  border-radius: 12px;
+}
+.sq-klasifikasi-page .sq-habitat-note {
+  padding: clamp(22px, 3vw, 36px);
+  border: 1px solid #e0e2d7;
+  border-radius: 12px;
+  box-shadow: 0 12px 25px rgba(53, 66, 46, .12);
+  transform: none;
+}
+.sq-klasifikasi-page .sq-habitat-note h2 {
+  font-size: clamp(2.1rem, 3.7vw, 3.4rem);
+  line-height: 1.05;
+}
+.sq-klasifikasi-page .sq-habitat-index {
+  left: max(36px, calc((100vw - 1240px) / 2));
+  bottom: 30px;
+}
+
+/* One responsive system for tablet and mobile. */
+@media (max-width: 1100px) {
+  .sq-klasifikasi-page .sq-organism-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sq-klasifikasi-page .sq-organism-detail-panel {
+    grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr);
+  }
+}
+@media (max-width: 900px) {
+  .sq-klasifikasi-page .sq-klasifikasi-hero {
+    min-height: auto;
+    padding: 32px 0 60px;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    text-align: center;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-copy {
+    margin-inline: auto;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-eyebrow {
+    justify-content: center;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-description {
+    margin-inline: auto;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-visual {
+    min-height: 340px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-objectives-grid,
+  .sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sq-klasifikasi-page .sq-process-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sq-klasifikasi-page .sq-organism-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sq-klasifikasi-page .sq-organism-detail-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-klasifikasi-page .sq-organism-detail-visual {
+    min-height: 300px;
+  }
+  .sq-klasifikasi-page .sq-field-notes-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .9fr);
+  }
+  .sq-klasifikasi-page .sq-field-note-photo--small {
+    display: none;
+  }
+  .sq-klasifikasi-page .sq-field-note-photo--large {
+    width: 92%;
+    margin-inline: auto;
+  }
+  .sq-klasifikasi-page .sq-specimen-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 220px 180px 180px;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--plant {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--insect {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--fungi {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--forest {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--water {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-habitat {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 600px;
+    padding: 36px 24px;
+  }
+  .sq-klasifikasi-page .sq-habitat-image {
+    inset: 0 0 25%;
+    border-radius: 0;
+    background-image: linear-gradient(180deg, rgba(233, 237, 223, 0) 45%, #e9eddf 100%), var(--habitat-image);
+  }
+  .sq-klasifikasi-page .sq-habitat-note {
+    grid-column: 1;
+    align-self: end;
+    width: min(100%, 560px);
+    margin: 240px auto 0;
+  }
+}
+@media (max-width: 620px) {
+  .sq-klasifikasi-page .sq-container {
+    width: calc(100% - 32px);
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero {
+    padding: 24px 0 44px;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-breadcrumb {
+    margin-bottom: 26px;
+    font-size: .66rem;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-title {
+    font-size: clamp(2.65rem, 11vw, 3.8rem);
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-subtitle {
+    margin-top: 14px;
+    font-size: 1.12rem;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-description {
+    font-size: .82rem;
+    line-height: 1.7;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-start-button {
+    width: 100%;
+    max-width: 280px;
+    margin: 20px auto 0;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-journal-link {
+    display: flex;
+    justify-content: center;
+    margin: 16px 0 0;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-visual {
+    min-height: 280px;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-objectives-grid,
+  .sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-objective-card {
+    min-height: 0;
+  }
+  .sq-klasifikasi-page #sq-chapter-learning .sq-api-experience-link {
+    min-height: 290px;
+    grid-template-rows: 138px auto 1fr auto;
+  }
+  .sq-klasifikasi-page .sq-process-flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .sq-klasifikasi-page .sq-process-flow li {
+    min-height: 0;
+    padding: 16px;
+  }
+  .sq-klasifikasi-page .sq-process-sketch {
+    margin: 10px 0 8px;
+    font-size: 2rem;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-filter-heading {
+    align-items: flex-start;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-filter-total {
+    flex-shrink: 0;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-filter-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-filter-button {
+    justify-content: flex-start;
+    min-width: 0;
+  }
+  .sq-klasifikasi-page .sq-organism-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-klasifikasi-page .sq-organism-card {
+    min-height: 0;
+  }
+  .sq-klasifikasi-page .sq-organism-card-art {
+    min-height: 200px;
+  }
+  .sq-klasifikasi-page .sq-organism-card-name {
+    font-size: 1.22rem;
+  }
+  .sq-klasifikasi-page .sq-organism-detail-panel {
+    padding: 10px;
+  }
+  .sq-klasifikasi-page .sq-organism-detail-visual {
+    min-height: 270px;
+  }
+  .sq-klasifikasi-page .sq-organism-detail-content {
+    padding: 8px 4px 4px;
+  }
+  .sq-klasifikasi-page .sq-organism-detail-meta,
+  .sq-klasifikasi-page .sq-organism-taxonomy-grid,
+  .sq-klasifikasi-page .sq-organism-additional-info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-klasifikasi-page .sq-field-notes-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sq-klasifikasi-page .sq-field-notes-copy h2 {
+    font-size: 2.45rem;
+  }
+  .sq-klasifikasi-page .sq-field-note-photo--large {
+    width: min(88%, 360px);
+  }
+  .sq-klasifikasi-page .sq-field-note-stamp {
+    top: auto;
+    right: 7%;
+    bottom: 10%;
+  }
+  .sq-klasifikasi-page .sq-specimen-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 190px 155px 155px;
+    gap: 9px;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--plant {
+    grid-column: 1;
+    grid-row: span 2;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--insect {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--fungi {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--forest {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile--water {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile figcaption {
+    left: 9px;
+    bottom: 9px;
+  }
+  .sq-klasifikasi-page .sq-specimen-tile figcaption strong {
+    font-size: .88rem;
+  }
+  .sq-klasifikasi-page .sq-habitat-note {
+    margin-top: 210px;
+    padding: 22px;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-closing {
+    padding-block: 70px;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-closing h2 {
+    font-size: clamp(2.3rem, 10vw, 3.4rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sq-klasifikasi-page *,
+  .sq-klasifikasi-page *::before,
+  .sq-klasifikasi-page *::after {
+    animation: none !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
