@@ -120,6 +120,11 @@ export function renderPage({ navigate, state, embedded = false, moduleOrder = 0,
       }
       if (!active || runtime) return;
       setLocalStorage(characterStorageKey, selected);
+      // Reveal the stage before mounting so the canvas receives its real viewport size.
+      const launchMenu = root?.querySelector('[data-expedition-menu]');
+      const launchStage = root?.querySelector('[data-expedition-stage]');
+      if (launchMenu) launchMenu.hidden = true;
+      if (launchStage) launchStage.hidden = false;
       const gameCanvas = root?.querySelector('canvas');
       if (!gameCanvas) throw new Error('Area permainan tidak ditemukan. Muat ulang halaman lalu coba lagi.');
       const nextRuntime = mountExpedition(gameCanvas, {
