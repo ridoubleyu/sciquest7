@@ -16,6 +16,7 @@ import { createAppState } from './state.js';
 import { createRouter } from './router.js';
 import { mountNavigation } from './navigation.js';
 import { initializeAudioManager } from '../services/audio-service.js';
+import robotMascot from '../assets/images/brand/sciquest7-mascot.png';
 
 import {
   isAuthenticated,
@@ -436,7 +437,20 @@ function attachOutletMotion(pageOutlet) {
     subtree: false
   });
 
-  return () => observer.disconnect();
+  const mascot = document.createElement('aside');
+  mascot.className = 'sq-robot-companion';
+  mascot.dataset.sqRobotCompanion = '';
+  mascot.setAttribute('aria-label', 'Maskot robot SciQuest 7');
+  mascot.innerHTML = `
+    <img src="${robotMascot}" alt="Robot maskot SciQuest 7 sedang memberi semangat" loading="eager" decoding="async">
+    <span class="sq-robot-companion-tip" aria-hidden="true">Yuk, eksplorasi sains!</span>
+  `;
+  document.querySelector('[data-sq-app]')?.append(mascot);
+
+  return () => {
+    observer.disconnect();
+    mascot.remove();
+  };
 }
 
 

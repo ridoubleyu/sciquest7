@@ -746,6 +746,11 @@ export function createRouter({ outlet, state }) {
         );
       }
 
+      document.querySelector('[data-sq-robot-companion]')?.classList.toggle(
+        'sq-robot-companion--expedition',
+        route.id === 'expedition'
+      );
+
       outlet.setAttribute('aria-label', route.title);
 
       if (scroll && !window.location.hash) {
