@@ -130,9 +130,164 @@ export function renderPage({ state, navigate }) {
     return `<div class="sq-progress-insight"><span aria-hidden="true">↗</span><div class="sq-progress-insight-copy"><small>LANJUTKAN BELAJAR</small><h3>${esc(title)}</h3><p>${esc(description)}</p></div><a href="${href}" data-route>${nextLesson ? 'Lanjutkan' : 'Pilih materi'} ↗</a></div>`;
   };
 
+  const getJourneyLessons = () => (model.progress.value?.materials ?? []).flatMap((chapter) =>
+    (chapter.subchapters ?? []).map((lesson) => ({
+      ...lesson,
+      chapterTitle: chapter.title,
+      chapterId: chapter.chapterId
+    }))
+  );
+
+  const renderJourneySummary = () => {
+    if (model.progress.status === 'loading' || model.xp.status === 'loading') return renderLoading(118);
+    if (model.progress.status === 'error') return retry('progress', model.progress.error);
+    const progress = model.progress.value ?? {};
+    const percentage = Math.max(0, Math.min(100, num(progress.completionPercentage)));
+    const completed = num(progress.completedLessons);
+    const total = num(progress.totalLessons);
+    const remaining = Math.max(0, total - completed);
+    const totalXP = model.xp.value?.summary?.totalXP ?? model.profile.value?.totalXP;
+    return `<section class="sq-progress-summary-banner" aria-label="Ringkasan progres">
+      <div class="sq-progress-summary-ring" style="--progress-value:${percentage}%" role="img" aria-label="Progres keseluruhan ${percentage} persen">
+        <div><strong>${percentage}%</strong><small>PROGRES</small></div>
+      </div>
+      <div class="sq-progress-summary-copy">
+        <small class="sq-progress-summary-kicker">PERJALANAN BELAJAR</small>
+        <h2>${completed}<span> / ${total} subbab</span></h2>
+        <p>${remaining ? `${remaining} subbab lagi menuju target berikutnya.` : 'Semua subbab berhasil diselesaikan. Hebat!'}</p>
+        <div class="sq-progress-summary-track" role="progressbar" aria-label="Persentase penyelesaian materi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}">
+          <span style="width:${percentage}%"></span>
+        </div>
+      </div>
+      <div class="sq-progress-summary-xp">
+        <span aria-hidden="true">✦</span>
+        <small>TOTAL XP</small>
+        <strong>${totalXP == null ? '—' : `${num(totalXP)} XP`}</strong>
+      </div>
+    </section>`;
+  };
+
+  const renderJourneyPath = () => {
+    if (model.progress.status === 'loading') return renderLoading(430);
+    if (model.progress.status === 'error') return retry('progress', model.progress.error);
+    const progress = model.progress.value ?? {};
+    const lessons = getJourneyLessons();
+    const percentage = Math.max(0, Math.min(100, num(progress.completionPercentage)));
+    const completed = num(progress.completedLessons);
+    const total = num(progress.totalLessons);
+    if (!lessons.length) {
+      return `<div class="sq-progress-journey-empty"><span aria-hidden="true">◈</span><h3>Jalur belajar belum tersedia</h3><p>Daftar subbab akan muncul setelah materi berhasil dimuat.</p><a href="/materi" data-route class="sq-progress-action">Jelajahi materi</a></div>`;
+    }
+    const nextIndex = lessons.findIndex((lesson) => !lesson.isCompleted);
+    const radius = lessons.length > 12 ? 42 : 40;
+    const nodes = lessons.map((lesson, index) => {
+      const angle = (135 + (index * 360 / lessons.length)) * Math.PI / 180;
+      const x = 50 + radius * Math.cos(angle);
+      const y = 50 + radius * Math.sin(angle);
+      const done = Boolean(lesson.isCompleted);
+      const current = index === nextIndex;
+      const stateClass = done ? 'is-complete' : current ? 'is-current' : 'is-upcoming';
+      const statusLabel = done ? 'Selesai' : current ? 'Sedang dikerjakan berikutnya' : 'Belum dimulai';
+      const route = Number.isFinite(Number(lesson.subchapterId))
+        ? `/materi/pengalaman?subchapterId=${encodeURIComponent(lesson.subchapterId)}`
+        : '/materi';
+      return `<a class="sq-progress-journey-node ${stateClass}" style="--node-x:${x.toFixed(2)}%;--node-y:${y.toFixed(2)}%" href="${route}" data-route title="${esc(lesson.title)} · ${statusLabel}" aria-label="Pelajaran ${index + 1}: ${esc(lesson.title)}. ${statusLabel}.">
+        <span class="sq-progress-journey-node-number">${done ? '✓' : index + 1}</span>
+        <span class="sq-progress-journey-node-mark" aria-hidden="true">${done ? '★' : current ? '●' : '·'}</span>
+      </a>`;
+    }).join('');
+    return `<div class="sq-progress-journey-stage">
+      <div class="sq-progress-journey-orbit" aria-hidden="true"></div>
+      <div class="sq-progress-journey-orbit-inner" aria-hidden="true"></div>
+      ${nodes}
+      <div class="sq-progress-journey-center">
+        <small>PROGRES KESELURUHAN</small>
+        <strong>${percentage}%</strong>
+        <span>${completed} dari ${total} subbab</span>
+        <div class="sq-progress-journey-center-line"><i style="width:${percentage}%"></i></div>
+        <small class="sq-progress-journey-center-note">${nextIndex >= 0 ? `Pelajaran ${nextIndex + 1} menantimu` : 'Semua pelajaran selesai'}</small>
+      </div>
+    </div>`;
+  };
+
+  const renderCurrentLesson = () => {
+    if (model.progress.status === 'loading') return renderLoading(104);
+    if (model.progress.status === 'error') return retry('progress', model.progress.error);
+    const lessons = getJourneyLessons();
+    if (!lessons.length) {
+      return `<section class="sq-progress-current-lesson"><div class="sq-progress-current-icon" aria-hidden="true">✦</div><div class="sq-progress-current-copy"><small>LANGKAH BERIKUTNYA</small><h3>Mulai perjalanan belajarmu</h3><p>Pilih materi untuk membuka pelajaran pertama.</p></div><a class="sq-progress-action" href="/materi" data-route>Buka materi ↗</a></section>`;
+    }
+    const nextIndex = lessons.findIndex((lesson) => !lesson.isCompleted);
+    const index = nextIndex >= 0 ? nextIndex : lessons.length - 1;
+    const lesson = lessons[index];
+    const allDone = nextIndex < 0;
+    const href = Number.isFinite(Number(lesson.subchapterId))
+      ? `/materi/pengalaman?subchapterId=${encodeURIComponent(lesson.subchapterId)}`
+      : '/materi';
+    return `<section class="sq-progress-current-lesson" aria-label="Pelajaran pilihan">
+      <div class="sq-progress-current-icon" aria-hidden="true">✎</div>
+      <div class="sq-progress-current-copy">
+        <small>${allDone ? 'SEMUA PELAJARAN SELESAI' : `PELAJARAN ${index + 1} · LANJUTKAN BELAJAR`}</small>
+        <h3>${esc(lesson.title)}</h3>
+        <p>${esc(lesson.chapterTitle || 'Materi IPA Kelas VII')}</p>
+      </div>
+      <a class="sq-progress-action" href="${href}" data-route>${allDone ? 'Pelajari lagi' : 'Lanjutkan'} ↗</a>
+    </section>`;
+  };
+
+  const renderAchievements = () => {
+    if (model.profile.status === 'loading') return renderLoading(94);
+    if (model.profile.status === 'error') return retry('profile', model.profile.error);
+    const stats = model.profile.value?.statistics ?? {};
+    const quizzes = num(stats.completedQuizzes);
+    const attempts = num(stats.quizAttempts);
+    const average = stats.averageQuizScore != null && stats.averageQuizScore !== ''
+      ? `${num(stats.averageQuizScore).toFixed(1)}%`
+      : '—';
+    const passed = num(stats.completedChallenges);
+    const challengeAttempts = num(stats.challengeAttempts);
+    const items = [
+      { icon: 'Q', title: 'Quiz Master', value: quizzes, note: `${attempts} percobaan` },
+      { icon: '✦', title: 'Akurasi Quiz', value: average, note: 'rata-rata nilai' },
+      { icon: '⌖', title: 'Penjelajah Tantangan', value: passed, note: `${challengeAttempts} percobaan` }
+    ];
+    return `<div class="sq-progress-achievements-grid">${items.map((item) => `<article class="sq-progress-achievement"><span aria-hidden="true">${item.icon}</span><div><small>${item.title}</small><strong>${esc(item.value)}</strong><p>${item.note}</p></div></article>`).join('')}</div>`;
+  };
+
   const render = () => {
     if (!root || !active) return;
-    root.innerHTML = `<div class="sq-progress-main"><main class="sq-progress-content" aria-label="Ringkasan progres belajar"><header class="sq-progress-hero"><div><p class="sq-progress-eyebrow">SCIQUEST7 · RINGKASAN BELAJAR</p><h1>Progres Belajar</h1><p>Pantau materi, XP, dan pencapaian belajarmu.</p></div><div class="sq-progress-hero-art" aria-hidden="true"><span>◌</span><i>✦</i><b>◈</b></div></header><section class="sq-progress-section sq-progress-overview-section" aria-labelledby="sq-progress-overview"><div class="sq-progress-section-head"><h2 id="sq-progress-overview">Ringkasan</h2></div>${renderOverview()}</section><section class="sq-progress-next-step-section" aria-label="Langkah berikutnya">${renderInsights()}</section><div class="sq-progress-grid sq-progress-grid--main"><section class="sq-progress-section" aria-labelledby="sq-progress-material-title"><div class="sq-progress-section-head"><h2 id="sq-progress-material-title">Progres Materi</h2></div>${renderMaterialProgress()}</section><section class="sq-progress-section" aria-labelledby="sq-progress-xp-title"><div class="sq-progress-section-head"><h2 id="sq-progress-xp-title">XP dan Riwayat</h2></div>${renderXP()}</section></div><div class="sq-progress-grid sq-progress-grid--secondary"><section class="sq-progress-section" aria-labelledby="sq-progress-activity-title"><div class="sq-progress-section-head"><h2 id="sq-progress-activity-title">Aktivitas Terakhir</h2></div>${renderActivities()}</section><div class="sq-progress-column"><section class="sq-progress-section" aria-labelledby="sq-progress-quiz-title"><div class="sq-progress-section-head"><h2 id="sq-progress-quiz-title">Hasil Kuis</h2></div>${renderQuizPerformance()}</section><section class="sq-progress-section" aria-labelledby="sq-progress-challenge-title"><div class="sq-progress-section-head"><h2 id="sq-progress-challenge-title">Tantangan</h2></div>${renderChallengePerformance()}</section></div></div><footer class="sq-progress-footer">Data diperbarui dari aktivitas akunmu.</footer></main></div>`;
+    root.innerHTML = `<div class="sq-progress-main">
+      <main class="sq-progress-content" aria-label="Ringkasan progres belajar">
+        <header class="sq-progress-hero">
+          <div><p class="sq-progress-eyebrow">SCIQUEST7 · RUANG BELAJAR</p><h1>Progres Belajar</h1><p>Pantau perjalanan dan lanjutkan pelajaran berikutnya.</p></div>
+          <div class="sq-progress-hero-art" aria-hidden="true"><span>◌</span><i>✦</i><b>◈</b></div>
+        </header>
+        ${renderJourneySummary()}
+        <section class="sq-progress-journey-section" aria-labelledby="sq-progress-journey-title">
+          <div class="sq-progress-journey-heading">
+            <div><small>LEARNING PATH</small><h2 id="sq-progress-journey-title">Perjalanan Belajar</h2><p>Pilih lingkaran untuk membuka subbab yang ingin dipelajari.</p></div>
+            <span class="sq-progress-journey-count">${num(model.progress.value?.completedLessons)} / ${num(model.progress.value?.totalLessons)} selesai</span>
+          </div>
+          ${renderJourneyPath()}
+        </section>
+        ${renderCurrentLesson()}
+        <section class="sq-progress-achievements" aria-labelledby="sq-progress-achievements-title">
+          <div class="sq-progress-section-head"><div><small>PENCAPAIANMU</small><h2 id="sq-progress-achievements-title">Achievements</h2></div></div>
+          ${renderAchievements()}
+        </section>
+        <details class="sq-progress-details">
+          <summary><span><small>RINCIAN BELAJAR</small><strong>Riwayat dan detail progres</strong></span><span class="sq-progress-details-toggle" aria-hidden="true">⌄</span></summary>
+          <div class="sq-progress-details-grid">
+            <section class="sq-progress-section"><div class="sq-progress-section-head"><h2>Progres Materi</h2></div>${renderMaterialProgress()}</section>
+            <section class="sq-progress-section"><div class="sq-progress-section-head"><h2>XP dan Riwayat</h2></div>${renderXP()}</section>
+            <section class="sq-progress-section"><div class="sq-progress-section-head"><h2>Aktivitas Terakhir</h2></div>${renderActivities()}</section>
+            <section class="sq-progress-section"><div class="sq-progress-section-head"><h2>Hasil Kuis</h2></div>${renderQuizPerformance()}</section>
+            <section class="sq-progress-section"><div class="sq-progress-section-head"><h2>Tantangan</h2></div>${renderChallengePerformance()}</section>
+          </div>
+        </details>
+        <footer class="sq-progress-footer">Terus belajar, terus bertumbuh.</footer>
+      </main>
+    </div>`;
   };
 
   const load = async (key) => {
