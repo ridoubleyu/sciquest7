@@ -1472,3 +1472,130 @@ html body:has(.sq-profile-page) .sq-profile-page {
   .sq-profile-save-action,
   .sq-profile-composer-main { transition: none !important; }
 }
+
+
+/* =========================================================
+   PROFILE — FORCE FULL VIEWPORT SHELL WIDTH
+   The screenshot showed #app/.sq-app ending before the right
+   edge. Pin the shell to the viewport and allocate the second
+   grid track to the complete remaining width after the sidebar.
+========================================================= */
+html:has(.sq-profile-page),
+body:has(.sq-profile-page) {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-inline: 0 !important;
+}
+body:has(.sq-profile-page) #app {
+  display: block !important;
+  width: 100vw !important;
+  min-width: 100vw !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+}
+
+@media (min-width: 901px) {
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated {
+    display: grid !important;
+    grid-template-columns: var(--sq-auth-nav-width, 304px) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(100svh, auto) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: none !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    position: sticky !important;
+    inset-block-start: 0 !important;
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+  }
+
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex: none !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated.is-sidebar-collapsed {
+    grid-template-columns: 86px minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated.is-sidebar-collapsed > .sq-header.is-authenticated {
+    width: 86px !important;
+  }
+
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content,
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-pin-layout {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+  }
+}
+
+@media (max-width: 900px) {
+  body:has(.sq-profile-page) #app,
+  html body:has(.sq-profile-page) .sq-app.is-authenticated,
+  html body:has(.sq-profile-page) .sq-app.is-authenticated > .sq-workspace {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-pin-layout {
+    width: 100% !important;
+    max-width: none !important;
+  }
+}
