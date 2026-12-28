@@ -780,12 +780,20 @@ export function createRouter({ outlet, state }) {
       );
 
       if (window.location.hash) {
-        requestAnimationFrame(() => {
+        // Wait for the route DOM and its first layout pass before resolving a deep link.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
           const prefersReducedMotion =
             window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-          document.getElementById(decodeURIComponent(window.location.hash.slice(1)))
-            ?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-        });
+          let targetId = window.location.hash.slice(1);
+          try { targetId = decodeURIComponent(targetId); } catch { /* keep the raw hash */ }
+          const target = document.getElementById(targetId);
+          if (target) {
+            target.scrollIntoView({
+              behavior: prefersReducedMotion ? 'auto' : 'smooth',
+              block: 'start'
+            });
+          }
+        }));
       }
     } catch (error) {
       if (sequence !== renderSequence) {
