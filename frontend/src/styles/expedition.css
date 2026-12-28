@@ -227,3 +227,154 @@ html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) [data-sq
 html[data-sq-page="expedition"]:has(.sq-expedition-stage:not([hidden])) .sq-main {
   padding: 0;
 }
+
+
+/* =========================================================
+   FULL-WORKSPACE EXPEDITION VIEW
+   Keep the authenticated sidebar, but use every pixel in the
+   remaining workspace just like the student dashboard.
+========================================================= */
+@media (min-width: 901px) {
+  html body:has(.sq-expedition-stage:not([hidden])) {
+    overflow: hidden !important;
+    height: 100dvh !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated > .sq-header.is-authenticated {
+    flex: 0 0 var(--sq-auth-nav-width, 282px) !important;
+    width: var(--sq-auth-nav-width, 282px) !important;
+    min-width: var(--sq-auth-nav-width, 282px) !important;
+    max-width: var(--sq-auth-nav-width, 282px) !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated > .sq-workspace {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated > .sq-workspace > .sq-main,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated .sq-page-content,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated .sq-page-content > .sq-page-enter {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-app {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-stage {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-stage > canvas {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+  }
+
+  /* Avoid a floating mascot occupying the edge of the gameplay viewport. */
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-robot-companion {
+    display: none !important;
+  }
+}
+
+/* Small screens use the same full-viewport game, with the sidebar as a drawer. */
+@media (max-width: 900px) {
+  html body:has(.sq-expedition-stage:not([hidden])) {
+    overflow: hidden !important;
+    height: 100dvh !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated > .sq-workspace,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated > .sq-workspace > .sq-main,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated .sq-page-content,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated .sq-page-content > .sq-page-enter,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-app {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-stage {
+    width: 100% !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-stage > canvas {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+  }
+
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-robot-companion {
+    display: none !important;
+  }
+}
