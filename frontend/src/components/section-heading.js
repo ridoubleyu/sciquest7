@@ -55,6 +55,7 @@ const VALID_ALIGNMENTS = [
 
 
 const VALID_HEADING_LEVELS = [
+  1,
   2,
   3,
   4,
