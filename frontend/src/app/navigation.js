@@ -111,6 +111,12 @@ function getActiveNavigation(pathname) {
   }
 
   if (path === '/tantangan' || path.startsWith('/tantangan/') || path === '/expedition') return 'tantangan';
+  if (path.startsWith('/admin/pengguna')) return 'admin-users';
+  if (path.startsWith('/admin/materi') || path.startsWith('/admin/submateri')) return 'admin-materials';
+  if (path.startsWith('/admin/kuis')) return 'admin-quizzes';
+  if (path.startsWith('/admin/tantangan')) return 'admin-challenges';
+  if (path.startsWith('/admin/monitoring')) return 'admin-monitoring';
+  if (path === '/dashboard/admin' || path === '/dashboard' || path === '/dashboard/siswa') return 'dashboard';
   if (path === '/progres') return 'progres';
   if (path === '/pengaturan') return 'profil';
   if (path === '/tentang') return 'tentang';
@@ -136,132 +142,103 @@ function getNavigationItemsForState(state) {
   const auth = state?.getState?.().auth;
   if (auth?.status !== 'authenticated' || !auth.user) {
     return [
-      { id: 'home', label: 'Beranda', path: '/#hero', section: 'home', anchorSection: 'hero', indexLabel: '00' },
-      { id: 'tentang', label: 'Tentang', path: '/tentang', section: 'home', indexLabel: '01' },
-      { id: 'materi', label: 'Materi', path: '/materi', section: 'materi', indexLabel: '02' },
-      { id: 'game-experience', label: 'Game Experience', path: '/#game-experience', section: 'home', anchorSection: 'game-experience', indexLabel: '03' },
-      { id: 'login', label: 'Login', path: '/login', section: 'auth', indexLabel: 'IN' },
-      { id: 'register', label: 'Daftar', path: '/register', section: 'auth', indexLabel: 'UP' },
+      { id: 'home', label: 'Beranda', path: '/#hero', indexLabel: '00' },
+      { id: 'tentang', label: 'Tentang', path: '/tentang', indexLabel: '01' },
+      { id: 'materi', label: 'Materi', path: '/materi', indexLabel: '02' },
+      { id: 'game-experience', label: 'Game Experience', path: '/#game-experience', indexLabel: '03' },
+      { id: 'login', label: 'Login', path: '/login', indexLabel: 'IN' },
+      { id: 'register', label: 'Daftar', path: '/register', indexLabel: 'UP' },
     ];
   }
 
   const role = auth.user.role;
-  const roleLabel = state.getUserRoleLabel?.() || role;
-  const shared = role === 'teacher' ? [] : [{ id: 'dashboard', label: role === 'admin' ? 'Dashboard Admin' : 'Dashboard', path: role === 'student' ? '/dashboard/siswa' : '/dashboard/admin', section: 'dashboard', indexLabel: 'DB' }];
-  const allowed = role === 'student'
-    ? [...shared, NAVIGATION_ITEMS[1], NAVIGATION_ITEMS[2], NAVIGATION_ITEMS[3], NAVIGATION_ITEMS[4], NAVIGATION_ITEMS[5], NAVIGATION_ITEMS[6], NAVIGATION_ITEMS[7]]
-    : role === 'admin'
-      ? [...shared, NAVIGATION_ITEMS.find((item) => item.id === 'profil')]
-      : [{ id: 'teacher-unavailable', label: 'Dashboard Guru belum tersedia', path: '#', section: 'account', indexLabel: '—', passive: true }, NAVIGATION_ITEMS.find((item) => item.id === 'profil')];
-
-  return [
-    { id: 'account-label', label: `${auth.user.name || 'Pengguna'} · ${roleLabel}`, path: '#', section: 'account', indexLabel: 'HI', passive: true },
-    ...allowed,
-    { id: 'logout', label: 'Logout', path: '#logout', section: 'account', indexLabel: '↗', action: 'logout' },
+  const studentItems = [
+    { id: 'dashboard', label: 'Dashboard', path: '/dashboard/siswa', indexLabel: 'DB' },
+    { id: 'materi', label: 'Materi', path: '/materi', indexLabel: '01' },
+    { id: 'tantangan', label: 'Science Adventure', path: '/tantangan', indexLabel: '02' },
+    { id: 'expedition', label: 'Expedition Game', path: '/expedition', indexLabel: '03' },
+    { id: 'quiz', label: 'Quiz', path: '/quiz', indexLabel: '04' },
+    { id: 'progres', label: 'Progres', path: '/progres', indexLabel: '05' },
+    { id: 'profil', label: 'Profil Saya', path: '/profil', indexLabel: '06' },
   ];
+  const adminItems = [
+    { id: 'dashboard', label: 'Dashboard Admin', path: '/dashboard/admin', indexLabel: 'DB' },
+    { id: 'admin-users', label: 'Manajemen Pengguna', path: '/admin/pengguna', indexLabel: '01' },
+    { id: 'admin-materials', label: 'Manajemen Materi', path: '/admin/materi', indexLabel: '02' },
+    { id: 'admin-quizzes', label: 'Manajemen Kuis', path: '/admin/kuis', indexLabel: '03' },
+    { id: 'admin-challenges', label: 'Manajemen Tantangan', path: '/admin/tantangan', indexLabel: '04' },
+    { id: 'admin-monitoring', label: 'Monitoring Siswa', path: '/admin/monitoring', indexLabel: '05' },
+    { id: 'profil', label: 'Profil Saya', path: '/profil', indexLabel: '06' },
+  ];
+  const teacherItems = [
+    { id: 'teacher-unavailable', label: 'Dashboard Guru belum tersedia', path: '#', indexLabel: '—', passive: true },
+    { id: 'profil', label: 'Profil Saya', path: '/profil', indexLabel: '01' },
+  ];
+  const selected = role === 'admin' ? adminItems : role === 'teacher' ? teacherItems : studentItems;
+  return [...selected, { id: 'logout', label: 'Logout', path: '#logout', indexLabel: '↗', action: 'logout' }];
 }
 
+
 function createNavigationMarkup(state) {
+  const auth = state?.getState?.().auth;
+  const authenticated = auth?.status === 'authenticated' && Boolean(auth.user);
+  const user = auth?.user || {};
+  const roleLabel = state?.getUserRoleLabel?.() || user.role || 'Penjelajah';
+  const firstLetter = String(user.name || 'S').trim().charAt(0).toUpperCase() || 'S';
+
   return `
-    <nav
-      class="sq-navbar sq-nav-root"
-      aria-label="Navigasi utama"
-      data-sq-nav-root
-    >
-
-      <!-- BRAND -->
-      <a
-        href="/"
-        class="sq-brand"
-        data-sq-link="/"
-        data-tilt-3d
-        data-tilt-max="6"
-        aria-label="SciQuest 7 - Beranda"
-      >
-
-        <img class="sq-brand-wordmark" src="${wordmark}" alt="SciQuest 7" />
-        <span class="sq-brand-explorer-pair" aria-hidden="true">
-          <img src="${studentBoy}" alt="" />
-          <img src="${studentGirl}" alt="" />
-        </span>
-
-      </a>
-
-      <!-- ACTIVE WORLD / ROUTE PILL -->
-      <span
-        class="sq-nav-world-badge font-mono-data"
-        data-sq-world-badge
-        aria-live="polite"
-      >
-        IPA VII
-      </span>
-
-      <!-- DESKTOP AND MOBILE NAVIGATION -->
-      <div
-        class="sq-nav-panel"
-        id="sq-primary-navigation"
-        data-sq-nav-panel
-      >
-
-        <ul class="sq-nav-list">
-
-          ${getNavigationItemsForState(state).map((item) => `
-            <li class="sq-nav-item">
-              ${item.passive ? `<span class="sq-nav-link" aria-label="Informasi akun"><span class="sq-nav-label">${escapeNavigationText(item.label)}</span></span>` : item.action === 'logout' ? `<button type="button" class="sq-nav-link sq-nav-logout" data-sq-logout style="border:0;background:transparent;font:inherit;cursor:pointer"><span class="sq-nav-label">${item.label}</span><span class="sq-nav-index font-mono-data" aria-hidden="true">${item.indexLabel}</span></button>` : `<a
-                href="${item.path}"
-                class="sq-nav-link"
-                data-sq-link="${item.path}"
-                data-sq-nav-id="${item.id}"
-                ${item.anchorSection ? `data-sq-section="${item.anchorSection}"` : ''}
-                aria-current="false"
-              >
-
-                <span class="sq-nav-label">
-                  ${item.label}
-                </span>
-
-                <span
-                  class="sq-nav-index font-mono-data"
-                  aria-hidden="true"
-                >
-                  ${item.indexLabel}
-                </span>
-
-                <span
-                  class="sq-nav-indicator"
-                  aria-hidden="true"
-                ></span>
-
-              </a>`}
-
-            </li>
-          `).join('')}
-
-        </ul>
-
+    <nav class="sq-navbar sq-nav-root" aria-label="Navigasi utama" data-sq-nav-root>
+      <div class="sq-nav-top">
+        <a href="/" class="sq-brand" data-sq-link="/" aria-label="SciQuest 7 - Beranda" data-tilt-3d data-tilt-max="4">
+          <img class="sq-brand-wordmark" src="${wordmark}" alt="SciQuest 7" />
+          <span class="sq-brand-explorer-pair" aria-hidden="true">
+            <img src="${studentBoy}" alt="" />
+            <img src="${studentGirl}" alt="" />
+          </span>
+        </a>
+        <span class="sq-nav-world-badge font-mono-data" data-sq-world-badge aria-live="polite">IPA VII</span>
+        <button type="button" class="sq-menu-toggle" data-sq-nav-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sq-primary-navigation">
+          <span class="sq-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
       </div>
 
-      <!-- MOBILE MENU BUTTON -->
-      <button
-        type="button"
-        class="sq-menu-toggle"
-        data-sq-nav-toggle
-        aria-label="Buka menu navigasi"
-        aria-expanded="false"
-        aria-controls="sq-primary-navigation"
-      >
-
-        <span class="sq-menu-icon" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
+      <div class="sq-nav-user-card" data-sq-nav-user-card>
+        <span class="sq-nav-user-avatar" data-sq-nav-user-initial aria-hidden="true">${escapeNavigationText(firstLetter)}</span>
+        <span class="sq-nav-user-copy">
+          <strong data-sq-nav-user-name>${escapeNavigationText(user.name || 'Penjelajah Sains')}</strong>
+          <small data-sq-nav-user-role>${escapeNavigationText(roleLabel)}</small>
         </span>
+        <span class="sq-nav-online-dot" aria-label="Sesi aktif"></span>
+      </div>
 
-      </button>
+      <div class="sq-nav-panel" id="sq-primary-navigation" data-sq-nav-panel>
+        <p class="sq-nav-section-label" data-sq-nav-section-label>${authenticated ? 'RUANG KERJA' : 'JELAJAHI SCIQUEST'}</p>
+        <ul class="sq-nav-list">
+          ${getNavigationItemsForState(state).map((item) => `
+            <li class="sq-nav-item">
+              ${item.passive
+                ? `<span class="sq-nav-link sq-nav-link--passive" aria-label="Informasi akun"><span class="sq-nav-icon" aria-hidden="true">◌</span><span class="sq-nav-label">${escapeNavigationText(item.label)}</span></span>`
+                : item.action === 'logout'
+                  ? `<button type="button" class="sq-nav-link sq-nav-logout" data-sq-logout><span class="sq-nav-icon" aria-hidden="true">↗</span><span class="sq-nav-label">${escapeNavigationText(item.label)}</span></button>`
+                  : `<a href="${item.path}" class="sq-nav-link" data-sq-link="${item.path}" data-sq-nav-id="${item.id}" aria-current="false">
+                      <span class="sq-nav-icon" aria-hidden="true"></span>
+                      <span class="sq-nav-label">${escapeNavigationText(item.label)}</span>
+                      <span class="sq-nav-index font-mono-data" aria-hidden="true">${escapeNavigationText(item.indexLabel)}</span>
+                      <span class="sq-nav-indicator" aria-hidden="true"></span>
+                    </a>`}
+            </li>
+          `).join('')}
+        </ul>
+      </div>
 
+      <div class="sq-nav-bottom">
+        <span class="sq-nav-bottom-mark" aria-hidden="true">✳</span>
+        <span><strong>SCIQUEST 7</strong><small>AMATI · PELAJARI · TEMUKAN</small></span>
+      </div>
     </nav>
   `;
 }
+
 
 /* =========================================================
    NAVIGATION ACTIVE STATE & WORLD BADGE
@@ -490,7 +467,108 @@ export function mountNavigation({ container, navigate, state }) {
   container.innerHTML = createNavigationMarkup(state);
 
   const navRoot = container.querySelector('[data-sq-nav-root]') || container;
+  const appRoot = document.querySelector('[data-sq-app]');
+  const pageToolbar = document.querySelector('[data-sq-page-toolbar]');
+  const backButton = document.querySelector('[data-sq-global-back]');
+  const sidebarToggle = document.querySelector('[data-sq-sidebar-toggle]');
+  const workspace = document.querySelector('[data-sq-workspace]');
   const mobileMenu = createMobileMenuController(container, state);
+
+  let currentTrailPath = normalizePath(
+    window.location.pathname || state?.getState?.().navigation?.currentPath || '/'
+  );
+  const routeTrail = [];
+  let ignoreNextTrailChange = false;
+
+  function syncAuthenticatedLayout() {
+    const auth = state?.getState?.().auth;
+    const authenticated = auth?.status === 'authenticated' && Boolean(auth.user);
+    const user = auth?.user || {};
+    const roleLabel = state?.getUserRoleLabel?.() || user.role || 'Penjelajah';
+    const name = user.name || 'Penjelajah Sains';
+    const initial = String(name).trim().charAt(0).toUpperCase() || 'S';
+
+    container.classList.toggle('is-authenticated', authenticated);
+    navRoot.classList.toggle('is-sidebar', authenticated);
+    appRoot?.classList.toggle('is-authenticated', authenticated);
+    workspace?.classList.toggle('is-authenticated', authenticated);
+    if (pageToolbar) pageToolbar.hidden = !authenticated;
+    if (backButton) backButton.hidden = !authenticated;
+    if (sidebarToggle) sidebarToggle.hidden = !authenticated;
+
+    const initialEl = navRoot.querySelector('[data-sq-nav-user-initial]');
+    const nameEl = navRoot.querySelector('[data-sq-nav-user-name]');
+    const roleEl = navRoot.querySelector('[data-sq-nav-user-role]');
+    const labelEl = navRoot.querySelector('[data-sq-nav-section-label]');
+    if (initialEl) initialEl.textContent = initial;
+    if (nameEl) nameEl.textContent = name;
+    if (roleEl) roleEl.textContent = roleLabel;
+    if (labelEl) labelEl.textContent = authenticated ? 'RUANG KERJA' : 'JELAJAHI SCIQUEST';
+    if (authenticated) {
+      navRoot.querySelector('[data-sq-nav-panel]')?.classList.remove('is-open');
+      const publicToggle = navRoot.querySelector('[data-sq-nav-toggle]');
+      publicToggle?.classList.remove('is-open');
+      publicToggle?.setAttribute('aria-expanded', 'false');
+      container.classList.remove('is-mobile-open');
+      document.body.classList.remove('sq-menu-open');
+    } else {
+      container.classList.remove('is-mobile-open');
+      document.body.classList.remove('sq-menu-open');
+    }
+  }
+
+  function getBackFallback() {
+    const role = state?.getState?.().auth?.user?.role;
+    const onDashboard = currentTrailPath.startsWith('/dashboard');
+    if (role === 'admin') return onDashboard ? '/admin/pengguna' : '/dashboard/admin';
+    if (role === 'teacher') return '/profil';
+    return onDashboard ? '/materi' : '/dashboard/siswa';
+  }
+
+  function handleGlobalBack() {
+    if (routeTrail.length) {
+      const destination = routeTrail.pop();
+      ignoreNextTrailChange = true;
+      navigate(destination, { replace: true });
+      return;
+    }
+    const fallback = getBackFallback();
+    if (normalizePath(fallback) !== currentTrailPath) {
+      ignoreNextTrailChange = true;
+      navigate(fallback, { replace: true });
+    }
+  }
+
+  function handleSidebarToggle() {
+    const opening = !container.classList.contains('is-mobile-open');
+    container.classList.toggle('is-mobile-open', opening);
+    document.body.classList.toggle('sq-menu-open', opening);
+    sidebarToggle?.setAttribute('aria-expanded', String(opening));
+    sidebarToggle?.setAttribute('aria-label', opening ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+  }
+
+  function handleOutsideSidebarClick(event) {
+    if (!container.classList.contains('is-mobile-open')) return;
+    if (container.contains(event.target) || sidebarToggle?.contains(event.target)) return;
+    container.classList.remove('is-mobile-open');
+    document.body.classList.remove('sq-menu-open');
+    sidebarToggle?.setAttribute('aria-expanded', 'false');
+  }
+
+  function handleSidebarKeyDown(event) {
+    if (event.key === 'Escape' && container.classList.contains('is-mobile-open')) {
+      container.classList.remove('is-mobile-open');
+      document.body.classList.remove('sq-menu-open');
+      sidebarToggle?.setAttribute('aria-expanded', 'false');
+      sidebarToggle?.focus({ preventScroll: true });
+    }
+  }
+
+  backButton?.addEventListener('click', handleGlobalBack);
+  sidebarToggle?.addEventListener('click', handleSidebarToggle);
+  document.addEventListener('click', handleOutsideSidebarClick);
+  document.addEventListener('keydown', handleSidebarKeyDown);
+  syncAuthenticatedLayout();
 
   function syncScrollState() {
     const scrolled = window.scrollY > 12;
@@ -551,16 +629,29 @@ export function mountNavigation({ container, navigate, state }) {
 
   function handleRouteChange(event) {
     const route = event.detail;
+    if (!route) return;
 
-    if (!route) {
-      return;
+    const nextPath = normalizePath(route.path || resolveCurrentRoutePath());
+    if (nextPath !== currentTrailPath) {
+      if (ignoreNextTrailChange) {
+        ignoreNextTrailChange = false;
+      } else {
+        const authenticated = state?.getState?.().auth?.status === 'authenticated';
+        const publicEntryPaths = ['/', '/login', '/register'];
+        if (authenticated && !publicEntryPaths.includes(currentTrailPath)) {
+          routeTrail.push(currentTrailPath);
+          if (routeTrail.length > 60) routeTrail.shift();
+        }
+      }
+      currentTrailPath = nextPath;
     }
 
-    updateActiveNavigation(container, route.path || resolveCurrentRoutePath());
-    if (route.world) {
-      container.dataset.world = route.world;
-    }
+    updateActiveNavigation(container, nextPath);
+    if (route.world) container.dataset.world = route.world;
     mobileMenu.close();
+    container.classList.remove('is-mobile-open');
+    document.body.classList.remove('sq-menu-open');
+    sidebarToggle?.setAttribute('aria-expanded', 'false');
   }
 
   function handleWorldChange(event) {
@@ -574,6 +665,7 @@ export function mountNavigation({ container, navigate, state }) {
     typeof state?.subscribe === 'function'
       ? state.subscribe(() => {
           mobileMenu.syncFromExternalState();
+          syncAuthenticatedLayout();
           const snapshot = typeof state.getState === 'function' ? state.getState() : null;
           const list = container.querySelector('.sq-nav-list');
           if (list) {
@@ -614,6 +706,12 @@ export function mountNavigation({ container, navigate, state }) {
       window.removeEventListener('scroll', syncScrollState);
 
       mobileMenu.destroy();
+      backButton?.removeEventListener('click', handleGlobalBack);
+      sidebarToggle?.removeEventListener('click', handleSidebarToggle);
+      document.removeEventListener('click', handleOutsideSidebarClick);
+      document.removeEventListener('keydown', handleSidebarKeyDown);
+      appRoot?.classList.remove('is-authenticated');
+      workspace?.classList.remove('is-authenticated');
 
       container.replaceChildren();
     },

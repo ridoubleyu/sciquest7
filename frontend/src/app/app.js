@@ -90,32 +90,44 @@ function createAppShell() {
         <div class="sq-grid-overlay"></div>
       </div>
 
-      <!-- Main Navigation -->
+      <!-- Public pill navbar / authenticated global sidebar -->
       <header
-        class="sq-header sq-navbar"
+        class="sq-header"
         data-sq-navigation
         id="sq-header"
         role="banner"
       ></header>
 
-      <!-- Main Page Content -->
-      <main
-        class="sq-main"
-        data-sq-outlet
-        id="sq-main"
-        role="main"
-        tabindex="-1"
-      >
-        <div class="sq-page-content sq-page-enter"></div>
-      </main>
+      <div class="sq-workspace" data-sq-workspace>
+        <div class="sq-page-toolbar" data-sq-page-toolbar hidden>
+          <button type="button" class="sq-sidebar-toggle" data-sq-sidebar-toggle aria-label="Buka menu navigasi" aria-expanded="false">
+            <span aria-hidden="true">☰</span>
+          </button>
+          <button type="button" class="sq-global-back" data-sq-global-back aria-label="Kembali ke halaman sebelumnya">
+            <span class="sq-global-back-arrow" aria-hidden="true">←</span>
+            <span>Kembali</span>
+          </button>
+          <span class="sq-page-toolbar-caption">SCIQUEST 7 <i>·</i> RUANG EKSPLORASI</span>
+        </div>
 
-      <!-- Global Footer -->
-      <footer
-        class="sq-footer"
-        data-sq-footer
-        id="sq-footer"
-        role="contentinfo"
-      >
+        <!-- Main Page Content -->
+        <main
+          class="sq-main"
+          data-sq-outlet
+          id="sq-main"
+          role="main"
+          tabindex="-1"
+        >
+          <div class="sq-page-content sq-page-enter"></div>
+        </main>
+
+        <!-- Global Footer -->
+        <footer
+          class="sq-footer"
+          data-sq-footer
+          id="sq-footer"
+          role="contentinfo"
+        >
         <div class="container py-4">
           <div class="sq-panel p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
 
@@ -165,7 +177,8 @@ function createAppShell() {
             </div>
           </div>
         </div>
-      </footer>
+        </footer>
+      </div>
 
       <!-- Notification Region -->
       <div
