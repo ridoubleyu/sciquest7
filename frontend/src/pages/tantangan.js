@@ -129,14 +129,7 @@ export function renderPage({ state, navigate, route }) {
     </section>`;
   };
 
-  const renderMission = () => {
-    const found = model.selected;
-    if (!found) return `<aside class="sq-quest-mission sq-quest-mission--empty"><span class="sq-quest-mission-icon">⌖</span><div><p class="sq-quest-kicker">MISSION BOARD</p><h2>Pilih titik di peta</h2><p>Setiap penanda menuju tantangan yang tersedia di materi. Detail nilai dan reward mengikuti data sistem.</p></div><a href="/materi" data-route class="sq-quest-text-link">Lihat materi ↗</a></aside>`;
-    const { challenge, subchapter, chapter } = found;
-    const latest = challenge.latest;
-    const statusText = challenge.progression?.status === 'locked' ? challenge.progression.requirement?.message || 'Selesaikan prasyarat untuk membuka misi.' : challenge.progression?.status === 'unavailable' ? 'Tantangan belum memiliki pertanyaan aktif.' : challenge.progression?.status === 'in_progress' ? 'Ada sesi sebelumnya yang belum dikirim. Mulai ulang untuk membuat sesi baru.' : challenge.attemptStatus === 'error' ? 'Riwayat percobaan belum dapat dimuat' : latest ? (latest.passed ? 'Tantangan lulus' : 'Pernah dicoba · masih bisa mengulang') : 'Belum pernah dicoba';
-    return `<aside class="sq-quest-mission" aria-live="polite"><div class="sq-quest-mission-head"><div><p class="sq-quest-kicker">MISSION BOARD · AREA ${String(chapter.chapterOrder || 1).padStart(2, '0')}</p><h2>${esc(challenge.title)}</h2><p>${esc(chapter.title)} <span>›</span> ${esc(subchapter.title)}</p></div><span class="sq-quest-mission-icon">✦</span></div><p class="sq-quest-description">${esc(excerpt(challenge.description || subchapter.content || chapter.description) || 'Jalani misi eksplorasi, lalu hadapi kuis penjaga zona untuk membuka perjalanan berikutnya.')}</p><div class="sq-quest-meta"><div><small>RONDE KUIS</small><b>${Number(challenge.questionCount) > 0 ? challenge.questionCount : 'Lihat saat mulai'}</b></div><div><small>AMBANG LULUS</small><b>${Number(challenge.passingScore)}%</b></div><div><small>REWARD SISTEM</small><b>${Number(challenge.xpReward)} XP</b></div></div><div class="sq-quest-mission-status"><span class="sq-status-mark ${latest?.passed ? 'is-passed' : latest ? 'is-tried' : ''}">${challenge.progression?.status==='locked'?'🔒':challenge.progression?.status==='in_progress'?'↻':latest?.passed ? '✓' : latest ? '↻' : '•'}</span><span>${esc(statusText)}</span>${latest ? `<small>Nilai terakhir ${Number(latest.score)}%</small>` : ''}</div>${model.syncWarning ? `<p class="sq-quest-warning" role="status">${esc(model.syncWarning)}</p>` : ''}<div class="sq-quest-mission-actions"><button type="button" class="sq-quest-button" data-start ${['locked','unavailable'].includes(challenge.progression?.status)?'disabled':''}>${challenge.progression?.status==='locked'?'Terkunci':challenge.progression?.status==='in_progress'?'Mulai ulang sesi':latest?.passed ? 'Ulangi tantangan' : latest ? 'Coba lagi' : 'Mulai tantangan'} <span>→</span></button><a href="/materi/pengalaman?subchapterId=${encodeURIComponent(subchapter.id)}" data-route class="sq-quest-text-link">Buka materi subbab ↗</a></div></aside>`;
-  };
+
 
   const flowSimulationProfiles = {
     1: { title:'Laboratorium Perubahan Wujud', intro:'Amati hubungan energi panas dengan gerak partikel dan perubahan wujud zat.', instruction:'Pilih wujud zat untuk mengamati susunan partikelnya.', options:[
@@ -416,17 +409,86 @@ export function renderPage({ state, navigate, route }) {
 
   const render = () => {
     if (!root || !active) return;
-    const selectedId = model.selected?.id;
+    const isOverview = !model.activeWorldId;
+    const pageMode = isOverview ? 'overview' : model.flowEnabled ? 'flow' : 'world';
     const name = model.profile?.name || state?.getState?.().auth?.user?.name || 'Penjelajah';
     const xp = model.xpSummary;
     const stats = mapStats();
-    root.innerHTML = `${renderHeader()}<main class="sq-quest-page"><section class="sq-adventure-hero"><div class="sq-adventure-hero-copy"><p class="sq-quest-kicker">SCIQUEST7 · STUDENT EXPEDITION</p><h1>Ekspedisi<br><em>Sains!</em></h1><p>Halo, ${esc(name)}! Pilih zona, jalani misi eksplorasi, hadapi kuis penjaga gerbang, dan kumpulkan reward.</p><div class="sq-adventure-hero-stats"><div><span>YOUR XP</span><b>✦ ${xp ? Number(xp.totalXP).toLocaleString('id-ID') : '—'}</b></div><div><span>LEVEL</span><b>${xp ? `Level ${Number(xp.level)}` : '—'}</b></div><div><span>MISI SELESAI</span><b>${stats.hasUnknown ? '—' : stats.completed}</b></div></div>${xp ? `<div class="sq-adventure-xp-track"><span>Level ${Number(xp.level)} · ${Number(xp.currentLevelXP)}/${Number(xp.nextLevelXP)} XP</span><i><b style="width:${Math.min(100, Number(xp.currentLevelXP) / Math.max(1, Number(xp.nextLevelXP)) * 100)}%"></b></i></div>` : ''}</div><div class="sq-adventure-hero-art"><span class="sq-hero-note">Your next discovery<br>is waiting ✦</span><img class="sq-adventure-world-art" src="${matterArt}" alt="Laboratorium sains mini dengan tabung dan molekul" fetchpriority="high"><img class="sq-adventure-lumi" src="${lumiArt}" alt="Lumi, teman petualangan SciQuest7"><span class="sq-hero-orbit sq-hero-orbit--one" aria-hidden="true">✦</span><span class="sq-hero-orbit sq-hero-orbit--two" aria-hidden="true">◌</span></div></section>${!model.activeWorldId ? `<section class="sq-adventure-howto sq-adventure-howto--unified" aria-labelledby="sq-adventure-howto-title"><div><p class="sq-quest-kicker">ONE MAP · MANY ACTIONS</p><h2 id="sq-adventure-howto-title">Satu peta, satu perjalanan, banyak cara bereksplorasi.</h2><p>Setiap zona menggabungkan permainan interaktif dan kuis penjaga gerbang. Selesaikan misi, jawab pertanyaan, lalu buka area berikutnya. Nilai dan reward dihitung server.</p><ol class="sq-adventure-flow"><li><b>Peta dunia</b><span>Pilih zona berdasarkan bab IPA.</span></li><li><b>Misi eksplorasi</b><span>Amati, kumpulkan spesimen, susun, atau cocokkan objek.</span></li><li><b>Kuis penjaga zona</b><span>Jawab tantangan untuk membuka gerbang berikutnya.</span></li><li><b>Reward & progres</b><span>Dapatkan bintang, XP, lencana, dan progres.</span></li></ol></div></section>` : ''}${model.activeWorldId && model.flowEnabled ? renderFlowPage() : renderMap()}${renderAchievements()}${model.activeWorldId && !model.flowEnabled ? `<div class="sq-quest-lower">${renderMission()}</div>` : ''}<nav class="sq-quest-shortcuts" aria-label="Navigasi belajar"><a href="/materi" data-route>◈ <span>Materi</span></a><a href="/profil" data-route>◎ <span>Profil</span></a><a href="/progres" data-route>↗ <span>Progres</span></a></nav></main>`;
-    if (model.activeWorldId) root.querySelector('.sq-adventure-hero')?.remove();
+    const heroMarkup = isOverview ? `<section class="sq-adventure-hero" aria-labelledby="sq-expedition-title">
+      <div class="sq-adventure-hero-copy">
+        <p class="sq-quest-kicker">SCIQUEST7 · STUDENT EXPEDITION</p>
+        <h1 id="sq-expedition-title">Ekspedisi<br><em>Sains!</em></h1>
+        <p>Halo, ${esc(name)}! Pilih dunia IPA, lakukan simulasi, jawab kuis, lalu jelajahi game 2D untuk menyelesaikan misi dan mengumpulkan badge.</p>
+        <div class="sq-adventure-hero-stats">
+          <div><span>YOUR XP</span><b>✦ ${xp ? Number(xp.totalXP).toLocaleString('id-ID') : '—'}</b></div>
+          <div><span>LEVEL</span><b>${xp ? `Level ${Number(xp.level)}` : '—'}</b></div>
+          <div><span>MISI SELESAI</span><b>${stats.hasUnknown ? '—' : stats.completed}</b></div>
+        </div>
+        ${xp ? `<div class="sq-adventure-xp-track"><span>Level ${Number(xp.level)} · ${Number(xp.currentLevelXP)}/${Number(xp.nextLevelXP)} XP</span><i><b style="width:${Math.min(100, Number(xp.currentLevelXP) / Math.max(1, Number(xp.nextLevelXP)) * 100)}%"></b></i></div>` : ''}
+      </div>
+      <div class="sq-adventure-hero-art">
+        <span class="sq-hero-note">Your next discovery<br>is waiting ✦</span>
+        <img class="sq-adventure-world-art" src="${matterArt}" alt="Laboratorium sains mini dengan tabung dan molekul" fetchpriority="high">
+        <img class="sq-adventure-lumi" src="${lumiArt}" alt="Lumi, teman petualangan SciQuest7">
+        <span class="sq-hero-orbit sq-hero-orbit--one" aria-hidden="true">✦</span>
+        <span class="sq-hero-orbit sq-hero-orbit--two" aria-hidden="true">◌</span>
+      </div>
+    </section>` : '';
+    const guideMarkup = isOverview ? `<section class="sq-adventure-howto sq-adventure-howto--unified" aria-labelledby="sq-adventure-howto-title">
+      <div>
+        <p class="sq-quest-kicker">ONE MAP · FOUR STEPS</p>
+        <h2 id="sq-adventure-howto-title">Satu ekspedisi, tiga dunia sains.</h2>
+        <p>Pilih zona, ikuti simulasi, jawab kuis dengan feedback langsung, lalu selesaikan objektif di game petualangan 2D. Badge dan progres akan tercatat setelah misi selesai.</p>
+        <ol class="sq-adventure-flow">
+          <li><b>Peta dunia</b><span>Pilih salah satu dari tiga bab IPA.</span></li>
+          <li><b>Simulasi materi</b><span>Amati konsep sains sebelum menghadapi tantangan.</span></li>
+          <li><b>Kuis penjaga zona</b><span>Setiap jawaban menampilkan hasil benar atau salah beserta pembahasan.</span></li>
+          <li><b>Expedition Game 2D</b><span>Jelajahi dunia, tuntaskan objektif, dan raih badge.</span></li>
+        </ol>
+      </div>
+    </section>` : '';
+    const achievementsMarkup = isOverview ? renderAchievements() : '';
+    const shortcutsMarkup = isOverview ? `<nav class="sq-quest-shortcuts" aria-label="Navigasi belajar">
+      <a href="/materi" data-route>◈ <span>Materi</span></a>
+      <a href="/profil" data-route>◎ <span>Profil</span></a>
+      <a href="/progres" data-route>↗ <span>Progres</span></a>
+    </nav>` : '';
+    root.innerHTML = `${renderHeader()}<main class="sq-quest-page sq-quest-page--${pageMode}">${heroMarkup}${guideMarkup}<div class="sq-quest-main-content">${renderMap()}</div>${achievementsMarkup}${shortcutsMarkup}</main>`;
     if(model.flowEnabled&&model.flowStage==='game')mountFlowExpeditionGame();
-    const lockedMetric=root.querySelector('.sq-world-progress-metrics div:last-child b');if(lockedMetric){const world=model.adventure?.worlds?.find((item)=>Number(item.id)===Number(model.activeWorldId));lockedMetric.textContent=world?String(world.locked):'—';}
-    const collectionTarget=root.querySelector('.sq-world-progress-panel')||root.querySelector('.sq-world-selection');if(collectionTarget&&model.adventure?.collection){const summary=document.createElement('div');summary.className='sq-adventure-collection';for(const [label,value]of [['Missions selesai',`${Number(model.adventure.collection.completedMissions||0)}`],['Bintang terkumpul',`${Number(model.adventure.collection.stars||0)} ★`],['XP misi',`${Number(model.adventure.collection.xp||0)} XP`],['Streak · Asia/Jakarta',`${Number(model.adventure.streak?.current||0)} hari`]]){const card=document.createElement('article'),caption=document.createElement('span'),strong=document.createElement('b');caption.textContent=label;strong.textContent=value;card.append(caption,strong);summary.append(card);}collectionTarget.insertAdjacentElement('afterend',summary);}
-    const rewardSection=root.querySelector('.sq-adventure-achievements');if(rewardSection&&model.adventure){rewardSection.replaceChildren();const heading=document.createElement('h2');heading.textContent='Badges & Achievements';rewardSection.append(heading);const list=document.createElement('div');list.className='sq-achievement-list';for(const badge of model.adventure.badges||[]){const card=document.createElement('article'),icon=document.createElement('span'),copy=document.createElement('div'),title=document.createElement('b'),note=document.createElement('small');card.className=badge.earned?'is-earned':'is-locked';icon.textContent=badge.earned?badge.icon:'🔒';title.textContent=badge.name;const requirement=badge.criteriaType==='world_complete'?`Selesaikan semua misi wajib World ${badge.worldOrder}`:badge.criteriaType==='all_worlds_complete'?'Selesaikan semua misi wajib di tiga dunia':badge.criteriaType==='perfect_mission'?'Dapatkan skor 100% pada satu misi':`Selesaikan ${badge.criteriaValue} misi wajib`;note.textContent=badge.earned?badge.description:`Terkunci · ${requirement}`;copy.append(title,note);card.append(icon,copy);list.append(card);}for(const achievement of model.adventure.achievements||[]){const card=document.createElement('article'),icon=document.createElement('span'),copy=document.createElement('div'),title=document.createElement('b'),note=document.createElement('small');card.className=achievement.completed?'is-earned':'is-locked';icon.textContent=achievement.icon;title.textContent=achievement.name;note.textContent=`${achievement.description} · ${achievement.progress}/${achievement.target}`;copy.append(title,note);card.append(icon,copy);list.append(card);}rewardSection.append(list);}
-    const resultPanel=root.querySelector('.sq-quest-result'),newRewards=[...(model.result?.newlyUnlockedBadges||[]).map((item)=>({...item,kind:'Badge unlocked'})),...(model.result?.newlyCompletedAchievements||[]).map((item)=>({...item,kind:'Achievement completed'}))];if(resultPanel&&newRewards.length){const notice=document.createElement('section');notice.className='sq-result-rewards';notice.setAttribute('aria-live','polite');for(const reward of newRewards){const item=document.createElement('p');item.textContent=`${reward.kind} · ${reward.icon||'✦'} ${reward.name} — ${reward.description}`;notice.append(item);}resultPanel.append(notice);}
+    const lockedMetric=root.querySelector('.sq-world-progress-metrics div:last-child b');
+    if(lockedMetric){const world=model.adventure?.worlds?.find((item)=>Number(item.id)===Number(model.activeWorldId));lockedMetric.textContent=world?String(world.locked):'—';}
+    const collectionTarget=root.querySelector('.sq-world-progress-panel')||root.querySelector('.sq-world-selection');
+    if(collectionTarget&&model.adventure?.collection){
+      const summary=document.createElement('div');summary.className='sq-adventure-collection';
+      for(const [label,value] of [['Missions selesai',`${Number(model.adventure.collection.completedMissions||0)}`],['Bintang terkumpul',`${Number(model.adventure.collection.stars||0)} ★`],['XP misi',`${Number(model.adventure.collection.xp||0)} XP`],['Streak · Asia/Jakarta',`${Number(model.adventure.streak?.current||0)} hari`]]){
+        const card=document.createElement('article'),caption=document.createElement('span'),strong=document.createElement('b');caption.textContent=label;strong.textContent=value;card.append(caption,strong);summary.append(card);
+      }
+      collectionTarget.insertAdjacentElement('afterend',summary);
+    }
+    const rewardSection=root.querySelector('.sq-adventure-achievements');
+    if(rewardSection&&model.adventure){
+      rewardSection.replaceChildren();
+      const heading=document.createElement('h2');heading.textContent='Badges & Achievements';rewardSection.append(heading);
+      const list=document.createElement('div');list.className='sq-achievement-list';
+      for(const badge of model.adventure.badges||[]){
+        const card=document.createElement('article'),icon=document.createElement('span'),copy=document.createElement('div'),title=document.createElement('b'),note=document.createElement('small');
+        card.className=badge.earned?'is-earned':'is-locked';icon.textContent=badge.earned?badge.icon:'🔒';title.textContent=badge.name;
+        const requirement=badge.criteriaType==='world_complete'?`Selesaikan semua misi wajib World ${badge.worldOrder}`:badge.criteriaType==='all_worlds_complete'?'Selesaikan semua misi wajib di tiga dunia':badge.criteriaType==='perfect_mission'?'Dapatkan skor 100% pada satu misi':`Selesaikan ${badge.criteriaValue} misi wajib`;
+        note.textContent=badge.earned?badge.description:`Terkunci · ${requirement}`;copy.append(title,note);card.append(icon,copy);list.append(card);
+      }
+      for(const achievement of model.adventure.achievements||[]){
+        const card=document.createElement('article'),icon=document.createElement('span'),copy=document.createElement('div'),title=document.createElement('b'),note=document.createElement('small');
+        card.className=achievement.completed?'is-earned':'is-locked';icon.textContent=achievement.icon;title.textContent=achievement.name;note.textContent=`${achievement.description} · ${achievement.progress}/${achievement.target}`;copy.append(title,note);card.append(icon,copy);list.append(card);
+      }
+      rewardSection.append(list);
+    }
+    const resultPanel=root.querySelector('.sq-quest-result');
+    const newRewards=[...(model.result?.newlyUnlockedBadges||[]).map((item)=>({...item,kind:'Badge unlocked'})),...(model.result?.newlyCompletedAchievements||[]).map((item)=>({...item,kind:'Achievement completed'}))];
+    if(resultPanel&&newRewards.length){
+      const notice=document.createElement('section');notice.className='sq-result-rewards';notice.setAttribute('aria-live','polite');
+      for(const reward of newRewards){const item=document.createElement('p');item.textContent=`${reward.kind} · ${reward.icon||'✦'} ${reward.name} — ${reward.description}`;notice.append(item);}
+      resultPanel.append(notice);
+    }
   };
 
   const loadMap = async () => {
