@@ -198,7 +198,7 @@ function createNavigationMarkup(state) {
           </span>
         </a>
         <span class="sq-nav-world-badge font-mono-data" data-sq-world-badge aria-live="polite">IPA VII</span>
-        <button type="button" class="sq-menu-toggle" data-sq-nav-toggle aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="sq-primary-navigation">
+        <button type="button" class="sq-menu-toggle" data-sq-nav-toggle data-sq-sidebar-collapse-toggle aria-label="Ciutkan sidebar" aria-pressed="false" title="Ciutkan sidebar" aria-expanded="false" aria-controls="sq-primary-navigation">
           <span class="sq-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
       </div>
@@ -218,10 +218,10 @@ function createNavigationMarkup(state) {
           ${getNavigationItemsForState(state).map((item) => `
             <li class="sq-nav-item">
               ${item.passive
-                ? `<span class="sq-nav-link sq-nav-link--passive" aria-label="Informasi akun"><span class="sq-nav-icon" aria-hidden="true">◌</span><span class="sq-nav-label">${escapeNavigationText(item.label)}</span></span>`
+                ? `<span class="sq-nav-link sq-nav-link--passive" aria-label="${escapeNavigationText(item.label)}" title="${escapeNavigationText(item.label)}"><span class="sq-nav-icon" aria-hidden="true">◌</span><span class="sq-nav-label">${escapeNavigationText(item.label)}</span></span>`
                 : item.action === 'logout'
-                  ? `<button type="button" class="sq-nav-link sq-nav-logout" data-sq-logout><span class="sq-nav-icon" aria-hidden="true">↗</span><span class="sq-nav-label">${escapeNavigationText(item.label)}</span></button>`
-                  : `<a href="${item.path}" class="sq-nav-link" data-sq-link="${item.path}" data-sq-nav-id="${item.id}" aria-current="false">
+                  ? `<button type="button" class="sq-nav-link sq-nav-logout" data-sq-logout aria-label="Logout" title="Logout"><span class="sq-nav-icon" aria-hidden="true">↗</span><span class="sq-nav-label">${escapeNavigationText(item.label)}</span></button>`
+                  : `<a href="${item.path}" class="sq-nav-link" data-sq-link="${item.path}" data-sq-nav-id="${item.id}" aria-label="${escapeNavigationText(item.label)}" title="${escapeNavigationText(item.label)}" aria-current="false">
                       <span class="sq-nav-icon" aria-hidden="true"></span>
                       <span class="sq-nav-label">${escapeNavigationText(item.label)}</span>
                       <span class="sq-nav-index font-mono-data" aria-hidden="true">${escapeNavigationText(item.indexLabel)}</span>
@@ -476,6 +476,43 @@ export function mountNavigation({ container, navigate, state }) {
   const sidebarToggle = document.querySelector('[data-sq-sidebar-toggle]');
   const workspace = document.querySelector('[data-sq-workspace]');
   const mobileMenu = createMobileMenuController(container, state);
+  const collapseToggle = navRoot.querySelector('[data-sq-sidebar-collapse-toggle]');
+  const SIDEBAR_COLLAPSE_STORAGE_KEY = 'sciquest7.sidebar.collapsed';
+
+  function readSavedSidebarState() {
+    try {
+      return window.localStorage.getItem(SIDEBAR_COLLAPSE_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  function setSidebarCollapsed(collapsed, { persist = true } = {}) {
+    const authenticated = state?.getState?.().auth?.status === 'authenticated';
+    const canCollapse = authenticated && window.innerWidth > 900;
+    const next = canCollapse && Boolean(collapsed);
+    container.classList.toggle('is-collapsed', next);
+    appRoot?.classList.toggle('is-sidebar-collapsed', next);
+    collapseToggle?.setAttribute('aria-pressed', String(next));
+    collapseToggle?.setAttribute('aria-label', next ? 'Perluas sidebar' : 'Ciutkan sidebar');
+    if (collapseToggle) collapseToggle.title = next ? 'Perluas sidebar' : 'Ciutkan sidebar';
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(SIDEBAR_COLLAPSE_STORAGE_KEY, String(next));
+      } catch {
+        // Sidebar still works for this session when storage is unavailable.
+      }
+    }
+  }
+
+  function handleCollapseToggle(event) {
+    const authenticated = state?.getState?.().auth?.status === 'authenticated';
+    if (!authenticated || window.innerWidth <= 900) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setSidebarCollapsed(!appRoot?.classList.contains('is-sidebar-collapsed'));
+  }
 
   let currentTrailPath = normalizePath(
     window.location.pathname || state?.getState?.().navigation?.currentPath || '/'
@@ -495,6 +532,7 @@ export function mountNavigation({ container, navigate, state }) {
     navRoot.classList.toggle('is-sidebar', authenticated);
     appRoot?.classList.toggle('is-authenticated', authenticated);
     workspace?.classList.toggle('is-authenticated', authenticated);
+    setSidebarCollapsed(authenticated && readSavedSidebarState(), { persist: false });
     const isDashboardRoute = currentTrailPath === '/dashboard' || currentTrailPath.startsWith('/dashboard/');
     if (pageToolbar) pageToolbar.hidden = !authenticated;
     if (backButton) backButton.hidden = !authenticated || isDashboardRoute;
@@ -563,6 +601,7 @@ export function mountNavigation({ container, navigate, state }) {
 
   backButton?.addEventListener('click', handleGlobalBack);
   sidebarToggle?.addEventListener('click', handleSidebarToggle);
+  collapseToggle?.addEventListener('click', handleCollapseToggle);
   document.addEventListener('click', handleOutsideSidebarClick);
   document.addEventListener('keydown', handleSidebarKeyDown);
   syncAuthenticatedLayout();
@@ -706,6 +745,9 @@ export function mountNavigation({ container, navigate, state }) {
       mobileMenu.destroy();
       backButton?.removeEventListener('click', handleGlobalBack);
       sidebarToggle?.removeEventListener('click', handleSidebarToggle);
+      collapseToggle?.removeEventListener('click', handleCollapseToggle);
+      container.classList.remove('is-collapsed');
+      appRoot?.classList.remove('is-sidebar-collapsed');
       document.removeEventListener('click', handleOutsideSidebarClick);
       document.removeEventListener('keydown', handleSidebarKeyDown);
       appRoot?.classList.remove('is-authenticated');
