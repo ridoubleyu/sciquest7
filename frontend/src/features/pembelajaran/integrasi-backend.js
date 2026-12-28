@@ -178,8 +178,8 @@ export function mountChapterLearning({ container, chapterTitle, navigate, closin
     const next = subchapters.find((item) => !completedIds.has(Number(item.id))) || subchapters[0];
     const path = next
       ? (isAuthenticated()
-        ? \`/materi/pengalaman?subchapterId=\${encodeURIComponent(next.id)}\`
-        : \`/login?returnTo=\${encodeURIComponent(\`/materi/pengalaman?subchapterId=\${next.id}\`)}\`)
+        ? `/materi/pengalaman?subchapterId=${encodeURIComponent(next.id)}`
+        : `/login?returnTo=${encodeURIComponent(`/materi/pengalaman?subchapterId=${next.id}`)}`)
       : '/materi';
     action.href = path;
     action.textContent = next
@@ -196,31 +196,31 @@ export function mountChapterLearning({ container, chapterTitle, navigate, closin
 
     const cards = subchapters.map((item, index) => {
       const id = Number(item.id);
-      const path = \`/materi/pengalaman?subchapterId=\${encodeURIComponent(id)}\`;
+      const path = `/materi/pengalaman?subchapterId=${encodeURIComponent(id)}`;
       const done = completedIds.has(id);
       const number = String(Number(item.subchapterOrder) || index + 1).padStart(2, '0');
       const cover = item.coverUrl ? resolveMaterialMediaUrl(item.coverUrl) : '';
       const duration = Number(item.durationMinutes ?? item.duration);
-      return \`<a class="sq-api-experience-link" href="\${path}" data-api-experience-link aria-label="Baca \${escapeHTML(item.title || \`Submateri \${number}\`)}">
-        <span class="sq-api-experience-art" aria-hidden="true"><span class="sq-api-experience-number">\${number}</span>\${cover ? \`<img class="sq-api-experience-image" src="\${escapeHTML(cover)}" alt="" loading="lazy">\` : '<span></span><span></span><span></span>'}</span>
-        <span class="sq-api-experience-copy"><strong>\${escapeHTML(item.title || \`Submateri \${number}\`)}</strong><small>\${escapeHTML(item.summary || 'Baca catatan dan penjelasan pada submateri ini.')}</small></span>
-        <span class="sq-api-experience-footer"><span class="sq-api-experience-status">\${done ? 'Sudah dibaca' : 'Materi tersedia'}</span><span>\${Number.isFinite(duration) && duration > 0 ? \`\${duration} menit · \` : ''}Buka materi →</span></span>
-      </a>\`;
+      return `<a class="sq-api-experience-link" href="${path}" data-api-experience-link aria-label="Baca ${escapeHTML(item.title || `Submateri ${number}`)}">
+        <span class="sq-api-experience-art" aria-hidden="true"><span class="sq-api-experience-number">${number}</span>${cover ? `<img class="sq-api-experience-image" src="${escapeHTML(cover)}" alt="" loading="lazy">` : '<span></span><span></span><span></span>'}</span>
+        <span class="sq-api-experience-copy"><strong>${escapeHTML(item.title || `Submateri ${number}`)}</strong><small>${escapeHTML(item.summary || 'Baca catatan dan penjelasan pada submateri ini.')}</small></span>
+        <span class="sq-api-experience-footer"><span class="sq-api-experience-status">${done ? 'Sudah dibaca' : 'Materi tersedia'}</span><span>${Number.isFinite(duration) && duration > 0 ? `${duration} menit · ` : ''}Buka materi →</span></span>
+      </a>`;
     }).join('');
 
-    container.innerHTML = \`
+    container.innerHTML = `
       <section class="sq-api-learning sq-api-learning--journey" aria-labelledby="sq-api-learning-title">
         <header class="sq-api-journey-heading">
           <p class="sq-api-journey-kicker">SCIQUEST7 · JURNAL EKSPLORASI</p>
           <h2 id="sq-api-learning-title">Jelajahi Materi</h2>
-          <p>Baca setiap submateri tentang \${escapeHTML(chapter.title || chapterTitle || 'materi IPA')}. Penjelasan, ilustrasi, dan video pembelajaran tersusun dalam catatan masing-masing.</p>
-          <span class="sq-api-journey-count">\${subchapters.length} submateri tersedia</span>
+          <p>Baca setiap submateri tentang ${escapeHTML(chapter.title || chapterTitle || 'materi IPA')}. Penjelasan, ilustrasi, dan video pembelajaran tersusun dalam catatan masing-masing.</p>
+          <span class="sq-api-journey-count">${subchapters.length} submateri tersedia</span>
         </header>
-        \${progressError ? \`<p class="sq-api-learning-status" role="status">\${escapeHTML(progressError)} Daftar materi tetap dapat dibuka.</p>\` : ''}
+        ${progressError ? `<p class="sq-api-learning-status" role="status">${escapeHTML(progressError)} Daftar materi tetap dapat dibuka.</p>` : ''}
         <nav class="sq-api-experience-list" id="sq-api-experience-list" aria-label="Daftar submateri">
-          \${cards || '<p class="sq-api-learning-status">Submateri untuk bab ini sedang disiapkan.</p>'}
+          ${cards || '<p class="sq-api-learning-status">Submateri untuk bab ini sedang disiapkan.</p>'}
         </nav>
-      </section>\`;
+      </section>`;
     updateClosingCTA();
   };
 
@@ -245,7 +245,7 @@ export function mountChapterLearning({ container, chapterTitle, navigate, closin
       if (disposed) return;
       chapter = chapters.find((item) => normalizeTitle(item.title) === normalizeTitle(chapterTitle)) || null;
       if (!chapter) {
-        putMessage(container, \`Bab “\${chapterTitle}” belum ditemukan di server.\`, 'error', ' <button class="sq-api-learning-action" type="button" data-api-material-retry>Coba lagi</button>');
+        putMessage(container, `Bab “${chapterTitle}” belum ditemukan di server.`, 'error', ' <button class="sq-api-learning-action" type="button" data-api-material-retry>Coba lagi</button>');
         return;
       }
       const completeChapter = await getChapterWithSubchapters(chapter.id);
