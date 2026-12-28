@@ -267,3 +267,184 @@ html body .sq-header.is-authenticated .sq-nav-online-dot{
   html body .sq-header.is-authenticated *:before,
   html body .sq-header.is-authenticated *:after{transition-duration:.01ms!important}
 }
+
+
+/* =========================================================
+   SINGLE AUTHENTICATED SIDEBAR — ALL SIGNED-IN PAGES
+   The app-level .sq-header is the only sidebar. Individual pages
+   keep their content/topbar, but must not render a second rail.
+========================================================= */
+html body .sq-app.is-authenticated{
+  min-height:100svh!important;
+  width:100%!important;
+  overflow-x:clip!important;
+}
+html body .sq-app.is-authenticated .sq-workspace{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  width:auto!important;
+  max-width:none!important;
+}
+html body .sq-app.is-authenticated .sq-main{
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+}
+html body .sq-app.is-authenticated .sq-page-content{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+}
+
+/* Dashboard and Materials previously rendered their own sidebar.
+   Hide only that duplicate rail and let the page content use the
+   full workspace beside the shared application sidebar. */
+html body .sq-app.is-authenticated .sq-student-layout{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:100%!important;
+  height:auto!important;
+  grid-template-columns:minmax(0,1fr)!important;
+}
+html body .sq-app.is-authenticated .sq-student-layout>.sq-student-sidebar,
+html body .sq-app.is-authenticated .sq-student-layout>.sq-student-backdrop{
+  display:none!important;
+}
+html body .sq-app.is-authenticated .sq-student-layout>.sq-student-main{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:100%!important;
+  margin:0!important;
+}
+html body .sq-app.is-authenticated .sq-student-layout .sq-student-menu-toggle{
+  display:none!important;
+}
+
+/* Progress previously used a third sidebar implementation. */
+html body .sq-app.is-authenticated .sq-progress-app{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:100%!important;
+  height:auto!important;
+  background:transparent!important;
+}
+html body .sq-app.is-authenticated .sq-progress-app>.sq-progress-sidebar{
+  display:none!important;
+}
+html body .sq-app.is-authenticated .sq-progress-app>.sq-progress-main{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:100%!important;
+}
+html body .sq-app.is-authenticated .sq-progress-app .sq-progress-content{
+  width:min(100%,1520px)!important;
+  margin-inline:auto!important;
+}
+
+/* Authenticated toolbar is the one mobile drawer trigger, including Dashboard. */
+html body .sq-app.is-authenticated .sq-page-toolbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:80!important;
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  gap:12px!important;
+  min-height:58px!important;
+  padding:9px clamp(14px,2.2vw,30px)!important;
+  border-bottom:1px solid rgba(32,78,91,.11)!important;
+  background:rgba(241,248,244,.94)!important;
+  backdrop-filter:blur(16px)!important;
+}
+html body .sq-app.is-authenticated .sq-page-toolbar[hidden]{
+  display:none!important;
+}
+html body .sq-app.is-authenticated .sq-sidebar-toggle{
+  display:none!important;
+  place-items:center!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  height:40px!important;
+  border:1px solid rgba(29,91,108,.22)!important;
+  border-radius:13px 4px 13px 4px!important;
+  color:#164d62!important;
+  background:linear-gradient(145deg,#f3fbf5,#d9eee8)!important;
+  box-shadow:0 4px 0 rgba(16,75,91,.12)!important;
+  cursor:pointer!important;
+}
+html body .sq-app.is-authenticated .sq-page-toolbar-caption{
+  margin-left:auto!important;
+  color:#557d82!important;
+  font:700 .61rem/1.3 var(--sq-font-mono,monospace)!important;
+  letter-spacing:.13em!important;
+}
+html body .sq-app.is-authenticated .sq-global-back{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:38px!important;
+  padding:7px 13px!important;
+  border:1px solid rgba(35,91,106,.17)!important;
+  border-radius:999px!important;
+  color:#1c5368!important;
+  background:#e6f3ef!important;
+  font-size:.78rem!important;
+  font-weight:750!important;
+}
+html body .sq-app.is-authenticated .sq-global-back[hidden],
+html body .sq-app.is-authenticated .sq-sidebar-toggle[hidden]{
+  display:none!important;
+}
+
+/* Mobile: one drawer, one backdrop, no page-specific drawer controls. */
+@media(max-width:900px){
+  html body .sq-app.is-authenticated{
+    display:block!important;
+    min-height:100svh!important;
+  }
+  html body .sq-header.is-authenticated{
+    position:fixed!important;
+    z-index:1000!important;
+    width:min(84vw,292px)!important;
+    max-width:min(84vw,292px)!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+  }
+  html body .sq-app.is-authenticated .sq-workspace{
+    display:flex!important;
+    width:100%!important;
+    min-height:100svh!important;
+    margin:0!important;
+  }
+  html body .sq-app.is-authenticated .sq-page-toolbar{
+    position:sticky!important;
+    top:0!important;
+    min-height:58px!important;
+    padding:8px 12px!important;
+  }
+  html body .sq-app.is-authenticated .sq-sidebar-toggle{
+    display:inline-grid!important;
+    place-items:center!important;
+  }
+  html body .sq-app.is-authenticated .sq-page-toolbar-caption{
+    display:none!important;
+  }
+  html body .sq-app.is-authenticated .sq-student-layout>.sq-student-main,
+  html body .sq-app.is-authenticated .sq-progress-app>.sq-progress-main{
+    width:100%!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html body .sq-app.is-authenticated .sq-page-toolbar *,
+  html body .sq-app.is-authenticated .sq-sidebar-toggle{
+    transition:none!important;
+  }
+}
