@@ -10,15 +10,27 @@ import { getXPOverview } from '../services/progres-service.js';
 const characterNames = { boy: 'Explorer Boy', girl: 'Explorer Girl' };
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]);
 
-export function renderPage({ navigate, state }) {
-  let root, runtime, status = {}, active = true, remoteSave = null, remoteLoaded = false, remoteAvailable = false, remoteTimer = 0, startFresh = false, xpAtStart = null, victoryBusy = false, completionVerified = false, reportSnapshot = null, returningToCamp = false;
+const createModuleInitialState = (moduleOrder) => {
+  const base={worldVersion:2,player:{x:500,y:1240,direction:'down',pose:'idle'},inventory:['Research notebook'],journal:[],discovered:[],quest:'Temui Mentor Raka di Explorer Base Camp.',questStarted:false,questDone:false,matterComplete:false,ecoComplete:false,ecoEvidence:{cleanupKit:false,trashCollected:false,seedlingCollected:false,riverRestored:false},achievements:[],experiment:{temperature:-8,target:25,phase:'padat',heating:false,cooling:false,heatedOnce:false},unlocked:['base','living'],paused:false,panel:'',dialogue:''};
+  if(moduleOrder===1)return {...base,player:{x:2580,y:760,direction:'right',pose:'idle'},discovered:['fern','mushroom','pond'],journal:[{title:'Sampel pakis',fact:'Pakis berkembang biak dengan spora.'},{title:'Sampel jamur',fact:'Jamur tidak berklorofil dan menyerap nutrisi.'},{title:'Sampel air kolam',fact:'Air kolam adalah komponen abiotik.'}],quest:'Ambil sampel es, bawa ke meja eksperimen, lalu ubah menjadi cair.',questStarted:true,questDone:true,unlocked:['base','living','matter']};
+  if(moduleOrder===2)return {...base,player:{x:500,y:1240,direction:'down',pose:'idle'},quest:'Temui Mentor Raka, ambil kaca pembesar, lalu temukan tiga spesimen.',questStarted:false,questDone:false,unlocked:['base','living']};
+  if(moduleOrder===3)return {...base,player:{x:2440,y:1730,direction:'right',pose:'idle'},discovered:['fern','mushroom','pond'],journal:[{title:'Sampel pakis',fact:'Pakis berkembang biak dengan spora.'},{title:'Sampel jamur',fact:'Jamur tidak berklorofil.'},{title:'Sampel air kolam',fact:'Air kolam menjadi lingkungan organisme.'},{title:'Perubahan wujud',fact:'Es mencair setelah menerima energi panas.'}],quest:'Pulihkan sungai: ambil alat, kumpulkan sampah, ambil bibit, lalu pulihkan habitat.',questStarted:true,questDone:true,matterComplete:true,unlocked:['base','living','matter','eco'],experiment:{temperature:25,target:25,phase:'cair',heating:false,cooling:false,heatedOnce:true}};
+  return base;
+};
+const isModuleExpeditionComplete=(snapshot,moduleOrder)=>moduleOrder===1?Boolean(snapshot?.matterComplete):moduleOrder===2?Boolean(snapshot?.questDone&&(snapshot?.discovered||[]).length>=3):moduleOrder===3?Boolean(snapshot?.ecoComplete):false;
+
+export function renderPage({ navigate, state, embedded = false, moduleOrder = 0, missionId = null, onModuleComplete }) {
+  let root, runtime, status = {}, active = true, remoteSave = null, remoteLoaded = false, remoteAvailable = false, remoteTimer = 0, startFresh = false, xpAtStart = null, victoryBusy = false, completionVerified = false, reportSnapshot = null, returningToCamp = false, moduleCompleteSignaled = false, moduleCompletionTimer = 0;
+  const embeddedMode=Boolean(embedded&&[1,2,3].includes(Number(moduleOrder)));
+  const embeddedWorldOrder=Number(moduleOrder)||0;
   const userId = String(state?.getState?.().auth?.user?.id || 'guest').replace(/[^a-zA-Z0-9_-]/g, '');
   const characterStorageKey = `sciquest7:expedition:${userId}:character`;
-  const saveStorageKey = `sciquest7:expedition:${userId}:save`;
-  let selected = getLocalStorage(characterStorageKey, getLocalStorage('sciquest7:player-character', null));
+  const saveStorageKey = embeddedMode ? `sciquest7:expedition:${userId}:module:${embeddedWorldOrder}:mission:${Number(missionId)||0}:save` : `sciquest7:expedition:${userId}:save`;
+  let selected = getLocalStorage(characterStorageKey, getLocalStorage('sciquest7:player-character', embeddedMode ? 'boy' : null));
   if (!Object.hasOwn(characterNames, selected)) selected = null;
   let saved = getLocalStorage(saveStorageKey, null);
-  const remoteLoad = getExpeditionSave().then((value) => { remoteSave = value; remoteAvailable = true; remoteLoaded = true; }).catch(() => { remoteLoaded = true; });
+  const remoteLoad = embeddedMode ? Promise.resolve(null) : getExpeditionSave().then((value) => { remoteSave = value; remoteAvailable = true; remoteLoaded = true; }).catch(() => { remoteLoaded = true; });
+  if(embeddedMode)remoteLoaded=true;
   const imageFor = (character, pose = 'idle') => adventureAssets.characters[character]?.[pose] || adventureAssets.characters.boy.idle;
   const playerName = () => state?.getState?.().auth?.user?.name || state?.getState?.().auth?.user?.full_name || 'Penjelajah';
   const renderReport = (snapshot = reportSnapshot || status) => {
@@ -70,6 +82,10 @@ export function renderPage({ navigate, state }) {
     const avatar = root?.querySelector('[data-player-portrait]'); if (avatar) avatar.src = imageFor(next.character, next.player?.pose || 'idle');
     const reportButton=root?.querySelector('[data-open-report]');if(reportButton)reportButton.hidden=!next.ecoComplete;
     renderPanel();
+    if(embeddedMode&&!moduleCompleteSignaled&&isModuleExpeditionComplete(next,embeddedWorldOrder)){
+      moduleCompleteSignaled=true;
+      moduleCompletionTimer=window.setTimeout(()=>{if(active)onModuleComplete?.({...next,character:selected});},1600);
+    }
   };
   const startGame = async () => {
     if (!selected || runtime) return;
@@ -82,11 +98,13 @@ export function renderPage({ navigate, state }) {
       !remoteSave?.state ||
       (Number.isFinite(localSavedAt) && Number.isFinite(remoteSavedAt) && localSavedAt > remoteSavedAt)
     );
-    const initialState = startFresh
-      ? null
-      : localIsNewer
-        ? saved.state
-        : remoteSave?.state || saved?.state || null;
+    const initialState = embeddedMode
+      ? (!startFresh && saved?.state ? saved.state : createModuleInitialState(embeddedWorldOrder))
+      : startFresh
+        ? null
+        : localIsNewer
+          ? saved.state
+          : remoteSave?.state || saved?.state || null;
 
     // An offline/local save can be newer than the last server snapshot. Restore
     // it first, then synchronize it so a reconnect does not roll progress back.
@@ -123,7 +141,7 @@ export function renderPage({ navigate, state }) {
         if(remoteAvailable){window.clearTimeout(remoteTimer);remoteTimer = window.setTimeout(() => { putExpeditionSave(playerState).then((result) => { if (result) remoteSave = result; }).catch(() => { remoteAvailable=false; }); }, 1600);}
       },
       onUpdate: updateHud,
-      onComplete: completeRun,
+      onComplete: embeddedMode ? () => {} : completeRun,
     });
     try { gameCanvas.focus({ preventScroll: true }); } catch { gameCanvas.focus?.(); }
   };
@@ -148,7 +166,7 @@ export function renderPage({ navigate, state }) {
       root.addEventListener('click', onClick);
       root.addEventListener('input', onInput);
       remoteLoad.then(() => {
-        if (!active || !root) return;
+        if (!active || !root || embeddedMode) return;
         if(saved?.state?.ecoComplete){reportSnapshot=saved.state;root.querySelector('[data-menu-report]').hidden=false;}
         if (!remoteSave?.state) {
           const localReset = root.querySelector('[data-expedition-new]');
@@ -171,7 +189,7 @@ export function renderPage({ navigate, state }) {
           root.querySelector('[data-expedition-new]').disabled = false;
         }
       }).catch(() => {});
-      return () => { active = false; root?.removeEventListener('click', onClick); root?.removeEventListener('input',onInput); runtime?.dispose(); if(remoteAvailable&&saved?.state)putExpeditionSave(saved.state).catch(()=>{}); window.clearTimeout(remoteTimer); }
+      return () => { active = false; window.clearTimeout(moduleCompletionTimer); root?.removeEventListener('click', onClick); root?.removeEventListener('input',onInput); runtime?.dispose(); if(remoteAvailable&&saved?.state)putExpeditionSave(saved.state).catch(()=>{}); window.clearTimeout(remoteTimer); }
     },
   };
 }

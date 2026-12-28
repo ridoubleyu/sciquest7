@@ -834,3 +834,43 @@ html[data-sq-page="tantangan-world"] .sq-header.is-authenticated .sq-nav-link{
 @keyframes sq-expedition-badge-pop{0%{opacity:0;transform:scale(.7) rotate(-9deg)}75%{transform:scale(1.06) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
 @media(max-width:680px){.sq-expedition-flow-stepper{padding:.8rem}.sq-expedition-flow-stepper-top{align-items:flex-start}.sq-expedition-flow-back{padding:.48rem .65rem;font-size:.65rem}.sq-expedition-sim-board{grid-template-columns:1fr}.sq-expedition-sim-art{min-height:165px}.sq-expedition-flow-stepper li{font-size:.62rem}.sq-expedition-flow-stepper ol:before{left:10%;right:10%}}
 @media(prefers-reduced-motion:reduce){.sq-expedition-sim-art>b,.sq-expedition-sim-particles i,.sq-expedition-badge-icon{animation:none}}
+
+
+/* Scrapbook quiz page: CSS-only paper texture, tape and field-note stationery. */
+.sq-quest-workspace.sq-game-workspace{position:relative;isolation:isolate;overflow:hidden;border:1px solid #d9cbb0;border-top:5px solid #b68c55;border-radius:7px 19px 8px 16px;background-color:#fbf4e5!important;background-image:linear-gradient(90deg,transparent 0 38px,rgba(191,117,100,.18) 38px 40px,transparent 40px),repeating-linear-gradient(180deg,transparent 0 31px,rgba(104,137,131,.10) 31px 32px),radial-gradient(circle at 12% 8%,rgba(222,197,150,.16),transparent 33%)!important;box-shadow:0 14px 34px rgba(67,55,34,.10),4px 5px 0 rgba(186,157,112,.10)}
+.sq-quest-workspace.sq-game-workspace::before{content:"";position:absolute;z-index:0;top:0;right:42px;width:96px;height:23px;background:rgba(225,197,139,.66);border-left:1px solid #d3b77f;border-right:1px solid #d3b77f;transform:rotate(2.5deg);box-shadow:0 2px 4px rgba(67,55,34,.08);pointer-events:none}
+.sq-quest-workspace.sq-game-workspace::after{content:"FIELD NOTE · SCIQUEST7";position:absolute;right:20px;bottom:12px;color:rgba(99,115,92,.48);font:700 8px var(--font-mono,monospace);letter-spacing:.13em;transform:rotate(-2deg);pointer-events:none}
+.sq-quest-workspace.sq-game-workspace>*{position:relative;z-index:1}
+.sq-quest-workspace.sq-game-workspace .sq-quest-workspace-head{padding:1.05rem 1.05rem .85rem;border:1px dashed rgba(145,125,88,.28);border-radius:5px 13px 6px 11px;background:rgba(255,252,242,.7)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-kicker{color:#79866e;font:700 .65rem var(--font-mono,monospace);letter-spacing:.12em}
+.sq-quest-workspace.sq-game-workspace .sq-quest-workspace-head h2{color:#293f3a;font:700 clamp(1.35rem,2.5vw,1.8rem)/1.15 var(--font-display,Georgia,serif)}
+.sq-quest-workspace.sq-game-workspace .sq-player-presence{width:max-content;max-width:100%;margin:1rem 0;padding:.45rem .8rem;border:1px solid #e2d4b8;border-radius:5px 13px 5px 12px;background:#fffdf5;box-shadow:2px 3px 0 rgba(149,124,83,.08)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-progressline{height:7px;border-radius:99px;background:#e7ddc8}
+.sq-quest-workspace.sq-game-workspace .sq-quest-progressline span{background:linear-gradient(90deg,#668b72,#b59a64)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-question-top{margin:.8rem 0;color:#8c806c;font:700 .65rem var(--font-mono,monospace);letter-spacing:.1em}
+.sq-quest-workspace.sq-game-workspace h3{max-width:62ch;margin:1rem 0 1.15rem;color:#34483e;font:700 clamp(1.15rem,2vw,1.5rem)/1.45 var(--font-display,Georgia,serif)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-options{gap:.7rem}
+.sq-quest-workspace.sq-game-workspace .sq-quest-option{min-height:54px;padding:.75rem .95rem;border:1px solid #e0d4bc;border-radius:5px 13px 5px 11px;background:rgba(255,253,247,.94);color:#506458;box-shadow:2px 3px 0 rgba(160,139,102,.06)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-option:nth-child(2n){transform:rotate(-.35deg)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-option:nth-child(2n+1){transform:rotate(.25deg)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-option:hover,.sq-quest-workspace.sq-game-workspace .sq-quest-option.is-checked{border-color:#91a987;background:#eef2e5;box-shadow:3px 4px 0 rgba(104,135,100,.12)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-option-key{border:1px solid #e1d5bb;border-radius:5px;background:#f1e7d2;color:#826a43}
+.sq-quest-workspace.sq-game-workspace .sq-game-piece,.sq-quest-workspace.sq-game-workspace .sq-game-card,.sq-quest-workspace.sq-game-workspace .sq-game-board--sequence li{border:1px solid #ded0b5;border-radius:6px 13px 6px 10px;background:#fffdf6;box-shadow:2px 3px 0 rgba(148,126,88,.07)}
+.sq-quest-workspace.sq-game-workspace .sq-quest-workspace-nav{padding-top:.85rem;border-top:1px dashed #d9cbb1}
+.sq-quest-workspace.sq-game-workspace .sq-quest-question-image{display:block;max-width:min(100%,520px);max-height:260px;margin:1rem auto;object-fit:contain;border:7px solid #fffdf7;box-shadow:0 5px 16px rgba(66,54,35,.12);transform:rotate(-.5deg)}
+.sq-quest-workspace.sq-quest-result{border:1px solid #dccdb0;border-radius:7px 18px 8px 16px;background-color:#fbf4e5!important;background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(104,137,131,.09) 31px 32px)!important}
+
+/* Original Expedition 2D canvas embedded in the same learning flow. */
+.sq-expedition-flow-game{padding:clamp(.8rem,2vw,1.4rem);overflow:visible;background:transparent;border:0;box-shadow:none;animation:none}
+.sq-expedition-game-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
+.sq-expedition-game-heading h2{margin:.2rem 0 .4rem;color:#304a3b;font:700 clamp(1.4rem,2.5vw,2rem)/1.1 var(--sq-font-editorial,Georgia,serif)}
+.sq-expedition-game-heading p:last-child{margin:0;color:#6d7c6c;font-size:.85rem;line-height:1.55}
+.sq-expedition-game-mark{flex:none;padding:.5rem .7rem;border:1px dashed #a8b59b;border-radius:4px 10px 4px 9px;background:#eef1e4;color:#61745c;font:700 .58rem var(--font-mono,monospace);letter-spacing:.12em}
+.sq-expedition-flow-game .sq-expedition-app{height:auto;min-height:0;overflow:visible;padding:0;background:transparent;color:#f8f3df}
+.sq-expedition-flow-game .sq-expedition-menu{width:100%;min-height:0;max-height:none;margin:0;padding:clamp(1rem,2.3vw,2rem);border-radius:13px 22px 12px 19px}
+.sq-expedition-flow-game .sq-expedition-menu h1{font-size:clamp(2rem,5vw,3.4rem)}
+.sq-expedition-flow-game .sq-expedition-guide{margin:1rem 0}
+.sq-expedition-flow-game .sq-expedition-stage{width:100%;height:min(72svh,760px);min-height:540px;margin:0;border-radius:14px 22px 12px 18px}
+.sq-expedition-flow-game .sq-expedition-stage canvas{width:100%;height:100%}
+@media(max-width:780px){.sq-expedition-game-heading{display:grid}.sq-expedition-flow-game .sq-expedition-menu{padding:1rem .75rem}.sq-expedition-flow-game .sq-expedition-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sq-expedition-flow-game .sq-expedition-stage{height:72svh;min-height:490px;border-radius:0}.sq-expedition-flow-game .sq-expedition-hud{overflow-x:auto;flex-wrap:nowrap}}
+@media(prefers-reduced-motion:reduce){.sq-quest-workspace.sq-game-workspace .sq-quest-option{transition:none}}
