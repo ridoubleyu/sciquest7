@@ -6395,8 +6395,7 @@ html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-main {
 
 html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-page-content,
 html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-page-content > .sq-page-enter,
-html:has(body .sq-klasifikasi-page) body .sq-klasifikasi-page,
-html:has(body .sq-klasifikasi-page) body .sq-klasifikasi-page > section {
+html:has(body .sq-klasifikasi-page) body .sq-klasifikasi-page {
   display: block;
   width: 100% !important;
   max-width: none !important;
