@@ -27,16 +27,6 @@ const ROUTES = Object.freeze({
     exportName: 'renderLandingPage',
   },
 
-  belajar: {
-    path: '/belajar',
-    title: 'Ruang Belajar',
-    id: 'belajar',
-    section: 'home',
-    world: 'hub',
-    worldLabel: 'Ruang Utama SciQuest 7',
-    load: () => import('../pages/beranda.js'),
-  },
-
   register: {
     path: '/register',
     title: 'Daftar Akun',
@@ -435,7 +425,7 @@ function renderNotFound(pathname) {
 }
 
 function renderAccessDenied() {
-  return `<section class="sq-error-page py-5 d-flex align-items-center justify-content-center" style="min-height:62vh"><div class="sq-panel p-4 p-md-5 text-center" style="max-width:520px"><h1 class="h2 font-display">Akses tidak diizinkan</h1><p class="text-secondary-custom">Role akunmu tidak memiliki izin untuk membuka halaman ini.</p><a class="sq-btn-primary" href="/belajar" data-sq-go-learning>Kembali ke ruang belajar</a></div></section>`;
+  return `<section class="sq-error-page py-5 d-flex align-items-center justify-content-center" style="min-height:62vh"><div class="sq-panel p-4 p-md-5 text-center" style="max-width:520px"><h1 class="h2 font-display">Akses tidak diizinkan</h1><p class="text-secondary-custom">Role akunmu tidak memiliki izin untuk membuka halaman ini.</p><a class="sq-btn-primary" href="/" data-sq-go-home>Kembali ke beranda</a></div></section>`;
 }
 
 function renderRouteError(route, error) {
@@ -899,10 +889,6 @@ export function createRouter({ outlet, state }) {
   }
 
   function handleOutletClick(event) {
-    if (event.target.closest('[data-sq-go-learning]')) {
-      navigate('/belajar');
-      return;
-    }
     if (event.target.closest('[data-sq-go-home]')) {
       navigate('/');
       return;

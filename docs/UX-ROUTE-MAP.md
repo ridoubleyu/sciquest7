@@ -7,7 +7,6 @@ This document describes the intended role of each application area. Keep pages f
 | Route | Page purpose | Keep visible |
 | --- | --- | --- |
 | `/` | Beranda | Product introduction, three core material topics, and the two game experiences. |
-| `/belajar` | Ruang Belajar | Existing learning invitation and material-selection experience; separate from the minimal Beranda. |
 | `/tentang` | Tentang | Short explanation of SciQuest7, its audience, and learning approach. |
 | `/materi` | Katalog Materi | Three topic collections and their subchapter index. |
 | `/materi/zat-dan-perubahannya` | Materi Zat | Complete learning content and its learning activities. |
