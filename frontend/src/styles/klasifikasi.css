@@ -6313,3 +6313,125 @@ html:has(.sq-klasifikasi-page) .sq-header{background:rgba(255,253,245,.94);borde
     scroll-behavior: auto !important;
   }
 }
+
+
+/* =========================================================
+   FULL-WIDTH AUTHENTICATED WORKSPACE — KLASIFIKASI
+   Fill the complete viewport to the right edge of the shared
+   dashboard sidebar. Do not leave a shell-only blank column.
+========================================================= */
+html:has(body .sq-klasifikasi-page),
+html:has(body .sq-klasifikasi-page) body {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+html:has(body .sq-klasifikasi-page) #app {
+  display: block !important;
+  width: 100vw !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100vw !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+}
+
+@media (min-width: 901px) {
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated > .sq-header.is-authenticated {
+    flex: 0 0 var(--sq-auth-nav-width, 282px) !important;
+    width: var(--sq-auth-nav-width, 282px) !important;
+    min-width: var(--sq-auth-nav-width, 282px) !important;
+    max-width: var(--sq-auth-nav-width, 282px) !important;
+  }
+
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated > .sq-workspace {
+    position: relative !important;
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated.is-sidebar-collapsed {
+    --sq-auth-nav-width: 86px;
+  }
+
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated.is-sidebar-collapsed > .sq-workspace {
+    width: calc(100vw - 86px) !important;
+  }
+}
+
+html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-main {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-page-content,
+html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-page-content > .sq-page-enter,
+html:has(body .sq-klasifikasi-page) body .sq-klasifikasi-page,
+html:has(body .sq-klasifikasi-page) body .sq-klasifikasi-page > section {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-inline: 0 !important;
+}
+
+html:has(body .sq-klasifikasi-page) body .sq-klasifikasi-page {
+  overflow: clip;
+  background: #f6f2e8;
+}
+
+@media (max-width: 900px) {
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated {
+    display: block !important;
+    width: 100vw !important;
+    min-height: 100dvh !important;
+  }
+
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated > .sq-workspace {
+    display: block !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    min-height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-main,
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-page-content,
+  html:has(body .sq-klasifikasi-page) body .sq-app.is-authenticated .sq-page-content > .sq-page-enter {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+}
