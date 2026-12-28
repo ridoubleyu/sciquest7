@@ -188,41 +188,71 @@ export function renderPage({ state, navigate, route }) {
     const stages=[['simulation','Simulasi'],['quiz','Kuis'],['game','Mini-game'],['badge','Badge']];
     const current=['feedback','quizResult'].includes(model.flowStage)?1:stages.findIndex(([id])=>id===model.flowStage);
     const world=Number(model.selected?.chapter?.chapterOrder||1);
-    return \`<nav class="sq-expedition-flow-stepper" aria-label="Tahapan ekspedisi"><p>WORLD 0${world} · ${esc(model.selected?.subchapter?.title||'Ekspedisi Sains')}</p><ol>${stages.map(([id,label],i)=>\`<li class="${i<current?'is-complete':i===current?'is-active':''}"><span>${i<current?'✓':i+1}</span><b>${label}</b></li>\`).join('')}</ol></nav>\`;
+    const missionTotal=Math.max(1,model.flowItems.length);
+    const missionNumber=Math.min(missionTotal,Math.max(1,model.flowIndex+1));
+    const label=model.selected?.subchapter?.title||'Ekspedisi Sains';
+    return '<nav class="sq-expedition-flow-stepper" aria-label="Tahapan ekspedisi">'
+      + '<div class="sq-expedition-flow-stepper-top"><div><p>WORLD 0'+world+' · '+esc(label)+'</p><small>MISSION '+String(missionNumber).padStart(2,'0')+' / '+String(missionTotal).padStart(2,'0')+'</small></div>'
+      + '<button type="button" class="sq-expedition-flow-back" data-flow-back-map>← Peta ekspedisi</button></div>'
+      + '<ol>'+stages.map(([id,name],index)=>'<li class="'+(index<current?'is-complete':index===current?'is-active':'')+'"><span>'+(index<current?'✓':index+1)+'</span><b>'+name+'</b></li>').join('')+'</ol>'
+      + '</nav>';
   };
 
   const renderFlowSimulation = () => {
-    const sim=flowSimulationProfiles[Number(model.selected?.chapter?.chapterOrder)]||flowSimulationProfiles[1];
+    const world=Number(model.selected?.chapter?.chapterOrder)||1;
+    const sim=flowSimulationProfiles[world]||flowSimulationProfiles[1];
     const chosen=sim.options.find((item)=>item.id===model.simulationChoice);
-    return \`<section class="sq-expedition-flow-stage sq-expedition-simulation"><p class="sq-quest-kicker">TAHAP 1 · SIMULASI MATERI</p><h2>${esc(sim.title)}</h2><p>${esc(sim.intro)}</p>
-      <div class="sq-expedition-sim-board"><div class="sq-expedition-sim-art" aria-hidden="true"><span class="sq-expedition-sim-orbit"></span><b>✧</b><small>SCIENCE LAB</small></div>
+    return `<section class="sq-expedition-flow-stage sq-expedition-simulation"><p class="sq-quest-kicker">TAHAP 1 · SIMULASI MATERI</p><h2>${esc(sim.title)}</h2><p>${esc(sim.intro)}</p>
+      <div class="sq-expedition-sim-board"><div class="sq-expedition-sim-art sq-expedition-sim-art--world-${world}" data-sim-world="${world}" aria-hidden="true"><span class="sq-expedition-sim-orbit"></span><b>${world===1?"⚛":world===2?"♧":"☀"}</b><small>${world===1?"MATTER LAB":world===2?"LIFE LAB":"ECO LAB"}</small><span class="sq-expedition-sim-particles"><i></i><i></i><i></i></span></div>
       <div class="sq-expedition-sim-copy"><strong>${esc(model.selected?.subchapter?.title||'Materi IPA')}</strong><p>${esc(sim.instruction)}</p>
-      <div class="sq-expedition-sim-options">${sim.options.map((item)=>\`<button type="button" data-flow-simulation-choice="${item.id}" class="${model.simulationChoice===item.id?'is-selected':''}">${esc(item.label)}</button>\`).join('')}</div>
-      ${chosen?\`<aside class="sq-expedition-sim-explanation"><b>${esc(chosen.label)}</b><p>${esc(chosen.detail)}</p></aside>\`:'<p class="sq-expedition-flow-hint">Pilih salah satu objek untuk memulai pengamatan.</p>'}</div></div>
-      <div class="sq-expedition-flow-actions"><button type="button" class="sq-quest-button" data-flow-start-quiz ${chosen?'':'disabled'}>Lanjut ke kuis →</button></div></section>\`;
+      <div class="sq-expedition-sim-options">${sim.options.map((item)=>`<button type="button" data-flow-simulation-choice="${item.id}" class="${model.simulationChoice===item.id?'is-selected':''}">${esc(item.label)}</button>`).join('')}</div>
+      ${chosen?`<aside class="sq-expedition-sim-explanation"><b>${esc(chosen.label)}</b><p>${esc(chosen.detail)}</p></aside>`:'<p class="sq-expedition-flow-hint">Pilih salah satu objek untuk memulai pengamatan.</p>'}</div></div>
+      <div class="sq-expedition-flow-actions"><button type="button" class="sq-quest-button" data-flow-start-quiz ${chosen?'':'disabled'}>Lanjut ke kuis →</button></div></section>`;
   };
 
   const renderFlowFeedback = () => {
     const item=model.instantFeedback;
     if(!item)return '';
-    const answer=typeof item.correctAnswer==='string'?item.correctAnswer:JSON.stringify(item.correctAnswer);
-    return \`<section class="sq-expedition-flow-stage sq-expedition-feedback ${item.isCorrect?'is-correct':'is-incorrect'}" role="status" aria-live="polite"><div class="sq-expedition-feedback-icon">${item.isCorrect?'✓':'×'}</div>
-    <p class="sq-quest-kicker">HASIL SOAL ${model.questionIndex+1}</p><h2>${item.isCorrect?'Jawaban Benar!':'Jawaban Belum Tepat'}</h2>
-    <p class="sq-expedition-correct-answer"><b>Jawaban yang benar:</b> ${esc(answer)}</p><p>${esc(item.explanation||'Baca kembali materi untuk memahami konsep pada soal ini.')}</p>
-    <button class="sq-quest-button" type="button" data-flow-feedback-next>${model.questionIndex<model.questions.length-1?'Soal berikutnya →':'Kirim jawaban & lihat hasil →'}</button></section>\`;
+    const question=model.questions[model.questionIndex];
+    const game=gameDefinition(model.selected.challenge.type);
+    const raw=item.correctAnswer;
+    let answer='';
+    if(game.mode==='boolean'){
+      answer=raw===true||String(raw).toLowerCase()==='true'?'BENAR':'SALAH';
+    }else if(game.mode==='sequence'&&Array.isArray(raw)){
+      const items=question?.options?.items||[];
+      answer=raw.map((id)=>items.find((entry)=>String(entry.id)===String(id))?.label||String(id)).join(' → ');
+    }else if(game.mode==='sorting'&&raw&&typeof raw==='object'){
+      const items=question?.options?.items||[];
+      const categories=question?.options?.categories||[];
+      answer=items.map((entry)=>{const value=raw[entry.id];const category=categories.find((option)=>String(option.id)===String(value));return (entry.label||entry.name||entry.id)+': '+(category?.label||category?.name||value||'—');}).join(' · ');
+    }else if(game.mode==='matching'&&raw&&typeof raw==='object'){
+      const cards=question?.options?.cards||[];
+      answer=Object.entries(raw).map(([key,value])=>{const left=cards.find((card)=>String(card.id)===String(key));const right=cards.find((card)=>String(card.id)===String(value));return (left?.label||left?.name||key)+' ↔ '+(right?.label||right?.name||String(value));}).join(' · ');
+    }else{
+      const options=optionList(Array.isArray(question?.options?.choices)?question.options.choices:question?.options);
+      answer=options.find((option)=>String(option.key)===String(raw))?.label||String(raw??'');
+    }
+    return '<section class="sq-expedition-flow-stage sq-expedition-feedback '+(item.isCorrect?'is-correct':'is-incorrect')+'" role="status" aria-live="polite">'
+      + '<div class="sq-expedition-feedback-icon">'+(item.isCorrect?'✓':'×')+'</div>'
+      + '<p class="sq-quest-kicker">HASIL SOAL '+(model.questionIndex+1)+'</p>'
+      + '<h2>'+(item.isCorrect?'Jawaban Benar!':'Jawaban Belum Tepat')+'</h2>'
+      + '<p class="sq-expedition-correct-answer"><b>Jawaban yang benar:</b> '+esc(answer)+'</p>'
+      + '<p>'+esc(item.explanation||'Baca kembali materi untuk memahami konsep pada soal ini.')+'</p>'
+      + '<button class="sq-quest-button" type="button" data-flow-feedback-next>'+(model.questionIndex<model.questions.length-1?'Soal berikutnya →':'Kirim jawaban & lihat hasil →')+'</button></section>';
   };
 
   const renderFlowResult = () => {
     const result=model.result||{};
     const review=(result.feedback||[]).map((item,index)=>{
       const answer=typeof item.correctAnswer==='string'?item.correctAnswer:JSON.stringify(item.correctAnswer);
-      return \`<article class="sq-quest-answer-review ${item.isCorrect?'is-correct':'is-incorrect'}"><header><span>SOAL ${index+1}</span><b>${item.isCorrect?'✓ BENAR':'× SALAH'}</b></header><p><b>Jawaban benar:</b> ${esc(answer)}</p><p>${esc(item.explanation||'')}</p></article>\`;
+      return `<article class="sq-quest-answer-review ${item.isCorrect?'is-correct':'is-incorrect'}"><header><span>SOAL ${index+1}</span><b>${item.isCorrect?'✓ BENAR':'× SALAH'}</b></header><p><b>Jawaban benar:</b> ${esc(answer)}</p><p>${esc(item.explanation||'')}</p></article>`;
     }).join('');
-    return \`<section class="sq-expedition-flow-stage"><p class="sq-quest-kicker">HASIL KUIS</p><h2>${result.passed?'Gerbang zona terbuka!':'Belum lulus, coba lagi!'}</h2>
+    return `<section class="sq-expedition-flow-stage"><p class="sq-quest-kicker">HASIL KUIS</p><h2>${result.passed?'Gerbang zona terbuka!':'Belum lulus, coba lagi!'}</h2>
     <p>Nilai: <b>${Number(result.score||0)}%</b> · ${Number(result.correctCount||0)} dari ${Number(result.totalQuestions||0)} jawaban benar.</p><div class="sq-result-stars">${'★'.repeat(Number(result.stars||0))}${'☆'.repeat(Math.max(0,3-Number(result.stars||0)))}</div>
     <div class="sq-quest-answer-review-list"><h3>Review jawaban</h3>${review}</div>
     ${result.passed?'<button class="sq-quest-button" type="button" data-flow-to-game>Lanjut ke mini-game →</button>':'<button class="sq-quest-button" type="button" data-flow-retry-quiz>Ulangi kuis →</button>'}
-    </section>\`;
+    </section>`;
   };
 
   const renderFlowMiniGame = () => {
@@ -234,22 +264,22 @@ export function renderPage({ state, navigate, route }) {
     const game=games[Number(model.selected?.chapter?.chapterOrder)]||games[1];
     const answers=model.miniGameAnswers||{};
     const complete=game.items.every(([name,correct])=>answers[name]===correct);
-    const fields=game.items.map(([name])=>\`<label class="sq-expedition-mini-game-item"><b>${esc(name)}</b><select data-flow-mini-answer="${esc(name)}"><option value="">Pilih kategori</option>${game.categories.map((item)=>\`<option value="${esc(item)}" ${answers[name]===item?'selected':''}>${esc(item)}</option>\`).join('')}</select></label>\`).join('');
-    return \`<section class="sq-expedition-flow-stage"><p class="sq-quest-kicker">TAHAP 3 · MINI-GAME EKSPLORASI</p><h2>${esc(game.title)}</h2><p>${esc(game.prompt)}</p>
+    const fields=game.items.map(([name])=>`<label class="sq-expedition-mini-game-item"><b>${esc(name)}</b><select data-flow-mini-answer="${esc(name)}"><option value="">Pilih kategori</option>${game.categories.map((item)=>`<option value="${esc(item)}" ${answers[name]===item?'selected':''}>${esc(item)}</option>`).join('')}</select></label>`).join('');
+    return `<section class="sq-expedition-flow-stage"><p class="sq-quest-kicker">TAHAP 3 · MINI-GAME EKSPLORASI</p><h2>${esc(game.title)}</h2><p>${esc(game.prompt)}</p>
     <div class="sq-expedition-mini-game-board">${fields}</div>
     ${complete?'<p class="sq-expedition-mini-game-success">Semua jawaban tepat. Mini-game selesai!</p>':'<p class="sq-expedition-flow-hint">Lengkapi seluruh kategori untuk menyelesaikan game.</p>'}
-    <div class="sq-expedition-flow-actions"><button class="sq-quest-button" type="button" data-flow-finish-game ${complete?'':'disabled'}>Selesaikan mini-game →</button></div></section>\`;
+    <div class="sq-expedition-flow-actions"><button class="sq-quest-button" type="button" data-flow-finish-game ${complete?'':'disabled'}>Selesaikan mini-game →</button></div></section>`;
   };
 
   const renderFlowBadge = () => {
     const result=model.result||{},badge=model.flowBadge||{};
-    return \`<section class="sq-expedition-flow-stage sq-expedition-badge-stage"><p class="sq-quest-kicker">TAHAP 4 · BADGE & REWARD</p><div class="sq-expedition-badge-icon">${esc(badge.icon||'✦')}</div>
+    return `<section class="sq-expedition-flow-stage sq-expedition-badge-stage"><p class="sq-quest-kicker">TAHAP 4 · BADGE & REWARD</p><div class="sq-expedition-badge-icon">${esc(badge.icon||'✦')}</div>
     <h2>${esc(badge.name||'Checkpoint Ekspedisi')}</h2><p>${esc(badge.description||'Satu misi sains berhasil diselesaikan!')}</p>
     <div class="sq-result-stars">${'★'.repeat(Number(result.stars||0))}${'☆'.repeat(Math.max(0,3-Number(result.stars||0)))}</div><p class="sq-expedition-flow-reward">+${Number(result.xpEarned||0)} XP · Nilai ${Number(result.score||0)}%</p>
-    <button class="sq-quest-button" type="button" data-flow-next-module>Lanjut ke materi berikutnya →</button></section>\`;
+    <button class="sq-quest-button" type="button" data-flow-next-module>Lanjut ke materi berikutnya →</button></section>`;
   };
 
-  const renderFlowVictory = () => \`<section class="sq-expedition-flow-stage sq-expedition-victory"><div class="sq-expedition-badge-icon">🏆</div><p class="sq-quest-kicker">SCIQUEST7 · FINAL VICTORY</p><h2>SELAMAT, PENJELAJAH SAINS!</h2><p>Kamu menyelesaikan tiga dunia: zat, makhluk hidup, serta ekologi dan keanekaragaman hayati.</p><p class="sq-expedition-flow-reward">${Number(model.adventure?.adventure?.xpEarned||0)} XP · Ekspedisi selesai</p><button class="sq-quest-button" type="button" data-flow-back-map>Kembali ke peta ekspedisi</button></section>\`;
+  const renderFlowVictory = () => `<section class="sq-expedition-flow-stage sq-expedition-victory"><div class="sq-expedition-badge-icon">🏆</div><p class="sq-quest-kicker">SCIQUEST7 · FINAL VICTORY</p><h2>SELAMAT, PENJELAJAH SAINS!</h2><p>Kamu menyelesaikan tiga dunia: zat, makhluk hidup, serta ekologi dan keanekaragaman hayati.</p><p class="sq-expedition-flow-reward">${Number(model.adventure?.adventure?.xpEarned||0)} XP · Ekspedisi selesai</p><button class="sq-quest-button" type="button" data-flow-back-map>Kembali ke peta ekspedisi</button></section>`;
 
   const renderFlowPage = () => {
     let content='';
@@ -263,7 +293,7 @@ export function renderPage({ state, navigate, route }) {
     const stages=[['simulation','Simulasi'],['quiz','Kuis'],['game','Mini-game'],['badge','Badge']];
     const current=stages.findIndex(([id])=>id===model.flowStage);
     const order=Number(model.selected?.chapter?.chapterOrder||1);
-    return \`<section class="sq-expedition-flow-shell"><nav class="sq-expedition-flow-stepper" aria-label="Tahapan ekspedisi"><p>WORLD 0${order} · ${esc(model.selected?.subchapter?.title||'Ekspedisi Sains')}</p><ol>${stages.map(([id,label],i)=>\`<li class="${i<current?'is-complete':i===current?'is-active':''}"><span>${i<current?'✓':i+1}</span><b>${label}</b></li>\`).join('')}</ol></nav><div class="sq-expedition-flow-stage-host" data-flow-stage>${content}</div></section>\`;
+    return `<section class="sq-expedition-flow-shell"><nav class="sq-expedition-flow-stepper" aria-label="Tahapan ekspedisi"><p>WORLD 0${order} · ${esc(model.selected?.subchapter?.title||'Ekspedisi Sains')}</p><ol>${stages.map(([id,label],i)=>`<li class="${i<current?'is-complete':i===current?'is-active':''}"><span>${i<current?'✓':i+1}</span><b>${label}</b></li>`).join('')}</ol></nav><div class="sq-expedition-flow-stage-host" data-flow-stage>${content}</div></section>`;
   };
 
   const beginSequentialMission = (challengeId) => {
@@ -293,7 +323,10 @@ export function renderPage({ state, navigate, route }) {
   const checkSequentialAnswer = async () => {
     const question=model.questions[model.questionIndex];if(!question||model.submitting)return;
     const answer=model.answers[question.id];
-    if(answer===undefined||answer===null||answer===''){model.error='Lengkapi jawaban terlebih dahulu.';render();return;}
+    const game=gameDefinition(model.selected.challenge.type);
+    const incompleteSorting=game.mode==='sorting'&&(!answer||(question.options?.items||[]).some((entry)=>!answer[entry.id]));
+    const incompleteSequence=game.mode==='sequence'&&(!Array.isArray(answer)||answer.length!==(question.options?.items||[]).length);
+    if(answer===undefined||answer===null||answer===''||incompleteSorting||incompleteSequence){model.error='Lengkapi jawaban terlebih dahulu.';render();return;}
     model.submitting=true;model.error='';render();
     try{
       model.instantFeedback=await checkChallengeAnswer(model.selected.challenge.id,model.sessionId,question.id,answer);
@@ -469,7 +502,7 @@ export function renderPage({ state, navigate, route }) {
       if(model.flowEnabled && model.result.passed){model.flowBadge=(model.result.newlyUnlockedBadges||[])[0]||updatedAdventure?.badges?.find((badge)=>badge.earned)||{name:'Checkpoint Ekspedisi',icon:'✦'};}
       if(updatedAdventure?.badges?.some((badge)=>badge.earned&&!badgesPreviouslyEarned.has(badge.id)))playGameAudioEvent('badgeAwarded',{dedupeKey:`badge:${liveSelected.challenge.id}:${updatedAdventure.badges.filter((badge)=>badge.earned).map((badge)=>badge.id).join(',')}`});
       if (active) render();
-    } catch (error) { model.gamePhase='error'; model.error = error?.message || 'Jawaban belum berhasil dikirim.'; }
+    } catch (error) { model.gamePhase='playing'; if(model.flowEnabled)model.flowStage='quiz'; model.error = error?.message || 'Jawaban belum berhasil dikirim.'; }
     finally { model.submitting = false; if (active) render(); }
   };
 
@@ -523,7 +556,6 @@ export function renderPage({ state, navigate, route }) {
         if(event.target.closest('[data-flow-feedback-next]')){if(model.questionIndex<model.questions.length-1){model.questionIndex++;model.instantFeedback=null;model.flowStage='quiz';render();}else{sendAnswers();}return;}
         if(event.target.closest('[data-flow-to-game]')){model.flowStage='game';model.miniGameAnswers={};render();return;}
         if(event.target.closest('[data-flow-retry-quiz]')){startSequentialQuiz();return;}
-        if(event.target.closest('[data-flow-mini-answer]')){const field=event.target.closest('[data-flow-mini-answer]');model.miniGameAnswers={...(model.miniGameAnswers||{}),[field.dataset.flowMiniAnswer]:field.value};render();return;}
         if(event.target.closest('[data-flow-finish-game]')){model.flowStage='badge';render();return;}
         if(event.target.closest('[data-flow-next-module]')){advanceSequentialFlow();return;}
         if(event.target.closest('[data-flow-back-map]')){model.flowEnabled=false;model.flowStage='map';model.selected=null;model.activeWorldId=null;model.workspace=false;model.result=null;loadMap();return;}
