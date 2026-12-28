@@ -161,7 +161,7 @@ export function renderPage({ state, navigate }) {
     try {
       const value = key === 'xp'
         ? await getXPTransactions({ limit: 12, offset: nextOffset, ...(section.filter ? { sourceType: section.filter } : {}) })
-        : await getLearningActivityHistory({ limit: 20, offset: nextOffset });
+        : await getLearningActivityHistory({ limit: 6, offset: nextOffset });
       if (!active) return;
       if (delta > 0 && previous) value[key === 'xp' ? 'transactions' : 'activities'] = [...previous[key === 'xp' ? 'transactions' : 'activities'], ...value[key === 'xp' ? 'transactions' : 'activities']];
       section.value = value; section.status = 'success'; section.error = '';
@@ -182,7 +182,7 @@ export function renderPage({ state, navigate }) {
         if (event.target.closest('[data-xp-more]')) { loadMore('xp', 12); return; }
         if (event.target.closest('[data-xp-prev]')) { loadMore('xp', -12); return; }
         if (event.target.closest('[data-activity-more]')) { loadMore('activity', 6); return; }
-        if (event.target.closest('[data-activity-prev]')) { loadMore('activity', -20); }
+        if (event.target.closest('[data-activity-prev]')) { loadMore('activity', -6); }
       };
       const onChange = (event) => {
         if (!event.target.matches('[data-xp-filter]')) return;
