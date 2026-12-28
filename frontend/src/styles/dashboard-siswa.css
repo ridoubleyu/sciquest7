@@ -328,3 +328,500 @@ body:has(.sq-student-layout) .sq-page-content>.sq-page-enter{
 @media(prefers-reduced-motion:reduce){
   .sq-student-sidebar,.sq-student-nav-link,.sq-student-material-card{transition:none!important}
 }
+
+
+/* =====================================================================
+   DASHBOARD SISWA — PAGE-ONLY LAYOUT CLEANUP
+   The shared authenticated sidebar remains the only sidebar.
+   These rules apply only while .sq-student-layout is mounted, so
+   other signed-in pages and their styles are intentionally untouched.
+===================================================================== */
+
+/* 1. Correct app shell: fixed sidebar column + flexible dashboard column. */
+@media (min-width: 901px) {
+  html body:has(.sq-student-layout) .sq-app.is-authenticated {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100svh !important;
+    height: auto !important;
+    overflow-x: clip !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-header.is-authenticated {
+    display: block !important;
+    position: sticky !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    z-index: 1000 !important;
+    flex: 0 0 var(--sq-auth-nav-width, 282px) !important;
+    width: var(--sq-auth-nav-width, 282px) !important;
+    min-width: var(--sq-auth-nav-width, 282px) !important;
+    max-width: var(--sq-auth-nav-width, 282px) !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+    overflow: hidden !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    filter: none !important;
+    transform: none !important;
+    background-color: #203f56 !important;
+    background-image:
+      radial-gradient(ellipse at 0% 0%, rgba(81,181,185,.3), transparent 42%),
+      radial-gradient(ellipse at 95% 90%, rgba(150,194,120,.19), transparent 40%),
+      linear-gradient(165deg, #203f56 0%, #245467 53%, #176c70 100%) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-app.is-authenticated.is-sidebar-collapsed .sq-header.is-authenticated {
+    flex-basis: 86px !important;
+    width: 86px !important;
+    min-width: 86px !important;
+    max-width: 86px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-workspace {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 100svh !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-page-toolbar {
+    display: none !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-main {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-page-content,
+  html body:has(.sq-student-layout) .sq-page-content > .sq-page-enter {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+}
+
+/* 2. Dashboard content only: remove the internal duplicate rail and
+      let the main dashboard occupy the complete workspace width. */
+html body:has(.sq-student-layout) .sq-student-layout {
+  display: block !important;
+  position: relative !important;
+  isolation: isolate;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 100svh !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  overflow: visible !important;
+  color: #173f52 !important;
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(74,174,183,.12), transparent 34rem),
+    radial-gradient(ellipse at 3% 94%, rgba(151,193,132,.16), transparent 36rem),
+    linear-gradient(135deg, #edf5ef 0%, #e3f0ef 56%, #eaf2e5 100%) !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout::before {
+  opacity: .18 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout > .sq-student-sidebar,
+html body:has(.sq-student-layout) .sq-student-layout > .sq-student-backdrop {
+  display: none !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout > .sq-student-main {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 100svh !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  transform: none !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout .sq-student-menu-toggle {
+  display: none !important;
+}
+
+/* 3. Dashboard's own topbar: compact, aligned and never wider than
+      the workspace. The content starts flush below this bar. */
+html body:has(.sq-student-layout) .sq-student-topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: clamp(.7rem, 1.2vw, 1.2rem) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 72px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 12px clamp(22px, 2.6vw, 42px) !important;
+  border-bottom: 1px solid rgba(24,82,103,.12) !important;
+  background: rgba(248,252,246,.94) !important;
+  box-shadow: 0 6px 18px rgba(24,77,92,.045) !important;
+  backdrop-filter: blur(16px) !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-breadcrumb {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  gap: .55rem !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-search {
+  flex: 1 1 280px !important;
+  width: min(360px, 34vw) !important;
+  max-width: 360px !important;
+  min-width: 170px !important;
+  margin-left: auto !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-top-user {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-top-user > div {
+  min-width: 0 !important;
+  max-width: 150px !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-top-user strong {
+  color: #194d60 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-top-user small {
+  color: #69909a !important;
+}
+
+/* 4. Main dashboard spacing and width. Avoid the old fixed 1520px
+      inner canvas being centered against the viewport instead of the
+      available workspace. */
+html body:has(.sq-student-layout) .sq-student-content {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1600px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: clamp(22px, 2.1vw, 34px) clamp(22px, 2.5vw, 42px) 54px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-hero {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.12fr) minmax(260px, .88fr) !important;
+  align-items: center !important;
+  gap: clamp(16px, 2vw, 30px) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: clamp(278px, 34vh, 350px) !important;
+  margin: 0 0 22px !important;
+  padding: clamp(24px, 3vw, 42px) !important;
+  overflow: hidden !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-hero-copy {
+  width: 100% !important;
+  max-width: 660px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-hero h1 {
+  max-width: 100% !important;
+  margin: 0 !important;
+  font-size: clamp(2.7rem, 4.1vw, 4.35rem) !important;
+  line-height: .98 !important;
+  letter-spacing: -.045em !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-hero-copy > p:not(.sq-student-eyebrow) {
+  max-width: 510px !important;
+  margin: 16px 0 20px !important;
+  font-size: clamp(.83rem, .95vw, .98rem) !important;
+  line-height: 1.65 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-hero-art {
+  display: grid !important;
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: clamp(205px, 27vh, 260px) !important;
+  place-items: center !important;
+  overflow: visible !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-mascot {
+  width: clamp(155px, 16vw, 220px) !important;
+  max-width: 100% !important;
+  max-height: 245px !important;
+  object-fit: contain !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-hero-tag {
+  right: 2px !important;
+  bottom: 0 !important;
+}
+
+/* 5. Three statistic cards: equal columns, balanced height and no
+      hidden/overflowing first card. */
+html body:has(.sq-student-layout) .sq-student-overview {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: clamp(12px, 1.2vw, 18px) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 clamp(28px, 3vw, 42px) !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-stat {
+  min-width: 0 !important;
+  min-height: 116px !important;
+  padding: clamp(14px, 1.25vw, 20px) !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-stat > div {
+  min-width: 0 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-stat small {
+  font-size: .58rem !important;
+  line-height: 1.45 !important;
+  letter-spacing: .075em !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-stat strong {
+  font-size: clamp(1.55rem, 2vw, 2rem) !important;
+}
+
+/* 6. Keep the next sections aligned with the hero and stat grid. */
+html body:has(.sq-student-layout) .sq-student-section {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 0 clamp(28px, 3vw, 42px) !important;
+  scroll-margin-top: 92px !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-section-heading {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 12px 20px !important;
+  margin: 0 0 16px !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-section h2 {
+  max-width: 100% !important;
+  font-size: clamp(1.8rem, 2.5vw, 2.55rem) !important;
+  line-height: 1.05 !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-continue-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 214px !important;
+}
+
+/* 7. Laptop widths: slightly tighter content and a calmer hero. */
+@media (min-width: 901px) and (max-width: 1200px) {
+  html body:has(.sq-student-layout) .sq-student-content {
+    padding: 20px 22px 42px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(205px, .75fr) !important;
+    min-height: 270px !important;
+    padding: 24px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-hero h1 {
+    font-size: clamp(2.45rem, 4vw, 3.3rem) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-search {
+    flex-basis: 210px !important;
+    width: min(260px, 25vw) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-stat {
+    min-height: 108px !important;
+    gap: 10px !important;
+    padding: 13px !important;
+  }
+}
+
+/* 8. Mobile: one content column; the global page toolbar controls the
+      slide-in navigation, not a duplicate dashboard hamburger. */
+@media (max-width: 900px) {
+  html body:has(.sq-student-layout) .sq-app.is-authenticated {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100svh !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-workspace {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-page-toolbar {
+    display: flex !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 90 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-main {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-topbar {
+    position: relative !important;
+    top: auto !important;
+    flex-wrap: wrap !important;
+    min-height: 60px !important;
+    padding: 10px 16px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-topbar [data-dashboard-toggle] {
+    display: none !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-breadcrumb {
+    flex: 1 1 145px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-search {
+    order: 5 !important;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 4px 0 0 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-content {
+    width: 100% !important;
+    padding: 16px 14px 34px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-hero {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    min-height: 0 !important;
+    padding: 22px 20px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-hero h1 {
+    font-size: clamp(2.35rem, 8vw, 3.2rem) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-hero-art {
+    min-height: 175px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin: 14px 0 26px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-stat--xp {
+    grid-column: 1 / -1 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-section h2 {
+    font-size: clamp(1.65rem, 6vw, 2.05rem) !important;
+  }
+}
+
+@media (max-width: 520px) {
+  html body:has(.sq-student-layout) .sq-student-content {
+    padding-inline: 11px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-hero {
+    padding: 18px 15px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-overview {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-stat--xp {
+    grid-column: auto !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-stat {
+    min-height: 94px !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-top-user > div {
+    display: none !important;
+  }
+}
+
+/* Prevent the dashboard's ambient layer from painting above content. */
+html body:has(.sq-student-layout) .sq-ambient-layer {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+html body:has(.sq-student-layout) .sq-student-layout,
+html body:has(.sq-student-layout) .sq-student-topbar,
+html body:has(.sq-student-layout) .sq-student-content {
+  position: relative;
+  z-index: 1;
+}
