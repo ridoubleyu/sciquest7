@@ -489,6 +489,32 @@ export async function getChallengeQuestions(
   }
 }
 
+export async function checkChallengeAnswer(req, res, next) {
+  try {
+    const challengeId = validateId(req.params.id);
+    const sessionId = validateId(req.params.sessionId);
+    const questionId = validateId(req.body?.questionId);
+    const userId = validateId(req.user?.id);
+    if (!challengeId || !sessionId || !questionId) return sendError(res, 400, 'ID tantangan, sesi, atau pertanyaan tidak valid.');
+    if (!userId) return sendError(res, 401, 'Silakan login kembali.');
+    if (req.body?.answer === undefined || req.body?.answer === null) return sendError(res, 400, 'Jawaban belum dikirim.');
+    const [[session]] = await db.execute(
+      "SELECT s.id, s.status, v.game_type, v.config_payload FROM challenge_game_sessions s JOIN challenge_configuration_versions v ON v.id = s.configuration_version_id WHERE s.id = ? AND s.challenge_id = ? AND s.user_id = ? LIMIT 1",
+      [sessionId, challengeId, userId]
+    );
+    if (!session) return sendError(res, 404, 'Sesi kuis tidak ditemukan.');
+    if (session.status !== 'in_progress') return sendError(res, 409, 'Sesi kuis sudah ditutup.');
+    const configuration = parseJSON(session.config_payload, {});
+    const question = (Array.isArray(configuration?.questions) ? configuration.questions : []).find((item) => Number(item.id) === questionId);
+    if (!question) return sendError(res, 404, 'Pertanyaan bukan bagian dari sesi ini.');
+    const graded = gradeGameAnswer(session.game_type, req.body.answer, question.correctAnswer);
+    return sendSuccess(res, 'Jawaban berhasil diperiksa.', { feedback: { questionId, isCorrect: Boolean(graded.passed), correctUnits: Number(graded.correct || 0), totalUnits: Number(graded.total || 1), correctAnswer: question.correctAnswer, explanation: String(question.explanation || '') } });
+  } catch (error) {
+    console.error('[CHECK CHALLENGE ANSWER ERROR]', error.message);
+    return next(error);
+  }
+}
+
 export async function startChallenge(req,res,next){
   let connection;
   try{

@@ -38,6 +38,7 @@ const TANTANGAN_ENDPOINTS = {
     `/challenges/${challengeId}/attempts`,
 
   start: (challengeId) => `/challenges/${challengeId}/start`,
+  checkAnswer: (challengeId, sessionId) => `/challenges/${challengeId}/sessions/${sessionId}/check-answer`,
 
   attempts: (challengeId) =>
     `/challenges/${challengeId}/attempts`
@@ -831,6 +832,22 @@ function normalizeAnswers(answers) {
  * - xp_reward
  * - correct_answer
  */
+export async function checkChallengeAnswer(challengeId, sessionId, questionId, answer) {
+  const id = validateId(challengeId, 'ID tantangan');
+  const session = validateId(sessionId, 'ID sesi permainan');
+  const question = validateId(questionId, 'ID pertanyaan');
+  if (answer === undefined || answer === null) throw new TypeError('Jawaban belum dipilih.');
+  try {
+    const response = await api.post(TANTANGAN_ENDPOINTS.checkAnswer(id, session), { questionId: question, answer });
+    const payload = unwrapResponse(response);
+    const feedback = payload?.feedback ?? payload?.data?.feedback;
+    if (!feedback || typeof feedback !== 'object') throw new Error('Server tidak mengirimkan feedback jawaban.');
+    return feedback;
+  } catch (error) {
+    throw normalizeServiceError(error, 'Jawaban belum dapat diperiksa.');
+  }
+}
+
 export async function submitChallengeAttempt(
   challengeId,
   answers,

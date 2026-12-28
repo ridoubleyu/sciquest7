@@ -7,6 +7,7 @@ import {
   getChallengeById,
   getChallengeQuestions,
   startChallenge,
+  checkChallengeAnswer,
   abandonChallengeSession,
   submitChallengeAttempt,
   getChallengeAttempts
@@ -96,6 +97,8 @@ router.post(
   authorizeRoles('student'),
   startChallenge
 );
+
+router.post('/challenges/:id/sessions/:sessionId/check-answer', authenticateToken, authorizeRoles('student'), checkChallengeAnswer);
 
 router.post('/challenges/:id/sessions/:sessionId/abandon',authenticateToken,authorizeRoles('student'),abandonChallengeSession);
 router.get('/challenges/:id/sessions/:sessionId/questions',authenticateToken,authorizeRoles('student'),getChallengeQuestions);
