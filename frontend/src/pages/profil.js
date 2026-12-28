@@ -17,6 +17,8 @@
 ========================================================= */
 
 import * as profilServiceModule from '../services/profil-service.js';
+import explorerGirlCharacter from '../assets/images/game-characters/explorer-girl.png';
+import explorerBoyCharacter from '../assets/images/game-characters/explorer-boy-celebrate.png';
 
 import {
   getMyProgress,
@@ -826,42 +828,24 @@ function createProfileStatusBanner(notices = []) {
 ========================================================= */
 
 function createProfileArtwork(profileData) {
-  const levelNum = profileData?.xp?.available
-    ? String(profileData.xp.level).padStart(2, '0')
-    : '—';
-  const xpValue = profileData?.xp?.available
-    ? toNumber(profileData.xp.totalXP, 0).toLocaleString('id-ID')
-    : '—';
-
+  const levelNum = profileData?.xp?.available ? String(profileData.xp.level).padStart(2, '0') : '—';
+  const xpValue = profileData?.xp?.available ? toNumber(profileData.xp.totalXP, 0).toLocaleString('id-ID') : '—';
+  const progressValue = profileData?.progress?.available ? profileData.progress.completionPercentage : null;
   return `
-    <div class="sq-profile-artwork" aria-hidden="true">
-
-      <span class="sq-profile-art-frame"></span>
-      <span class="sq-profile-art-gridlines"></span>
-
-      <span class="sq-profile-art-orbit sq-profile-art-orbit--one"></span>
-      <span class="sq-profile-art-orbit sq-profile-art-orbit--two"></span>
-
-      <div class="sq-profile-art-specimen sq-profile-art-specimen--top">
-        <span>FOLIO · SQ-07</span>
-        <strong>LVL ${escapeHTML(levelNum)}</strong>
-      </div>
-
-      <div class="sq-profile-art-specimen sq-profile-art-specimen--bottom">
-        <span>EXPERIENCE</span>
-        <strong>${escapeHTML(String(xpValue))} XP</strong>
-      </div>
-
-      <span class="sq-profile-art-star sq-profile-art-star--one">✧</span>
-      <span class="sq-profile-art-star sq-profile-art-star--two">✳</span>
-      <span class="sq-profile-art-star sq-profile-art-star--three">◇</span>
-
-      <div class="sq-profile-art-center">
-        <span class="sq-profile-art-center-symbol">✦</span>
-        <strong>SQ</strong>
-        <span>EXPLORER</span>
-      </div>
-
+    <div class="sq-profile-character-scene" aria-hidden="true">
+      <span class="sq-profile-character-glow"></span>
+      <span class="sq-profile-character-orbit sq-profile-character-orbit--one"></span>
+      <span class="sq-profile-character-orbit sq-profile-character-orbit--two"></span>
+      <img class="sq-profile-girl-character" src="${explorerGirlCharacter}" alt="" />
+      <span class="sq-profile-character-chip sq-profile-character-chip--level">
+        <small>LEVEL</small><strong>${escapeHTML(levelNum)}</strong>
+      </span>
+      <span class="sq-profile-character-chip sq-profile-character-chip--xp">
+        <small>EXPERIENCE</small><strong>${escapeHTML(String(xpValue))} XP</strong>
+      </span>
+      <span class="sq-profile-character-spark sq-profile-character-spark--one">✦</span>
+      <span class="sq-profile-character-spark sq-profile-character-spark--two">✧</span>
+      ${progressValue === null ? '' : `<span class="sq-profile-character-progress">${escapeHTML(String(progressValue))}% PROGRES</span>`}
     </div>
   `;
 }
@@ -1048,43 +1032,76 @@ function createProfileIdentity(profileData, { canEditProfile = false } = {}) {
 ========================================================= */
 
 function createProfileIntroduction(profileData) {
-  const { progress, xp, unlockedBadgeIds } = profileData;
-
+  const { xp, progress, statistics } = profileData;
+  const statsAvailable = Boolean(statistics?.available);
+  const level = xp?.available ? `Level ${toNumber(xp.level, 1)}` : '—';
+  const xpValue = xp?.available ? `${toNumber(xp.totalXP).toLocaleString('id-ID')} XP` : '—';
+  const quizValue = statsAvailable ? toNumber(statistics.completedQuizzes).toLocaleString('id-ID') : '—';
+  const challengeValue = statsAvailable ? toNumber(statistics.completedChallenges).toLocaleString('id-ID') : '—';
+  const activeDays = statsAvailable && statistics.studyDays !== null && statistics.studyDays !== undefined
+    ? `${toNumber(statistics.studyDays)} hari aktif`
+    : 'Hari aktif belum tersedia';
+  const xpPercentage = xp?.available && xp.nextLevelXP > 0
+    ? Math.min(100, Math.round((xp.currentLevelXP / xp.nextLevelXP) * 100))
+    : 0;
+  const shortcutItems = [
+    { icon: '📚', title: 'Materi', subtitle: 'Jelajahi pelajaran', href: '/materi' },
+    { icon: '✏️', title: 'Kuis', subtitle: 'Uji pemahaman', href: '/quiz' },
+    { icon: '🏆', title: 'Tantangan', subtitle: 'Asah kemampuan', href: '/tantangan' },
+    { icon: '🧭', title: 'Ekspedisi', subtitle: 'Belajar sambil bermain', href: '/expedition' },
+    ...(profileData.user?.role === 'student' ? [{ icon: '⚙️', title: 'Pengaturan', subtitle: 'Atur akunmu', href: '/pengaturan' }] : [])
+  ];
+  const featureCards = [
+    { icon: '✦', label: 'TOTAL XP', value: xpValue, note: xp?.available ? `Level ${toNumber(xp.level, 1)}` : 'Data XP belum tersedia', theme: 'xp' },
+    { icon: '◈', label: 'LEVEL SAAT INI', value: level, note: xp?.available ? `${toNumber(xp.remainingXP)} XP menuju level berikutnya` : 'Data level belum tersedia', theme: 'level', progress: xpPercentage },
+    { icon: '✏️', label: 'KUIS SELESAI', value: quizValue, note: statsAvailable ? `${toNumber(statistics.quizAttempts)} percobaan tercatat` : 'Statistik belum tersedia', theme: 'quiz' },
+    { icon: '🏆', label: 'TANTANGAN LULUS', value: challengeValue, note: statsAvailable ? `${toNumber(statistics.challengeAttempts)} percobaan tercatat` : 'Statistik belum tersedia', theme: 'challenge' }
+  ];
   return `
-    <section class="sq-profile-introduction">
-
-      <div class="sq-profile-section-heading">
-
-        <span class="sq-profile-section-eyebrow">
-          PERSONAL LEARNING SPACE
-        </span>
-
-        <h2>
-          Perjalanan Belajarmu
-        </h2>
-
-        <p>
-          Lihat perkembangan, kumpulkan pencapaian,
-          dan kenali kemampuan yang sudah kamu bangun.
-        </p>
-
-        <div class="sq-profile-intro-strip" aria-label="Ringkasan singkat">
-          <div class="sq-profile-intro-chip">
-            <span>MATERI TUNTAS</span>
-            <strong>${progress.available ? `${escapeHTML(String(progress.completedMaterials))}/${escapeHTML(String(progress.totalMaterials))}` : '—'}</strong>
-          </div>
-          <div class="sq-profile-intro-chip">
-            <span>TOTAL XP</span>
-            <strong>${xp.available ? escapeHTML(String(xp.totalXP)) : '—'}</strong>
-          </div>
-          <div class="sq-profile-intro-chip">
-            <span>LENCANA TERBUKA</span>
-            <strong>${profileData.badgeDataAvailable ? escapeHTML(String(unlockedBadgeIds.length)) : '—'}</strong>
+    <section class="sq-profile-dashboard">
+      <nav class="sq-profile-shortcuts" aria-label="Pintasan fitur SciQuest 7">
+        ${shortcutItems.map((item) => `
+          <a class="sq-profile-shortcut" href="${item.href}" data-sq-link>
+            <span class="sq-profile-shortcut-icon" aria-hidden="true">${item.icon}</span>
+            <span><strong>${item.title}</strong><small>${item.subtitle}</small></span>
+            <span class="sq-profile-shortcut-arrow" aria-hidden="true">↗</span>
+          </a>
+        `).join('')}
+      </nav>
+      <section class="sq-profile-feature-section" aria-labelledby="sq-profile-feature-title">
+        <div class="sq-profile-subsection-heading">
+          <div><span>YOUR LEARNING STATS</span><h2 id="sq-profile-feature-title">Ringkasan Aktivitas</h2></div>
+          <span class="sq-profile-active-days">${activeDays}</span>
+        </div>
+        <div class="sq-profile-feature-grid">
+          ${featureCards.map((item) => `
+            <article class="sq-profile-feature-card sq-profile-feature-card--${item.theme}">
+              <span class="sq-profile-feature-icon" aria-hidden="true">${item.icon}</span>
+              <small>${item.label}</small>
+              <strong>${escapeHTML(item.value)}</strong>
+              <p>${escapeHTML(item.note)}</p>
+              ${item.progress === undefined ? '' : `<div class="sq-profile-feature-track"><span style="width:${item.progress}%"></span></div>`}
+            </article>
+          `).join('')}
+        </div>
+      </section>
+      <section class="sq-profile-challenge-banner" aria-label="Ajak belajar">
+        <div class="sq-profile-challenge-copy">
+          <span>SCIQUEST CHALLENGE</span>
+          <h2>Siap tantang dirimu?</h2>
+          <p>Selesaikan kuis dan tantangan untuk mengasah pemahaman serta mengumpulkan XP.</p>
+          <div class="sq-profile-challenge-actions">
+            <a href="/tantangan" data-sq-link class="sq-profile-challenge-primary">Lihat Tantangan ↗</a>
+            <a href="/quiz" data-sq-link class="sq-profile-challenge-secondary">Mulai Kuis</a>
           </div>
         </div>
-        <a class="sq-profile-progress-link" href="/progres" data-sq-link>Lihat analisis progres lengkap ↗</a>
-      </div>
-
+        <div class="sq-profile-boy-art" aria-hidden="true">
+          <span class="sq-profile-boy-glow"></span>
+          <img src="${explorerBoyCharacter}" alt="" loading="lazy" />
+          <span class="sq-profile-boy-spark">✦</span>
+        </div>
+      </section>
+      <p class="sq-profile-dashboard-note">${progress?.available ? `${toNumber(progress.completedLessons)} dari ${toNumber(progress.totalLessons)} subbab telah diselesaikan.` : 'Selesaikan materi untuk mulai mencatat progres belajarmu.'} ${activeDays}.</p>
     </section>
   `;
 }
@@ -1134,23 +1151,9 @@ function createSectionHeader({
 
 function createProgressSection() {
   return `
-    <details class="sq-profile-collapsible">
-      <summary>Detail progres pembelajaran<span aria-hidden="true">⌄</span></summary>
-      <section class="sq-profile-progress-section">
-      ${createSectionHeader({
-        index: '01',
-        eyebrow: 'LEARNING PROGRESS',
-        title: 'Progres Pembelajaran',
-        description: 'Pantau perkembanganmu dalam setiap materi IPA.',
-        icon: '◈',
-        iconTheme: 'progress'
-      })}
-      <div
-        class="sq-profile-progress-container"
-        data-sq-profile-progress
-      ></div>
-      </section>
-    </details>
+    <section class="sq-profile-panel sq-profile-progress-panel" aria-label="Progres Pembelajaran">
+      <div data-sq-profile-progress></div>
+    </section>
   `;
 }
 
@@ -1345,51 +1348,29 @@ function createXPTransactionHistoryHTML({
 
 function createXPSection(profileData) {
   return `
-    <details class="sq-profile-collapsible">
-      <summary>Riwayat XP dan level<span aria-hidden="true">⌄</span></summary>
-      <section class="sq-profile-xp-section">
-      ${createSectionHeader({
-        index: '02',
-        eyebrow: 'EXPERIENCE POINTS',
-        title: 'Level dan XP',
-        description: 'Setiap aktivitas belajar dapat menjadi bagian dari perjalanan pencapaianmu.',
-        icon: '✧',
-        iconTheme: 'xp'
-      })}
-      <div
-        class="sq-profile-xp-container"
-        data-sq-profile-xp
-      ></div>
-      ${profileData.xp.isConsistent === false ? '<p class="sq-profile-data-warning" role="status">Total XP akun berbeda dari jumlah transaksi XP yang tercatat. Ringkasan di atas mengikuti nilai total pada akun.</p>' : ''}
-      <div data-sq-profile-xp-history>
-        ${createXPTransactionHistoryHTML({
-          transactions: profileData.xpTransactions,
-          pagination: profileData.xpPagination,
-          loggedIn: profileData.loggedIn,
-          available: profileData.xpHistoryAvailable
-        })}
-      </div>
-      </section>
-    </details>
+    <section class="sq-profile-panel sq-profile-xp-panel" aria-label="Level dan XP">
+      <div data-sq-profile-xp></div>
+      ${profileData.xp.isConsistent === false ? '<p class="sq-profile-data-warning" role="status">Total XP akun berbeda dari jumlah transaksi yang tercatat.</p>' : ''}
+      <details class="sq-profile-history-details">
+        <summary><span>Riwayat transaksi XP</span><span aria-hidden="true">⌄</span></summary>
+        <div data-sq-profile-xp-history>
+          ${createXPTransactionHistoryHTML({
+            transactions: profileData.xpTransactions,
+            pagination: profileData.xpPagination,
+            loggedIn: profileData.loggedIn,
+            available: profileData.xpHistoryAvailable
+          })}
+        </div>
+      </details>
+    </section>
   `;
 }
 
 
 function createBadgeSection() {
   return `
-    <section class="sq-profile-badges-section">
-      ${createSectionHeader({
-        index: '03',
-        eyebrow: 'YOUR ACHIEVEMENTS',
-        title: 'Koleksi Lencana',
-        description: 'Kumpulkan lencana dari setiap pencapaian dalam perjalanan belajar.',
-        icon: '❋',
-        iconTheme: 'badge'
-      })}
-      <div
-        class="sq-profile-badges-container"
-        data-sq-profile-badges
-      ></div>
+    <section class="sq-profile-panel sq-profile-badges-panel" aria-label="Koleksi Lencana">
+      <div data-sq-profile-badges></div>
     </section>
   `;
 }
@@ -1397,22 +1378,9 @@ function createBadgeSection() {
 
 function createStatisticsSection() {
   return `
-    <details class="sq-profile-collapsible">
-      <summary>Statistik aktivitas belajar<span aria-hidden="true">⌄</span></summary>
-      <section class="sq-profile-statistics-section">
-      ${createSectionHeader({
-        index: '04',
-        eyebrow: 'LEARNING ANALYTICS',
-        title: 'Statistik Belajar',
-        description: 'Ringkasan aktivitas dan hasil belajar yang sudah tercatat.',
-        icon: '▥',
-        iconTheme: 'statistics'
-      })}
-      <div
-        class="sq-profile-statistics-container"
-        data-sq-profile-statistics
-      ></div>
-      </section>
+    <details class="sq-profile-history-details sq-profile-statistics-details">
+      <summary><span>Statistik lengkap aktivitas belajar</span><span aria-hidden="true">⌄</span></summary>
+      <div data-sq-profile-statistics></div>
     </details>
   `;
 }
@@ -1471,7 +1439,7 @@ function createProfileFooter(profileData) {
       </div>
 
       <nav class="sq-profile-secondary-nav" aria-label="Pengaturan akun dan informasi aplikasi">
-        ${profileData.role === 'student' ? '<a href="/pengaturan" data-sq-link>Pengaturan</a>' : ''}
+        ${profileData.user?.role === 'student' ? '<a href="/pengaturan" data-sq-link>Pengaturan</a>' : ''}
         <a href="/tentang" data-sq-link>Tentang Aplikasi</a>
       </nav>
 
@@ -1493,27 +1461,22 @@ function createProfilePageHTML(
 ) {
   return `
     <main class="sq-profile-page">
-
       ${createProfileIdentity(profileData, { canEditProfile })}
-
       ${createProfileStatusBanner(notices)}
-
       <div class="sq-profile-main-content">
-
         ${createProfileIntroduction(profileData)}
-
-        ${createProgressSection()}
-
-        ${createXPSection(profileData)}
-
-        ${createBadgeSection()}
-
-        ${createStatisticsSection()}
-
+        <div class="sq-profile-content-grid">
+          <div class="sq-profile-primary-column">
+            ${createProgressSection()}
+            ${createBadgeSection()}
+          </div>
+          <div class="sq-profile-secondary-column">
+            ${createXPSection(profileData)}
+            ${createStatisticsSection()}
+          </div>
+        </div>
       </div>
-
       ${createProfileFooter(profileData)}
-
     </main>
   `;
 }
