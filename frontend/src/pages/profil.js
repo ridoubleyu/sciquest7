@@ -924,10 +924,10 @@ function createProfileIntroduction(profileData) {
     ...(profileData.user?.role === 'student' ? [{ icon: '⚙️', title: 'Pengaturan', subtitle: 'Atur akunmu', href: '/pengaturan' }] : [])
   ];
   const featureCards = [
-    { icon: '✦', label: 'TOTAL XP', value: xpValue, note: xp?.available ? `Level ${toNumber(xp.level, 1)}` : 'Data XP belum tersedia', theme: 'xp' },
-    { icon: '◈', label: 'LEVEL SAAT INI', value: level, note: xp?.available ? `${toNumber(xp.remainingXP)} XP menuju level berikutnya` : 'Data level belum tersedia', theme: 'level', progress: xpPercentage },
-    { icon: '✏️', label: 'KUIS SELESAI', value: quizValue, note: statsAvailable ? `${toNumber(statistics.quizAttempts)} percobaan tercatat` : 'Statistik belum tersedia', theme: 'quiz' },
-    { icon: '🏆', label: 'TANTANGAN LULUS', value: challengeValue, note: statsAvailable ? `${toNumber(statistics.challengeAttempts)} percobaan tercatat` : 'Statistik belum tersedia', theme: 'challenge' }
+    { icon: '✦', label: 'XP TERKUMPUL', value: xpValue, note: xp?.available ? `Level ${toNumber(xp.level, 1)}` : 'Data XP belum tersedia', theme: 'xp' },
+    { icon: '◈', label: 'LEVEL PENJELAJAH', value: level, note: xp?.available ? `${toNumber(xp.remainingXP)} XP menuju level berikutnya` : 'Data level belum tersedia', theme: 'level', progress: xpPercentage },
+    { icon: '✏️', label: 'KUIS TUNTAS', value: quizValue, note: statsAvailable ? `${toNumber(statistics.quizAttempts)} percobaan tercatat` : 'Statistik belum tersedia', theme: 'quiz' },
+    { icon: '🏆', label: 'MISI TUNTAS', value: challengeValue, note: statsAvailable ? `${toNumber(statistics.challengeAttempts)} percobaan tercatat` : 'Statistik belum tersedia', theme: 'challenge' }
   ];
   return `
     <section class="sq-profile-dashboard">
@@ -942,7 +942,7 @@ function createProfileIntroduction(profileData) {
       </nav>
       <section class="sq-profile-feature-section" aria-labelledby="sq-profile-feature-title">
         <div class="sq-profile-subsection-heading">
-          <div><span>YOUR LEARNING STATS</span><h2 id="sq-profile-feature-title">Ringkasan Aktivitas</h2></div>
+          <div><span>CATATAN PENJELAJAH</span><h2 id="sq-profile-feature-title">Status Petualangan</h2></div>
           <span class="sq-profile-active-days">${activeDays}</span>
         </div>
         <div class="sq-profile-feature-grid">
@@ -959,9 +959,9 @@ function createProfileIntroduction(profileData) {
       </section>
       <section class="sq-profile-challenge-banner" aria-label="Ajak belajar">
         <div class="sq-profile-challenge-copy">
-          <span>SCIQUEST CHALLENGE</span>
-          <h2>Siap tantang dirimu?</h2>
-          <p>Selesaikan kuis dan tantangan untuk mengasah pemahaman serta mengumpulkan XP.</p>
+          <span>MISI BERIKUTNYA · SCIQUEST 7</span>
+          <h2>Siap untuk ekspedisi baru?</h2>
+          <p>Uji pengetahuanmu, pecahkan tantangan, dan kumpulkan XP dalam setiap petualangan sains.</p>
           <div class="sq-profile-challenge-actions">
             <a href="/tantangan" data-sq-link class="sq-profile-challenge-primary">Lihat Tantangan ↗</a>
             <a href="/quiz" data-sq-link class="sq-profile-challenge-secondary">Mulai Kuis</a>
@@ -1345,25 +1345,25 @@ function createProfilePageHTML(
         <aside class="sq-profile-pin-visual" aria-label="Visual profil SciQuest 7">
           <div class="sq-profile-pin-visual-topbar">
             <span class="sq-profile-pin-brand"><i>✦</i> SCIQUEST 7</span>
-            <span>PROFILE JOURNAL · 07</span>
+            <span>FIELD GUIDE · 07</span>
           </div>
           <div class="sq-profile-pin-visual-board">
             <div class="sq-profile-pin-visual-nav">
-              <span>RUANG BELAJAR</span>
-              <span>EXPLORE · LEARN · DISCOVER</span>
+              <span>PETA PENJELAJAH</span>
+              <span>OBSERVASI · EKSPLORASI</span>
             </div>
             <div class="sq-profile-pin-visual-heading">
-              <small>YOUR PERSONAL LEARNING SPACE</small>
-              <h2>Grow with<br /><em>Curiosity.</em></h2>
-              <p>Setiap langkah kecil adalah bagian dari perjalanan sainsmu.</p>
+              <small>KARTU IDENTITAS PENJELAJAH</small>
+              <h2>Jelajahi<br /><em>Keajaiban Alam.</em></h2>
+              <p>Kumpulkan pengetahuan, temukan kehidupan, dan taklukkan misi sains.</p>
             </div>
             <div class="sq-profile-pin-character">
               ${createProfileArtwork(profileData)}
             </div>
             <div class="sq-profile-pin-visual-bottom">
               <div>
-                <small>SCIENCE EXPLORER</small>
-                <strong>Belajar · Bermain · Menemukan</strong>
+                <small>PENJELAJAH SCIQUEST 7</small>
+                <strong>Amati alam · Temukan sains</strong>
               </div>
               <img src="${explorerBoyCharacter}" alt="" loading="lazy" />
             </div>
@@ -1372,7 +1372,7 @@ function createProfilePageHTML(
           </div>
           <div class="sq-profile-pin-visual-caption">
             <span>SCIQUEST 7</span>
-            <span>AMATI · PELAJARI · TEMUKAN</span>
+            <span>JELAJAHI · AMATI · TEMUKAN</span>
           </div>
         </aside>
 
@@ -1398,29 +1398,32 @@ function createProfilePageHTML(
           ${createProfileStatusBanner(notices)}
 
           <header class="sq-profile-pin-heading">
-            <h1>Profil Belajar</h1>
+            <div>
+              <small>FIELD JOURNAL · DATA PENJELAJAH</small>
+              <h1>Profil Penjelajah</h1>
+            </div>
             <span>SCIQUEST 7 · RUANG EKSPLORASI</span>
           </header>
 
           <section class="sq-profile-pin-description">
-            <h2>Keterangan</h2>
-            <p>Ruang personal untuk melihat identitas, perjalanan belajar, level, XP, dan pencapaianmu di SciQuest 7.</p>
+            <h2>Jurnal Perjalanan</h2>
+            <p>Kenali perkembanganmu, kumpulkan XP, selesaikan misi, dan terus temukan hal baru tentang sains serta alam.</p>
           </section>
 
           <div class="sq-profile-pin-divider"></div>
 
           <section class="sq-profile-pin-activity" aria-label="Ringkasan aktivitas belajar">
             <div class="sq-profile-pin-section-heading">
-              <h2>Ringkasan Aktivitas</h2>
-              <span>DATA AKUN</span>
+              <h2>Jelajahi Fitur</h2>
+              <span>PINTASAN PENJELAJAH</span>
             </div>
             ${createProfileIntroduction(profileData)}
           </section>
 
           <section class="sq-profile-pin-learning" aria-label="Detail perjalanan belajar">
             <div class="sq-profile-pin-section-heading">
-              <h2>Perjalanan Belajar</h2>
-              <span>DETAIL</span>
+              <h2>Jurnal Kemajuan</h2>
+              <span>PROGRES · XP · LENCANA</span>
             </div>
             ${createProgressSection()}
             ${createXPSection(profileData)}

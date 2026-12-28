@@ -938,3 +938,596 @@ html body .sq-header.is-authenticated .sq-nav-user-card{
     place-items:center!important;
   }
 }
+
+
+/* =========================================================
+   SCIQUEST FIELD JOURNAL — ORGANIC SCIENCE ADVENTURE SKIN
+   Profile-only visual language: forest, field notes, specimen
+   labels, orbit paths, moss and warm mineral accents.
+========================================================= */
+.sq-profile-page {
+  --sq-profile-forest: #1f4941;
+  --sq-profile-deep: #173a35;
+  --sq-profile-moss: #6f8b63;
+  --sq-profile-sage: #dce7d3;
+  --sq-profile-paper: #fbf7ec;
+  --sq-profile-paper-deep: #f1ead9;
+  --sq-profile-amber: #c49a56;
+  --sq-profile-ink: #263c32;
+  --sq-profile-muted: #718075;
+  --sq-profile-line: rgba(57, 83, 62, .18);
+  color: var(--sq-profile-ink);
+  font-family: var(--font-sans, 'DM Sans', sans-serif);
+}
+
+/* Full viewport: sidebar owns one track; workspace owns every remaining pixel. */
+@media (min-width: 901px) {
+  html body:has(.sq-profile-page),
+  html body:has(.sq-profile-page) #app {
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated {
+    position: relative !important;
+    display: grid !important;
+    grid-template-columns: var(--sq-auth-nav-width, 304px) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(100svh, auto) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: none !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: none !important;
+  }
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex: none !important;
+    flex-direction: column !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar,
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main,
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content,
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+  }
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated.is-sidebar-collapsed {
+    grid-template-columns: 86px minmax(0, 1fr) !important;
+  }
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content,
+  html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    display: block !important;
+    flex: 1 1 auto !important;
+    padding: 0 !important;
+  }
+  html body:has(.sq-profile-page) .sq-profile-pin-layout {
+    grid-template-columns: minmax(330px, .88fr) minmax(590px, 1.12fr) !important;
+    width: 100% !important;
+    max-width: none !important;
+    gap: clamp(15px, 1.35vw, 24px) !important;
+  }
+}
+
+/* Warm parchment canvas and a more crafted pin silhouette. */
+html body:has(.sq-profile-page) .sq-profile-page {
+  background:
+    radial-gradient(ellipse at 4% 4%, rgba(179, 198, 156, .18), transparent 34%),
+    radial-gradient(ellipse at 96% 92%, rgba(201, 167, 107, .13), transparent 38%),
+    linear-gradient(145deg, #f1f0e5 0%, #e9ede2 48%, #f4eee0 100%) !important;
+  padding: clamp(12px, 1.25vw, 22px) !important;
+}
+.sq-profile-pin-layout {
+  grid-template-columns: minmax(310px, .88fr) minmax(0, 1.12fr) !important;
+  gap: clamp(12px, 1.3vw, 22px) !important;
+  max-width: none !important;
+}
+.sq-profile-pin-visual {
+  border: 1px solid rgba(63, 103, 78, .22) !important;
+  border-radius: 30px 13px 30px 13px !important;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255,255,255,.78) 0 1px, transparent 2px),
+    radial-gradient(circle at 80% 74%, rgba(128,157,110,.13), transparent 38%),
+    linear-gradient(150deg, #e6ecdf, #dce7d9 54%, #e9eadc) !important;
+  box-shadow: 0 15px 34px rgba(37, 71, 53, .1), inset 0 1px 0 rgba(255,255,255,.7) !important;
+}
+.sq-profile-pin-visual-topbar,
+.sq-profile-pin-visual-caption {
+  color: #62796a !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+}
+.sq-profile-pin-brand {
+  color: #2a5142 !important;
+  font-weight: 800 !important;
+  letter-spacing: .14em !important;
+}
+.sq-profile-pin-brand i {
+  background: linear-gradient(145deg, #587c5e, #244b40) !important;
+  color: #f8f2df !important;
+  box-shadow: 0 5px 13px rgba(26, 64, 48, .18);
+}
+.sq-profile-pin-visual-board {
+  border: 1px solid rgba(221, 238, 214, .3) !important;
+  border-radius: 22px 9px 22px 9px !important;
+  background-color: #1e4540 !important;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(212, 190, 132, .18) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 32%, rgba(212, 190, 132, .16) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 78% 18%, rgba(125, 164, 120, .28), transparent 34%),
+    radial-gradient(ellipse at 8% 78%, rgba(105, 150, 118, .22), transparent 40%),
+    repeating-radial-gradient(ellipse at 50% 70%, transparent 0 26px, rgba(205, 228, 197, .055) 27px 28px, transparent 29px 49px),
+    linear-gradient(145deg, #173b38 0%, #244f47 55%, #315f4e 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(236, 244, 222, .14), 0 13px 28px rgba(23, 58, 48, .2) !important;
+}
+.sq-profile-pin-visual-nav {
+  border-bottom: 1px dashed rgba(226, 239, 219, .28) !important;
+  color: #d5e4d1 !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+}
+.sq-profile-pin-visual-heading small {
+  color: #c8d9b9 !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  letter-spacing: .19em !important;
+}
+.sq-profile-pin-visual-heading h2 {
+  max-width: 480px;
+  color: #f8f4e8 !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: clamp(2.5rem, 3.6vw, 4.1rem) !important;
+  font-weight: 700 !important;
+  line-height: .91 !important;
+  letter-spacing: -.035em !important;
+}
+.sq-profile-pin-visual-heading h2 em {
+  color: #d1dfb9 !important;
+  font-style: italic !important;
+}
+.sq-profile-pin-visual-heading p {
+  max-width: 330px !important;
+  color: rgba(244, 244, 222, .82) !important;
+  font-family: var(--font-sans, 'DM Sans', sans-serif) !important;
+  font-size: 11px !important;
+  line-height: 1.65 !important;
+}
+.sq-profile-pin-visual-bottom {
+  border: 1px dashed rgba(223, 238, 214, .3) !important;
+  border-radius: 18px 7px 18px 7px !important;
+  background: linear-gradient(120deg, rgba(226, 240, 213, .16), rgba(199, 221, 191, .07)) !important;
+}
+.sq-profile-pin-visual-bottom small {
+  color: #d1dfbc !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  letter-spacing: .16em !important;
+}
+.sq-profile-pin-visual-bottom strong {
+  color: #fff5df !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: 15px !important;
+}
+.sq-profile-pin-deco { color: #dfc78c !important; }
+
+/* Main detail panel: natural paper instead of plain white. */
+.sq-profile-pin-details {
+  isolation: isolate;
+  border: 1px solid rgba(100, 119, 85, .19) !important;
+  border-radius: 30px 13px 30px 13px !important;
+  background-color: var(--sq-profile-paper) !important;
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(208, 223, 187, .36), transparent 28%),
+    radial-gradient(circle at 0% 100%, rgba(222, 203, 161, .17), transparent 34%),
+    repeating-linear-gradient(0deg, transparent 0 37px, rgba(95, 121, 88, .025) 38px 39px, transparent 40px 76px) !important;
+  box-shadow: 0 16px 36px rgba(47, 68, 49, .09), inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+.sq-profile-pin-details::before {
+  position: absolute;
+  z-index: -1;
+  top: 18px;
+  right: 20px;
+  width: 120px;
+  height: 120px;
+  border: 1px dashed rgba(100, 130, 89, .16);
+  border-radius: 48% 52% 61% 39%;
+  content: "";
+  pointer-events: none;
+  transform: rotate(22deg);
+}
+.sq-profile-pin-details > * { position: relative; z-index: 1; }
+
+/* Adventure toolbar: tactile circular controls and a softer quest CTA. */
+.sq-profile-icon-action,
+.sq-profile-more-menu > summary {
+  flex-basis: 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  border: 1px solid rgba(87, 119, 87, .13) !important;
+  border-radius: 50% 42% 50% 42% !important;
+  background: #eff2e8 !important;
+  color: #315b48 !important;
+  font-size: 21px !important;
+  box-shadow: 0 3px 0 rgba(70, 102, 72, .08) !important;
+}
+.sq-profile-icon-action:hover,
+.sq-profile-more-menu > summary:hover {
+  border-color: rgba(87, 119, 87, .34) !important;
+  background: #e2ebd9 !important;
+  color: #214a3d !important;
+  transform: translateY(-2px) rotate(-3deg) !important;
+}
+.sq-profile-save-action {
+  min-height: 44px !important;
+  padding-inline: 23px !important;
+  border: 1px solid #315b48 !important;
+  border-radius: 999px 10px 999px 10px !important;
+  background: linear-gradient(135deg, #426f54, #244e43) !important;
+  box-shadow: 0 5px 0 rgba(31, 69, 53, .15), 0 10px 19px rgba(45, 82, 57, .13) !important;
+  color: #fff9e9 !important;
+  font-size: 11px !important;
+  letter-spacing: .02em !important;
+}
+.sq-profile-save-action:hover {
+  background: linear-gradient(135deg, #345f48, #1e443a) !important;
+  transform: translateY(-2px) !important;
+}
+.sq-profile-more-menu-popover {
+  border: 1px solid rgba(96, 126, 89, .18) !important;
+  border-radius: 15px 7px 15px 7px !important;
+  background: #fffdf5 !important;
+}
+
+/* Player identity becomes a field-note strip. */
+.sq-profile-pin-owner {
+  gap: 10px !important;
+  padding: 10px 12px !important;
+  border: 1px solid rgba(108, 132, 93, .18) !important;
+  border-radius: 999px 12px 999px 12px !important;
+  background: linear-gradient(110deg, rgba(232, 239, 222, .82), rgba(248, 246, 233, .84)) !important;
+}
+.sq-profile-owner-avatar {
+  border: 2px solid #fffdf1 !important;
+  background: #e1ead9 !important;
+  box-shadow: 0 3px 10px rgba(54, 83, 59, .12);
+}
+.sq-profile-owner-information small {
+  color: #74866f !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  letter-spacing: .15em !important;
+}
+.sq-profile-owner-information h2 {
+  color: #2b4838 !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+}
+.sq-profile-owner-information p { color: #7c897b !important; }
+.sq-profile-owner-role,
+.sq-profile-owner-meta {
+  border: 1px solid rgba(111, 137, 94, .2) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 253, 243, .85) !important;
+  color: #60755f !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  font-size: 8px !important;
+}
+.sq-profile-owner-meta {
+  border-color: rgba(194, 151, 80, .28) !important;
+  background: #f7f0dc !important;
+  color: #8e713e !important;
+}
+
+/* Stronger, more editorial typography. */
+.sq-profile-pin-heading {
+  align-items: end !important;
+  margin-top: 23px !important;
+}
+.sq-profile-pin-heading > div { display: grid; gap: 4px; }
+.sq-profile-pin-heading > div > small {
+  color: #8b987f;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.sq-profile-pin-heading h1 {
+  color: #294b3a !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: clamp(2.65rem, 3.6vw, 3.7rem) !important;
+  font-weight: 700 !important;
+  line-height: .98 !important;
+  letter-spacing: -.035em !important;
+}
+.sq-profile-pin-heading > span {
+  color: #83917d !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+}
+.sq-profile-pin-description h2,
+.sq-profile-pin-section-heading h2 {
+  color: #365542 !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: -.015em !important;
+}
+.sq-profile-pin-description p {
+  color: #6e7c70 !important;
+  font-family: var(--font-sans, 'DM Sans', sans-serif) !important;
+  font-size: 12px !important;
+  line-height: 1.75 !important;
+}
+.sq-profile-pin-divider {
+  height: 1px !important;
+  background: repeating-linear-gradient(90deg, rgba(96, 124, 87, .28) 0 5px, transparent 5px 9px) !important;
+}
+.sq-profile-pin-section-heading {
+  align-items: baseline !important;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(93, 123, 83, .22);
+}
+.sq-profile-pin-section-heading span {
+  color: #8d9b83 !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  letter-spacing: .15em !important;
+}
+
+/* Quick links are trail markers, not a row of square app buttons. */
+.sq-profile-pin-activity .sq-profile-shortcuts {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding: 10px !important;
+  border: 1px dashed rgba(100, 132, 89, .23) !important;
+  border-radius: 20px 8px 20px 8px !important;
+  background: rgba(234, 239, 224, .63) !important;
+}
+.sq-profile-pin-activity .sq-profile-shortcut {
+  display: flex !important;
+  flex: 1 1 105px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  min-height: 48px !important;
+  padding: 7px 10px !important;
+  border: 1px solid rgba(107, 133, 97, .17) !important;
+  border-radius: 999px 9px 999px 9px !important;
+  background: linear-gradient(120deg, #fffdf5, #f4f3e7) !important;
+  box-shadow: 0 3px 9px rgba(62, 84, 57, .045) !important;
+  text-align: left !important;
+}
+.sq-profile-pin-activity .sq-profile-shortcut:hover {
+  border-color: rgba(105, 143, 95, .42) !important;
+  background: #f2f7e9 !important;
+  transform: translateY(-2px) !important;
+}
+.sq-profile-pin-activity .sq-profile-shortcut-icon {
+  flex: 0 0 31px !important;
+  width: 31px !important;
+  height: 31px !important;
+  border: 1px solid rgba(111, 142, 97, .14);
+  border-radius: 50% 40% 50% 40% !important;
+  background: #e8efdf !important;
+  color: #55764f !important;
+  font-size: 14px !important;
+}
+.sq-profile-pin-activity .sq-profile-shortcut strong {
+  color: #365542 !important;
+  font-size: 10px !important;
+  font-weight: 750 !important;
+}
+.sq-profile-pin-activity .sq-profile-shortcut small { display: none !important; }
+.sq-profile-pin-activity .sq-profile-shortcut-arrow { display: none !important; }
+
+/* Result tiles merge into one adventure HUD, rather than four boxes. */
+.sq-profile-pin-activity .sq-profile-feature-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  padding: 9px 4px !important;
+  overflow: hidden;
+  border: 1px solid rgba(110, 136, 94, .2) !important;
+  border-radius: 23px 9px 23px 9px !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(211, 225, 190, .4), transparent 58%),
+    linear-gradient(110deg, #f3f3e7, #fbf8ed 52%, #f1f0e2) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 7px 18px rgba(51, 78, 52, .045) !important;
+}
+.sq-profile-pin-activity .sq-profile-feature-card {
+  display: flex !important;
+  min-width: 0 !important;
+  min-height: 102px !important;
+  padding: 10px 13px !important;
+  border: 0 !important;
+  border-right: 1px dashed rgba(112, 137, 94, .28) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.sq-profile-pin-activity .sq-profile-feature-card:last-child { border-right: 0 !important; }
+.sq-profile-pin-activity .sq-profile-feature-card::after { display: none !important; }
+.sq-profile-pin-activity .sq-profile-feature-icon {
+  width: 29px !important;
+  height: 29px !important;
+  margin-bottom: 8px !important;
+  border: 1px solid rgba(108, 133, 90, .13);
+  border-radius: 50% 42% 50% 42% !important;
+  background: #e5eddb !important;
+  color: #57764f !important;
+  font-size: 13px !important;
+}
+.sq-profile-pin-activity .sq-profile-feature-card--xp .sq-profile-feature-icon { background: #f2ead4 !important; color: #9a763b !important; }
+.sq-profile-pin-activity .sq-profile-feature-card--level .sq-profile-feature-icon { background: #e5ecdc !important; color: #587a58 !important; }
+.sq-profile-pin-activity .sq-profile-feature-card--quiz .sq-profile-feature-icon { background: #e6efe5 !important; color: #49745a !important; }
+.sq-profile-pin-activity .sq-profile-feature-card--challenge .sq-profile-feature-icon { background: #f3e9d9 !important; color: #9c7442 !important; }
+.sq-profile-pin-activity .sq-profile-feature-card small {
+  color: #87927e !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  font-size: 7px !important;
+  letter-spacing: .1em !important;
+}
+.sq-profile-pin-activity .sq-profile-feature-card > strong {
+  color: #31523e !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: clamp(18px, 1.65vw, 25px) !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+}
+.sq-profile-pin-activity .sq-profile-feature-card p {
+  color: #7d8878 !important;
+  font-size: 8px !important;
+  line-height: 1.4 !important;
+}
+.sq-profile-pin-activity .sq-profile-feature-track {
+  height: 5px !important;
+  margin-top: 8px !important;
+  border-radius: 999px !important;
+  background: #e2e8d8 !important;
+}
+.sq-profile-pin-activity .sq-profile-feature-track span {
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #698d5e, #b4bc7d) !important;
+}
+
+/* Field-note chips and nature-game challenge panel. */
+.sq-profile-pin-activity .sq-profile-active-days {
+  border: 1px solid rgba(117, 144, 99, .21) !important;
+  border-radius: 999px 8px 999px 8px !important;
+  background: #e9efe0 !important;
+  color: #5f7957 !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  font-size: 8px !important;
+}
+.sq-profile-pin-activity .sq-profile-challenge-banner {
+  position: relative;
+  border: 1px dashed rgba(91, 125, 78, .32) !important;
+  border-radius: 24px 9px 24px 9px !important;
+  background:
+    radial-gradient(circle at 90% 5%, rgba(214, 192, 133, .2), transparent 30%),
+    radial-gradient(circle at 12% 100%, rgba(174, 204, 159, .23), transparent 38%),
+    linear-gradient(120deg, #e5eddb, #f8f3e5 65%, #e9eddd) !important;
+}
+.sq-profile-pin-activity .sq-profile-challenge-copy > span {
+  color: #8a9168 !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+  letter-spacing: .16em !important;
+}
+.sq-profile-pin-activity .sq-profile-challenge-copy h2 {
+  color: #34583f !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: clamp(21px, 2vw, 29px) !important;
+  font-weight: 700 !important;
+}
+.sq-profile-pin-activity .sq-profile-challenge-copy p {
+  color: #6c7d68 !important;
+  font-size: 10px !important;
+}
+.sq-profile-pin-activity .sq-profile-challenge-primary {
+  border: 1px solid #466c4c !important;
+  border-radius: 999px 8px 999px 8px !important;
+  background: linear-gradient(135deg, #5a8059, #315b48) !important;
+  box-shadow: 0 4px 0 rgba(48, 86, 57, .13) !important;
+  color: #fff9e7 !important;
+}
+.sq-profile-pin-activity .sq-profile-challenge-secondary {
+  border: 1px solid rgba(88, 121, 82, .25) !important;
+  border-radius: 999px 8px 999px 8px !important;
+  background: rgba(255, 253, 244, .75) !important;
+  color: #4b6d4d !important;
+}
+
+/* Progress, XP and badge panels become specimen cards with irregular corners. */
+.sq-profile-pin-learning .sq-profile-panel,
+.sq-profile-pin-learning .sq-profile-history-details,
+.sq-profile-pin-learning .sq-profile-collapsible {
+  border: 1px solid rgba(111, 136, 94, .2) !important;
+  border-radius: 18px 8px 18px 8px !important;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(220, 230, 204, .25), transparent 36%),
+    #fffdf5 !important;
+  box-shadow: 0 5px 14px rgba(59, 81, 51, .045) !important;
+}
+.sq-profile-pin-learning .sq-profile-progress-material {
+  border: 1px solid rgba(117, 141, 100, .16) !important;
+  border-radius: 14px 6px 14px 6px !important;
+  background: linear-gradient(135deg, #f8f7ec, #fffdf7) !important;
+}
+.sq-profile-pin-learning .sq-profile-badge-card {
+  border: 1px solid rgba(117, 141, 100, .18) !important;
+  border-radius: 18px 7px 18px 7px !important;
+  background: linear-gradient(140deg, #f4f3e6, #fffdf6) !important;
+}
+.sq-profile-pin-learning .sq-profile-section-header h3 {
+  color: #37573f !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: 22px !important;
+}
+.sq-profile-pin-learning .sq-profile-history-details > summary,
+.sq-profile-pin-learning .sq-profile-collapsible > summary {
+  color: #456749 !important;
+  font-family: var(--font-sans, 'DM Sans', sans-serif) !important;
+}
+.sq-profile-pin-composer .sq-profile-composer-main {
+  border: 1px dashed rgba(103, 134, 91, .3) !important;
+  border-radius: 999px 12px 999px 12px !important;
+  background: #fffdf4 !important;
+  color: #8a9482 !important;
+}
+.sq-profile-pin-composer > a:not(.sq-profile-composer-main) {
+  border-color: rgba(100, 132, 90, .2) !important;
+  border-radius: 50% 40% 50% 40% !important;
+  background: #eaf0e1 !important;
+  color: #52734e !important;
+}
+.sq-profile-pin-footer {
+  color: #8b9887 !important;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace) !important;
+}
+.sq-profile-pin-footer a { color: #547951 !important; }
+
+/* Tablet and mobile: keep the new natural shapes while allowing stacking. */
+@media (max-width: 1150px) and (min-width: 941px) {
+  .sq-profile-pin-layout { grid-template-columns: minmax(280px,.78fr) minmax(0,1.22fr) !important; }
+  .sq-profile-pin-activity .sq-profile-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .sq-profile-pin-activity .sq-profile-feature-card:nth-child(2) { border-right: 0 !important; }
+  .sq-profile-pin-activity .sq-profile-feature-card:nth-child(-n+2) { border-bottom: 1px dashed rgba(112,137,94,.25) !important; }
+}
+@media (max-width: 760px) {
+  .sq-profile-pin-activity .sq-profile-shortcuts { gap: 6px !important; }
+  .sq-profile-pin-activity .sq-profile-shortcut { flex-basis: 95px !important; }
+}
+@media (max-width: 620px) {
+  .sq-profile-pin-details { border-radius: 21px 10px 21px 10px !important; }
+  .sq-profile-pin-activity .sq-profile-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .sq-profile-pin-activity .sq-profile-feature-card:nth-child(2) { border-right: 0 !important; }
+  .sq-profile-pin-activity .sq-profile-feature-card:nth-child(-n+2) { border-bottom: 1px dashed rgba(112,137,94,.25) !important; }
+  .sq-profile-pin-activity .sq-profile-feature-card:nth-child(3) { border-right: 1px dashed rgba(112,137,94,.25) !important; }
+  .sq-profile-pin-heading h1 { font-size: 2.45rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sq-profile-pin-activity .sq-profile-shortcut,
+  .sq-profile-pin-activity .sq-profile-challenge-primary,
+  .sq-profile-pin-activity .sq-profile-challenge-secondary {
+    transition: none !important;
+  }
+}
