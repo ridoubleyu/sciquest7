@@ -1182,3 +1182,14 @@ html body:has(.sq-student-layout) .sq-shell {
     padding: 16px 14px 34px !important;
   }
 }
+
+
+/* Dashboard: leave only a very small, even gutter at both sides.
+   The 0.25rem inset is intentionally limited to the page content;
+   the global authenticated sidebar/navigation remains untouched. */
+@media (min-width: 901px) {
+  html body:has(.sq-student-layout) .sq-app.is-authenticated .sq-workspace .sq-student-content {
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+  }
+}
