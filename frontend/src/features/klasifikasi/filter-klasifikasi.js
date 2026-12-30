@@ -70,9 +70,9 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'hewan',
 
-    label: 'Hewan',
+    label: 'Animalia',
 
-    shortLabel: 'Hewan',
+    shortLabel: 'Animalia',
 
     description:
       'Organisme dari kelompok Animalia.',
@@ -86,9 +86,9 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'tumbuhan',
 
-    label: 'Tumbuhan',
+    label: 'Plantae',
 
-    shortLabel: 'Tumbuhan',
+    shortLabel: 'Plantae',
 
     description:
       'Organisme dari kelompok Plantae.',
@@ -102,9 +102,9 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'jamur',
 
-    label: 'Jamur',
+    label: 'Fungi',
 
-    shortLabel: 'Jamur',
+    shortLabel: 'Fungi',
 
     description:
       'Organisme dari kelompok Fungi.',
@@ -118,12 +118,12 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'mikroorganisme',
 
-    label: 'Mikroorganisme',
+    label: 'Bacteria',
 
-    shortLabel: 'Mikroorganisme',
+    shortLabel: 'Bacteria',
 
     description:
-      'Berbagai organisme mikroskopis.',
+      'Organisme prokariotik dari kingdom Bacteria.',
 
     icon: '◌',
 
@@ -700,14 +700,14 @@ function renderFilterComponent(
 
           <span class="sq-klasifikasi-filter-eyebrow">
 
-            JELAJAHI BERDASARKAN KELOMPOK
+            FILTER MENURUT KINGDOM
 
           </span>
 
 
           <h3>
 
-            Kategori Organisme
+            Kingdom Organisme
 
           </h3>
 
