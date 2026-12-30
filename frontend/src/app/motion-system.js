@@ -45,12 +45,15 @@ function prefersReducedMotion() {
 
 function transitionKind(route = {}) {
   const key = (route.id || route.path || '').toLowerCase();
-  if (key.includes('zat') || key.includes('materi')) return 'iris';
-  if (key.includes('klasifikasi')) return 'scatter';
-  if (key.includes('ekologi')) return 'forest';
+  const world = String(route.world || '').toLowerCase();
+  if (world === 'matter-lab' || key.includes('zat')) return 'iris';
+  if (world === 'biology-archive' || key.includes('klasifikasi')) return 'scatter';
+  if (world === 'ecology-universe' || key.includes('ekologi')) return 'forest';
+  if (world === 'learning-world') return 'dissolve';
   if (key.includes('expedition') || key.includes('tantangan')) return 'curtain';
   if (key.includes('profil') || key.includes('register')) return 'dissolve';
   if (key.includes('progres') || key.includes('dashboard')) return 'sweep';
+  if (key.includes('materi')) return 'iris';
   return 'sweep';
 }
 
