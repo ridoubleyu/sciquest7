@@ -1,0 +1,535 @@
+/* =========================================================
+   SCIQUEST 7 — GLOBAL FULL-WIDTH APP SHELL + FLUID RESPONSIVE
+   One layout contract for every routed page.
+   Does not remove page artwork, content, or interactions.
+========================================================= */
+
+/* Viewport foundation: no centered max-width root or horizontal scroll. */
+html,
+body,
+body > #app,
+#app {
+  width:100%;
+  min-width:320px;
+  max-width:none;
+  min-height:100%;
+  margin:0;
+  box-sizing:border-box;
+}
+html,
+body,
+#app {
+  overflow-x:clip;
+}
+#app {
+  min-height:100svh;
+}
+.sq-app,
+.sq-workspace,
+.sq-main,
+.sq-page-content,
+.sq-page-enter,
+.sq-page {
+  min-width:0;
+  box-sizing:border-box;
+}
+.sq-app {
+  width:100%;
+  max-width:none;
+}
+.sq-workspace,
+.sq-main,
+.sq-page-content,
+.sq-page-enter {
+  max-width:none;
+}
+.sq-page-toolbar {
+  flex:0 0 auto;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  box-sizing:border-box;
+}
+
+/* All authenticated pages with the shared sidebar use exactly:
+   sidebar rail + one flexible workspace = the viewport width. */
+@media (min-width:901px) {
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) {
+    display:flex!important;
+    flex:0 0 100%!important;
+    flex-flow:row nowrap!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    min-height:100svh!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    overflow-x:clip!important;
+    box-sizing:border-box!important;
+  }
+
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated {
+    position:sticky!important;
+    inset-block-start:0!important;
+    flex:0 0 var(--sq-auth-nav-width,clamp(258px,18.5vw,304px))!important;
+    width:var(--sq-auth-nav-width,clamp(258px,18.5vw,304px))!important;
+    min-width:var(--sq-auth-nav-width,clamp(258px,18.5vw,304px))!important;
+    max-width:var(--sq-auth-nav-width,clamp(258px,18.5vw,304px))!important;
+    height:100svh!important;
+    min-height:100svh!important;
+    max-height:100svh!important;
+    box-sizing:border-box!important;
+  }
+
+  html:root body #app > .sq-app.is-authenticated.is-sidebar-collapsed:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated {
+    flex:0 0 86px!important;
+    width:86px!important;
+    min-width:86px!important;
+    max-width:86px!important;
+  }
+
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace {
+    display:flex!important;
+    flex:1 1 0!important;
+    flex-direction:column!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:100svh!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+
+  html:root body #app > .sq-app.is-authenticated.is-sidebar-collapsed:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace {
+    flex:1 1 0!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:none!important;
+  }
+
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-page-toolbar,
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-main,
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-main > .sq-page-content,
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    display:block!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin-inline:0!important;
+    box-sizing:border-box!important;
+  }
+
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-page-toolbar {
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-items:center;
+  }
+
+  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-main {
+    flex:1 1 auto!important;
+    padding:0!important;
+    overflow:visible!important;
+  }
+
+  /* Compact rail on small laptop / tablet widths without leaving
+     a stale 258–304px navigation reservation in the workspace. */
+  @media (max-width:1120px) {
+    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated {
+      flex:0 0 86px!important;
+      width:86px!important;
+      min-width:86px!important;
+      max-width:86px!important;
+    }
+    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-navbar {
+      padding-inline:8px!important;
+    }
+    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-top {
+      justify-content:center!important;
+      padding-inline:0!important;
+    }
+    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-brand-wordmark {
+      width:44px!important;
+      max-width:44px!important;
+      object-position:center!important;
+    }
+    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-section-label {
+      display:none!important;
+    }
+    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-link {
+      justify-content:center!important;
+      gap:0!important;
+      padding-inline:5px!important;
+    }
+    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-link .sq-nav-label {
+      display:none!important;
+    }
+    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-icon {
+      flex:0 0 36px!important;
+    }
+  }
+}
+
+/* Dashboard and Materi Belajar have their own internal sidebars.
+   Keep those custom two-column layouts full width rather than
+   adding a second global sidebar beside them. */
+html:root body:has(.sq-student-layout) #app > .sq-app.is-authenticated,
+html:root body:has(.sq-materials-layout) #app > .sq-app.is-authenticated {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow-x:clip!important;
+}
+html:root body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace,
+html:root body:has(.sq-materials-layout) #app > .sq-app.is-authenticated > .sq-workspace {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+html:root body:has(.sq-student-layout) .sq-student-layout,
+html:root body:has(.sq-materials-layout) .sq-materials-layout {
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin-inline:0!important;
+  box-sizing:border-box!important;
+}
+html:root body:has(.sq-student-layout) .sq-student-layout {
+  grid-template-columns:clamp(230px,18vw,304px) minmax(0,1fr);
+}
+html:root body:has(.sq-materials-layout) .sq-materials-layout {
+  grid-template-columns:clamp(230px,18vw,304px) minmax(0,1fr);
+}
+html:root body:has(.sq-student-layout) .sq-student-content,
+html:root body:has(.sq-materials-layout) .sq-materials-content {
+  min-width:0!important;
+  width:100%!important;
+  max-width:none!important;
+}
+
+/* Routed content and every two-column child must be shrinkable. */
+.sq-workspace > *,
+.sq-main > *,
+.sq-page-content > *,
+.sq-page-enter > *,
+.sq-page,
+.sq-page-inner,
+.sq-zat-page,
+.sq-klasifikasi-page,
+.sq-ekologi-page,
+.sq-profile-page,
+.sq-progress-app,
+.sq-expedition-app,
+.sq-expedition-page,
+.sq-student-layout,
+.sq-materials-layout,
+.sq-container,
+.sq-content {
+  min-width:0;
+  box-sizing:border-box;
+}
+.sq-page-content,
+.sq-page-enter,
+.sq-page,
+.sq-page-inner,
+.sq-zat-page,
+.sq-klasifikasi-page,
+.sq-ekologi-page,
+.sq-profile-page,
+.sq-progress-app,
+.sq-expedition-app,
+.sq-expedition-page,
+.sq-student-layout,
+.sq-materials-layout {
+  width:100%;
+  max-width:none;
+}
+.sq-workspace,
+.sq-main,
+.sq-page-content,
+.sq-page-enter {
+  overflow-x:clip;
+}
+
+/* Fluid inner content: remove narrow fixed-width wrappers while
+   keeping useful side gutters and preserving narrow reading blocks. */
+.sq-page-content .sq-container:not(.sq-container--narrow):not(.sq-container--reading) {
+  width:min(100% - clamp(28px,3.2vw,72px),1680px);
+  min-width:0;
+  max-width:none;
+  margin-inline:auto;
+  box-sizing:border-box;
+}
+.sq-page-toolbar,
+.sq-zat-page .sq-zat-hud-wrap,
+.sq-forest-hud-wrap,
+.sq-ekologi-page .sq-game-hud-wrap,
+.sq-expedition-hud,
+.sq-expedition-app .sq-expedition-hud {
+  width:100%;
+  max-width:none;
+  min-width:0;
+  box-sizing:border-box;
+}
+.sq-zat-page .sq-zat-hud-wrap,
+.sq-forest-hud-wrap {
+  padding-inline:clamp(12px,1.4vw,24px);
+}
+
+/* Zat hero: avoid clipped final letters and preserve the lab image. */
+.sq-zat-page .sq-zat-hero-content {
+  grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)!important;
+  gap:clamp(18px,2.8vw,48px)!important;
+  min-width:0;
+}
+.sq-zat-page .sq-zat-hero-copy,
+.sq-zat-page .sq-zat-hero-visual {
+  min-width:0!important;
+  max-width:100%!important;
+}
+.sq-zat-page .sq-zat-hero-visual {
+  width:100%!important;
+}
+.sq-zat-page .sq-zat-hero-title {
+  width:100%;
+  max-width:100%!important;
+  min-width:0;
+  font-size:clamp(2.75rem,5.15vw,5.35rem)!important;
+  line-height:.96!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  text-wrap:balance;
+}
+.sq-zat-page .sq-zat-hero-title span {
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+
+/* Fluid display headings for every major learning / dashboard world. */
+.sq-klasifikasi-page .sq-klasifikasi-hero-content,
+.sq-ekologi-page .sq-ekologi-hero-content,
+.sq-student-hero,
+.sq-profile-pin-layout,
+.sq-profile-identity,
+.sq-expedition-app .sq-expedition-hero-content,
+.sq-expedition-page .sq-expedition-hero-content,
+.journal-hero-layout {
+  min-width:0;
+}
+.sq-klasifikasi-page .sq-klasifikasi-hero-copy,
+.sq-klasifikasi-page .sq-klasifikasi-hero-visual,
+.sq-ekologi-page .sq-ekologi-hero-copy,
+.sq-ekologi-page .sq-ekologi-hero-visual,
+.sq-student-hero-copy,
+.sq-student-hero-art,
+.sq-profile-pin-layout > *,
+.sq-expedition-app .sq-expedition-hero-content > *,
+.sq-expedition-page .sq-expedition-hero-content > *,
+.journal-hero-layout > * {
+  min-width:0;
+  max-width:100%;
+}
+.sq-klasifikasi-page .sq-klasifikasi-hero-title {
+  width:100%;
+  max-width:100%!important;
+  font-size:clamp(2.8rem,5.15vw,5.8rem)!important;
+  line-height:.96!important;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.sq-ekologi-page .sq-ekologi-hero :is(h1,.sq-ekologi-hero-title),
+.sq-ekologi-page .sq-ekologi-hero-content h1 {
+  max-width:100%;
+  min-width:0;
+  font-size:clamp(2.5rem,5vw,5.4rem);
+  line-height:1;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.sq-student-hero h1,
+.sq-expedition-app .sq-expedition-hero-content h1,
+.sq-expedition-page .sq-expedition-hero-content h1,
+.sq-progress-hero h1,
+.sq-profile-page .sq-profile-identity h1,
+.journal-hero h1 {
+  max-width:100%;
+  min-width:0;
+  font-size:clamp(2rem,4.8vw,5.1rem);
+  line-height:1.02;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+
+/* Grid children shrink instead of pushing the right edge off-canvas. */
+.sq-zat-page .sq-zat-hero-content > *,
+.sq-zat-page .sq-zat-laboratory-layout > *,
+.sq-klasifikasi-page .sq-klasifikasi-hero-content > *,
+.sq-klasifikasi-page .sq-organism-card-grid > *,
+.sq-ekologi-page [class*="grid"] > *,
+.sq-student-layout [class*="grid"] > *,
+.sq-materials-layout [class*="grid"] > *,
+.sq-profile-page [class*="grid"] > *,
+.sq-progress-app [class*="grid"] > *,
+.sq-expedition-app [class*="grid"] > * {
+  min-width:0;
+}
+.sq-organism-card-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+
+/* Tablet: the global sidebar becomes an 86px icon rail; page grids
+   switch to two columns and hero splits stack before columns get tight. */
+@media (max-width:1120px) and (min-width:901px) {
+  .sq-zat-page .sq-zat-hero-content,
+  .sq-klasifikasi-page .sq-klasifikasi-hero-content,
+  .sq-ekologi-page .sq-ekologi-hero-content,
+  .sq-expedition-app .sq-expedition-hero-content,
+  .sq-expedition-page .sq-expedition-hero-content {
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:clamp(18px,2.5vw,32px)!important;
+  }
+  .sq-zat-page .sq-zat-hero-copy {
+    max-width:760px!important;
+  }
+  .sq-zat-page .sq-zat-hero-visual,
+  .sq-klasifikasi-page .sq-klasifikasi-hero-visual,
+  .sq-ekologi-page .sq-ekologi-hero-visual {
+    width:min(100%,760px)!important;
+    margin-inline:auto!important;
+  }
+  .sq-organism-card-grid,
+  .sq-klasifikasi-page .sq-organism-card-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .sq-student-material-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+}
+
+/* Mobile drawer/header: one-column content, full-width toolbar,
+   no horizontal spill from cards, diagrams or large display headings. */
+@media (max-width:900px) {
+  html,
+  body,
+  body > #app,
+  #app,
+  html body .sq-app.is-authenticated,
+  html body .sq-app.is-authenticated > .sq-workspace,
+  html body .sq-app.is-authenticated > .sq-workspace > .sq-main {
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin-inline:0!important;
+    overflow-x:clip!important;
+  }
+  html body .sq-app.is-authenticated {
+    display:block!important;
+    min-height:100svh!important;
+  }
+  html body .sq-app.is-authenticated > .sq-workspace {
+    display:flex!important;
+    flex-direction:column!important;
+    flex:1 1 auto!important;
+    height:auto!important;
+    min-height:100svh!important;
+  }
+  html body .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar {
+    position:sticky;
+    top:0;
+    z-index:95;
+    display:flex!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    flex-wrap:wrap;
+    gap:8px;
+    padding-inline:12px;
+  }
+  html body .sq-app.is-authenticated .sq-sidebar-toggle {
+    display:inline-grid!important;
+    flex:0 0 40px;
+  }
+  html body .sq-app.is-authenticated .sq-workspace > .sq-main,
+  html body .sq-app.is-authenticated .sq-workspace > .sq-main > .sq-page-content,
+  html body .sq-app.is-authenticated .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    display:block!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .sq-page-content .sq-container:not(.sq-container--narrow):not(.sq-container--reading) {
+    width:calc(100% - 28px);
+    max-width:none;
+    padding-inline:0;
+  }
+  .sq-zat-page .sq-zat-hero-content,
+  .sq-klasifikasi-page .sq-klasifikasi-hero-content,
+  .sq-ekologi-page .sq-ekologi-hero-content,
+  .sq-expedition-app .sq-expedition-hero-content,
+  .sq-expedition-page .sq-expedition-hero-content,
+  .sq-profile-pin-layout {
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:16px!important;
+  }
+  .sq-zat-page .sq-zat-hero-title {
+    font-size:clamp(2.35rem,9.8vw,4rem)!important;
+    line-height:.98!important;
+  }
+  .sq-klasifikasi-page .sq-klasifikasi-hero-title {
+    font-size:clamp(2.35rem,9vw,4.3rem)!important;
+  }
+  .sq-student-material-grid,
+  .sq-organism-card-grid,
+  .sq-profile-page .sq-profile-feature-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  .sq-progress-summary-banner {
+    grid-template-columns: minmax(0,1fr)!important;
+  }
+}
+@media (max-width:620px) {
+  .sq-student-material-grid,
+  .sq-organism-card-grid,
+  .sq-profile-page .sq-profile-feature-grid {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .sq-zat-page .sq-zat-hero-title {
+    font-size:clamp(2.2rem,10.5vw,3.45rem)!important;
+  }
+  .sq-zat-page .sq-zat-hero-copy,
+  .sq-klasifikasi-page .sq-klasifikasi-hero-copy,
+  .sq-ekologi-page .sq-ekologi-hero-copy {
+    width:100%;
+    max-width:100%!important;
+  }
+  .sq-page-toolbar-caption {
+    display:none;
+  }
+  .sq-forest-hud-wrap,
+  .sq-zat-page .sq-zat-hud-wrap {
+    width:100%!important;
+    padding-inline:10px!important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto!important; }
+}
