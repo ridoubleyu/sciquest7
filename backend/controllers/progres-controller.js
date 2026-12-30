@@ -1317,3 +1317,86 @@ export async function getLearningActivityHistory(req, res, next) {
     return next(error);
   }
 }
+
+
+// =========================================================
+// 14. RESET AUTHENTICATED USER LEARNING PROGRESS
+// =========================================================
+
+/**
+ * DELETE /api/progress
+ * Reset is scoped to req.user.id and executed in one transaction.
+ * Account identity, credentials, and profile details remain untouched.
+ */
+export async function resetMyProgress(req, res, next) {
+  const userId = validateId(req.user?.id);
+
+  if (!userId) {
+    return sendError(res, 401, 'Identitas pengguna tidak valid. Silakan login kembali.');
+  }
+
+  let connection;
+
+  try {
+    connection = await db.getConnection();
+    await connection.beginTransaction();
+
+    const [users] = await connection.execute(
+      'SELECT id FROM users WHERE id = ? LIMIT 1 FOR UPDATE',
+      [userId]
+    );
+
+    if (users.length === 0) {
+      await connection.rollback();
+      return sendError(res, 404, 'Akun pengguna tidak ditemukan.');
+    }
+
+    const cleared = {};
+    const resetStatements = [
+      ['quizSessions', 'DELETE FROM quiz_attempt_sessions WHERE user_id = ?', true],
+      ['quizAttempts', 'DELETE FROM quiz_attempts WHERE user_id = ?', false],
+      ['challengeAttempts', 'DELETE FROM challenge_attempts WHERE user_id = ?', false],
+      ['subchapterProgress', 'DELETE FROM student_subchapter_progress WHERE user_id = ?', false],
+      ['xpTransactions', 'DELETE FROM xp_transactions WHERE user_id = ?', false],
+      ['challengeProgress', 'DELETE FROM student_challenge_progress WHERE user_id = ?', true],
+      ['dailyActivity', 'DELETE FROM student_daily_activity WHERE user_id = ?', true],
+      ['badges', 'DELETE FROM student_badges WHERE user_id = ?', true],
+      ['achievements', 'DELETE FROM student_achievements WHERE user_id = ?', true],
+      ['expeditionSave', 'DELETE FROM student_expedition_saves WHERE user_id = ?', true]
+    ];
+
+    for (const [key, sql, optional] of resetStatements) {
+      try {
+        const [result] = await connection.execute(sql, [userId]);
+        cleared[key] = Number(result.affectedRows ?? 0);
+      } catch (error) {
+        if (optional && error.code === 'ER_NO_SUCH_TABLE') {
+          cleared[key] = 0;
+          continue;
+        }
+        throw error;
+      }
+    }
+
+    await connection.execute(
+      'UPDATE users SET total_xp = 0 WHERE id = ?',
+      [userId]
+    );
+
+    await connection.commit();
+
+    return sendSuccess(
+      res,
+      'Seluruh progres belajar berhasil direset. Akun dan profilmu tetap aman.',
+      { reset: true, cleared, totalXP: 0 }
+    );
+  } catch (error) {
+    if (connection) {
+      try { await connection.rollback(); } catch { /* Keep original error. */ }
+    }
+    console.error('[RESET MY PROGRESS ERROR]', error.message);
+    return next(error);
+  } finally {
+    connection?.release();
+  }
+}

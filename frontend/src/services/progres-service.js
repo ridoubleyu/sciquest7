@@ -1031,7 +1031,31 @@ export async function getLearningActivityHistory(options = {}) {
 
 
 // =========================================================
-// 13. GET PROGRESS SUMMARY
+// 13. RESET MY LEARNING PROGRESS
+// =========================================================
+
+/**
+ * DELETE /api/progress
+ * Resets only the authenticated user's learning data.
+ */
+export async function resetMyProgress() {
+  try {
+    const response = await api.delete(PROGRESS_ENDPOINTS.overview);
+    const payload = unwrapResponse(response);
+
+    if (!payload || payload.status !== 'success') {
+      throw new Error(payload?.message || 'Gagal mereset progres belajar.');
+    }
+
+    return payload;
+  } catch (error) {
+    throw normalizeServiceError(error, 'Gagal mereset seluruh progres belajar.');
+  }
+}
+
+
+// =========================================================
+// 14. GET PROGRESS SUMMARY
 // =========================================================
 
 /**
@@ -1066,6 +1090,7 @@ export const progresService = {
   getXPOverview,
   getXPTransactions,
   getLearningActivityHistory,
+  resetMyProgress,
   getProgressSummary
 };
 

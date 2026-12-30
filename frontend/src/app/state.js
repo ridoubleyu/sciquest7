@@ -820,6 +820,34 @@ export function createAppState() {
   }
 
   /* =======================================================
+     RESET LEARNING DATA WITHOUT LOGGING OUT
+  ======================================================= */
+
+  function resetLearningProgress() {
+    currentState = {
+      ...currentState,
+      learning: {
+        ...currentState.learning,
+        activeMaterial: null,
+        activeChapterId: null,
+        activeSubchapterId: null,
+        completedSubchapters: [],
+        progressByMaterial: {},
+        progressLoaded: true,
+        interactionCount: 0,
+      },
+      gamification: {
+        totalXp: 0,
+        transactions: [],
+      },
+    };
+
+    notify({ section: 'learning', reset: true });
+    notify({ section: 'gamification', reset: true });
+    return getState();
+  }
+
+  /* =======================================================
 11. RESET APPLICATION STATE
   ======================================================= */
 
@@ -874,6 +902,7 @@ export function createAppState() {
     markSubchapterCompleted,
     setMaterialProgress,
     setLearningProgress,
+    resetLearningProgress,
     getMaterialProgress,
     getOverallProgress,
 

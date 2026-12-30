@@ -44,9 +44,19 @@ export function readAudioPreferences() {
   }
 }
 
+export function applyMotionPreference(preferences = readAudioPreferences()) {
+  if (typeof document === 'undefined') return;
+  if (preferences.motion === false) {
+    document.documentElement.dataset.sqMotion = 'off';
+  } else {
+    delete document.documentElement.dataset.sqMotion;
+  }
+}
+
 export function saveAudioPreferences(patch) {
   const next = { ...readAudioPreferences(), ...patch };
   try { localStorage.setItem(AUDIO_PREFERENCES_KEY, JSON.stringify(next)); } catch { /* Local preferences are optional. */ }
+  applyMotionPreference(next);
   window.dispatchEvent(new CustomEvent('sciquest7:audio-preferences', { detail: next }));
   return next;
 }
@@ -109,9 +119,13 @@ export function playGameAudioEvent(event, options) {
 export function initializeAudioManager() {
   if (listenersAttached || typeof document === 'undefined') return () => {};
   listenersAttached = true;
+  applyMotionPreference();
   const resumeOnce = () => { syncBackgroundMusic(); };
   const onWorldChange = () => { syncBackgroundMusic(); };
-  const onPreferences = () => { syncBackgroundMusic(); };
+  const onPreferences = () => {
+    applyMotionPreference();
+    syncBackgroundMusic();
+  };
   const onVisibility = () => { if (document.hidden) getBgm().pause(); else syncBackgroundMusic(); };
   const onVideoPlay = (event) => {
     if (!(event.target instanceof HTMLVideoElement)) return;

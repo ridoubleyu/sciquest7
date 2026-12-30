@@ -19,11 +19,19 @@
 import * as profilServiceModule from '../services/profil-service.js';
 import explorerGirlCharacter from '../assets/images/game-characters/explorer-girl.png';
 import explorerBoyCharacter from '../assets/images/game-characters/explorer-boy-celebrate.png';
+import robotMascot from '../assets/images/Aset SciQuest 7/01 Karakter dan Maskot/maskot robot jempol.webp';
 
 import {
   getMyProgress,
-  getXPTransactions
+  getXPTransactions,
+  resetMyProgress
 } from '../services/progres-service.js';
+
+import {
+  readAudioPreferences,
+  saveAudioPreferences,
+  playSfx
+} from '../services/audio-service.js';
 
 import {
   isAuthenticated,
@@ -1321,6 +1329,108 @@ function createProfileFooter(profileData) {
 
 
 /* =========================================================
+   PROFILE SETTINGS & ABOUT APPLICATION
+========================================================= */
+
+function createProfileSettingsSection(profileData) {
+  const preferences = readAudioPreferences();
+  const volume = Math.round(preferences.masterVolume * 100);
+  const resetDisabled = !profileData.loggedIn;
+
+  return `
+    <section class="sq-profile-settings-section" aria-label="Pengaturan SciQuest 7">
+      <article class="sq-profile-about-card">
+        <div class="sq-profile-about-art">
+          <span class="sq-profile-about-orbit sq-profile-about-orbit--one"></span>
+          <span class="sq-profile-about-orbit sq-profile-about-orbit--two"></span>
+          <img src="${robotMascot}" alt="Maskot robot SciQuest 7" loading="lazy" />
+          <span class="sq-profile-about-spark sq-profile-about-spark--one">✦</span>
+          <span class="sq-profile-about-spark sq-profile-about-spark--two">✧</span>
+        </div>
+        <div class="sq-profile-about-copy">
+          <small>SCIQUEST 7 · BELAJAR IPA LEBIH SERU</small>
+          <h2>Tentang Aplikasi</h2>
+          <p>Jelajahi sains melalui materi interaktif, eksperimen, tantangan, dan ekspedisi di dunia SciQuest 7.</p>
+          <span class="sq-profile-version">Versi 1.0</span>
+        </div>
+      </article>
+
+      <section class="sq-profile-settings-card" aria-labelledby="sq-profile-settings-title">
+        <header class="sq-profile-settings-heading">
+          <span class="sq-profile-settings-icon" aria-hidden="true">♫</span>
+          <div>
+            <small>PERSONALISASI PENGALAMAN</small>
+            <h2 id="sq-profile-settings-title">Pengaturan</h2>
+          </div>
+          <span class="sq-profile-settings-status">PREFERENSI</span>
+        </header>
+
+        <div class="sq-profile-setting-row">
+          <span class="sq-profile-setting-icon" aria-hidden="true">♫</span>
+          <span class="sq-profile-setting-copy">
+            <strong>Musik Latar</strong>
+            <small>Musik menyesuaikan dunia yang sedang kamu jelajahi.</small>
+          </span>
+          <label class="sq-profile-switch" aria-label="Aktifkan musik latar">
+            <input type="checkbox" data-sq-audio-setting="bgm" ${preferences.bgmEnabled ? 'checked' : ''}>
+            <span class="sq-profile-switch-track"></span>
+          </label>
+        </div>
+
+        <div class="sq-profile-setting-row">
+          <span class="sq-profile-setting-icon" aria-hidden="true">◖</span>
+          <span class="sq-profile-setting-copy">
+            <strong>Efek Suara (SFX)</strong>
+            <small>Suara tombol, jawaban, hadiah, dan pencapaian.</small>
+          </span>
+          <label class="sq-profile-switch" aria-label="Aktifkan efek suara">
+            <input type="checkbox" data-sq-audio-setting="sfx" ${preferences.sfxEnabled ? 'checked' : ''}>
+            <span class="sq-profile-switch-track"></span>
+          </label>
+        </div>
+
+        <div class="sq-profile-setting-row sq-profile-setting-row--volume">
+          <span class="sq-profile-setting-icon" aria-hidden="true">◖))</span>
+          <label class="sq-profile-setting-copy" for="sq-profile-master-volume">
+            <strong>Volume Audio</strong>
+            <small>Atur keras suara musik dan efek.</small>
+          </label>
+          <div class="sq-profile-volume-control">
+            <input id="sq-profile-master-volume" type="range" min="0" max="100" step="1" value="${volume}" data-sq-audio-volume aria-label="Volume audio">
+            <output data-sq-audio-volume-value for="sq-profile-master-volume">${volume}%</output>
+          </div>
+        </div>
+
+        <div class="sq-profile-setting-row">
+          <span class="sq-profile-setting-icon" aria-hidden="true">✧</span>
+          <span class="sq-profile-setting-copy">
+            <strong>Animasi Transisi</strong>
+            <small>Gerakan halaman dan efek animasi antarmuka.</small>
+          </span>
+          <label class="sq-profile-switch" aria-label="Aktifkan animasi transisi">
+            <input type="checkbox" data-sq-audio-setting="motion" ${preferences.motion ? 'checked' : ''}>
+            <span class="sq-profile-switch-track"></span>
+          </label>
+        </div>
+
+        <div class="sq-profile-settings-actions">
+          <button type="button" class="sq-profile-reset-progress" data-sq-profile-reset-progress ${resetDisabled ? 'disabled' : ''}>
+            <span aria-hidden="true">↻</span> Reset Semua Progres
+          </button>
+          <button type="button" class="sq-profile-settings-save" data-sq-profile-save-settings>
+            Simpan Pengaturan <span aria-hidden="true">›</span>
+          </button>
+        </div>
+        <p class="sq-profile-settings-feedback" data-sq-profile-settings-feedback role="status" aria-live="polite">
+          ${resetDisabled ? 'Masuk ke akun untuk mengelola progres belajarmu.' : 'Preferensi audio dan animasi tersimpan otomatis di perangkat ini.'}
+        </p>
+      </section>
+    </section>
+  `;
+}
+
+
+/* =========================================================
    COMPLETE PROFILE PAGE HTML
 ========================================================= */
 
@@ -1409,6 +1519,8 @@ function createProfilePageHTML(
             <h2>Jurnal Perjalanan</h2>
             <p>Kenali perkembanganmu, kumpulkan XP, selesaikan misi, dan terus temukan hal baru tentang sains serta alam.</p>
           </section>
+
+          ${createProfileSettingsSection(profileData)}
 
           <div class="sq-profile-pin-divider"></div>
 
@@ -1687,6 +1799,8 @@ export async function renderPage({ state, navigate } = {}) {
   let isMounted = false;
   let clickHandler = null;
   let submitHandler = null;
+  let changeHandler = null;
+  let inputHandler = null;
 
   function renderCurrentTree() {
     if (!root) return;
@@ -1777,6 +1891,58 @@ export async function renderPage({ state, navigate } = {}) {
         button.textContent = 'Gagal memuat, coba lagi';
       }
     }
+  }
+
+  async function handleProfileResetProgress(button) {
+    if (!root || !currentBundle.profileData.loggedIn) return;
+
+    const accepted = window.confirm(
+      'RESET SEMUA PROGRES?\n\nProgres materi, percobaan quiz dan tantangan, XP, lencana, achievement, streak, serta save ekspedisi akan dihapus permanen dari akun ini. Nama, email, dan profil tetap aman.\n\nTindakan ini tidak dapat dibatalkan.'
+    );
+    if (!accepted) return;
+
+    const feedback = root.querySelector('[data-sq-profile-settings-feedback]');
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'Mereset progres...';
+    }
+    if (feedback) feedback.textContent = 'Menghapus progres akun dengan aman...';
+
+    try {
+      const result = await resetMyProgress();
+      state?.resetLearningProgress?.();
+
+      currentBundle = await loadProfileServicesData(state);
+      renderCurrentTree();
+
+      const nextFeedback = root?.querySelector('[data-sq-profile-settings-feedback]');
+      if (nextFeedback) {
+        nextFeedback.textContent = result.message || 'Semua progres berhasil direset. Profil akunmu tetap aman.';
+      }
+    } catch (error) {
+      const nextFeedback = root?.querySelector('[data-sq-profile-settings-feedback]');
+      if (nextFeedback) {
+        nextFeedback.textContent = error?.message || 'Reset progres gagal. Periksa koneksi backend lalu coba lagi.';
+      }
+      if (button && document.body.contains(button)) {
+        button.disabled = false;
+        button.innerHTML = '<span aria-hidden="true">↻</span> Reset Semua Progres';
+      }
+    } finally {
+      if (button && document.body.contains(button)) {
+        button.disabled = false;
+        button.innerHTML = '<span aria-hidden="true">↻</span> Reset Semua Progres';
+      }
+    }
+  }
+
+  function readSettingsControls() {
+    return {
+      bgmEnabled: Boolean(root?.querySelector('[data-sq-audio-setting="bgm"]')?.checked),
+      sfxEnabled: Boolean(root?.querySelector('[data-sq-audio-setting="sfx"]')?.checked),
+      motion: Boolean(root?.querySelector('[data-sq-audio-setting="motion"]')?.checked),
+      masterVolume: Math.max(0, Math.min(1, Number(root?.querySelector('[data-sq-audio-volume]')?.value ?? 70) / 100))
+    };
   }
 
   async function handleProfileEditSubmit(form) {
@@ -1990,7 +2156,66 @@ export async function renderPage({ state, navigate } = {}) {
           return;
         }
 
+        const resetProgressButton = event.target.closest('[data-sq-profile-reset-progress]');
+        if (resetProgressButton) {
+          event.preventDefault();
+          handleProfileResetProgress(resetProgressButton);
+          return;
+        }
+
+        const saveSettingsButton = event.target.closest('[data-sq-profile-save-settings]');
+        if (saveSettingsButton) {
+          event.preventDefault();
+          const savedPreferences = saveAudioPreferences(readSettingsControls());
+          playSfx('button-click', { dedupeKey: 'profile-save-settings' });
+          const feedback = root.querySelector('[data-sq-profile-settings-feedback]');
+          if (feedback) {
+            feedback.textContent = savedPreferences.motion
+              ? 'Pengaturan berhasil disimpan. Musik, SFX, volume, dan animasi siap digunakan.'
+              : 'Pengaturan berhasil disimpan. Animasi transisi dinonaktifkan.';
+          }
+          saveSettingsButton.textContent = 'Tersimpan ✓';
+          window.setTimeout(() => {
+            if (document.body.contains(saveSettingsButton)) {
+              saveSettingsButton.innerHTML = 'Simpan Pengaturan <span aria-hidden="true">›</span>';
+            }
+          }, 1800);
+          return;
+        }
+
         handleProfileNavigation(event, navigate);
+      };
+
+      changeHandler = (event) => {
+        const setting = event.target.closest('[data-sq-audio-setting]');
+        if (!setting) return;
+
+        const key = setting.dataset.sqAudioSetting;
+        const patch = key === 'bgm'
+          ? { bgmEnabled: setting.checked }
+          : key === 'sfx'
+            ? { sfxEnabled: setting.checked }
+            : key === 'motion'
+              ? { motion: setting.checked }
+              : null;
+        if (!patch) return;
+
+        saveAudioPreferences(patch);
+        if (setting.checked) playSfx('button-click', { dedupeKey: `profile-setting-${key}` });
+        const feedback = root.querySelector('[data-sq-profile-settings-feedback]');
+        if (feedback) feedback.textContent = 'Pengaturan diterapkan dan tersimpan otomatis.';
+      };
+
+      inputHandler = (event) => {
+        const slider = event.target.closest('[data-sq-audio-volume]');
+        if (!slider) return;
+
+        const value = Math.max(0, Math.min(100, Number(slider.value) || 0));
+        const output = root.querySelector('[data-sq-audio-volume-value]');
+        if (output) output.textContent = `${value}%`;
+        saveAudioPreferences({ masterVolume: value / 100 });
+        const feedback = root.querySelector('[data-sq-profile-settings-feedback]');
+        if (feedback) feedback.textContent = `Volume audio: ${value}% · tersimpan otomatis.`;
       };
 
       submitHandler = (event) => {
@@ -2002,6 +2227,8 @@ export async function renderPage({ state, navigate } = {}) {
       };
 
       root.addEventListener('click', clickHandler);
+      root.addEventListener('change', changeHandler);
+      root.addEventListener('input', inputHandler);
       root.addEventListener('submit', submitHandler);
     },
 
@@ -2015,9 +2242,17 @@ export async function renderPage({ state, navigate } = {}) {
       if (root && submitHandler) {
         root.removeEventListener('submit', submitHandler);
       }
+      if (root && changeHandler) {
+        root.removeEventListener('change', changeHandler);
+      }
+      if (root && inputHandler) {
+        root.removeEventListener('input', inputHandler);
+      }
 
       clickHandler = null;
       submitHandler = null;
+      changeHandler = null;
+      inputHandler = null;
       destroyProfileComponents(components);
       root = null;
       isMounted = false;

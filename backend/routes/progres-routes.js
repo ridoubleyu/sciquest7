@@ -5,7 +5,8 @@ import {
   getMyProgress,
   updateSubchapterProgress,
   getXPTransactions,
-  getLearningActivityHistory
+  getLearningActivityHistory,
+  resetMyProgress
 } from '../controllers/progres-controller.js';
 import { getAdventureProgress } from '../controllers/adventure-controller.js';
 
@@ -92,9 +93,15 @@ router.get(
   getMyProgress
 );
 
+router.delete(
+  '/',
+  authenticateToken,
+  resetMyProgress
+);
+
 router.all(
   '/',
-  methodNotAllowed(['GET'])
+  methodNotAllowed(['GET', 'DELETE'])
 );
 
 // =========================================================
