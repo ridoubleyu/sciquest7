@@ -591,3 +591,10 @@ html[data-sq-motion="off"] *::after {
     will-change:auto;
   }
 }
+
+
+/* Any surface containing readable copy remains fixed during hover/press. */
+.sq-app :is(article,section,div,a,button):has(h1,h2,h3,h4,h5,p,li,label,button,a):hover,
+.sq-app :is(article,section,div,a,button):has(h1,h2,h3,h4,h5,p,li,label,button,a):active {
+  transform:none!important;
+}
