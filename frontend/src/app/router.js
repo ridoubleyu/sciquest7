@@ -588,6 +588,27 @@ export function createRouter({ outlet, state }) {
     });
   }
 
+  function notifyPageRendered(route) {
+    window.dispatchEvent(
+      new CustomEvent('sciquest:page-rendered', {
+        detail: {
+          id: route.id,
+          path: route.path,
+          world: route.world || 'hub',
+        },
+      })
+    );
+  }
+
+  async function prepareMotionTransition(route, sequence) {
+    try {
+      await window.sqMotionSystem?.beforeRouteChange?.(route, currentRoute);
+    } catch (error) {
+      console.warn('SciQuest 7: Route transition fallback.', error);
+    }
+    return sequence === renderSequence;
+  }
+
   function updatePageTitle(route) {
     document.title =
       route.id === 'home'
@@ -617,11 +638,13 @@ export function createRouter({ outlet, state }) {
     if (route.id === 'dashboard' && auth?.status === 'authenticated') {
       if (auth.user?.role === 'student') return navigate('/dashboard/siswa', { replace: true });
       if (auth.user?.role === 'admin') return navigate('/dashboard/admin', { replace: true });
+      if (!(await prepareMotionTransition(route, sequence))) return;
       cleanupCurrentPage();
       currentRoute = route;
       currentPath = normalized;
       syncStateAndWorld(route);
       applyContentHtml(renderAccessDenied());
+      notifyPageRendered({ ...route, id: 'access-denied', title: 'Akses Ditolak' });
       return;
     }
 
@@ -629,12 +652,14 @@ export function createRouter({ outlet, state }) {
       auth?.status !== 'authenticated' ||
       !route.allowedRoles.includes(auth.user?.role)
     )) {
+      if (!(await prepareMotionTransition(route, sequence))) return;
       cleanupCurrentPage();
       currentRoute = route;
       currentPath = normalized;
       updatePageTitle({ ...route, title: 'Akses Ditolak', id: 'access-denied' });
       syncStateAndWorld(route);
       applyContentHtml(renderAccessDenied());
+      notifyPageRendered({ ...route, id: 'access-denied', title: 'Akses Ditolak' });
       return;
     }
 
@@ -646,6 +671,7 @@ export function createRouter({ outlet, state }) {
       return navigate(safeDestination, { replace: true });
     }
 
+    if (!(await prepareMotionTransition(route, sequence))) return;
     cleanupCurrentPage();
 
     currentRoute = route;
@@ -661,6 +687,7 @@ export function createRouter({ outlet, state }) {
 
     if (route.id === 'not-found') {
       applyContentHtml(renderNotFound(normalized));
+      notifyPageRendered(route);
       return;
     }
 
@@ -762,25 +789,21 @@ export function createRouter({ outlet, state }) {
         const prefersReducedMotion =
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-        window.scrollTo({
-          top: 0,
-          behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        });
+        if (window.sqLenis && !prefersReducedMotion) {
+          window.sqLenis.scrollTo(0, { duration: 0.82, force: true });
+        } else {
+          window.scrollTo({
+            top: 0,
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          });
+        }
       }
 
       outlet.focus({
         preventScroll: true,
       });
 
-      window.dispatchEvent(
-        new CustomEvent('sciquest:page-rendered', {
-          detail: {
-            id: route.id,
-            path: route.path,
-            world: route.world || 'hub',
-          },
-        })
-      );
+      notifyPageRendered(route);
 
       if (window.location.hash) {
         // Wait for the route DOM and its first layout pass before resolving a deep link.
@@ -791,10 +814,14 @@ export function createRouter({ outlet, state }) {
           try { targetId = decodeURIComponent(targetId); } catch { /* keep the raw hash */ }
           const target = document.getElementById(targetId);
           if (target) {
-            target.scrollIntoView({
-              behavior: prefersReducedMotion ? 'auto' : 'smooth',
-              block: 'start'
-            });
+            if (window.sqLenis && !prefersReducedMotion) {
+              window.sqLenis.scrollTo(target, { duration: 0.9, offset: -72, force: true });
+            } else {
+              target.scrollIntoView({
+                behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                block: 'start'
+              });
+            }
           }
         }));
       }
@@ -810,6 +837,7 @@ export function createRouter({ outlet, state }) {
 
       cleanupCurrentPage();
       applyContentHtml(renderRouteError(route, error));
+      notifyPageRendered({ ...route, id: 'route-error', title: 'Halaman gagal dimuat' });
     }
   }
 
