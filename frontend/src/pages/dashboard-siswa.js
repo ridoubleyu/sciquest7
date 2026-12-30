@@ -25,6 +25,164 @@ const materialTheme = (title = '') => {
   if (normalized.includes('ekologi') || normalized.includes('keanekaragaman')) return 'ecosystem';
   return 'molecule';
 };
+
+function renderMaterialArtwork(theme) {
+  if (theme === "organism") return `<svg class="sq-student-art-svg sq-student-art-svg--organism" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sq-petri-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5fff0" stop-opacity=".82"/><stop offset=".48" stop-color="#c8f1df" stop-opacity=".2"/><stop offset="1" stop-color="#e5fff3" stop-opacity=".58"/></linearGradient>
+      <linearGradient id="sq-petri-base" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#dfffea" stop-opacity=".48"/><stop offset=".55" stop-color="#86c6a2" stop-opacity=".2"/><stop offset="1" stop-color="#315f50" stop-opacity=".28"/></linearGradient>
+      <radialGradient id="sq-cell-fill"><stop stop-color="#dbf6bd" stop-opacity=".92"/><stop offset=".7" stop-color="#8ec89a" stop-opacity=".58"/><stop offset="1" stop-color="#467b62" stop-opacity=".18"/></radialGradient>
+      <filter id="sq-petri-glow"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <ellipse cx="185" cy="163" rx="123" ry="12" fill="#153e35" opacity=".22" filter="url(#sq-petri-glow)"/>
+    <g class="sq-art-drift">
+      <path d="M178 145 C173 119 176 92 188 60 C196 42 207 29 220 19" fill="none" stroke="#c9f4d8" stroke-width="2.1" stroke-linecap="round" opacity=".82"/>
+      <path d="M184 119 C163 103 148 88 139 70" fill="none" stroke="#c9f4d8" stroke-width="1.5" opacity=".72"/>
+      <path d="M190 94 C211 91 230 80 243 63" fill="none" stroke="#c9f4d8" stroke-width="1.5" opacity=".72"/>
+      <g fill="#a9dcae" stroke="#e4ffe9" stroke-width="1.2">
+        <path d="M180 112 C154 111 143 99 139 81 C158 81 177 91 180 112Z"/>
+        <path d="M188 92 C189 68 201 53 222 48 C220 69 207 86 188 92Z"/>
+        <path d="M174 133 C151 139 136 132 125 116 C146 108 164 116 174 133Z"/>
+        <path d="M200 75 C215 51 232 46 252 51 C242 70 223 80 200 75Z"/>
+        <path d="M184 120 C198 99 216 94 234 101 C222 119 203 127 184 120Z"/>
+      </g>
+      <g fill="none" stroke="#effff0" stroke-width="1" opacity=".85">
+        <path d="M180 112 L145 86 M188 92 L215 57 M174 133 L132 120 M200 75 L245 54 M184 120 L227 105"/>
+      </g>
+    </g>
+    <g opacity=".8">
+      <circle cx="112" cy="69" r="18" fill="url(#sq-cell-fill)" stroke="#d8f7db" stroke-opacity=".65"/>
+      <circle cx="112" cy="69" r="5.5" fill="#d9f4b7" opacity=".82"/>
+      <circle cx="260" cy="72" r="13" fill="url(#sq-cell-fill)" stroke="#e5ffed" stroke-opacity=".55"/>
+      <circle cx="260" cy="72" r="4" fill="#d8f1b8" opacity=".78"/>
+      <circle cx="87" cy="116" r="7" fill="#c9f3d4" opacity=".36"/>
+      <circle cx="278" cy="117" r="8" fill="#c9f3d4" opacity=".34"/>
+    </g>
+    <g>
+      <ellipse cx="181" cy="133" rx="119" ry="34" fill="url(#sq-petri-base)" stroke="#e8fff2" stroke-width="2.5" stroke-opacity=".9"/>
+      <ellipse cx="181" cy="128" rx="107" ry="26" fill="#b7e9c5" fill-opacity=".15" stroke="#dcffec" stroke-width="1.5" stroke-opacity=".68"/>
+      <ellipse cx="181" cy="127" rx="96" ry="20" fill="#183f35" fill-opacity=".13"/>
+      <g fill="url(#sq-cell-fill)" stroke="#e0ffe6" stroke-width="1.1" stroke-opacity=".72">
+        <circle cx="125" cy="127" r="8"/><circle cx="151" cy="117" r="6"/>
+        <circle cx="174" cy="137" r="9"/><circle cx="202" cy="119" r="7"/>
+        <circle cx="225" cy="133" r="10"/><circle cx="248" cy="120" r="5"/>
+        <circle cx="152" cy="143" r="4"/><circle cx="198" cy="146" r="4"/>
+      </g>
+      <g fill="#f2fff3" opacity=".7"><circle cx="122" cy="124" r="2"/><circle cx="199" cy="116" r="1.8"/><circle cx="221" cy="129" r="2.3"/></g>
+      <path d="M76 125 C105 96 250 91 286 124" fill="none" stroke="#fbfff6" stroke-width="3" stroke-linecap="round" opacity=".62"/>
+      <path d="M91 149 C135 169 229 169 270 148" fill="none" stroke="#d9fbe2" stroke-width="1.5" opacity=".58"/>
+      <path d="M104 112 C143 95 224 96 258 111" fill="none" stroke="#fff" stroke-width="1.1" opacity=".35"/>
+    </g>
+    <circle cx="292" cy="52" r="2.5" fill="#edffcf" class="sq-art-firefly"/><circle cx="65" cy="90" r="2" fill="#edffcf" class="sq-art-firefly sq-art-firefly--delay"/>
+  </svg>`;
+
+  if (theme === "ecosystem") return `<svg class="sq-student-art-svg sq-student-art-svg--ecosystem" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sq-forest-sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#719b9c"/><stop offset=".55" stop-color="#b8d0b8"/><stop offset="1" stop-color="#d9e5c7"/></linearGradient>
+      <linearGradient id="sq-forest-back" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9dbbad"/><stop offset="1" stop-color="#668c7c"/></linearGradient>
+      <linearGradient id="sq-forest-front" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#315d50"/><stop offset="1" stop-color="#0b2b30"/></linearGradient>
+      <filter id="sq-forest-mist"><feGaussianBlur stdDeviation="8"/></filter>
+    </defs>
+    <rect width="360" height="190" fill="url(#sq-forest-sky)" opacity=".8"/>
+    <circle cx="268" cy="42" r="30" fill="#f3edc9" opacity=".24" filter="url(#sq-forest-mist)"/>
+    <path d="M0 93 C42 61 74 74 112 91 C151 109 186 57 229 70 C273 83 310 49 360 72 L360 190 L0 190Z" fill="#b2cbb7" opacity=".72"/>
+    <path d="M0 112 C49 82 88 91 123 108 C160 126 191 84 229 93 C281 105 309 81 360 98 L360 190 L0 190Z" fill="url(#sq-forest-back)"/>
+    <g fill="#537e70" opacity=".72">
+      <path d="M16 132 L32 84 L48 132Z M24 112 L32 68 L40 112Z M294 126 L313 70 L332 126Z M303 105 L313 55 L323 105Z"/>
+      <path d="M56 139 C42 119 42 104 57 91 C73 105 73 121 56 139Z M68 139 C61 117 70 105 88 100 C91 119 82 132 68 139Z"/>
+    </g>
+    <path d="M0 137 C47 111 87 128 122 140 C164 154 194 119 229 125 C275 132 305 112 360 127 L360 190 L0 190Z" fill="#477465" opacity=".86"/>
+    <g fill="#284f46" opacity=".9">
+      <path d="M105 151 L126 87 L147 151Z M112 129 L126 67 L140 129Z M263 151 L284 81 L305 151Z M271 125 L284 61 L297 125Z"/>
+      <path d="M177 151 C160 126 165 108 184 96 C202 110 200 132 177 151Z M190 150 C190 124 205 110 225 111 C220 135 207 148 190 150Z"/>
+    </g>
+    <ellipse cx="178" cy="116" rx="186" ry="17" fill="#e5f2d7" opacity=".23" filter="url(#sq-forest-mist)" class="sq-art-mist"/>
+    <path d="M0 160 C41 143 84 157 120 162 C166 170 195 147 237 152 C283 159 324 144 360 153 L360 190 L0 190Z" fill="url(#sq-forest-front)"/>
+    <g fill="#0b2b30">
+      <path d="M0 190 L0 149 L13 190Z M9 190 L24 133 L39 190Z M28 190 L44 151 L59 190Z M310 190 L329 137 L348 190Z M339 190 L352 153 L365 190Z"/>
+      <path d="M55 190 L68 157 L82 190Z M276 190 L292 151 L308 190Z"/>
+    </g>
+    <g fill="#f7f0cc">
+      <circle cx="74" cy="62" r="2.2" class="sq-art-firefly"/><circle cx="74" cy="62" r="7" opacity=".2"/>
+      <circle cx="245" cy="91" r="2.5" class="sq-art-firefly sq-art-firefly--delay"/><circle cx="245" cy="91" r="8" opacity=".18"/>
+      <circle cx="319" cy="48" r="2" class="sq-art-firefly"/><circle cx="319" cy="48" r="6" opacity=".2"/>
+    </g>
+    <circle cx="154" cy="52" r="2" fill="#a9f4d3" class="sq-art-firefly sq-art-firefly--delay"/>
+    <path d="M0 176 C55 168 82 179 132 173 C192 166 244 181 360 170" fill="none" stroke="#bde4c7" stroke-opacity=".35" stroke-width="1.2"/>
+  </svg>`;
+
+  return `<svg class="sq-student-art-svg sq-student-art-svg--molecule" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sq-lab-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5ffff" stop-opacity=".78"/><stop offset=".46" stop-color="#c6fbf1" stop-opacity=".16"/><stop offset="1" stop-color="#7bd9d0" stop-opacity=".34"/></linearGradient>
+      <linearGradient id="sq-lab-liquid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6ee7b7" stop-opacity=".76"/><stop offset="1" stop-color="#24a6b6" stop-opacity=".52"/></linearGradient>
+      <radialGradient id="sq-lab-molecule"><stop stop-color="#fff" stop-opacity=".98"/><stop offset=".3" stop-color="#b8fff0" stop-opacity=".96"/><stop offset=".7" stop-color="#5ed6d2" stop-opacity=".76"/><stop offset="1" stop-color="#257e91" stop-opacity=".55"/></radialGradient>
+      <filter id="sq-lab-glow"><feGaussianBlur stdDeviation="6"/></filter>
+      <filter id="sq-lab-shadow"><feGaussianBlur stdDeviation="4"/></filter>
+    </defs>
+    <ellipse cx="181" cy="165" rx="73" ry="9" fill="#061e26" opacity=".34" filter="url(#sq-lab-shadow)"/>
+    <g class="sq-art-vapor" fill="none" stroke="#d7fff5" stroke-width="2.2" stroke-linecap="round" opacity=".52">
+      <path d="M158 39 C147 29 164 23 155 12"/><path d="M181 31 C172 20 190 14 181 4"/><path d="M205 38 C216 26 197 20 208 9"/>
+    </g>
+    <circle cx="182" cy="95" r="77" fill="#6ee7b7" opacity=".09" filter="url(#sq-lab-glow)"/>
+    <g>
+      <path d="M153 47 L153 72 L119 138 Q111 155 132 158 L230 158 Q251 155 243 138 L209 72 L209 47" fill="url(#sq-lab-glass)" stroke="#e3fffb" stroke-width="3" stroke-linejoin="round" stroke-opacity=".86"/>
+      <path d="M159 48 L159 76 L128 137 Q124 146 137 148 L224 148 Q238 146 233 137 L203 76 L203 48" fill="none" stroke="#c3fff3" stroke-width="1.2" opacity=".65"/>
+      <path d="M127 127 Q181 114 236 127 L244 143 Q248 153 229 154 L132 154 Q115 153 122 141Z" fill="url(#sq-lab-liquid)" opacity=".77"/>
+      <path d="M128 127 Q181 114 236 127" fill="none" stroke="#c9fff0" stroke-width="2" opacity=".88"/>
+      <path d="M147 45 L215 45" stroke="#e9fffb" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+      <path d="M163 83 L137 133" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".3"/>
+      <path d="M214 95 L233 136" stroke="#d8fff6" stroke-width="2" stroke-linecap="round" opacity=".42"/>
+    </g>
+    <g stroke="#a9f9ec" stroke-width="1.7" stroke-linecap="round" opacity=".72">
+      <path d="M157 121 L181 105 L204 125 L224 111"/><path d="M181 105 L176 82"/>
+    </g>
+    <g class="sq-art-drift">
+      <circle cx="157" cy="121" r="11" fill="url(#sq-lab-molecule)"/><circle cx="157" cy="118" r="3.5" fill="#fff" opacity=".86"/>
+      <circle cx="181" cy="105" r="13" fill="url(#sq-lab-molecule)"/><circle cx="177" cy="101" r="4" fill="#fff" opacity=".88"/>
+      <circle cx="204" cy="125" r="9" fill="url(#sq-lab-molecule)"/><circle cx="201" cy="122" r="2.8" fill="#fff" opacity=".9"/>
+      <circle cx="224" cy="111" r="7" fill="url(#sq-lab-molecule)"/><circle cx="222" cy="108" r="2.2" fill="#fff" opacity=".9"/>
+      <circle cx="176" cy="82" r="6" fill="url(#sq-lab-molecule)"/>
+    </g>
+    <g fill="#cafff2" opacity=".68"><circle cx="139" cy="98" r="2.5"/><circle cx="227" cy="78" r="2"/><circle cx="242" cy="102" r="1.7"/><circle cx="119" cy="111" r="1.7"/></g>
+    <g fill="none" stroke="#d8fff4" stroke-width="1.1" opacity=".58"><path d="M99 83 L109 73 L119 83 L109 93Z"/><path d="M246 58 L254 50 L262 58 L254 66Z"/></g>
+  </svg>`;
+}
+function renderExplorationArtwork() {
+  return `<svg class="sq-student-exploration-svg" viewBox="0 0 340 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sq-explore-lens" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1fffc" stop-opacity=".78"/><stop offset=".48" stop-color="#a8ebe4" stop-opacity=".2"/><stop offset="1" stop-color="#72c7c0" stop-opacity=".34"/></linearGradient>
+      <linearGradient id="sq-explore-handle" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5fff7"/><stop offset=".5" stop-color="#80c9b8"/><stop offset="1" stop-color="#286276"/></linearGradient>
+      <radialGradient id="sq-explore-bead"><stop stop-color="#fff"/><stop offset=".42" stop-color="#c5fff0"/><stop offset="1" stop-color="#4db8bd"/></radialGradient>
+      <filter id="sq-explore-glow"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+    <g opacity=".25" stroke="#c8fff0" stroke-width=".8">
+      <path d="M0 33 H340 M0 73 H340 M0 113 H340 M0 153 H340 M0 193 H340"/>
+      <path d="M30 0 V230 M70 0 V230 M110 0 V230 M150 0 V230 M190 0 V230 M230 0 V230 M270 0 V230 M310 0 V230"/>
+      <path d="M10 150 L70 90 L130 150 L190 90 L250 150 L310 90"/>
+    </g>
+    <circle cx="174" cy="102" r="83" fill="#68e7c1" opacity=".18" filter="url(#sq-explore-glow)"/>
+    <g opacity=".85" stroke="#d5fff1" stroke-width="1.5" fill="none">
+      <path d="M71 63 L105 43 L139 63 L139 103 L105 123 L71 103Z"/><path d="M105 43 V123 M71 63 L139 103 M139 63 L71 103"/>
+      <path d="M249 30 L275 15 L301 30 L301 60 L275 75 L249 60Z" opacity=".46"/>
+    </g>
+    <g class="sq-art-drift" stroke="#9ff4df" stroke-width="2" opacity=".82">
+      <path d="M119 82 L148 67 L177 85 L204 66" fill="none"/>
+      <circle cx="119" cy="82" r="8" fill="url(#sq-explore-bead)"/><circle cx="148" cy="67" r="11" fill="url(#sq-explore-bead)"/>
+      <circle cx="177" cy="85" r="7" fill="url(#sq-explore-bead)"/><circle cx="204" cy="66" r="10" fill="url(#sq-explore-bead)"/>
+      <circle cx="145" cy="108" r="5" fill="url(#sq-explore-bead)"/>
+    </g>
+    <g transform="rotate(-19 198 115)">
+      <circle cx="198" cy="105" r="58" fill="url(#sq-explore-lens)" stroke="#effff8" stroke-width="8" stroke-opacity=".88"/>
+      <circle cx="198" cy="105" r="48" fill="#d9fff3" fill-opacity=".07" stroke="#aef6e5" stroke-width="2" stroke-opacity=".78"/>
+      <path d="M164 74 C181 56 207 51 226 66" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".58"/>
+      <path d="M228 148 L271 198" stroke="#103e4c" stroke-width="22" stroke-linecap="round" opacity=".22"/>
+      <path d="M228 148 L271 198" stroke="url(#sq-explore-handle)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M226 151 L265 194" stroke="#f0fff8" stroke-width="3" stroke-linecap="round" opacity=".62"/>
+    </g>
+    <g fill="#f4f3d6"><circle cx="45" cy="40" r="2.4" class="sq-art-firefly"/><circle cx="298" cy="113" r="2" class="sq-art-firefly sq-art-firefly--delay"/><circle cx="86" cy="177" r="1.7"/></g>
+  </svg>`;
+}
+
 const formatDate = (value) => {
   if (!value) return '';
   const date = new Date(value);
@@ -90,7 +248,7 @@ function renderChapterCard(chapter, progress) {
   const order = Number(chapter.chapterOrder) > 0 ? String(chapter.chapterOrder).padStart(2, '0') : '✧';
   return `<article class="sq-student-material-card" data-search-item data-search-group="materials" data-search-text="${escapeAttribute(`${chapter.title} ${chapter.description || ''}`.toLowerCase())}">
     <span class="sq-student-material-clip" aria-hidden="true"></span>
-    <a class="sq-student-material-art sq-student-material-art--${materialTheme(chapter.title)}" href="${materialPath(chapter.title)}" data-dashboard-route aria-label="Buka materi ${escapeAttribute(chapter.title)}"><span>${order}</span><i aria-hidden="true"></i><b aria-hidden="true">✦</b></a>
+    <a class="sq-student-material-art sq-student-material-art--${materialTheme(chapter.title)}" href="${materialPath(chapter.title)}" data-dashboard-route aria-label="Buka materi ${escapeAttribute(chapter.title)}"><span>${order}</span>${renderMaterialArtwork(materialTheme(chapter.title))}</a>
     <div class="sq-student-material-copy"><span class="sq-student-eyebrow">${Number(chapter.chapterOrder) > 0 ? `BAB ${Number(chapter.chapterOrder)}` : 'MATERI IPA'}</span><h3>${escapeHTML(chapter.title)}</h3><p>${escapeHTML(chapter.description || 'Materi ini tersedia di katalog belajar SciQuest7.')}</p>${percentMarkup}<small>${progressText}</small><a class="sq-student-text-link" href="${materialPath(chapter.title)}" data-dashboard-route>Pelajari materi <span aria-hidden="true">↗</span></a></div>
   </article>`;
 }
@@ -206,7 +364,7 @@ export function renderPage({ state, navigate }) {
             </section>
 
             <section class="sq-student-section sq-student-continue-section" aria-labelledby="sq-student-continue-title"><div class="sq-student-section-heading"><div><p class="sq-student-eyebrow">PICK UP YOUR JOURNEY</p><h2 id="sq-student-continue-title">Continue Your Exploration</h2></div><a href="/materi" data-dashboard-route class="sq-student-text-link">Semua materi <span aria-hidden="true">↗</span></a></div>
-              ${materialsState.status === 'loading' || progressState.status === 'loading' ? '<div class="sq-student-skeleton sq-student-skeleton--feature" role="status" aria-busy="true"><i></i><i></i></div>' : materialsState.status === 'error' ? sectionMessage('materi', materialsState, 'materials') : progressState.status === 'error' ? sectionMessage('progres', progressState, 'progress') : continueTarget ? `<article class="sq-student-continue-card"><div class="sq-student-continue-art sq-student-continue-art--${materialTheme(continueTarget.chapter?.title)}"><span>SCIENCE JOURNEY</span><i aria-hidden="true"></i><b aria-hidden="true">✦</b></div><div class="sq-student-continue-copy"><span class="sq-student-eyebrow">${continueTarget.label === 'Mulai dari materi yang tersedia di katalog' ? 'YOUR FIRST DISCOVERY' : 'LAST COMPLETED SUBCHAPTER'}</span><h3>${escapeHTML(continueTarget.lesson?.title || continueTarget.chapter.title)}</h3><p>${escapeHTML(continueTarget.chapter?.title || '')}</p>${continueTarget.chapterProgress ? `<div class="sq-student-mini-progress" role="progressbar" aria-label="Progres ${escapeAttribute(continueTarget.chapter.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${safeNumber(continueTarget.chapterProgress.percentage)}"><span style="width:${Math.min(100, safeNumber(continueTarget.chapterProgress.percentage))}%"></span></div><small>${safeNumber(continueTarget.chapterProgress.completedLessons)} dari ${safeNumber(continueTarget.chapterProgress.totalLessons)} subbab selesai</small>` : ''}<a class="sq-student-button sq-student-button--dark" href="${materialPath(continueTarget.chapter.title)}" data-dashboard-route>${continueTarget.chapterProgress?.completedLessons ? 'Lanjutkan materi' : 'Mulai belajar'} <span aria-hidden="true">↗</span></a></div><span class="sq-student-paper-pin" aria-hidden="true">✦</span></article>` : `<div class="sq-student-empty"><span>◌</span><h3>Materi belum tersedia</h3><p>Katalog materi belum berisi bab yang dapat ditampilkan.</p></div>`}
+              ${materialsState.status === 'loading' || progressState.status === 'loading' ? '<div class="sq-student-skeleton sq-student-skeleton--feature" role="status" aria-busy="true"><i></i><i></i></div>' : materialsState.status === 'error' ? sectionMessage('materi', materialsState, 'materials') : progressState.status === 'error' ? sectionMessage('progres', progressState, 'progress') : continueTarget ? `<article class="sq-student-continue-card"><div class="sq-student-continue-art sq-student-continue-art--${materialTheme(continueTarget.chapter?.title)}"><span>SCIENCE JOURNEY</span>${renderExplorationArtwork()}</div><div class="sq-student-continue-copy"><span class="sq-student-eyebrow">${continueTarget.label === 'Mulai dari materi yang tersedia di katalog' ? 'YOUR FIRST DISCOVERY' : 'LAST COMPLETED SUBCHAPTER'}</span><h3>${escapeHTML(continueTarget.lesson?.title || continueTarget.chapter.title)}</h3><p>${escapeHTML(continueTarget.chapter?.title || '')}</p>${continueTarget.chapterProgress ? `<div class="sq-student-mini-progress" role="progressbar" aria-label="Progres ${escapeAttribute(continueTarget.chapter.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${safeNumber(continueTarget.chapterProgress.percentage)}"><span style="width:${Math.min(100, safeNumber(continueTarget.chapterProgress.percentage))}%"></span></div><small>${safeNumber(continueTarget.chapterProgress.completedLessons)} dari ${safeNumber(continueTarget.chapterProgress.totalLessons)} subbab selesai</small>` : ''}<a class="sq-student-button sq-student-button--dark" href="${materialPath(continueTarget.chapter.title)}" data-dashboard-route>${continueTarget.chapterProgress?.completedLessons ? 'Lanjutkan materi' : 'Mulai belajar'} <span aria-hidden="true">↗</span></a></div><span class="sq-student-paper-pin" aria-hidden="true">✦</span></article>` : `<div class="sq-student-empty"><span>◌</span><h3>Materi belum tersedia</h3><p>Katalog materi belum berisi bab yang dapat ditampilkan.</p></div>`}
             </section>
 
             <a href="/progres" data-dashboard-route class="sq-student-text-link">Lihat detail progres belajar ↗</a>
