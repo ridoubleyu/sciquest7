@@ -17,7 +17,6 @@ import { createRouter } from './router.js';
 import { createMotionSystem } from './motion-system.js';
 import { mountNavigation } from './navigation.js';
 import { initializeAudioManager } from '../services/audio-service.js';
-import robotMascot from '../assets/images/Aset SciQuest 7/01 Karakter dan Maskot/maskot robot jempol.webp';
 
 import {
   isAuthenticated,
@@ -438,35 +437,7 @@ function attachOutletMotion(pageOutlet) {
     subtree: false
   });
 
-  const createMascot = () => {
-    const appRoot = document.querySelector('[data-sq-app]');
-    if (!appRoot || appRoot.querySelector('[data-sq-robot-companion]')) return;
-    const mascot = document.createElement('button');
-    mascot.type = 'button';
-    mascot.dataset.sqLumiHelp = '';
-    mascot.setAttribute('aria-expanded', 'false');
-    mascot.className = 'sq-robot-companion sq-robot-companion--visible';
-    mascot.dataset.sqRobotCompanion = '';
-    mascot.setAttribute('aria-label', 'Buka panduan Lumi SciQuest 7');
-    mascot.innerHTML = `
-      <img src="${robotMascot}" alt="Robot maskot SciQuest 7 sedang memberi semangat" loading="eager" decoding="async">
-      <span class="sq-robot-companion-tip" aria-hidden="true">Yuk, eksplorasi sains!</span>
-    `;
-    appRoot.append(mascot);
-  };
-  createMascot();
-  const handlePageRendered = () => {
-    createMascot();
-    const mascot = document.querySelector('[data-sq-robot-companion]');
-    mascot?.classList.add('sq-robot-companion--visible');
-  };
-  window.addEventListener('sciquest:page-rendered', handlePageRendered);
 
-  return () => {
-    observer.disconnect();
-    window.removeEventListener('sciquest:page-rendered', handlePageRendered);
-    document.querySelector('[data-sq-robot-companion]')?.remove();
-  };
 }
 
 

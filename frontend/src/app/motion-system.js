@@ -1,5 +1,6 @@
 import Lenis from 'lenis';
 import { animate } from 'motion';
+import robotMascot from '../assets/images/Aset SciQuest 7/01 Karakter dan Maskot/maskot robot jempol.webp';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -65,6 +66,28 @@ function createRouteCurtain(root) {
   curtain.hidden = true;
   root.append(curtain);
   return curtain;
+}
+
+function createRouteMascot(root) {
+  const mascot = document.createElement('div');
+  mascot.className = 'sq-route-mascot';
+  mascot.setAttribute('aria-hidden', 'true');
+  mascot.hidden = true;
+
+  const image = document.createElement('img');
+  image.src = robotMascot;
+  image.alt = '';
+  image.draggable = false;
+  image.decoding = 'async';
+  image.loading = 'eager';
+
+  const speech = document.createElement('span');
+  speech.className = 'sq-route-mascot-speech';
+  speech.textContent = 'GAS, EKSPLORASI!';
+
+  mascot.append(image, speech);
+  root.append(mascot);
+  return mascot;
 }
 
 function createMobileNavigation(root) {
@@ -165,6 +188,9 @@ function applyPrimaryTitleScan(root) {
 
 function createMotionSystem({ root, outlet }) {
   let curtain;
+  let routeMascot;
+  let routeMascotAnimation = null;
+  let routeMascotSequence = 0;
   let mobileNav;
   let lumiSheet;
   let lenis = null;
@@ -204,6 +230,79 @@ function createMotionSystem({ root, outlet }) {
     });
   }
 
+  function playRouteMascotArrival() {
+    if (!routeMascot) return Promise.resolve();
+    routeMascotSequence += 1;
+    routeMascotAnimation?.stop?.();
+    routeMascot.hidden = false;
+
+    const image = routeMascot.querySelector('img');
+    const arrival = animate(routeMascot, {
+      opacity: [0, 1, 1, 1],
+      transform: [
+        'translate(-50%, -50%) translate3d(112vw, 62vh, 0) rotate(26deg) scale(.42)',
+        'translate(-50%, -50%) translate3d(54vw, 25vh, 0) rotate(-19deg) scale(.9)',
+        'translate(-50%, -50%) translate3d(8vw, -5vh, 0) rotate(13deg) scale(1.12)',
+        'translate(-50%, -50%) translate3d(0, 0, 0) rotate(-5deg) scale(1)'
+      ]
+    }, {
+      duration: 760,
+      ease: [0.18, 0.8, 0.22, 1]
+    });
+    const bounce = image ? animate(image, {
+      transform: [
+        'translateY(0) rotate(0deg)',
+        'translateY(-15px) rotate(-12deg)',
+        'translateY(3px) rotate(10deg)',
+        'translateY(-5px) rotate(-5deg)'
+      ]
+    }, {
+      duration: 760,
+      ease: [0.2, 0.8, 0.25, 1]
+    }) : null;
+
+    routeMascotAnimation = arrival;
+    return Promise.all([
+      arrival.finished.catch(() => {}),
+      bounce?.finished?.catch(() => {})
+    ]);
+  }
+
+  function playRouteMascotDeparture() {
+    if (!routeMascot || routeMascot.hidden) return;
+    const sequence = ++routeMascotSequence;
+    routeMascotAnimation?.stop?.();
+
+    const image = routeMascot.querySelector('img');
+    const departure = animate(routeMascot, {
+      opacity: [1, 1, 0],
+      transform: [
+        'translate(-50%, -50%) translate3d(0, 0, 0) rotate(-5deg) scale(1)',
+        'translate(-50%, -50%) translate3d(-28vw, -14vh, 0) rotate(17deg) scale(1.08)',
+        'translate(-50%, -50%) translate3d(-116vw, -52vh, 0) rotate(-28deg) scale(.45)'
+      ]
+    }, {
+      duration: 680,
+      ease: [0.72, 0, 0.25, 1]
+    });
+    if (image) {
+      animate(image, {
+        transform: [
+          'translateY(-5px) rotate(-5deg)',
+          'translateY(-20px) rotate(16deg)',
+          'translateY(8px) rotate(-13deg)'
+        ]
+      }, { duration: 680, ease: 'easeInOut' });
+    }
+
+    routeMascotAnimation = departure;
+    departure.finished.catch(() => {}).finally(() => {
+      if (sequence === routeMascotSequence && routeMascot) {
+        routeMascot.hidden = true;
+      }
+    });
+  }
+
   async function beforeRouteChange(nextRoute = {}) {
     if (destroyed || !hasRendered || prefersReducedMotion() || !curtain) return;
     transitionAnimation?.stop?.();
@@ -221,11 +320,16 @@ function createMotionSystem({ root, outlet }) {
             : kind === 'dissolve'
               ? { opacity: [0, 0.96], scale: [0.96, 1.025], filter: ['blur(0px)', 'blur(10px)'] }
               : { clipPath: ['inset(0 100% 0 0)', 'inset(0 0 0 0)'], opacity: [0, 1] };
+
     transitionAnimation = animate(curtain, opening, {
-      duration: 0.28,
+      duration: 0.34,
       ease: [0.76, 0, 0.24, 1]
     });
-    await transitionAnimation.finished.catch(() => {});
+
+    await Promise.all([
+      transitionAnimation.finished.catch(() => {}),
+      playRouteMascotArrival()
+    ]);
   }
 
   function closeLumiSheet() {
@@ -512,10 +616,12 @@ function createMotionSystem({ root, outlet }) {
     closeLumiSheet();
     if (prefersReducedMotion()) {
       if (curtain) curtain.hidden = true;
+      if (routeMascot) routeMascot.hidden = true;
       initialisePageScenes(route);
       return;
     }
 
+    playRouteMascotDeparture();
     initialisePageScenes(route);
     if (outlet) {
       runMotion(outlet, { opacity: [0.82, 1], filter: ['blur(3px)', 'blur(0px)'] }, {
@@ -551,6 +657,7 @@ function createMotionSystem({ root, outlet }) {
   function mount() {
     if (destroyed || !root || !outlet) return null;
     curtain = createRouteCurtain(root);
+    routeMascot = createRouteMascot(root);
     mobileNav = createMobileNavigation(root);
     lumiSheet = createLumiSheet(root);
     initialiseLenis();
@@ -579,6 +686,8 @@ function createMotionSystem({ root, outlet }) {
         destroyed = true;
         killPageScenes();
         transitionAnimation?.stop?.();
+        routeMascotAnimation?.stop?.();
+        routeMascotSequence += 1;
         lenis?.destroy?.();
         lenis = null;
         delete window.sqLenis;
@@ -593,6 +702,8 @@ function createMotionSystem({ root, outlet }) {
         window.removeEventListener('sciquest:routechange', handleRouteChange);
         window.removeEventListener('sciquest:page-rendered', finishRouteChange);
         curtain?.remove();
+        routeMascot?.remove();
+        routeMascot = null;
         mobileNav?.remove();
         lumiSheet?.remove();
         root.classList.remove('sq-is-scrolled');

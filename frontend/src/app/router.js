@@ -773,15 +773,6 @@ export function createRouter({ outlet, state }) {
         );
       }
 
-      const robotCompanion = document.querySelector('[data-sq-robot-companion]');
-      robotCompanion?.classList.toggle(
-        'sq-robot-companion--expedition',
-        route.id === 'expedition'
-      );
-      robotCompanion?.classList.toggle(
-        'sq-robot-companion--visible',
-        route.id !== 'not-found'
-      );
 
       outlet.setAttribute('aria-label', route.title);
 
