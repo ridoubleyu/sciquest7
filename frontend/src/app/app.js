@@ -15,6 +15,7 @@
 import { createAppState } from './state.js';
 import { createRouter } from './router.js';
 import { createMotionSystem } from './motion-system.js';
+import { syncViewportShell } from './viewport-shell.js';
 import { mountNavigation } from './navigation.js';
 import { initializeAudioManager } from '../services/audio-service.js';
 
@@ -422,6 +423,7 @@ function attachOutletMotion(pageOutlet) {
   ];
   let activeAnimation = null;
   let activeMascotCleanup = null;
+  let viewportShellCleanup = null;
 
   const resolveMotionTarget = () =>
     contentContainer.querySelector('.sq-route-motion-target') ||
@@ -439,6 +441,8 @@ function attachOutletMotion(pageOutlet) {
     activeAnimation = null;
     activeMascotCleanup?.();
     activeMascotCleanup = mountMascotDecorations(contentContainer);
+    viewportShellCleanup?.();
+    viewportShellCleanup = syncViewportShell(route);
     target.classList.remove(...legacyEntranceClasses);
 
     const reducedMotion = document.documentElement.dataset.sqMotion === 'off' ||
@@ -482,6 +486,8 @@ function attachOutletMotion(pageOutlet) {
     activeAnimation = null;
     activeMascotCleanup?.();
     activeMascotCleanup = null;
+    viewportShellCleanup?.();
+    viewportShellCleanup = null;
   };
 }
 
