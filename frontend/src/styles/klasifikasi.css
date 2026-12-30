@@ -7073,3 +7073,19 @@ html body #app:has(.sq-klasifikasi-page) .sq-klasifikasi-page {
   from {opacity:0}
   to {opacity:1}
 }
+
+/* WORLD 02 — THE LIVING KINGDOM: forest background */
+html:has(.sq-klasifikasi-page) #app,
+html:has(.sq-klasifikasi-page) .sq-app.is-authenticated { background:#041A13!important; }
+.sq-klasifikasi-page {
+ --forest-deep:#041A13; --forest-pine:#0A3326; --forest-moss:#134E3A;
+ --forest-leaf:#10B981; --forest-mint:#6EE7B7; --forest-glow:#A7F3D0;
+ --forest-gold:#D9F99D; --forest-amber:#FBBF24; --forest-ivory:#F0FDF4;
+ --forest-muted:#A4C7B0; --forest-line:rgba(167,243,208,.2);
+ position:relative!important; isolation:isolate!important; width:100%!important;
+ max-width:none!important; overflow:visible!important; color:#F0FDF4!important;
+ background:radial-gradient(ellipse at 12% 7%,rgba(16,185,129,.22),transparent 34rem),
+ radial-gradient(ellipse at 84% 18%,rgba(167,243,208,.13),transparent 38rem),
+ linear-gradient(145deg,#041A13 0%,#0A3326 51%,#134E3A 100%)!important;
+}
+.sq-klasifikasi-page>:not(.sq-forest-atmosphere):not(dialog){position:relative;z-index:2}
