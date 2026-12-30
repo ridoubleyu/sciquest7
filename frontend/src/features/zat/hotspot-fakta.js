@@ -217,569 +217,182 @@ const SCIENCE_FACTS = {
 02. ILLUSTRATION RENDERER
 ========================================================= */
 
+let factArtworkInstance = 0;
+
+/* ---------------------------------------------------------
+   HYDRO-GLASS PHENOMENA ARTWORK
+   Five bespoke translucent scientific object illustrations.
+--------------------------------------------------------- */
 function renderFactArtwork(factId) {
-
-  const illustrations = {
-
-
-    /* --------------------------------------------
-       ICE CUBE
-    -------------------------------------------- */
-
-    'es-batu': `
-
-      <svg
-        viewBox="0 0 180 145"
-        class="sq-fact-artwork sq-fact-artwork--ice sq-ice-object"
-        aria-hidden="true"
-      >
-
-        <defs>
-
-          <linearGradient id="sqIceTop" x1="48" y1="26" x2="129" y2="67" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#E7F6FF" />
-            <stop offset="100%" stop-color="#BCE0F5" />
-          </linearGradient>
-
-          <linearGradient id="sqIceLeft" x1="43" y1="47" x2="88" y2="112" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#C4E3F7" />
-            <stop offset="100%" stop-color="#9AC6E7" />
-          </linearGradient>
-
-          <linearGradient id="sqIceRight" x1="88" y1="41" x2="129" y2="112" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#A6D1EF" />
-            <stop offset="100%" stop-color="#7EB2DC" />
-          </linearGradient>
-
-        </defs>
-
-
-        <ellipse
-          cx="88"
-          cy="121"
-          rx="50"
-          ry="9"
-          fill="#438F98"
-          opacity="0.16"
-          class="sq-anim-breathe"
-        />
-
-
-        <path
-          d="M48 47 L84 26 L129 41 L88 67 Z"
-          fill="url(#sqIceTop)"
-          stroke="#98C5E5"
-          stroke-width="1.6"
-        />
-
-
-        <path
-          d="M43 47 L88 67 L88 112 L43 94 Z"
-          fill="url(#sqIceLeft)"
-          stroke="#8CBDE0"
-          stroke-width="1.8"
-        />
-
-
-        <path
-          d="M88 67 L129 41 L126 91 L88 112 Z"
-          fill="url(#sqIceRight)"
-          stroke="#84B5DC"
-          stroke-width="1.8"
-        />
-
-
-        <path
-          d="M48 47 L88 67 L129 41"
-          fill="none"
-          stroke="#F5FCFF"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-
-
-        <path
-          d="M88 67 L88 112"
-          fill="none"
-          stroke="#91BCE5"
-          stroke-width="2"
-        />
-
-
-        <path
-          d="M88 67 L126 91"
-          fill="none"
-          stroke="#EAF8FF"
-          stroke-width="2"
-        />
-
-
-        <path
-          d="M59 47 L82 35"
-          fill="none"
-          stroke="white"
-          stroke-width="4"
-          stroke-linecap="round"
-        />
-
-
-        <circle
-          cx="143"
-          cy="28"
-          r="5"
-          fill="#B4D7F1"
-          class="sq-floating-particle"
-        />
-
-
-        <path
-          d="M146 55 L146 72 M137 64 L155 64"
-          stroke="#3B9C9C"
-          stroke-width="2"
-          stroke-linecap="round"
-          class="sq-star-sparkle"
-        />
-
-      </svg>
-
-    `,
-
-
-    /* --------------------------------------------
-       HEATED WATER
-    -------------------------------------------- */
-
-    'air-dipanaskan': `
-
-      <svg
-        viewBox="0 0 180 145"
-        class="sq-fact-artwork sq-fact-artwork--water sq-water-object"
-        aria-hidden="true"
-      >
-
-        <defs>
-
-          <linearGradient id="sqBeakerGlass" x1="51" y1="49" x2="129" y2="118" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.82" />
-            <stop offset="100%" stop-color="#CFE7FA" stop-opacity="0.58" />
-          </linearGradient>
-
-          <linearGradient id="sqHotWater" x1="90" y1="68" x2="90" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#9AD4EA" />
-            <stop offset="100%" stop-color="#65B0D3" />
-          </linearGradient>
-
-        </defs>
-
-
-        <ellipse
-          cx="90"
-          cy="126"
-          rx="42"
-          ry="7"
-          fill="#7899C2"
-          opacity="0.16"
-        />
-
-
-        <path
-          d="M51 49 L129 49 L120 111 Q90 125 60 111 Z"
-          fill="url(#sqBeakerGlass)"
-          stroke="#83B7DB"
-          stroke-width="2.5"
-        />
-
-
-        <path
-          d="M56 76 Q71 68 89 76 T125 76 L120 109 Q90 120 60 109 Z"
-          fill="url(#sqHotWater)"
-          opacity="0.88"
-          class="sq-water-flow"
-        />
-
-
-        <path
-          d="M55 75 Q72 67 90 75 T125 75"
-          fill="none"
-          stroke="#F7FFFF"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-
-
-        <path
-          d="M73 41 C60 25 85 20 74 7"
-          stroke="#73BAC3"
-          stroke-width="3"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-float-gentle"
-        />
-
-
-        <path
-          d="M94 40 C82 25 106 19 96 5"
-          stroke="#83B9D8"
-          stroke-width="3"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-float-gentle sq-float-delay-1"
-        />
-
-
-        <path
-          d="M113 41 C103 28 126 22 116 10"
-          stroke="#73BAC3"
-          stroke-width="3"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-float-gentle sq-float-delay-2"
-        />
-
-
-        <path
-          d="M67 119 Q90 108 113 119"
-          stroke="#DBA66B"
-          stroke-width="4"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-anim-breathe"
-        />
-
-      </svg>
-
-    `,
-
-
-    /* --------------------------------------------
-       WET CLOTHES
-    -------------------------------------------- */
-
-    'pakaian-basah': `
-
-      <svg
-        viewBox="0 0 180 145"
-        class="sq-fact-artwork sq-fact-artwork--cloth sq-canopy-motion"
-        aria-hidden="true"
-      >
-
-        <defs>
-
-          <linearGradient id="sqClothBody" x1="62" y1="45" x2="117" y2="119" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#C2E8E8" />
-            <stop offset="100%" stop-color="#81B9C7" />
-          </linearGradient>
-
-        </defs>
-
-
-        <circle
-          cx="135"
-          cy="25"
-          r="17"
-          fill="#F2D28C"
-          class="sq-sun sq-anim-breathe"
-        />
-
-
-        <path
-          d="M135 0 V-4 M157 25 H168 M151 9 L160 0 M119 9 L110 0"
-          stroke="#E2B968"
-          stroke-width="2.5"
-          stroke-linecap="round"
-        />
-
-
-        <path
-          d="M18 44 H162"
-          stroke="#9A88C9"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-
-
-        <path
-          d="M65 45
-             L77 57
-             L90 52
-             L103 57
-             L115 45
-             L135 56
-             L124 74
-             L117 68
-             L117 119
-             L62 119
-             L62 68
-             L55 74
-             L44 56 Z"
-          fill="url(#sqClothBody)"
-          stroke="#70A7B9"
-          stroke-width="2"
-          stroke-linejoin="round"
-        />
-
-
-        <path
-          d="M79 59 L90 67 L101 59"
-          fill="none"
-          stroke="#EAF3FF"
-          stroke-width="3"
-        />
-
-
-        <path
-          d="M72 85 C68 91 68 96 72 99"
-          stroke="#75BBD8"
-          stroke-width="2"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-water-droplet"
-        />
-
-
-        <path
-          d="M105 84 C101 90 101 95 105 98"
-          stroke="#75BBD8"
-          stroke-width="2"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-water-droplet sq-float-delay-1"
-        />
-
-
-        <path
-          d="M36 25 C28 16 43 11 36 3"
-          stroke="#75BBD8"
-          stroke-width="2.5"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-float-gentle"
-        />
-
-
-        <path
-          d="M53 29 C45 20 60 15 53 7"
-          stroke="#75BBD8"
-          stroke-width="2.5"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-float-gentle sq-float-delay-2"
-        />
-
-      </svg>
-
-    `,
-
-
-    /* --------------------------------------------
-       COLD GLASS
-    -------------------------------------------- */
-
-    'gelas-dingin': `
-
-      <svg
-        viewBox="0 0 180 145"
-        class="sq-fact-artwork sq-water-object"
-        aria-hidden="true"
-      >
-
-        <defs>
-
-          <linearGradient id="sqColdLiquid" x1="90" y1="68" x2="90" y2="128" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#9BD4E8" />
-            <stop offset="100%" stop-color="#6BB2CE" />
-          </linearGradient>
-
-        </defs>
-
-
-        <ellipse
-          cx="90"
-          cy="128"
-          rx="36"
-          ry="6"
-          fill="#6EA4BE"
-          opacity="0.16"
-        />
-
-
-        <path
-          d="M57 32 L123 32 L116 120 Q90 132 64 120 Z"
-          fill="#D9EDF5"
-          stroke="#80B7CA"
-          stroke-width="2.5"
-        />
-
-
-        <path
-          d="M62 70 L119 70 L116 119 Q90 129 65 119 Z"
-          fill="url(#sqColdLiquid)"
-          opacity="0.72"
-        />
-
-
-        <path
-          d="M58 70 Q89 62 121 70"
-          stroke="#F4FFFF"
-          stroke-width="3"
-          fill="none"
-        />
-
-
-        <path
-          d="M73 48 L69 91"
-          stroke="#FFFFFF"
-          stroke-width="4"
-          stroke-linecap="round"
-          opacity="0.75"
-        />
-
-
-        <circle
-          cx="45"
-          cy="51"
-          r="4"
-          fill="#70B7D1"
-          class="sq-water-droplet"
-        />
-
-
-        <circle
-          cx="137"
-          cy="56"
-          r="5"
-          fill="#70B7D1"
-          class="sq-water-droplet sq-float-delay-1"
-        />
-
-
-        <circle
-          cx="131"
-          cy="95"
-          r="3"
-          fill="#70B7D1"
-          class="sq-water-droplet sq-float-delay-2"
-        />
-
-
-        <path
-          d="M42 76 L42 89 M36 82.5 H48"
-          stroke="#57A9B9"
-          stroke-width="2"
-          stroke-linecap="round"
-          class="sq-star-sparkle"
-        />
-
-
-        <path
-          d="M143 22 L143 35 M137 28.5 H149"
-          stroke="#57A9B9"
-          stroke-width="2"
-          stroke-linecap="round"
-          class="sq-star-sparkle sq-float-delay-1"
-        />
-
-      </svg>
-
-    `,
-
-
-    /* --------------------------------------------
-       CAMPHOR
-    -------------------------------------------- */
-
-    'kapur-barus': `
-
-      <svg
-        viewBox="0 0 180 145"
-        class="sq-fact-artwork sq-ice-object"
-        aria-hidden="true"
-      >
-
-        <defs>
-
-          <linearGradient id="sqCamphorTop" x1="56" y1="50" x2="119" y2="84" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#F2F5EC" />
-            <stop offset="100%" stop-color="#D4DEC9" />
-          </linearGradient>
-
-        </defs>
-
-
-        <ellipse
-          cx="88"
-          cy="118"
-          rx="48"
-          ry="8"
-          fill="#879B81"
-          opacity="0.16"
-        />
-
-
-        <path
-          d="M56 69 L90 50 L119 64 L85 84 Z"
-          fill="url(#sqCamphorTop)"
-          stroke="#72A9A0"
-          stroke-width="2"
-        />
-
-
-        <path
-          d="M56 69 L85 84 L85 112 L56 96 Z"
-          fill="#A5D9C8"
-          stroke="#72A9A0"
-          stroke-width="2"
-        />
-
-
-        <path
-          d="M85 84 L119 64 L119 91 L85 112 Z"
-          fill="#78BBA9"
-          stroke="#8B9C85"
-          stroke-width="2"
-        />
-
-
-        <path
-          d="M67 53 C53 40 74 34 65 21"
-          stroke="#A5B6A0"
-          stroke-width="2.5"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-float-gentle"
-        />
-
-
-        <path
-          d="M91 40 C81 28 102 22 93 9"
-          stroke="#A5B6A0"
-          stroke-width="2.5"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-float-gentle sq-float-delay-1"
-        />
-
-
-        <path
-          d="M113 48 C104 37 123 30 115 19"
-          stroke="#A5B6A0"
-          stroke-width="2.5"
-          fill="none"
-          stroke-linecap="round"
-          class="sq-float-gentle sq-float-delay-2"
-        />
-
-      </svg>
-
-    `,
-
+  const key = `sqFact${String(factId).replace(/[^a-z0-9]/gi, '')}${++factArtworkInstance}`;
+  const ids = {
+    ice: `${key}Ice`,
+    glass: `${key}Glass`,
+    water: `${key}Water`,
+    cloth: `${key}Cloth`,
+    crystal: `${key}Crystal`,
+    vapor: `${key}Vapor`,
+    shadow: `${key}Shadow`,
+    glow: `${key}Glow`,
+    blur: `${key}Blur`
   };
 
+  const objects = {
+    'es-batu': {
+      className: 'sq-fact-artwork--ice',
+      markup: `
+        <ellipse cx="120" cy="170" rx="68" ry="13" class="sq-fact-object-shadow" />
+        <g filter="url(#${ids.shadow})">
+          <path d="M54 76 111 43 184 69 125 106Z" fill="url(#${ids.ice})" />
+          <path d="M54 76 125 106 125 176 54 141Z" fill="url(#${ids.glass})" />
+          <path d="M125 106 184 69 184 137 125 176Z" fill="#54AFCF" fill-opacity=".63" />
+          <path d="M54 76 111 43 184 69 125 106Z" fill="none" stroke="#F6FFFF" stroke-opacity=".88" stroke-width="2" />
+          <path d="M54 76 125 106 125 176 54 141Z" fill="none" stroke="#DFFAFF" stroke-opacity=".77" stroke-width="1.7" />
+          <path d="M125 106 184 69 184 137 125 176Z" fill="none" stroke="#E2FBFF" stroke-opacity=".66" stroke-width="1.5" />
+          <path d="m78 75 34-20 42 15-35 23Z" fill="#FFFFFF" fill-opacity=".18" />
+          <path d="m68 83 49 26v49" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="4" stroke-linecap="round" />
+          <path d="m139 103 32-20v42" fill="none" stroke="#E6FCFF" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round" />
+          <path d="m91 67 17-10m-6 16 18-10" stroke="#FFFFFF" stroke-opacity=".92" stroke-width="3.5" stroke-linecap="round" />
+          <path d="m135 150 26-16" stroke="#C9F2FA" stroke-opacity=".52" stroke-width="2.1" stroke-linecap="round" />
+          <path d="m115 113 7 4v10" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="1.5" />
+        </g>
+        <circle cx="197" cy="48" r="5" class="sq-fact-glass-droplet" />
+        <circle cx="40" cy="119" r="3" class="sq-fact-glass-droplet sq-fact-glass-droplet--delay" />
+        <path d="M205 96v22m-11-11h22" class="sq-fact-glass-spark" />
+        <path d="M42 54c8-13 18-16 28-18" class="sq-fact-reflection-arc" />
+      `
+    },
+    'air-dipanaskan': {
+      className: 'sq-fact-artwork--water',
+      markup: `
+        <ellipse cx="120" cy="174" rx="60" ry="11" class="sq-fact-object-shadow" />
+        <path d="M70 49h100l-10 105q-40 23-80 0Z" fill="url(#${ids.glass})" class="sq-fact-glass-vessel" />
+        <path d="M75 98q22-10 45 0t45 0l-8 52q-37 17-74 0Z" fill="url(#${ids.water})" opacity=".92" />
+        <path d="M75 98q22-10 45 0t45 0" class="sq-fact-liquid-surface" />
+        <path d="M82 56 87 145m70-88-7 83" class="sq-fact-vessel-reflection" />
+        <path d="M70 49q50 9 100 0" fill="none" stroke="#FFFFFF" stroke-opacity=".92" stroke-width="4" stroke-linecap="round" />
+        <ellipse cx="120" cy="49" rx="50" ry="6" fill="#FFFFFF" fill-opacity=".28" stroke="#C9F2EE" stroke-opacity=".7" />
+        <circle cx="104" cy="126" r="5" class="sq-fact-boil-bubble" />
+        <circle cx="133" cy="139" r="3.2" class="sq-fact-boil-bubble sq-fact-boil-bubble--delay" />
+        <circle cx="143" cy="116" r="2.5" class="sq-fact-boil-bubble" />
+        <path d="M93 43c-17-20 15-25-1-43m27 43c-16-21 17-25 1-44m25 44c-14-18 13-23 1-39" class="sq-fact-steam-line" />
+        <path d="M84 163q36-11 72 0" class="sq-fact-heat-ripple" />
+        <circle cx="183" cy="69" r="4" class="sq-fact-glass-droplet" />
+      `
+    },
+    'pakaian-basah': {
+      className: 'sq-fact-artwork--cloth',
+      markup: `
+        <ellipse cx="120" cy="176" rx="61" ry="10" class="sq-fact-object-shadow" />
+        <path d="M38 51h164" class="sq-fact-clothesline" />
+        <path d="M72 48 87 62l33-7 33 7 15-14 29 17-16 27-11-8v78H70V84l-11 8-16-27Z" fill="url(#${ids.cloth})" class="sq-fact-shirt-glass" />
+        <path d="m87 62 33 17 33-17m-33 17v74m-48-55 20 9m73-9-20 9" class="sq-fact-shirt-fold" />
+        <path d="M103 79q-10 15-4 28m33-23q-8 15-2 26" fill="none" stroke="#FFFFFF" stroke-opacity=".62" stroke-width="2" stroke-linecap="round" />
+        <path d="M84 120q9 10 18 0m18 15q10 9 19-1" class="sq-fact-shirt-water" />
+        <path d="M76 162q44 8 88 0" class="sq-fact-wet-hem" />
+        <circle cx="187" cy="36" r="15" class="sq-fact-soft-sun" />
+        <path d="M187 12v-8m23 32h8m-37-16-6-6m29 29 6 6" class="sq-fact-sun-ray" />
+        <path d="M52 42c-11-14 9-20 0-33m22 31c-8-12 10-18 3-29" class="sq-fact-steam-line sq-fact-steam-line--soft" />
+        <path d="M97 108c-8 12-8 18 0 22 7-3 7-10 0-22Zm47 8c-6 9-6 14 0 17 6-3 6-8 0-17Z" fill="#8BD4E0" fill-opacity=".55" stroke="#F3FFFF" stroke-opacity=".9" stroke-width="1.2" />
+      `
+    },
+    'gelas-dingin': {
+      className: 'sq-fact-artwork--cold-glass',
+      markup: `
+        <ellipse cx="120" cy="175" rx="56" ry="10" class="sq-fact-object-shadow" />
+        <path d="M75 43h90l-11 115q-34 20-68 0Z" fill="url(#${ids.glass})" class="sq-fact-glass-vessel" />
+        <path d="M81 91h78l-7 63q-31 16-62 0Z" fill="url(#${ids.water})" opacity=".63" />
+        <path d="M80 91q39-10 79 0" class="sq-fact-liquid-surface" />
+        <path d="M88 52 83 137m69-84-8 93" class="sq-fact-vessel-reflection" />
+        <path d="M75 43q45 9 90 0" fill="none" stroke="#FFFFFF" stroke-opacity=".95" stroke-width="4" stroke-linecap="round" />
+        <ellipse cx="120" cy="43" rx="45" ry="5" fill="#FFFFFF" fill-opacity=".22" stroke="#DDF8FA" stroke-opacity=".75" />
+        <g class="sq-fact-condensation-drops">
+          <circle cx="64" cy="76" r="5" class="sq-fact-glass-droplet" />
+          <circle cx="171" cy="68" r="4.2" class="sq-fact-glass-droplet sq-fact-glass-droplet--delay" />
+          <circle cx="169" cy="111" r="6" class="sq-fact-glass-droplet" />
+          <circle cx="61" cy="126" r="3.4" class="sq-fact-glass-droplet sq-fact-glass-droplet--delay" />
+          <circle cx="151" cy="144" r="2.5" class="sq-fact-glass-droplet" />
+        </g>
+        <path d="M53 52v17m-7-8.5h14m126 42v14m-6-7h12" class="sq-fact-glass-spark" />
+        <path d="M67 86c-5-8-5-13 0-19m106 10c-5-8-5-13 0-19" class="sq-fact-condensation-trail" />
+      `
+    },
+    'kapur-barus': {
+      className: 'sq-fact-artwork--crystal',
+      markup: `
+        <ellipse cx="120" cy="174" rx="62" ry="11" class="sq-fact-object-shadow" />
+        <g filter="url(#${ids.shadow})">
+          <path d="M65 83 116 51 177 76 124 111Z" fill="url(#${ids.crystal})" />
+          <path d="M65 83 124 111v62l-59-34Z" fill="#B9E6D6" fill-opacity=".78" />
+          <path d="M124 111 177 76v63l-53 34Z" fill="#3D9B95" fill-opacity=".7" />
+          <path d="M65 83 116 51 177 76 124 111Z" fill="none" stroke="#F5FFFA" stroke-opacity=".9" stroke-width="2" />
+          <path d="M65 83 124 111v62l-59-34Z" fill="none" stroke="#E3FFF5" stroke-opacity=".72" stroke-width="1.5" />
+          <path d="M124 111 177 76v63l-53 34Z" fill="none" stroke="#E3FFF5" stroke-opacity=".68" stroke-width="1.5" />
+          <path d="m83 81 33-20 41 17-34 23Z" fill="#FFFFFF" fill-opacity=".19" />
+          <path d="m78 91 43 23v44" fill="none" stroke="#FFFFFF" stroke-opacity=".76" stroke-width="3.4" stroke-linecap="round" />
+          <path d="m139 107 28-19v39" fill="none" stroke="#ECFFF8" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round" />
+          <path d="m97 71 18-11m20 51 20-13" fill="none" stroke="#FFFFFF" stroke-opacity=".78" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+        <path d="M81 66c-12-16 12-23 2-39m39 21c-13-18 13-23 0-40m39 55c-10-14 10-18 1-31" class="sq-fact-steam-line sq-fact-steam-line--soft" />
+        <circle cx="191" cy="52" r="4" class="sq-fact-glass-droplet" />
+      `
+    }
+  };
 
-  return illustrations[factId] ?? '';
+  const selected = objects[factId];
+  if (!selected) return '';
 
+  return `
+    <svg viewBox="0 0 240 205"
+      class="sq-fact-artwork ${selected.className}"
+      aria-hidden="true" focusable="false"
+      xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${ids.ice}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".98"/>
+          <stop offset="40%" stop-color="#BAE6FD" stop-opacity=".92"/>
+          <stop offset="100%" stop-color="#0284C7" stop-opacity=".72"/>
+        </linearGradient>
+        <linearGradient id="${ids.glass}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".94"/>
+          <stop offset="42%" stop-color="#D9F7F2" stop-opacity=".58"/>
+          <stop offset="100%" stop-color="#5BAFC0" stop-opacity=".35"/>
+        </linearGradient>
+        <linearGradient id="${ids.water}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#99F6E4" stop-opacity=".88"/>
+          <stop offset="48%" stop-color="#0D9488" stop-opacity=".8"/>
+          <stop offset="100%" stop-color="#115E59" stop-opacity=".72"/>
+        </linearGradient>
+        <linearGradient id="${ids.cloth}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F0FFFF" stop-opacity=".94"/>
+          <stop offset="44%" stop-color="#A5DFE4" stop-opacity=".78"/>
+          <stop offset="100%" stop-color="#3F93A7" stop-opacity=".7"/>
+        </linearGradient>
+        <linearGradient id="${ids.crystal}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".98"/>
+          <stop offset="42%" stop-color="#B7E9D7" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#308E87" stop-opacity=".7"/>
+        </linearGradient>
+        <linearGradient id="${ids.vapor}" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#71C8D1" stop-opacity=".48"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity=".04"/>
+        </linearGradient>
+        <radialGradient id="${ids.glow}">
+          <stop offset="0%" stop-color="#5DBDC0" stop-opacity=".28"/>
+          <stop offset="100%" stop-color="#5DBDC0" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="${ids.shadow}" x="-35%" y="-35%" width="170%" height="180%">
+          <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#247B8C" flood-opacity=".22"/>
+        </filter>
+        <filter id="${ids.blur}" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5"/>
+        </filter>
+      </defs>
+      <ellipse cx="120" cy="172" rx="93" ry="24" fill="url(#${ids.glow})"/>
+      ${selected.markup}
+    </svg>
+  `;
 }
-
 
 /* =========================================================
 03. FACT CARD RENDERER

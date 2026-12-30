@@ -1668,3 +1668,151 @@ body:has(.sq-zat-page) .sq-footer .sq-chip {
 .sq-zat-page .sq-zat-particle-scene[data-thermal-glow="warm"] .sq-zat-thermal-water {
   fill:rgba(225,169,105,.12);
 }
+
+
+/* =========================================================
+   PHENOMENA IPA · OBJECT-FIRST HYDRO-GLASS ART DIRECTION
+   Applied to the five real renderFactArtwork SVGs, in both
+   the thumbnail selector and the large selected-object stage.
+========================================================= */
+.sq-zat-page .sq-zat-fact-grid { grid-template-columns:repeat(5,minmax(0,1fr)) !important;gap:10px !important; }
+.sq-zat-page .sq-zat-fact-card {
+  display:grid !important;
+  grid-template-columns:88px minmax(0,1fr) !important;
+  grid-template-rows:1fr auto !important;
+  align-items:center !important;
+  min-height:126px !important;
+  padding:11px !important;
+  gap:7px 11px !important;
+  border:1px solid rgba(90,155,157,.26) !important;
+  border-radius:17px 6px 17px 6px !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(239,249,246,.75)) !important;
+  box-shadow:0 8px 18px rgba(25,90,96,.055),inset 0 1px 0 rgba(255,255,255,.96) !important;
+}
+.sq-zat-page .sq-zat-fact-card-art {
+  grid-column:1 !important;grid-row:1 / span 2 !important;
+  display:grid !important;place-items:center !important;
+  width:88px !important;height:94px !important;min-width:88px !important;
+  margin:0 !important;padding:5px !important;overflow:visible !important;
+  border:1px solid rgba(105,174,174,.28) !important;
+  border-radius:15px 5px 15px 5px !important;
+  background:
+    radial-gradient(circle at 28% 20%,rgba(255,255,255,.98),transparent 45%),
+    radial-gradient(ellipse at 50% 100%,rgba(84,178,181,.14),transparent 68%),
+    linear-gradient(145deg,#F2FCFA,#E7F3F5) !important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -6px 12px rgba(57,139,147,.05),0 5px 12px rgba(34,112,121,.07) !important;
+}
+.sq-zat-page .sq-zat-fact-card-art .sq-fact-artwork {
+  display:block !important;width:100% !important;height:100% !important;
+  max-width:none !important;max-height:none !important;
+  overflow:visible !important;filter:drop-shadow(0 5px 7px rgba(28,117,134,.16)) !important;
+  animation:sqFactObjectFloat 6s ease-in-out infinite;
+}
+.sq-zat-page .sq-zat-fact-card-content {
+  grid-column:2 !important;grid-row:1 / span 2 !important;
+  align-self:center !important;margin:0 !important;gap:5px !important;
+  text-align:left !important;min-width:0;
+}
+.sq-zat-page .sq-zat-fact-card-number { top:8px !important;right:9px !important;z-index:2; }
+.sq-zat-page .sq-zat-fact-card-category { color:#5F8988 !important;font-size:.48rem !important;line-height:1.25; }
+.sq-zat-page .sq-zat-fact-card-name { color:#153D49 !important;font-size:.77rem !important;font-weight:850 !important;line-height:1.18; }
+.sq-zat-page .sq-zat-fact-card-phenomenon { color:#63827F !important;font-size:.61rem !important;line-height:1.3; }
+.sq-zat-page .sq-zat-fact-card-arrow { grid-column:2;grid-row:2;justify-self:end; }
+.sq-zat-page .sq-zat-fact-card:hover,
+.sq-zat-page .sq-zat-fact-card.is-active {
+  transform:translateY(-3px) !important;
+  border-color:rgba(58,150,137,.52) !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(226,247,239,.88)) !important;
+  box-shadow:0 14px 25px rgba(21,101,99,.11),inset 0 1px #fff !important;
+}
+.sq-zat-page .sq-zat-fact-card.is-active .sq-zat-fact-card-art {
+  border-color:rgba(66,158,143,.42) !important;
+  box-shadow:inset 0 1px #fff,0 0 0 3px rgba(110,231,183,.12),0 8px 16px rgba(32,128,118,.12) !important;
+}
+.sq-zat-page .sq-zat-fact-detail {
+  grid-template-columns:minmax(260px,.48fr) minmax(0,1.52fr) !important;
+  gap:16px !important;padding:14px !important;
+  border:1px solid rgba(96,164,157,.27) !important;
+  border-radius:19px 6px 19px 6px !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(240,249,246,.76)) !important;
+  box-shadow:0 12px 28px rgba(20,83,86,.075),inset 0 1px 0 #fff !important;
+}
+.sq-zat-page .sq-zat-fact-detail-visual {
+  position:relative !important;isolation:isolate;
+  display:grid !important;place-items:center !important;
+  min-height:320px !important;height:100% !important;
+  padding:18px !important;overflow:hidden !important;
+  border:1px solid rgba(101,178,176,.32) !important;
+  border-radius:17px 6px 17px 6px !important;
+  background:
+    radial-gradient(ellipse at 50% 63%,rgba(112,208,192,.21),transparent 46%),
+    radial-gradient(circle at 24% 15%,rgba(255,255,255,.98),transparent 38%),
+    linear-gradient(145deg,#F3FCFA 0%,#E6F2F5 58%,#DCEFEB 100%) !important;
+  box-shadow:inset 0 2px 18px rgba(61,132,143,.08),inset 0 1px #fff,0 8px 18px rgba(35,114,123,.065) !important;
+}
+.sq-zat-page .sq-zat-fact-detail-visual::before,
+.sq-zat-page .sq-zat-fact-detail-visual::after {
+  border-color:rgba(69,149,153,.14) !important;
+  box-shadow:0 0 0 13px rgba(100,181,176,.035);
+  pointer-events:none;z-index:0;
+}
+.sq-zat-page .sq-zat-fact-detail-visual::before { width:230px !important;height:230px !important; }
+.sq-zat-page .sq-zat-fact-detail-visual::after { width:290px !important;height:290px !important; }
+.sq-zat-page .sq-zat-fact-detail-visual .sq-fact-artwork {
+  position:relative !important;z-index:2 !important;
+  display:block !important;width:min(100%,350px) !important;
+  max-width:none !important;height:auto !important;max-height:275px !important;
+  overflow:visible !important;
+  filter:drop-shadow(0 16px 20px rgba(28,110,126,.18)) !important;
+  animation:sqFactObjectFloat 6.5s ease-in-out infinite;
+}
+.sq-zat-page .sq-zat-fact-detail-visual-label {
+  left:14px !important;bottom:13px !important;z-index:4 !important;
+  padding:7px 10px !important;
+  border:1px solid rgba(255,255,255,.86) !important;
+  border-radius:999px !important;background:rgba(255,255,255,.76) !important;
+  color:#568581 !important;font:700 .52rem "JetBrains Mono",monospace !important;
+  letter-spacing:.09em;
+  box-shadow:0 5px 12px rgba(41,119,126,.075),inset 0 1px #fff;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+.sq-zat-page .sq-fact-object-shadow { fill:rgba(38,131,147,.2) !important;filter:blur(6px); }
+.sq-zat-page .sq-fact-glass-vessel { fill-opacity:.58;stroke:rgba(90,164,174,.52);stroke-width:1.7; }
+.sq-zat-page .sq-fact-vessel-reflection { fill:none;stroke:rgba(255,255,255,.92);stroke-width:3.2;stroke-linecap:round;opacity:.78; }
+.sq-zat-page .sq-fact-liquid-surface { fill:none;stroke:rgba(248,255,255,.96);stroke-width:2.8;stroke-linecap:round;filter:drop-shadow(0 1px 2px rgba(43,151,155,.18)); }
+.sq-zat-page .sq-fact-glass-droplet { fill:rgba(193,239,242,.9);stroke:rgba(255,255,255,.9);stroke-width:1;filter:drop-shadow(0 3px 4px rgba(52,145,166,.2)); }
+.sq-zat-page .sq-fact-glass-spark { fill:none;stroke:rgba(255,255,255,.95);stroke-width:2;stroke-linecap:round; }
+.sq-zat-page .sq-fact-reflection-arc { fill:none;stroke:rgba(255,255,255,.72);stroke-width:2;stroke-linecap:round; }
+.sq-zat-page .sq-fact-steam-line { fill:none;stroke:#95DCE0;stroke-width:3;stroke-linecap:round;stroke-opacity:.68;filter:drop-shadow(0 1px 3px rgba(101,197,196,.18));animation:sqHydroVaporRise 3.7s ease-in-out infinite; }
+.sq-zat-page .sq-fact-steam-line--soft { stroke:#9CCFC9;stroke-width:2.4;stroke-opacity:.5; }
+.sq-zat-page .sq-fact-boil-bubble { fill:rgba(245,255,253,.83);stroke:rgba(79,184,179,.58);stroke-width:1;animation:sqHydroBubble 2.4s ease-in-out infinite; }
+.sq-zat-page .sq-fact-boil-bubble--delay { animation-delay:-1.2s; }
+.sq-zat-page .sq-fact-shirt-glass { stroke:rgba(80,159,165,.52);stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 7px 9px rgba(28,130,134,.17)); }
+.sq-zat-page .sq-fact-shirt-fold { fill:none;stroke:rgba(247,255,253,.82);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round; }
+.sq-zat-page .sq-fact-shirt-water { fill:none;stroke:rgba(219,255,248,.8);stroke-width:2;stroke-linecap:round; }
+.sq-zat-page .sq-fact-wet-hem { fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.2; }
+.sq-zat-page .sq-fact-clothesline { stroke:rgba(64,132,138,.52);stroke-width:2.2;stroke-linecap:round; }
+.sq-zat-page .sq-fact-soft-sun { fill:rgba(246,213,153,.44);stroke:rgba(239,197,126,.62);stroke-width:1;filter:drop-shadow(0 0 9px rgba(239,197,126,.3)); }
+.sq-zat-page .sq-fact-sun-ray { fill:none;stroke:rgba(204,159,91,.56);stroke-width:1.7;stroke-linecap:round; }
+.sq-zat-page .sq-fact-condensation-trail { fill:none;stroke:rgba(123,201,214,.52);stroke-width:2;stroke-linecap:round; }
+.sq-zat-page .sq-fact-object-shadow { transform-box:fill-box; }
+@keyframes sqFactObjectFloat {
+  0%,100% { transform:translateY(0) rotate(0deg); }
+  50% { transform:translateY(-4px) rotate(.35deg); }
+}
+@media (max-width:1050px) {
+  .sq-zat-page .sq-zat-fact-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .sq-zat-page .sq-zat-fact-detail { grid-template-columns:minmax(220px,.55fr) minmax(0,1.45fr) !important; }
+}
+@media (max-width:700px) {
+  .sq-zat-page .sq-zat-fact-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .sq-zat-page .sq-zat-fact-card { grid-template-columns:68px minmax(0,1fr) !important;min-height:105px !important;padding:8px !important;gap:6px !important; }
+  .sq-zat-page .sq-zat-fact-card-art { width:68px !important;height:74px !important;min-width:68px !important; }
+  .sq-zat-page .sq-zat-fact-detail { grid-template-columns:1fr !important; }
+  .sq-zat-page .sq-zat-fact-detail-visual { min-height:245px !important; }
+  .sq-zat-page .sq-zat-fact-detail-visual .sq-fact-artwork { max-height:220px !important; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .sq-zat-page .sq-zat-fact-card-art .sq-fact-artwork,
+  .sq-zat-page .sq-zat-fact-detail-visual .sq-fact-artwork { animation:none !important; }
+}
