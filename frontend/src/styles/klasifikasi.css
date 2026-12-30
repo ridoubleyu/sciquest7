@@ -6539,3 +6539,275 @@ html body #app:has(.sq-klasifikasi-page) .sq-klasifikasi-page {
     margin-inline: 0 !important;
   }
 }
+
+
+/* =========================================================
+   REAL SPECIMEN PHOTOGRAPHS — 12 ORGANISM ARCHIVE
+   Photo cards use live Wikimedia Commons / open-access
+   source images with a local shimmer and an attribution list.
+========================================================= */
+.sq-organism-card-art {
+  position:relative;
+  display:block;
+  min-height:220px;
+  height:220px;
+  padding:0;
+  overflow:hidden;
+  border:1px solid rgba(207,239,228,.32);
+  border-radius:16px;
+  background:linear-gradient(145deg,#0b2b30,#1e4e5f 56%,#5f8d7e);
+  isolation:isolate;
+}
+.sq-organism-card-art::before {
+  display:none;
+}
+.sq-organism-photo-frame {
+  position:absolute;
+  z-index:0;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  border-radius:inherit;
+  background:linear-gradient(145deg,#0b2b30,#1e4e5f 56%,#5f8d7e);
+  transform:none!important;
+}
+.sq-organism-photo {
+  position:absolute;
+  z-index:0;
+  inset:0;
+  display:block!important;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:0;
+  object-fit:cover;
+  object-position:center;
+  border:0;
+  border-radius:inherit;
+  filter:saturate(.96) contrast(1.02);
+  transform:scale(1);
+  transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease;
+  will-change:transform;
+}
+.sq-organism-card.group:hover .sq-organism-photo,
+.sq-organism-card.group:focus-visible .sq-organism-photo {
+  transform:scale(1.05);
+  filter:saturate(1.04) contrast(1.04);
+}
+.sq-organism-photo-skeleton {
+  position:absolute;
+  z-index:1;
+  inset:0;
+  display:block;
+  opacity:1;
+  visibility:visible;
+  background:
+    linear-gradient(110deg,transparent 24%,rgba(224,255,243,.18) 43%,rgba(224,255,243,.42) 50%,rgba(224,255,243,.14) 57%,transparent 76%),
+    linear-gradient(145deg,#0b2b30,#1e4e5f 56%,#5f8d7e);
+  background-size:240% 100%,100% 100%;
+  animation:sq-specimen-photo-shimmer 1.45s ease-in-out infinite;
+  transition:opacity .3s ease,visibility .3s ease;
+  pointer-events:none;
+}
+.sq-organism-photo-frame.is-loaded .sq-organism-photo-skeleton {
+  opacity:0;
+  visibility:hidden;
+  animation:none;
+}
+.sq-organism-photo-frame.is-error .sq-organism-photo {
+  opacity:0;
+}
+.sq-organism-photo-frame.is-error .sq-organism-photo-skeleton {
+  opacity:1;
+  visibility:visible;
+  animation:none;
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(110,231,183,.18),transparent 48%),
+    linear-gradient(145deg,#0b2b30,#1e4e5f 56%,#5f8d7e);
+}
+.sq-organism-photo-overlay {
+  position:absolute;
+  z-index:2;
+  inset:0;
+  display:block;
+  border-radius:inherit;
+  background:linear-gradient(
+    to bottom,
+    rgba(11,43,48,.42) 0%,
+    rgba(11,43,48,.12) 23%,
+    transparent 42%,
+    rgba(11,43,48,.04) 66%,
+    rgba(11,43,48,.46) 100%
+  );
+  pointer-events:none;
+}
+.sq-organism-photo-error {
+  position:absolute;
+  z-index:3;
+  inset:auto 12px 13px;
+  display:none;
+  color:#effbf5;
+  font:700 .52rem/1.35 var(--sq-font-mono,monospace);
+  letter-spacing:.12em;
+  text-align:center;
+  text-shadow:0 1px 8px rgba(6,19,31,.7);
+}
+.sq-organism-photo-frame.is-error .sq-organism-photo-error {
+  display:block;
+}
+.sq-organism-art-label,
+.sq-organism-card-art-label {
+  z-index:4;
+  top:13px;
+  right:13px;
+  max-width:calc(100% - 104px);
+  padding:6px 8px;
+  border:1px solid rgba(236,255,247,.22);
+  border-radius:6px;
+  color:#f2f7f6;
+  background:rgba(11,43,48,.63);
+  box-shadow:0 4px 14px rgba(6,19,31,.16);
+  backdrop-filter:blur(9px);
+  -webkit-backdrop-filter:blur(9px);
+  font-size:.48rem;
+  font-weight:700;
+  line-height:1.3;
+  letter-spacing:.09em;
+  text-shadow:0 1px 6px rgba(0,0,0,.25);
+}
+.sq-organism-card-stamp {
+  z-index:5;
+  border-color:rgba(236,255,247,.28);
+  background:rgba(11,43,48,.68);
+  box-shadow:0 5px 16px rgba(6,19,31,.2),inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter:blur(11px);
+  -webkit-backdrop-filter:blur(11px);
+}
+.sq-organism-card-stamp span {
+  color:rgba(235,249,241,.78);
+}
+.sq-organism-card-stamp strong {
+  color:#b9f2d9;
+}
+.sq-organism-card:hover .sq-organism-art-frame,
+.sq-organism-card:focus-visible .sq-organism-art-frame {
+  transform:none;
+}
+.sq-organism-photo-frame ~ .sq-organism-art-decoration {
+  display:none;
+}
+.sq-organism-card-art:has(.sq-organism-photo-frame) {
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 22px rgba(6,19,31,.12);
+}
+@keyframes sq-specimen-photo-shimmer {
+  0% {background-position:140% 0,0 0}
+  100% {background-position:-140% 0,0 0}
+}
+
+/* Credits stay separate from specimen controls and card content. */
+.sq-specimen-photo-credits {
+  margin:24px 0 0;
+  padding:0;
+  border:1px solid rgba(95,141,126,.2);
+  border-radius:14px;
+  background:rgba(242,247,246,.76);
+  box-shadow:0 8px 24px rgba(6,43,48,.045);
+  color:#345c55;
+}
+.sq-specimen-photo-credits summary {
+  padding:13px 16px;
+  color:#1e4e5f;
+  font:700 .67rem/1.4 var(--sq-font-mono,monospace);
+  letter-spacing:.07em;
+  cursor:pointer;
+  list-style-position:inside;
+}
+.sq-specimen-photo-credits[open] summary {
+  border-bottom:1px solid rgba(95,141,126,.16);
+}
+.sq-specimen-photo-credits ol {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 20px;
+  margin:0;
+  padding:6px 16px 12px 39px;
+}
+.sq-specimen-photo-credits li {
+  display:grid;
+  grid-template-columns:28px minmax(0,1fr);
+  align-items:start;
+  gap:3px 8px;
+  padding:10px 0;
+  border-bottom:1px solid rgba(95,141,126,.1);
+  color:#58746d;
+  font-size:.66rem;
+  line-height:1.45;
+}
+.sq-specimen-credit-number {
+  grid-row:span 2;
+  color:#5f8d7e;
+  font:700 .59rem var(--sq-font-mono,monospace);
+}
+.sq-specimen-credit-species {
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:2px;
+}
+.sq-specimen-credit-species strong {
+  color:#254a49;
+  font-size:.67rem;
+}
+.sq-specimen-credit-species em {
+  color:#758b82;
+  font-size:.59rem;
+}
+.sq-specimen-credit-source {
+  display:flex;
+  min-width:0;
+  flex-wrap:wrap;
+  gap:4px 9px;
+  grid-column:2;
+  color:#527a70;
+  font-size:.59rem;
+}
+.sq-specimen-credit-source a {
+  color:#276a61;
+  text-decoration:underline;
+  text-decoration-color:rgba(39,106,97,.28);
+  text-underline-offset:2px;
+}
+.sq-specimen-credit-source a:hover {
+  color:#0b2b30;
+  text-decoration-color:currentColor;
+}
+.sq-specimen-credit-license {
+  color:#758b82!important;
+}
+@media(max-width:760px) {
+  .sq-organism-card-art {height:205px;min-height:205px}
+  .sq-specimen-photo-credits ol {grid-template-columns:1fr}
+}
+@media(max-width:440px) {
+  .sq-organism-card-art {height:190px;min-height:190px}
+  .sq-organism-art-label,.sq-organism-card-art-label {
+    top:10px;
+    right:10px;
+    max-width:calc(100% - 95px);
+    font-size:.43rem;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sq-organism-photo,
+  .sq-organism-photo-skeleton {
+    animation:none!important;
+    transition:none!important;
+  }
+}
