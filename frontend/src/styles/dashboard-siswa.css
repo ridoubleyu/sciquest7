@@ -2306,3 +2306,248 @@ html body:has(.sq-student-layout) .sq-student-footer {
     padding-bottom:0!important;
   }
 }
+
+
+/* =========================================================
+   STUDENT DASHBOARD — TRUE FULL-VIEWPORT WORKSPACE
+   Sidebar is one fixed-width track; workspace owns every
+   remaining desktop pixel (including collapsed sidebar state).
+========================================================= */
+@media (min-width: 901px) {
+  html body:has(.sq-student-layout),
+  html body:has(.sq-student-layout) #app {
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated {
+    display: grid !important;
+    grid-template-columns: var(--sq-shell-sidebar, var(--sq-auth-nav-width, 282px)) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(100svh, auto) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    width: 100vw !important;
+    min-width: 100vw !important;
+    max-width: none !important;
+    min-height: 100svh !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated.is-sidebar-collapsed {
+    grid-template-columns: 86px minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex: none !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main,
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content,
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    display: block !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout,
+  html body:has(.sq-student-layout) .sq-student-layout > .sq-student-main,
+  html body:has(.sq-student-layout) .sq-student-content {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-content {
+    padding: clamp(18px, 2vw, 30px) clamp(18px, 2vw, 34px) 58px !important;
+    padding-right: clamp(112px, 7.2vw, 142px) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-topbar {
+    width: 100% !important;
+    max-width: none !important;
+    padding-right: clamp(104px, 7.2vw, 142px) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-hero,
+  html body:has(.sq-student-layout) .sq-student-overview,
+  html body:has(.sq-student-layout) .sq-student-section,
+  html body:has(.sq-student-layout) .sq-student-continue-card,
+  html body:has(.sq-student-layout) .sq-student-material-grid {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* The single interactive Lumi companion moves from bottom-right to top-right. */
+body:has(.sq-student-layout) .sq-app.sq-shell > .sq-robot-companion {
+  position: fixed !important;
+  top: clamp(10px, 1.6vh, 18px) !important;
+  right: clamp(10px, 1.15vw, 22px) !important;
+  bottom: auto !important;
+  left: auto !important;
+  z-index: 1300 !important;
+  display: grid !important;
+  width: clamp(62px, 5.1vw, 86px) !important;
+  max-width: 86px !important;
+  pointer-events: auto !important;
+}
+body:has(.sq-student-layout) .sq-app.sq-shell > .sq-robot-companion img {
+  width: 100% !important;
+  max-height: 100px !important;
+  filter: drop-shadow(0 8px 13px rgba(22, 55, 52, .2));
+}
+
+/* Three extra Lumi friends form a quiet vertical companion lane at the
+   far-right edge; they stay decorative and never intercept dashboard clicks. */
+.sq-student-robot-rail {
+  position: fixed;
+  z-index: 72;
+  top: clamp(122px, 16vh, 166px);
+  right: clamp(7px, .85vw, 16px);
+  bottom: clamp(26px, 4vh, 46px);
+  display: flex;
+  width: clamp(66px, 6.1vw, 94px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  pointer-events: none;
+  opacity: .94;
+}
+.sq-student-robot-rail-item {
+  display: grid;
+  width: 78%;
+  min-height: 0;
+  place-items: center;
+  transform-origin: center;
+  animation: sq-student-robot-float 6.8s ease-in-out infinite;
+}
+.sq-student-robot-rail-item img {
+  display: block;
+  width: 100%;
+  max-height: clamp(68px, 9vh, 106px);
+  object-fit: contain;
+  filter: drop-shadow(0 8px 11px rgba(26, 59, 54, .16));
+}
+.sq-student-robot-rail-item--one {
+  width: 74%;
+  animation-delay: -1.3s;
+}
+.sq-student-robot-rail-item--two {
+  width: 96%;
+  animation-delay: -3.8s;
+}
+.sq-student-robot-rail-item--three {
+  width: 82%;
+  animation-delay: -5.1s;
+}
+@keyframes sq-student-robot-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
+  50% { transform: translate3d(-5px, -8px, 0) rotate(2deg); }
+}
+
+@media (max-width: 900px) {
+  html body:has(.sq-student-layout) #app,
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated,
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace {
+    display: block !important;
+    width: 100vw !important;
+    min-width: 0 !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-content {
+    width: 100% !important;
+    max-width: none !important;
+    padding-right: clamp(54px, 13vw, 66px) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-topbar {
+    padding-right: 66px !important;
+  }
+
+  body:has(.sq-student-layout) .sq-app.sq-shell > .sq-robot-companion {
+    top: 68px !important;
+    right: 5px !important;
+    bottom: auto !important;
+    width: 54px !important;
+  }
+
+  .sq-student-robot-rail {
+    top: 27vh;
+    right: 2px;
+    bottom: 92px;
+    width: 43px;
+    gap: 5px;
+    opacity: .55;
+  }
+
+  .sq-student-robot-rail-item,
+  .sq-student-robot-rail-item--one,
+  .sq-student-robot-rail-item--two,
+  .sq-student-robot-rail-item--three {
+    width: 100%;
+  }
+
+  .sq-student-robot-rail-item img {
+    max-height: 58px;
+  }
+}
+
+@media (max-width: 390px) {
+  html body:has(.sq-student-layout) .sq-student-content {
+    padding-right: 48px !important;
+  }
+  .sq-student-robot-rail { width: 36px; opacity: .42; }
+  body:has(.sq-student-layout) .sq-app.sq-shell > .sq-robot-companion {
+    width: 48px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-student-robot-rail-item {
+    animation: none !important;
+  }
+}

@@ -664,6 +664,11 @@ export function renderPage({ state, navigate }) {
             <footer class="sq-student-footer"><span>SCIQUEST7 · MY SCIENCE EXPLORATION HUB</span><span>Keep asking good questions. ✧</span></footer>
           </div>
         </div>
+        <aside class="sq-student-robot-rail" aria-hidden="true">
+          <span class="sq-student-robot-rail-item sq-student-robot-rail-item--one"><img src="${mascotImage}" alt="" loading="lazy" decoding="async"></span>
+          <span class="sq-student-robot-rail-item sq-student-robot-rail-item--two"><img src="${mascotImage}" alt="" loading="lazy" decoding="async"></span>
+          <span class="sq-student-robot-rail-item sq-student-robot-rail-item--three"><img src="${mascotImage}" alt="" loading="lazy" decoding="async"></span>
+        </aside>
       </div>`;
 
     if (query) applySearch(query);
