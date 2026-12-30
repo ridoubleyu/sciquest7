@@ -437,9 +437,24 @@ function attachOutletMotion(pageOutlet) {
     'sq-page-enter--profile'
   ];
 
-  const triggerPageEnter = () => {
-    contentContainer.classList.remove(...routeTransitionClasses);
-    contentContainer.classList.add(routeTransitionClass());
+  const resolveMotionTarget = () => {
+    return contentContainer.querySelector('.sq-route-motion-target') ||
+      contentContainer.firstElementChild ||
+      contentContainer;
+  };
+
+  let lastRoutePath = window.location.pathname || '/';
+
+  const triggerPageEnter = (force = false) => {
+    const nextPath = window.location.pathname || '/';
+    if (!force && nextPath === lastRoutePath) return;
+    lastRoutePath = nextPath;
+
+    const target = resolveMotionTarget();
+    if (!target || !(target instanceof HTMLElement)) return;
+
+    target.classList.remove(...routeTransitionClasses);
+    target.classList.add(routeTransitionClass());
   };
 
   const observer = new MutationObserver((mutations) => {
