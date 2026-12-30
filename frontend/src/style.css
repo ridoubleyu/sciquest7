@@ -9,6 +9,7 @@
 
 /* Bootstrap diimpor melalui src/main.js */
 @import './styles/index.css';
+@import './styles/motion-system.css';
 
 :root {
   /* Palette & Surface Tokens (Strong Contrast, Low Glare) */
