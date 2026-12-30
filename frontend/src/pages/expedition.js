@@ -1,5 +1,6 @@
 import '../styles/expedition.css';
 import '../styles/expedition-victory.css';
+import '../styles/full-width-layout.css';
 import { adventureAssets } from '../features/game-engine/assets.js';
 import { mountExpedition } from '../features/game-engine/expedition-runtime.js';
 import { getLocalStorage, setLocalStorage, removeLocalStorage } from '../utils/storage.js';
