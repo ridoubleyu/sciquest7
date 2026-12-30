@@ -1369,3 +1369,168 @@
 .sq-learning-world :is(h1,h2,h3,h4,h5,p,li,small,label,strong,em,span,a,button) {
   transform:none!important;
 }
+
+
+/* =========================================================
+   POCKET BOOK COMPACT TYPOGRAPHY — ALL 9 SUBCHAPTERS
+   Keep the existing book/video dimensions and page-turn layout.
+   Only tighten internal page typography and content spacing.
+========================================================= */
+.sq-book-spread .sq-book-leaf {
+  padding: .72rem clamp(.62rem,1.05vw,.9rem) .55rem;
+}
+.sq-book-spread .sq-book-leaf-top {
+  margin-bottom: .38rem;
+  padding-bottom: .3rem;
+  font-size: .46rem;
+  line-height: 1.25;
+}
+.sq-book-spread .sq-book-leaf-footer {
+  margin-top: .35rem;
+  padding-top: .3rem;
+  font-size: .46rem;
+  line-height: 1.25;
+}
+.sq-book-spread .sq-book-leaf-content {
+  padding: .04rem .12rem .24rem;
+  color: #435449;
+  font-size: .76rem;
+  line-height: 1.46;
+  overflow-wrap: break-word;
+  scrollbar-gutter: stable;
+}
+.sq-book-spread .sq-book-leaf-content > * {
+  max-width: 100%;
+}
+.sq-book-spread .sq-book-leaf-content p {
+  margin: .28rem 0;
+  font-size: inherit;
+  line-height: 1.46;
+}
+.sq-book-spread .sq-book-leaf-content h2,
+.sq-book-spread .sq-book-leaf-content h3 {
+  margin: .52rem 0 .22rem;
+  font-size: 1.04rem;
+  line-height: 1.18;
+}
+.sq-book-spread .sq-book-leaf-content h4,
+.sq-book-spread .sq-book-leaf-content h5 {
+  margin: .42rem 0 .18rem;
+  font-size: .86rem;
+  line-height: 1.22;
+}
+.sq-book-spread .sq-book-leaf-content ul,
+.sq-book-spread .sq-book-leaf-content ol {
+  margin: .22rem 0 .38rem;
+  padding-left: 1.08rem;
+}
+.sq-book-spread .sq-book-leaf-content li {
+  margin: .13rem 0;
+  padding-left: .04rem;
+  font-size: .75rem;
+  line-height: 1.42;
+}
+.sq-book-spread .sq-book-leaf-content strong {
+  font-weight: 750;
+}
+.sq-book-spread .sq-book-leaf-content .sq-content-opening,
+.sq-book-spread .sq-book-leaf-content .sq-content-note,
+.sq-book-spread .sq-book-leaf-content .sq-content-example,
+.sq-book-spread .sq-book-leaf-content .sq-content-summary,
+.sq-book-spread .sq-book-leaf-content .sq-content-simulation {
+  margin: .36rem 0;
+  padding: .43rem .54rem;
+  border-radius: 4px 8px 4px 7px;
+  box-shadow: 0 2px 7px rgba(49,70,51,.035);
+}
+.sq-book-spread .sq-book-leaf-content .sq-content-opening h3,
+.sq-book-spread .sq-book-leaf-content .sq-content-summary h3 {
+  margin: 0 0 .2rem;
+  font-size: .92rem;
+  line-height: 1.18;
+}
+.sq-book-spread .sq-book-leaf-content .sq-content-note > strong,
+.sq-book-spread .sq-book-leaf-content .sq-content-example > strong,
+.sq-book-spread .sq-book-leaf-content .sq-content-simulation > strong {
+  display: block;
+  margin: 0 0 .16rem;
+  font-size: .59rem;
+  line-height: 1.25;
+}
+.sq-book-spread .sq-book-leaf-content .sq-content-opening p,
+.sq-book-spread .sq-book-leaf-content .sq-content-note p,
+.sq-book-spread .sq-book-leaf-content .sq-content-example p,
+.sq-book-spread .sq-book-leaf-content .sq-content-summary p,
+.sq-book-spread .sq-book-leaf-content .sq-content-simulation p {
+  margin: .2rem 0;
+  font-size: .74rem;
+  line-height: 1.42;
+}
+.sq-book-spread .sq-book-leaf-content .sq-content-figure,
+.sq-book-spread .sq-book-leaf-content .sq-content-video {
+  margin: .38rem 0;
+  padding: .32rem;
+}
+.sq-book-spread .sq-book-leaf-content .sq-content-figure img,
+.sq-book-spread .sq-book-leaf-content .sq-content-video video,
+.sq-book-spread .sq-book-leaf-content > img,
+.sq-book-spread .sq-book-leaf-content > video {
+  max-height: 176px;
+  margin: .25rem auto;
+  object-fit: contain;
+}
+.sq-book-spread .sq-book-leaf-content figcaption {
+  margin-top: .18rem;
+  font-size: .59rem;
+  line-height: 1.35;
+}
+.sq-book-spread .sq-book-leaf-content a {
+  overflow-wrap: anywhere;
+}
+.sq-book-spread .sq-book-leaf-content blockquote {
+  margin: .35rem 0;
+  padding: .38rem .55rem;
+  font-size: .73rem;
+  line-height: 1.42;
+}
+.sq-book-spread .sq-book-leaf-content hr {
+  margin: .42rem 0;
+  border-color: rgba(80,111,82,.16);
+}
+
+/* Narrow screens keep the same book frame while using readable compact type. */
+@media(max-width:900px) {
+  .sq-book-spread .sq-book-leaf {
+    padding: .68rem .62rem .5rem;
+  }
+  .sq-book-spread .sq-book-leaf-content {
+    font-size: .74rem;
+    line-height: 1.43;
+  }
+  .sq-book-spread .sq-book-leaf-content p,
+  .sq-book-spread .sq-book-leaf-content li {
+    font-size: .73rem;
+    line-height: 1.42;
+  }
+}
+@media(max-width:620px) {
+  .sq-book-spread .sq-book-leaf--right {
+    padding: .72rem .72rem .55rem;
+  }
+  .sq-book-spread .sq-book-leaf-content {
+    font-size: .77rem;
+    line-height: 1.48;
+  }
+  .sq-book-spread .sq-book-leaf-content p,
+  .sq-book-spread .sq-book-leaf-content li {
+    font-size: .76rem;
+    line-height: 1.46;
+  }
+  .sq-book-spread .sq-book-leaf-content .sq-content-opening,
+  .sq-book-spread .sq-book-leaf-content .sq-content-note,
+  .sq-book-spread .sq-book-leaf-content .sq-content-example,
+  .sq-book-spread .sq-book-leaf-content .sq-content-summary,
+  .sq-book-spread .sq-book-leaf-content .sq-content-simulation {
+    padding: .48rem .56rem;
+  }
+}
