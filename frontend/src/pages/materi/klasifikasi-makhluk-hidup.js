@@ -795,6 +795,81 @@ export function renderPage({ state, navigate }) {
 
       const cleanupFunctions = [];
 
+      /* Forest HUD: sync the existing XP service without blocking page render. */
+      let forestPageActive = true;
+      const forestXpFill = outlet.querySelector('[data-sq-forest-xp-fill]');
+      const forestXpCopy = outlet.querySelector('[data-sq-forest-xp-copy]');
+      const forestLevel = outlet.querySelector('[data-sq-forest-level]');
+      if (isAuthenticated()) {
+        getXPTransactions({ limit: 1 }).then((rewardData) => {
+          if (!forestPageActive) return;
+          const summary = rewardData?.summary || {};
+          const level = Math.max(1, Number(summary.level) || 1);
+          const currentLevelXP = Math.max(0, Number(summary.currentLevelXP) || 0);
+          const nextLevelXP = Math.max(1, Number(summary.nextLevelXP) || 100);
+          const totalXP = Math.max(0, Number(summary.totalXP) || 0);
+          const progress = Math.min(100, (currentLevelXP / nextLevelXP) * 100);
+          if (forestLevel) forestLevel.textContent = 'LVL ' + String(level).padStart(2, '0');
+          if (forestXpFill) forestXpFill.style.width = progress.toFixed(1) + '%';
+          if (forestXpCopy) forestXpCopy.textContent = totalXP.toLocaleString('id-ID') + ' XP · ' + currentLevelXP.toLocaleString('id-ID') + '/' + nextLevelXP.toLocaleString('id-ID') + ' NEXT';
+        }).catch(() => {
+          if (forestPageActive && forestXpCopy) forestXpCopy.textContent = 'XP belum tersedia';
+        });
+      } else {
+        if (forestLevel) forestLevel.textContent = 'LVL --';
+        if (forestXpCopy) forestXpCopy.textContent = 'Masuk untuk menyinkronkan XP';
+      }
+
+      /* Parallax uses one passive scroll listener + one RAF write per frame. */
+      const forestRoot = outlet.querySelector('[data-sq-forest-world]');
+      const forestLayers = Array.from(outlet.querySelectorAll('[data-sq-forest-parallax]'));
+      const forestLumi = outlet.querySelector('.sq-forest-lumi');
+      const forestLumiToggle = outlet.querySelector('[data-sq-forest-lumi-toggle]');
+      const forestLumiTip = outlet.querySelector('[data-sq-forest-lumi-tip]');
+      const forestReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+      const forestMessages = [
+        { selector: '.sq-klasifikasi-hero', text: 'Selamat datang di The Living Kingdom. Cahaya kanopi menuntun ekspedisimu.' },
+        { selector: '#sq-chapter-learning', text: 'Buka jurnal materi untuk memahami ciri dan pengelompokan kehidupan.' },
+        { selector: '#sq-klasifikasi-atlas', text: 'Pilih kingdom untuk menyaring 12 spesimen dan membuka catatan detailnya.' },
+        { selector: '.sq-klasifikasi-field-notes', text: 'Amati habitat. Setiap organisme punya peran di dalam ekosistem.' },
+        { selector: '.sq-klasifikasi-habitat', text: 'Perhatikan hubungan antara makhluk hidup dan lingkungan tempat tinggalnya.' }
+      ];
+      let forestScrollFrame = 0;
+      const updateForestOnScroll = () => {
+        if (forestScrollFrame || !forestPageActive) return;
+        forestScrollFrame = window.requestAnimationFrame(() => {
+          forestScrollFrame = 0;
+          if (!forestReducedMotion) {
+            const scrollDistance = Math.min(window.scrollY || 0, 1800);
+            forestLayers.forEach((layer) => {
+              const speed = Number(layer.dataset.sqForestParallax) || 0;
+              layer.style.transform = 'translate3d(0,' + (scrollDistance * speed).toFixed(1) + 'px,0)';
+            });
+          }
+          if (forestLumiTip) {
+            let message = forestMessages[0].text;
+            forestMessages.forEach((item) => {
+              const target = outlet.querySelector(item.selector);
+              if (target && target.getBoundingClientRect().top < window.innerHeight * .64) message = item.text;
+            });
+            forestLumiTip.textContent = message;
+          }
+        });
+      };
+      const toggleForestLumi = () => {
+        const isOpen = forestLumi?.classList.toggle('is-open') === true;
+        forestLumiToggle?.setAttribute('aria-expanded', String(isOpen));
+      };
+      forestLumiToggle?.addEventListener('click', toggleForestLumi);
+      window.addEventListener('scroll', updateForestOnScroll, { passive: true });
+      updateForestOnScroll();
+      cleanupFunctions.push(() => {
+        forestPageActive = false;
+        forestLumiToggle?.removeEventListener('click', toggleForestLumi);
+        window.removeEventListener('scroll', updateForestOnScroll);
+        if (forestScrollFrame) window.cancelAnimationFrame(forestScrollFrame);
+      });
+
       const closingCTA = outlet.querySelector('[data-sq-klasifikasi-closing]');
       cleanupFunctions.push(mountChapterLearning({
         container: outlet.querySelector('[data-sq-chapter-api-learning]'),
