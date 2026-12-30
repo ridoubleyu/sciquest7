@@ -56,68 +56,50 @@
 
 
 /* =========================================================
-02. LIGHTWEIGHT PAGE TRANSITIONS
+02. LIGHTWEIGHT ROUTE TRANSITIONS — ALL 200ms
 ========================================================= */
-
-@keyframes sq-page-enter {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes sq-page-enter { from { opacity:0; } to { opacity:1; } }
+@keyframes sq-page-enter-dashboard {
+  from { opacity:0; transform:translateY(2px); }
+  to { opacity:1; transform:translateY(0); }
 }
-
-@keyframes sq-page-enter-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes sq-page-enter-materials {
+  from { opacity:0; transform:translateY(4px); }
+  to { opacity:1; transform:translateY(0); }
 }
-
-@keyframes sq-page-enter-soft {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes sq-page-enter-expedition {
+  from { opacity:0; transform:translateX(4px); }
+  to { opacity:1; transform:translateX(0); }
 }
-
-@keyframes sq-page-enter-clear {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes sq-page-enter-progress {
+  from { opacity:0; transform:translateY(-4px); }
+  to { opacity:1; transform:translateY(0); }
 }
-
-/* A short fade is the only shared page-motion effect: no blur, scale,
-   translation, filter, shadows or persistent compositing layer. */
-.sq-page-enter {
-  animation: sq-page-enter 200ms ease-out both;
-  will-change: opacity;
+@keyframes sq-page-enter-profile {
+  from { opacity:0; transform:translateX(-4px); }
+  to { opacity:1; transform:translateX(0); }
 }
-
-.sq-page-enter--dashboard {
-  animation: sq-page-enter-fade 200ms ease-out both;
+@keyframes sq-page-enter-quiz {
+  from { opacity:0; transform:scale(.996); }
+  to { opacity:1; transform:scale(1); }
 }
-
-.sq-page-enter--materials {
-  animation: sq-page-enter-soft 200ms ease-in-out both;
-}
-
-.sq-page-enter--expedition {
-  animation: sq-page-enter-clear 200ms linear both;
-}
-
-.sq-page-enter--progress {
-  animation: sq-page-enter 200ms ease-in both;
-}
-
-.sq-page-enter--profile {
-  animation: sq-page-enter-fade 200ms ease-in-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sq-page-enter,
-  .sq-page-enter--dashboard,
-  .sq-page-enter--materials,
-  .sq-page-enter--expedition,
-  .sq-page-enter--progress,
-  .sq-page-enter--profile {
-    animation: none !important;
-    will-change: auto !important;
+.sq-page-enter { animation:sq-page-enter 200ms ease-out both; }
+.sq-page-enter-soft { animation:sq-page-enter-materials 200ms ease-in-out both; }
+.sq-page-enter-depth { animation:sq-page-enter-quiz 200ms ease-out both; }
+.sq-page-enter--dashboard { animation:sq-page-enter-dashboard 200ms ease-out both; }
+.sq-page-enter--materials { animation:sq-page-enter-materials 200ms ease-in-out both; }
+.sq-page-enter--expedition { animation:sq-page-enter-expedition 200ms linear both; }
+.sq-page-enter--progress { animation:sq-page-enter-progress 200ms ease-in both; }
+.sq-page-enter--profile { animation:sq-page-enter-profile 200ms ease-in-out both; }
+@media (prefers-reduced-motion:reduce) {
+  .sq-page-enter,.sq-page-enter-soft,.sq-page-enter-depth,
+  .sq-page-enter--dashboard,.sq-page-enter--materials,
+  .sq-page-enter--expedition,.sq-page-enter--progress,.sq-page-enter--profile {
+    animation:none!important;
   }
 }
 
+/* =========================================================
 /* =========================================================
 03. ENTRANCE ANIMATIONS
 ========================================================= */

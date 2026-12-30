@@ -751,12 +751,18 @@ body {
 
 /* Page entry fades in place; no text or content translation. */
 .sq-page-enter {
-  animation: sqWorldPullIn 0.48s var(--sq-ease-out) both;
+  animation: sqWorldPullIn 200ms ease-out both;
 }
 
 @keyframes sqWorldPullIn {
-  0% { opacity: 0; filter: blur(2px); }
-  100% { opacity: 1; filter: blur(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.sq-page-enter-soft,
+.sq-page-enter-depth {
+  animation-duration: 200ms !important;
+  filter: none !important;
 }
 
 @keyframes sqParticleDrift {

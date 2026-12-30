@@ -600,12 +600,7 @@ export function createRouter({ outlet, state }) {
     );
   }
 
-  async function prepareMotionTransition(route, sequence) {
-    try {
-      await window.sqMotionSystem?.beforeRouteChange?.(route, currentRoute);
-    } catch (error) {
-      console.warn('SciQuest 7: Route transition fallback.', error);
-    }
+  function prepareMotionTransition(route, sequence) {
     return sequence === renderSequence;
   }
 
@@ -638,7 +633,7 @@ export function createRouter({ outlet, state }) {
     if (route.id === 'dashboard' && auth?.status === 'authenticated') {
       if (auth.user?.role === 'student') return navigate('/dashboard/siswa', { replace: true });
       if (auth.user?.role === 'admin') return navigate('/dashboard/admin', { replace: true });
-      if (!(await prepareMotionTransition(route, sequence))) return;
+      if (!prepareMotionTransition(route, sequence)) return;
       cleanupCurrentPage();
       currentRoute = route;
       currentPath = normalized;
@@ -652,7 +647,7 @@ export function createRouter({ outlet, state }) {
       auth?.status !== 'authenticated' ||
       !route.allowedRoles.includes(auth.user?.role)
     )) {
-      if (!(await prepareMotionTransition(route, sequence))) return;
+      if (!prepareMotionTransition(route, sequence)) return;
       cleanupCurrentPage();
       currentRoute = route;
       currentPath = normalized;
@@ -671,7 +666,7 @@ export function createRouter({ outlet, state }) {
       return navigate(safeDestination, { replace: true });
     }
 
-    if (!(await prepareMotionTransition(route, sequence))) return;
+    if (!prepareMotionTransition(route, sequence)) return;
     cleanupCurrentPage();
 
     currentRoute = route;
@@ -780,14 +775,7 @@ export function createRouter({ outlet, state }) {
         const prefersReducedMotion =
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-        if (window.sqLenis && !prefersReducedMotion) {
-          window.sqLenis.scrollTo(0, { duration: 0.82, force: true });
-        } else {
-          window.scrollTo({
-            top: 0,
-            behavior: prefersReducedMotion ? 'auto' : 'smooth',
-          });
-        }
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
 
       outlet.focus({
@@ -805,14 +793,7 @@ export function createRouter({ outlet, state }) {
           try { targetId = decodeURIComponent(targetId); } catch { /* keep the raw hash */ }
           const target = document.getElementById(targetId);
           if (target) {
-            if (window.sqLenis && !prefersReducedMotion) {
-              window.sqLenis.scrollTo(target, { duration: 0.9, offset: -72, force: true });
-            } else {
-              target.scrollIntoView({
-                behavior: prefersReducedMotion ? 'auto' : 'smooth',
-                block: 'start'
-              });
-            }
+            target.scrollIntoView({ behavior: 'auto', block: 'start' });
           }
         }));
       }

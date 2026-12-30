@@ -412,69 +412,70 @@ function createNotifier(
 ========================================================= */
 
 function attachOutletMotion(pageOutlet) {
-  const contentContainer =
-    pageOutlet.querySelector('.sq-page-content') ||
-    pageOutlet;
-
-  const routeTransitionClass = () => {
-    const path = window.location.pathname || '/';
-
-    if (path.startsWith('/dashboard')) return 'sq-page-enter--dashboard';
-    if (path.startsWith('/materi')) return 'sq-page-enter--materials';
-    if (path.startsWith('/expedition')) return 'sq-page-enter--expedition';
-    if (path.startsWith('/progres')) return 'sq-page-enter--progress';
-    if (path.startsWith('/profil')) return 'sq-page-enter--profile';
-
-    return 'sq-page-enter';
-  };
-
-  const routeTransitionClasses = [
-    'sq-page-enter',
-    'sq-page-enter--dashboard',
-    'sq-page-enter--materials',
-    'sq-page-enter--expedition',
-    'sq-page-enter--progress',
-    'sq-page-enter--profile'
+  const contentContainer = pageOutlet.querySelector('.sq-page-content') || pageOutlet;
+  const legacyEntranceClasses = [
+    'sq-page-enter','sq-page-enter-soft','sq-page-enter-depth',
+    'sq-page-enter--dashboard','sq-page-enter--materials','sq-page-enter--expedition',
+    'sq-page-enter--progress','sq-page-enter--profile'
   ];
+  let activeAnimation = null;
 
-  const resolveMotionTarget = () => {
-    return contentContainer.querySelector('.sq-route-motion-target') ||
-      contentContainer.firstElementChild ||
-      contentContainer;
-  };
+  const resolveMotionTarget = () =>
+    contentContainer.querySelector('.sq-route-motion-target') ||
+    contentContainer.firstElementChild ||
+    contentContainer;
 
-  let lastRoutePath = window.location.pathname || '/';
-
-  const triggerPageEnter = (force = false) => {
-    const nextPath = window.location.pathname || '/';
-    if (!force && nextPath === lastRoutePath) return;
-    lastRoutePath = nextPath;
-
+  const handlePageRendered = (event) => {
+    const route = event.detail || {};
+    const path = String(route.path || window.location.pathname || '/');
+    const routeId = String(route.id || '').toLowerCase();
     const target = resolveMotionTarget();
-    if (!target || !(target instanceof HTMLElement)) return;
+    if (!(target instanceof HTMLElement)) return;
 
-    target.classList.remove(...routeTransitionClasses);
-    target.classList.add(routeTransitionClass());
+    activeAnimation?.cancel?.();
+    activeAnimation = null;
+    target.classList.remove(...legacyEntranceClasses);
+
+    const reducedMotion = document.documentElement.dataset.sqMotion === 'off' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+    if (reducedMotion || typeof target.animate !== 'function') return;
+
+    let frames = [{ opacity: 0 }, { opacity: 1 }];
+    let easing = 'ease-out';
+
+    if (routeId === 'dashboard' || path.startsWith('/dashboard')) {
+      frames = [{ opacity: 0, transform: 'translateY(2px)' }, { opacity: 1, transform: 'translateY(0)' }];
+      easing = 'ease-out';
+    } else if (routeId === 'quiz' || path.startsWith('/quiz') || path.startsWith('/tantangan')) {
+      frames = [{ opacity: 0, transform: 'scale(.996)' }, { opacity: 1, transform: 'scale(1)' }];
+      easing = 'ease-out';
+    } else if (path.startsWith('/materi')) {
+      frames = [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }];
+      easing = 'ease-in-out';
+    } else if (path.startsWith('/expedition') || routeId === 'expedition') {
+      frames = [{ opacity: 0, transform: 'translateX(4px)' }, { opacity: 1, transform: 'translateX(0)' }];
+      easing = 'linear';
+    } else if (path.startsWith('/progres') || routeId === 'progres') {
+      frames = [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'translateY(0)' }];
+      easing = 'ease-in';
+    } else if (path.startsWith('/profil') || routeId === 'profil' || routeId === 'profile') {
+      frames = [{ opacity: 0, transform: 'translateX(-4px)' }, { opacity: 1, transform: 'translateX(0)' }];
+      easing = 'ease-in-out';
+    }
+
+    activeAnimation = target.animate(frames, { duration: 200, easing, fill: 'both' });
+    activeAnimation.onfinish = () => {
+      activeAnimation?.cancel?.();
+      activeAnimation = null;
+    };
   };
 
-  const observer = new MutationObserver((mutations) => {
-    const hasAddedNodes = mutations.some(
-      (mutation) => mutation.addedNodes.length > 0
-    );
-
-    if (hasAddedNodes) {
-      triggerPageEnter();
-    }
-  });
-
-  observer.observe(contentContainer, {
-    childList: true,
-    subtree: false
-  });
-
-  triggerPageEnter(true);
-
-
+  window.addEventListener('sciquest:page-rendered', handlePageRendered);
+  return () => {
+    window.removeEventListener('sciquest:page-rendered', handlePageRendered);
+    activeAnimation?.cancel?.();
+    activeAnimation = null;
+  };
 }
 
 

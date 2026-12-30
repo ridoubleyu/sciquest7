@@ -1,6 +1,4 @@
-import Lenis from 'lenis';
 import { animate } from 'motion';
-import robotMascot from '../assets/images/Aset SciQuest 7/01 Karakter dan Maskot/maskot robot jempol.webp';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -42,52 +40,6 @@ const PAGE_EFFECTS = Object.freeze({
 function prefersReducedMotion() {
   return document.documentElement.dataset.sqMotion === 'off' ||
     window.matchMedia?.(REDUCED_QUERY).matches === true;
-}
-
-function transitionKind(route = {}) {
-  const key = (route.id || route.path || '').toLowerCase();
-  const world = String(route.world || '').toLowerCase();
-  if (world === 'matter-lab' || key.includes('zat')) return 'iris';
-  if (world === 'biology-archive' || key.includes('klasifikasi')) return 'scatter';
-  if (world === 'ecology-universe' || key.includes('ekologi')) return 'forest';
-  if (world === 'learning-world') return 'dissolve';
-  if (key.includes('expedition') || key.includes('tantangan')) return 'curtain';
-  if (key.includes('profil') || key.includes('register')) return 'dissolve';
-  if (key.includes('progres') || key.includes('dashboard')) return 'sweep';
-  if (key.includes('materi')) return 'iris';
-  return 'sweep';
-}
-
-function createRouteCurtain(root) {
-  const curtain = document.createElement('div');
-  curtain.className = 'sq-motion-curtain';
-  curtain.dataset.kind = 'sweep';
-  curtain.setAttribute('aria-hidden', 'true');
-  curtain.hidden = true;
-  root.append(curtain);
-  return curtain;
-}
-
-function createRouteMascot(root) {
-  const mascot = document.createElement('div');
-  mascot.className = 'sq-route-mascot';
-  mascot.setAttribute('aria-hidden', 'true');
-  mascot.hidden = true;
-
-  const image = document.createElement('img');
-  image.src = robotMascot;
-  image.alt = '';
-  image.draggable = false;
-  image.decoding = 'async';
-  image.loading = 'eager';
-
-  const speech = document.createElement('span');
-  speech.className = 'sq-route-mascot-speech';
-  speech.textContent = 'GAS, EKSPLORASI!';
-
-  mascot.append(image, speech);
-  root.append(mascot);
-  return mascot;
 }
 
 function createMobileNavigation(root) {
@@ -187,18 +139,10 @@ function applyPrimaryTitleScan(root) {
 }
 
 function createMotionSystem({ root, outlet }) {
-  let curtain;
-  let routeMascot;
-  let routeMascotAnimation = null;
-  let routeMascotSequence = 0;
   let mobileNav;
   let lumiSheet;
-  let lenis = null;
   let activeContext = null;
-  let hasRendered = false;
   let destroyed = false;
-  let lastRouteId = '';
-  let transitionAnimation = null;
   const motionControls = new WeakMap();
   const cleanups = [];
 
@@ -230,114 +174,11 @@ function createMotionSystem({ root, outlet }) {
     });
   }
 
-  function playRouteMascotArrival() {
-    if (!routeMascot) return Promise.resolve();
-    routeMascotSequence += 1;
-    routeMascotAnimation?.stop?.();
-    routeMascot.hidden = false;
-
-    const image = routeMascot.querySelector('img');
-    const arrival = animate(routeMascot, {
-      opacity: [0, 1, 1, 1],
-      transform: [
-        'translate(-50%, -50%) translate3d(112vw, 62vh, 0) rotate(26deg) scale(.42)',
-        'translate(-50%, -50%) translate3d(54vw, 25vh, 0) rotate(-19deg) scale(.9)',
-        'translate(-50%, -50%) translate3d(8vw, -5vh, 0) rotate(13deg) scale(1.12)',
-        'translate(-50%, -50%) translate3d(0, 0, 0) rotate(-5deg) scale(1)'
-      ]
-    }, {
-      duration: 760,
-      ease: [0.18, 0.8, 0.22, 1]
-    });
-    const bounce = image ? animate(image, {
-      transform: [
-        'translateY(0) rotate(0deg)',
-        'translateY(-15px) rotate(-12deg)',
-        'translateY(3px) rotate(10deg)',
-        'translateY(-5px) rotate(-5deg)'
-      ]
-    }, {
-      duration: 760,
-      ease: [0.2, 0.8, 0.25, 1]
-    }) : null;
-
-    routeMascotAnimation = arrival;
-    return Promise.all([
-      arrival.finished.catch(() => {}),
-      bounce?.finished?.catch(() => {})
-    ]);
-  }
-
-  function playRouteMascotDeparture() {
-    if (!routeMascot || routeMascot.hidden) return;
-    const sequence = ++routeMascotSequence;
-    routeMascotAnimation?.stop?.();
-
-    const image = routeMascot.querySelector('img');
-    const departure = animate(routeMascot, {
-      opacity: [1, 1, 0],
-      transform: [
-        'translate(-50%, -50%) translate3d(0, 0, 0) rotate(-5deg) scale(1)',
-        'translate(-50%, -50%) translate3d(-28vw, -14vh, 0) rotate(17deg) scale(1.08)',
-        'translate(-50%, -50%) translate3d(-116vw, -52vh, 0) rotate(-28deg) scale(.45)'
-      ]
-    }, {
-      duration: 680,
-      ease: [0.72, 0, 0.25, 1]
-    });
-    if (image) {
-      animate(image, {
-        transform: [
-          'translateY(-5px) rotate(-5deg)',
-          'translateY(-20px) rotate(16deg)',
-          'translateY(8px) rotate(-13deg)'
-        ]
-      }, { duration: 680, ease: 'easeInOut' });
-    }
-
-    routeMascotAnimation = departure;
-    departure.finished.catch(() => {}).finally(() => {
-      if (sequence === routeMascotSequence && routeMascot) {
-        routeMascot.hidden = true;
-      }
-    });
-  }
-
-  async function beforeRouteChange(nextRoute = {}) {
-    if (destroyed || !hasRendered || prefersReducedMotion() || !curtain) return;
-    transitionAnimation?.stop?.();
-    const kind = transitionKind(nextRoute);
-    curtain.hidden = false;
-    curtain.dataset.kind = kind;
-    const opening = kind === 'iris'
-      ? { clipPath: ['circle(0% at 52% 48%)', 'circle(150% at 52% 48%)'], opacity: [0, 1] }
-      : kind === 'scatter'
-        ? { clipPath: ['polygon(0 0, 0 0, 0 100%, 0 100%)', 'polygon(0 0, 100% 0, 86% 100%, 0 100%)'], opacity: [0, 1] }
-        : kind === 'forest'
-          ? { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0 0)'], opacity: [0, 1] }
-          : kind === 'curtain'
-            ? { clipPath: ['polygon(0 0, 0 0, 0 100%, 0 100%)', 'polygon(0 0, 100% 0, 100% 100%, 0 100%)'], opacity: [0, 1] }
-            : kind === 'dissolve'
-              ? { opacity: [0, 0.96], scale: [0.96, 1.025], filter: ['blur(0px)', 'blur(10px)'] }
-              : { clipPath: ['inset(0 100% 0 0)', 'inset(0 0 0 0)'], opacity: [0, 1] };
-
-    transitionAnimation = animate(curtain, opening, {
-      duration: 0.34,
-      ease: [0.76, 0, 0.24, 1]
-    });
-
-    await Promise.all([
-      transitionAnimation.finished.catch(() => {}),
-      playRouteMascotArrival()
-    ]);
-  }
-
   function closeLumiSheet() {
     if (!lumiSheet || lumiSheet.hidden) return;
     const panel = lumiSheet.querySelector('.sq-motion-sheet-panel');
     if (prefersReducedMotion()) {
       lumiSheet.hidden = true;
-      lenis?.start?.();
       document.querySelector('[data-sq-lumi-help]')?.setAttribute('aria-expanded', 'false');
       return;
     }
@@ -348,7 +189,6 @@ function createMotionSystem({ root, outlet }) {
     animate(lumiSheet, { opacity: [1, 0] }, { duration: 0.2, ease: 'easeIn' });
     exit.finished.finally(() => {
       lumiSheet.hidden = true;
-      lenis?.start?.();
       document.querySelector('[data-sq-lumi-help]')?.setAttribute('aria-expanded', 'false');
     });
   }
@@ -356,7 +196,6 @@ function createMotionSystem({ root, outlet }) {
   function openLumiSheet() {
     if (!lumiSheet) return;
     lumiSheet.hidden = false;
-    lenis?.stop?.();
     document.querySelector('[data-sq-lumi-help]')?.setAttribute('aria-expanded', 'true');
     if (!prefersReducedMotion()) {
       animate(lumiSheet, { opacity: [0, 1] }, { duration: 0.22, ease: 'easeOut' });
@@ -422,26 +261,6 @@ function createMotionSystem({ root, outlet }) {
     const scrolled = window.scrollY > 18;
     root.classList.toggle('sq-is-scrolled', scrolled);
     document.documentElement.dataset.sqScroll = scrolled ? 'active' : 'rest';
-  }
-
-  function initialiseLenis() {
-    if (prefersReducedMotion() || lenis) return;
-    lenis = new Lenis({
-      autoRaf: false,
-      duration: 1.08,
-      easing: (value) => 1 - Math.pow(1 - value, 3),
-      smoothWheel: true,
-      syncTouch: false,
-      anchors: true,
-      allowNestedScroll: true,
-      wheelMultiplier: 0.92
-    });
-    lenis.on('scroll', ScrollTrigger.update);
-    const ticker = (time) => lenis?.raf(time * 1000);
-    gsap.ticker.add(ticker);
-    gsap.ticker.lagSmoothing(0);
-    cleanups.push(() => gsap.ticker.remove(ticker));
-    window.sqLenis = lenis;
   }
 
   function killPageScenes() {
@@ -610,44 +429,8 @@ function createMotionSystem({ root, outlet }) {
 
   function finishRouteChange(event) {
     const route = event.detail || {};
-    lastRouteId = route.id || lastRouteId;
-    hasRendered = true;
     setNavigationActive(route);
     closeLumiSheet();
-    if (prefersReducedMotion()) {
-      if (curtain) curtain.hidden = true;
-      if (routeMascot) routeMascot.hidden = true;
-      initialisePageScenes(route);
-      return;
-    }
-
-    playRouteMascotDeparture();
-    initialisePageScenes(route);
-    if (outlet) {
-      runMotion(outlet, { opacity: [0.82, 1], filter: ['blur(3px)', 'blur(0px)'] }, {
-        duration: 0.68, ease: [0.22, 1, 0.36, 1]
-      });
-    }
-    if (curtain && !curtain.hidden) {
-      const kind = curtain.dataset.kind || transitionKind(route);
-      const closing = kind === 'iris'
-        ? { clipPath: ['circle(150% at 52% 48%)', 'circle(0% at 52% 48%)'], opacity: [1, 0] }
-        : kind === 'scatter'
-          ? { clipPath: ['polygon(0 0, 100% 0, 86% 100%, 0 100%)', 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)'], opacity: [1, 0] }
-          : kind === 'forest'
-            ? { clipPath: ['inset(0 0 0 0)', 'inset(0 0 100% 0)'], opacity: [1, 0] }
-            : kind === 'curtain'
-              ? { clipPath: ['polygon(0 0, 100% 0, 100% 100%, 0 100%)', 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)'], opacity: [1, 0] }
-              : kind === 'dissolve'
-                ? { opacity: [0.96, 0], scale: [1.025, 1.04], filter: ['blur(10px)', 'blur(0px)'] }
-                : { clipPath: ['inset(0 0 0 0)', 'inset(0 0 0 100%)'], opacity: [1, 0] };
-      transitionAnimation = animate(curtain, closing, {
-        duration: 0.52, ease: [0.76, 0, 0.24, 1]
-      });
-      transitionAnimation.finished.catch(() => {}).finally(() => {
-        if (curtain) curtain.hidden = true;
-      });
-    }
   }
 
   function handleRouteChange(event) {
@@ -656,11 +439,8 @@ function createMotionSystem({ root, outlet }) {
 
   function mount() {
     if (destroyed || !root || !outlet) return null;
-    curtain = createRouteCurtain(root);
-    routeMascot = createRouteMascot(root);
     mobileNav = createMobileNavigation(root);
     lumiSheet = createLumiSheet(root);
-    initialiseLenis();
 
     root.addEventListener('click', handleRootClick);
     root.addEventListener('pointerover', handlePointerOver, { passive: true });
@@ -674,23 +454,20 @@ function createMotionSystem({ root, outlet }) {
     handleScroll();
 
     const api = {
-      beforeRouteChange,
-      refresh: () => {
-        initialisePageScenes({ id: lastRouteId });
-        ScrollTrigger.refresh();
-        lenis?.resize?.();
+      refresh: () => ScrollTrigger.refresh(),
+      scrollTo: (target, options = {}) => {
+        const offset = Number(options.offset) || 0;
+        const top = typeof target === 'number'
+          ? target
+          : target && typeof target.getBoundingClientRect === 'function'
+            ? target.getBoundingClientRect().top + window.scrollY + offset
+            : Number.NaN;
+        if (Number.isFinite(top)) window.scrollTo({ top, behavior: 'auto' });
       },
-      scrollTo: (target, options = {}) => lenis?.scrollTo(target, options),
       destroy: () => {
         if (destroyed) return;
         destroyed = true;
         killPageScenes();
-        transitionAnimation?.stop?.();
-        routeMascotAnimation?.stop?.();
-        routeMascotSequence += 1;
-        lenis?.destroy?.();
-        lenis = null;
-        delete window.sqLenis;
         cleanups.splice(0).forEach((cleanup) => cleanup());
         root.removeEventListener('click', handleRootClick);
         root.removeEventListener('pointerover', handlePointerOver);
@@ -701,9 +478,6 @@ function createMotionSystem({ root, outlet }) {
         window.removeEventListener('scroll', handleScroll);
         window.removeEventListener('sciquest:routechange', handleRouteChange);
         window.removeEventListener('sciquest:page-rendered', finishRouteChange);
-        curtain?.remove();
-        routeMascot?.remove();
-        routeMascot = null;
         mobileNav?.remove();
         lumiSheet?.remove();
         root.classList.remove('sq-is-scrolled');

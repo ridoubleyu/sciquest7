@@ -51,12 +51,10 @@ body,
   box-sizing:border-box;
 }
 
-/* All authenticated pages with the shared sidebar use exactly:
-   sidebar rail + one flexible workspace = the viewport width. */
+/* One shared desktop shell: existing sidebar + flexible workspace. */
 @media (min-width:901px) {
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) {
+  html:root body #app > .sq-app.is-authenticated {
     display:flex!important;
-    flex:0 0 100%!important;
     flex-flow:row nowrap!important;
     align-items:stretch!important;
     justify-content:flex-start!important;
@@ -71,54 +69,45 @@ body,
     box-sizing:border-box!important;
   }
 
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated {
-    position:sticky!important;
-    inset-block-start:0!important;
+  /* Preserve sidebar design and its existing width variable. */
+  html:root body #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
     flex:0 0 var(--sq-auth-nav-width,clamp(258px,18.5vw,304px))!important;
     width:var(--sq-auth-nav-width,clamp(258px,18.5vw,304px))!important;
     min-width:var(--sq-auth-nav-width,clamp(258px,18.5vw,304px))!important;
     max-width:var(--sq-auth-nav-width,clamp(258px,18.5vw,304px))!important;
-    height:100svh!important;
-    min-height:100svh!important;
-    max-height:100svh!important;
     box-sizing:border-box!important;
   }
-
-  html:root body #app > .sq-app.is-authenticated.is-sidebar-collapsed:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated {
-    flex:0 0 86px!important;
+  html:root body #app > .sq-app.is-authenticated.is-sidebar-collapsed > .sq-header.is-authenticated {
+    flex-basis:86px!important;
     width:86px!important;
     min-width:86px!important;
     max-width:86px!important;
   }
 
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace {
+  /* The page area takes all remaining width; width:auto avoids stale caps. */
+  html:root body #app > .sq-app.is-authenticated > .sq-workspace {
+    position:relative!important;
     display:flex!important;
-    flex:1 1 0!important;
+    flex:1 1 0%!important;
     flex-direction:column!important;
-    width:0!important;
+    align-items:stretch!important;
+    width:auto!important;
     min-width:0!important;
     max-width:none!important;
-    height:auto!important;
     min-height:100svh!important;
-    max-height:none!important;
+    height:auto!important;
     margin:0!important;
     padding:0!important;
-    overflow:visible!important;
+    inset:auto!important;
+    transform:none!important;
+    overflow-x:clip!important;
     box-sizing:border-box!important;
   }
 
-  html:root body #app > .sq-app.is-authenticated.is-sidebar-collapsed:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace {
-    flex:1 1 0!important;
-    width:0!important;
-    min-width:0!important;
-    max-width:none!important;
-  }
-
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-page-toolbar,
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-main,
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-main > .sq-page-content,
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
-    display:block!important;
+  html:root body #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar,
+  html:root body #app > .sq-app.is-authenticated > .sq-workspace > .sq-main,
+  html:root body #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content,
+  html:root body #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
     flex:1 1 auto!important;
     width:100%!important;
     min-width:0!important;
@@ -126,98 +115,66 @@ body,
     margin-inline:0!important;
     box-sizing:border-box!important;
   }
-
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-page-toolbar {
+  html:root body #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar {
     display:flex!important;
     flex:0 0 auto!important;
     align-items:center;
   }
-
-  html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-workspace > .sq-main {
+  html:root body #app > .sq-app.is-authenticated > .sq-workspace > .sq-main {
+    display:block!important;
     flex:1 1 auto!important;
     padding:0!important;
     overflow:visible!important;
   }
 
-  /* Compact rail on small laptop / tablet widths without leaving
-     a stale 258–304px navigation reservation in the workspace. */
-  @media (max-width:1120px) {
-    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated {
-      flex:0 0 86px!important;
-      width:86px!important;
-      min-width:86px!important;
-      max-width:86px!important;
-    }
-    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-navbar {
-      padding-inline:8px!important;
-    }
-    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-top {
-      justify-content:center!important;
-      padding-inline:0!important;
-    }
-    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-brand-wordmark {
-      width:44px!important;
-      max-width:44px!important;
-      object-position:center!important;
-    }
-    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-section-label {
-      display:none!important;
-    }
-    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-link {
-      justify-content:center!important;
-      gap:0!important;
-      padding-inline:5px!important;
-    }
-    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-link .sq-nav-label {
-      display:none!important;
-    }
-    html:root body #app > .sq-app.is-authenticated:not(:has(.sq-student-layout)):not(:has(.sq-materials-layout)) > .sq-header.is-authenticated .sq-nav-icon {
-      flex:0 0 36px!important;
-    }
+  /* A route must never switch the outer workspace back to block layout. */
+  html:root body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace,
+  html:root body:has(.sq-materials-layout) #app > .sq-app.is-authenticated > .sq-workspace,
+  html:root body:has(.sq-progress-app) #app > .sq-app.is-authenticated > .sq-workspace,
+  html:root body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace,
+  html:root body:has(.sq-expedition-app) #app > .sq-app.is-authenticated > .sq-workspace {
+    display:flex!important;
+    flex:1 1 0%!important;
+    flex-direction:column!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
   }
 }
 
-/* Dashboard and Materi Belajar have their own internal sidebars.
-   Keep those custom two-column layouts full width rather than
-   adding a second global sidebar beside them. */
-html:root body:has(.sq-student-layout) #app > .sq-app.is-authenticated,
-html:root body:has(.sq-materials-layout) #app > .sq-app.is-authenticated {
-  display:block!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0!important;
-  overflow-x:clip!important;
-}
-html:root body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace,
-html:root body:has(.sq-materials-layout) #app > .sq-app.is-authenticated > .sq-workspace {
-  display:block!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0!important;
-}
+/* Main surfaces fill the available workspace. */
 html:root body:has(.sq-student-layout) .sq-student-layout,
-html:root body:has(.sq-materials-layout) .sq-materials-layout {
+html:root body:has(.sq-student-layout) .sq-student-main,
+html:root body:has(.sq-student-layout) .sq-student-content,
+html:root body:has(.sq-materials-layout) .sq-materials-layout,
+html:root body:has(.sq-materials-layout) .sq-materials-content,
+html:root body:has(.sq-progress-app) .sq-progress-app,
+html:root body:has(.sq-progress-app) .sq-progress-content,
+html:root body:has(.sq-profile-page) .sq-profile-page,
+html:root body:has(.sq-expedition-app) .sq-expedition-app,
+html:root body:has(.sq-expedition-page) .sq-expedition-page {
   width:100%!important;
   min-width:0!important;
   max-width:none!important;
   margin-inline:0!important;
   box-sizing:border-box!important;
 }
-html:root body:has(.sq-student-layout) .sq-student-layout {
-  grid-template-columns:clamp(230px,18vw,304px) minmax(0,1fr);
-}
-html:root body:has(.sq-materials-layout) .sq-materials-layout {
-  grid-template-columns:clamp(230px,18vw,304px) minmax(0,1fr);
-}
 html:root body:has(.sq-student-layout) .sq-student-content,
-html:root body:has(.sq-materials-layout) .sq-materials-content {
-  min-width:0!important;
+html:root body:has(.sq-progress-app) .sq-progress-content {
+  padding-inline:clamp(16px,2vw,36px)!important;
+}
+html:root body:has(.sq-profile-page) .sq-profile-pin-layout {
   width:100%!important;
+  min-width:0!important;
   max-width:none!important;
+  margin-inline:0!important;
+  grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+}
+html:root body:has(.sq-profile-page) .sq-profile-pin-layout > * { min-width:0!important; }
+@media (min-width:901px) and (max-width:1200px) {
+  html:root body:has(.sq-profile-page) .sq-profile-pin-layout {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
 }
 
 /* Routed content and every two-column child must be shrinkable. */
