@@ -2688,3 +2688,534 @@ html:has(.sq-zat-page) .sq-robot-companion {display:none!important}
   .sq-zat-page .sq-zat-hero-title,
   .sq-zat-page .sq-zat-hero-copy {animation:none!important}
 }
+
+
+/* =========================================================
+   WORLD 01 WIDTH + TRUE BLUE ART DIRECTION
+   Desktop workspace consumes every pixel beside the 86px
+   collapsed navigation rail; all sections use a blue-first
+   deep-ocean palette with mint reserved for small accents.
+========================================================= */
+
+/* Use the viewport, not the previous constrained workspace width. */
+@media (min-width:901px) {
+  html body #app:has(.sq-zat-page) {
+    display:block!important;
+    width:100vw!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow-x:clip!important;
+  }
+  html body #app:has(.sq-zat-page) > .sq-app.is-authenticated {
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    width:100vw!important;
+    min-width:100vw!important;
+    max-width:none!important;
+    min-height:100svh!important;
+    margin:0!important;
+    padding:0!important;
+    overflow-x:clip!important;
+    box-sizing:border-box!important;
+  }
+  html body #app:has(.sq-zat-page) > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    position:sticky!important;
+    inset-block-start:0!important;
+    flex:0 0 var(--sq-auth-nav-width,282px)!important;
+    width:var(--sq-auth-nav-width,282px)!important;
+    min-width:var(--sq-auth-nav-width,282px)!important;
+    max-width:var(--sq-auth-nav-width,282px)!important;
+  }
+  html body #app:has(.sq-zat-page) > .sq-app.is-authenticated.is-sidebar-collapsed {
+    --sq-auth-nav-width:86px;
+  }
+  html body #app:has(.sq-zat-page) > .sq-app.is-authenticated.is-sidebar-collapsed > .sq-header.is-authenticated {
+    flex:0 0 86px!important;
+    width:86px!important;
+    min-width:86px!important;
+    max-width:86px!important;
+  }
+  html body #app:has(.sq-zat-page) > .sq-app.is-authenticated > .sq-workspace {
+    display:flex!important;
+    flex:1 1 0!important;
+    flex-direction:column!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+  }
+  html body #app:has(.sq-zat-page) > .sq-app.is-authenticated.is-sidebar-collapsed > .sq-workspace {
+    flex:1 1 calc(100vw - 86px)!important;
+    width:calc(100vw - 86px)!important;
+    min-width:0!important;
+    max-width:calc(100vw - 86px)!important;
+  }
+  html body #app:has(.sq-zat-page) .sq-workspace > .sq-page-toolbar,
+  html body #app:has(.sq-zat-page) .sq-workspace > .sq-main,
+  html body #app:has(.sq-zat-page) .sq-workspace > .sq-main > .sq-page-content,
+  html body #app:has(.sq-zat-page) .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter,
+  html body #app:has(.sq-zat-page) .sq-workspace .sq-zat-page {
+    display:block!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin-inline:0!important;
+    box-sizing:border-box!important;
+  }
+  html body #app:has(.sq-zat-page) .sq-workspace > .sq-main,
+  html body #app:has(.sq-zat-page) .sq-workspace > .sq-main > .sq-page-content,
+  html body #app:has(.sq-zat-page) .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    padding:0!important;
+  }
+}
+
+/* Keep the same full workspace behavior when the sidebar is expanded. */
+@media (min-width:901px) {
+  html body #app:has(.sq-zat-page) .sq-zat-page,
+  html body #app:has(.sq-zat-page) .sq-main,
+  html body #app:has(.sq-zat-page) .sq-page-content {
+    width:100%!important;
+    max-width:none!important;
+  }
+}
+.sq-zat-page .sq-container {
+  width:calc(100% - clamp(28px,3.2vw,64px))!important;
+  max-width:none!important;
+  margin-inline:auto!important;
+  padding-inline:0!important;
+  box-sizing:border-box!important;
+}
+.sq-zat-page #sq-chapter-learning .sq-api-learning--journey {
+  width:100%!important;
+  max-width:none!important;
+}
+
+/* Blue-first palette: stronger ocean/cobalt than green. */
+.sq-zat-page {
+  --zat-deep:#06152B;
+  --zat-teal:#082C50;
+  --zat-forest:#07365A;
+  --zat-blue:#0284C7;
+  --zat-ocean:#0B5EA8;
+  --zat-sage:#4D8EA8;
+  --zat-mint:#6EE7B7;
+  --zat-amber:#FB923C;
+  --zat-text:#EEF8FF;
+  --zat-muted:#A9C5D9;
+  --zat-line:rgba(153,210,241,.19);
+  --zat-glass:rgba(8,35,65,.72);
+  --zat-glass-light:rgba(196,230,255,.065);
+  color:var(--zat-text)!important;
+  background:
+    radial-gradient(ellipse at 12% 7%,rgba(2,132,199,.33),transparent 37rem),
+    radial-gradient(ellipse at 82% 26%,rgba(14,116,190,.25),transparent 42rem),
+    radial-gradient(ellipse at 54% 83%,rgba(5,83,140,.2),transparent 44rem),
+    linear-gradient(145deg,#06152B 0%,#082C50 52%,#07365A 100%)!important;
+}
+.sq-zat-page::before {
+  opacity:.16;
+  background-image:
+    linear-gradient(rgba(177,222,255,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(177,222,255,.12) 1px,transparent 1px);
+}
+.sq-zat-page::after {
+  background:radial-gradient(circle,rgba(56,189,248,.16),transparent 70%);
+}
+
+/* Persistent HUD: midnight glass with cyan navigation glow. */
+html:has(.sq-zat-page) .sq-header.is-authenticated {
+  color:#EAF7FF!important;
+  background:rgba(5,19,39,.94)!important;
+  border-right:1px solid rgba(110,190,235,.24)!important;
+  border-bottom:1px solid rgba(110,190,235,.18)!important;
+  box-shadow:8px 0 35px rgba(0,8,26,.22)!important;
+}
+html:has(.sq-zat-page) .sq-main,
+html:has(.sq-zat-page) .sq-page-content,
+html:has(.sq-zat-page) .sq-workspace {
+  background:#06152B!important;
+}
+.sq-zat-page .sq-zat-hud-wrap { width:min(100% - 36px,1680px); }
+.sq-zat-page .sq-zat-game-hud {
+  border-color:rgba(117,195,239,.25);
+  color:#ECF8FF;
+  background:linear-gradient(110deg,rgba(5,24,49,.94),rgba(8,49,83,.91) 58%,rgba(6,37,69,.94));
+  box-shadow:0 14px 38px rgba(0,7,23,.32),inset 0 1px 0 rgba(214,241,255,.12);
+}
+.sq-zat-page .sq-zat-hud-avatar {
+  border-color:rgba(125,211,252,.6);
+  background:linear-gradient(145deg,#147CB8,#0C416F);
+  box-shadow:0 0 20px rgba(56,189,248,.2),inset 0 1px 0 rgba(255,255,255,.42);
+}
+.sq-zat-page .sq-zat-hud-identity strong { color:#F2FAFF; }
+.sq-zat-page .sq-zat-hud-identity small,
+.sq-zat-page .sq-zat-hud-xp small { color:#9BC3DC; }
+.sq-zat-page .sq-zat-hud-xp-track { border-color:rgba(125,211,252,.2);background:rgba(0,13,34,.5); }
+.sq-zat-page .sq-zat-hud-xp-track i { background:linear-gradient(90deg,#0284C7,#38BDF8,#6EE7B7); }
+.sq-zat-page .sq-zat-hud-quest {
+  border-color:rgba(56,189,248,.35);
+  color:#E7F7FF!important;
+  background:linear-gradient(105deg,rgba(5,72,121,.68),rgba(6,39,74,.75));
+}
+.sq-zat-page .sq-zat-hud-quest small { color:#8FD4FA; }
+.sq-zat-page .sq-zat-hud-quest em { color:#FDBA74; }
+.sq-zat-page .sq-zat-quest-pulse {
+  background:#38BDF8;
+  box-shadow:0 0 0 4px rgba(56,189,248,.13),0 0 13px #38BDF8;
+}
+
+/* Hero portal fills the wider canvas and reveals the inline chemistry beaker. */
+.sq-zat-page .sq-zat-hero.sq-zat-portal {
+  width:100%;
+  min-height:590px;
+  padding:24px 0 72px;
+  background:
+    radial-gradient(ellipse at 77% 48%,rgba(2,132,199,.3),transparent 34rem),
+    radial-gradient(ellipse at 18% 5%,rgba(14,116,190,.18),transparent 34rem),
+    linear-gradient(132deg,#06152B 0%,#082D55 54%,#073A63 100%)!important;
+  border-bottom:1px solid rgba(125,211,252,.2);
+}
+.sq-zat-page .sq-zat-portal-grid {
+  opacity:.28;
+  background-image:
+    linear-gradient(rgba(155,213,250,.13) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(155,213,250,.13) 1px,transparent 1px);
+  mask-image:radial-gradient(ellipse at 70% 48%,#000,transparent 72%);
+}
+.sq-zat-page .sq-zat-portal-aurora--one { background:rgba(2,132,199,.34); }
+.sq-zat-page .sq-zat-portal-aurora--two { background:rgba(14,116,190,.24); }
+.sq-zat-page .sq-zat-breadcrumb,
+.sq-zat-page .sq-zat-breadcrumb a { color:#A6CEE6!important; }
+.sq-zat-page .sq-zat-breadcrumb span[aria-current="page"] { color:#F1FAFF!important; }
+.sq-zat-page .sq-zat-eyebrow,
+.sq-zat-page .sq-zat-portal-kicker { color:#8FD5FF!important; }
+.sq-zat-page .sq-zat-eyebrow i,
+.sq-zat-page .sq-zat-portal-readout i { background:#38BDF8;box-shadow:0 0 0 4px rgba(56,189,248,.13),0 0 15px #38BDF8; }
+.sq-zat-page .sq-zat-hero-title { color:#F4FAFF!important; }
+.sq-zat-page .sq-zat-hero-title span { color:#79CFFF!important; }
+.sq-zat-page .sq-zat-hero-subtitle { color:#D6EDFC!important; }
+.sq-zat-page .sq-zat-hero-description { color:#AFCDE2!important; }
+.sq-zat-page .sq-zat-hero-meta span {
+  border-color:rgba(137,202,244,.26);
+  color:#B7DFF6;
+  background:rgba(6,40,75,.52);
+}
+.sq-zat-page .sq-zat-start-button {
+  border-color:rgba(195,238,255,.6);
+  color:#05213D!important;
+  background:linear-gradient(115deg,#38BDF8,#7DD3FC);
+  box-shadow:0 10px 28px rgba(2,132,199,.28),inset 0 1px 0 rgba(255,255,255,.72);
+}
+.sq-zat-page .sq-zat-start-button:hover { filter:brightness(1.07);box-shadow:0 14px 35px rgba(2,132,199,.38); }
+.sq-zat-page .sq-zat-secondary-button {
+  border-color:rgba(133,199,238,.32);
+  color:#D9EEFC!important;
+  background:rgba(9,50,86,.56);
+}
+.sq-zat-page .sq-zat-portal-readout { color:#83B7D5; }
+.sq-zat-page .sq-zat-portal-readout span:first-child { color:#7DD3FC; }
+
+/* Do not let the old mascot sticker cover the new glass beaker SVG. */
+.sq-zat-page .sq-zat-hero-visual {
+  min-width:0;
+  min-height:clamp(360px,38vw,500px);
+  border:1px solid rgba(144,210,249,.27);
+  border-radius:34px 9px 34px 9px;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(2,132,199,.26),transparent 58%),
+    linear-gradient(145deg,rgba(14,79,126,.42),rgba(4,28,58,.76))!important;
+  box-shadow:0 24px 55px rgba(0,8,27,.27),inset 0 1px 0 rgba(222,244,255,.15);
+  transform:none!important;
+}
+.sq-zat-page .sq-zat-hero-visual::before,
+.sq-zat-page .sq-zat-hero-visual::after {
+  display:none!important;
+  content:none!important;
+}
+.sq-zat-page .sq-zat-beaker-platform {
+  width:min(100%,490px);
+  border-color:rgba(127,203,247,.22);
+  background:radial-gradient(circle at 50% 46%,rgba(56,189,248,.14),transparent 62%);
+  box-shadow:inset 0 0 75px rgba(2,132,199,.12),0 0 65px rgba(2,132,199,.16);
+}
+.sq-zat-page .sq-zat-beaker-platform::before { border-color:rgba(125,211,252,.25); }
+.sq-zat-page .sq-zat-beaker-platform::after { border-color:rgba(125,211,252,.16); }
+.sq-zat-page .sq-zat-hero-float-label,
+.sq-zat-page .sq-zat-hero-visual-code {
+  border-color:rgba(132,205,247,.3);
+  color:#C9E8FA;
+  background:rgba(3,27,56,.8);
+  box-shadow:0 13px 28px rgba(0,7,25,.25),inset 0 1px 0 rgba(230,248,255,.1);
+}
+.sq-zat-page .sq-zat-hero-float-label--bottom span { color:#FDBA74; }
+
+/* Three subchapter cards: blue glass surfaces, unique SVG artworks untouched. */
+.sq-zat-page #sq-chapter-learning {
+  border-color:rgba(125,211,252,.14);
+  background:
+    radial-gradient(ellipse at 85% 0%,rgba(2,132,199,.18),transparent 42rem),
+    linear-gradient(180deg,#071D3A,#082849 60%,#07243E)!important;
+}
+.sq-zat-page #sq-chapter-learning .sq-api-learning--journey {
+  border-color:rgba(125,211,252,.23);
+  color:#EAF7FF;
+  background:linear-gradient(145deg,rgba(10,48,82,.88),rgba(5,27,53,.92));
+  box-shadow:0 25px 65px rgba(0,7,24,.28),inset 0 1px 0 rgba(219,242,255,.12);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-journey-heading h2 { color:#F0F9FF; }
+.sq-zat-page #sq-chapter-learning .sq-api-journey-heading p { color:#A8CAE0; }
+.sq-zat-page #sq-chapter-learning .sq-api-journey-kicker { color:#83D3FF; }
+.sq-zat-page #sq-chapter-learning .sq-api-journey-count {
+  border-color:rgba(56,189,248,.28);
+  color:#B5E5FF;
+  background:rgba(2,132,199,.19);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link {
+  border-color:rgba(138,202,239,.22);
+  color:#EAF7FF;
+  background:linear-gradient(145deg,rgba(19,69,108,.68),rgba(5,30,56,.82));
+  box-shadow:0 13px 30px rgba(0,9,28,.25),inset 0 1px 0 rgba(224,244,255,.1);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:hover,
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:focus-visible {
+  border-color:rgba(56,189,248,.58);
+  background:linear-gradient(145deg,rgba(23,88,137,.76),rgba(5,36,68,.9));
+  box-shadow:0 18px 42px rgba(0,8,29,.3),0 0 22px rgba(2,132,199,.13),inset 0 1px 0 rgba(228,247,255,.16);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-copy strong { color:#F0F9FF; }
+.sq-zat-page #sq-chapter-learning .sq-api-experience-copy small { color:#A8CBE2; }
+.sq-zat-page #sq-chapter-learning .sq-api-experience-footer { color:#94D8FF; }
+.sq-zat-page #sq-chapter-learning .sq-api-experience-status {
+  color:#A9E1FF;
+  background:rgba(2,132,199,.22);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:nth-child(3) .sq-api-experience-footer { color:#FDBA74; }
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:nth-child(3) .sq-api-experience-status {
+  color:#FFD3A5;
+  background:rgba(154,82,32,.2);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat--01 {
+  background:radial-gradient(ellipse at 80% 58%,rgba(56,189,248,.28),transparent 44%),linear-gradient(120deg,#06274B,#0A4E7E 56%,#12618E);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat--02 {
+  background:radial-gradient(ellipse at 53% 50%,rgba(125,211,252,.25),transparent 46%),linear-gradient(120deg,#06345A,#0B5A82 54%,#167A91);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat--03 {
+  background:radial-gradient(ellipse at 83% 84%,rgba(251,146,60,.23),transparent 43%),linear-gradient(120deg,#071B38,#08375D 58%,#11577B);
+}
+
+/* Interactive lab sections: blue-black instrument room. */
+.sq-zat-page .sq-zat-laboratory {
+  background:
+    radial-gradient(ellipse at 8% 28%,rgba(2,132,199,.22),transparent 34rem),
+    radial-gradient(ellipse at 92% 8%,rgba(14,116,190,.16),transparent 32rem),
+    linear-gradient(145deg,#06172F,#082D50 56%,#073557)!important;
+}
+.sq-zat-page .sq-zat-simulator-panel,
+.sq-zat-page .sq-zat-temperature-panel {
+  border-color:rgba(136,202,241,.24)!important;
+  color:#EAF7FF!important;
+  background:linear-gradient(145deg,rgba(13,57,94,.82),rgba(4,27,53,.91))!important;
+  box-shadow:0 24px 55px rgba(0,7,24,.3),inset 0 1px 0 rgba(221,243,255,.12)!important;
+}
+.sq-zat-page .sq-zat-panel-index { color:#8DD6FF!important; }
+.sq-zat-page .sq-zat-panel-header h3 { color:#F1FAFF!important; }
+.sq-zat-page .sq-zat-live-indicator {
+  border-color:rgba(56,189,248,.28)!important;
+  color:#AEE3FF!important;
+  background:rgba(2,132,199,.2)!important;
+}
+.sq-zat-page .sq-zat-simulator-caption,
+.sq-zat-page .sq-zat-temperature-intro,
+.sq-zat-page .sq-zat-temperature-note { color:#A8C9DE!important; }
+.sq-zat-page .sq-zat-simulator-container {
+  border-color:rgba(134,205,248,.23)!important;
+  background:linear-gradient(145deg,rgba(2,22,47,.86),rgba(5,54,91,.72))!important;
+}
+.sq-zat-page .sq-zat-particle-scene {
+  background:linear-gradient(145deg,#082C4A,#0B426B)!important;
+}
+.sq-zat-page .sq-zat-particle-scene #sqZatParticleBackground stop:nth-child(1) { stop-color:#061A35!important; }
+.sq-zat-page .sq-zat-particle-scene #sqZatParticleBackground stop:nth-child(2) { stop-color:#0A3E69!important; }
+.sq-zat-page .sq-zat-particle-scene #sqZatParticleBackground stop:nth-child(3) { stop-color:#0B5278!important; }
+.sq-zat-page .sq-zat-particle-grid line { stroke:rgba(155,213,250,.17)!important; }
+.sq-zat-page .sq-zat-chamber-frame { stroke:rgba(172,225,255,.68)!important; }
+.sq-zat-page .sq-zat-particle-bond { stroke:rgba(125,211,252,.64)!important; }
+.sq-zat-page .sq-zat-particle-bond--liquid { stroke:rgba(110,231,183,.48)!important; }
+.sq-zat-page .sq-zat-state-information {
+  border-color:rgba(132,199,239,.2)!important;
+  color:#E4F4FF!important;
+  background:rgba(2,24,48,.56)!important;
+}
+.sq-zat-page .sq-zat-state-heading,
+.sq-zat-page .sq-zat-state-label { color:#A5D9F5!important; }
+.sq-zat-page .sq-zat-state-properties { color:#B2D0E1!important; }
+.sq-zat-page .sq-zat-state-button {
+  border-color:rgba(137,201,238,.26)!important;
+  color:#C6E6F7!important;
+  background:rgba(193,230,255,.06)!important;
+}
+.sq-zat-page .sq-zat-state-button:hover,
+.sq-zat-page .sq-zat-state-button.is-active {
+  border-color:rgba(56,189,248,.62)!important;
+  color:#F1FAFF!important;
+  background:rgba(2,132,199,.32)!important;
+  box-shadow:0 0 18px rgba(2,132,199,.18)!important;
+}
+.sq-zat-page .sq-zat-temperature-display,
+.sq-zat-page .sq-zat-temperature-range-wrapper {
+  border-color:rgba(136,203,244,.22)!important;
+  color:#EDF8FF!important;
+  background:rgba(2,22,46,.62)!important;
+}
+.sq-zat-page .sq-zat-temperature-value { color:#F1FAFF!important; }
+.sq-zat-page .sq-zat-temperature-caption,
+.sq-zat-page .sq-zat-temperature-range-label { color:#98C9E5!important; }
+.sq-zat-page .sq-zat-temperature-description { color:#B0CBDC!important; }
+.sq-zat-page .sq-zat-temperature-range {
+  background:linear-gradient(90deg,#38BDF8,#0284C7 48%,#FB923C)!important;
+  accent-color:#38BDF8;
+}
+.sq-zat-page .sq-zat-temperature-range::-webkit-slider-thumb {
+  border-color:#E9F8FF;background:#0878B6;
+  box-shadow:0 0 0 5px rgba(56,189,248,.17),0 0 18px rgba(56,189,248,.55);
+}
+.sq-zat-page .sq-zat-temp-preset {
+  border-color:rgba(136,203,244,.24);
+  color:#B8D8EC;
+  background:rgba(193,230,255,.055);
+}
+.sq-zat-page .sq-zat-temp-preset:hover {
+  border-color:rgba(56,189,248,.55);
+  color:#F3FBFF;
+  background:rgba(2,132,199,.24);
+}
+
+/* Six state changes and science phenomena continue the blue lab world. */
+.sq-zat-page .sq-zat-phase-section {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(2,132,199,.18),transparent 32rem),
+    linear-gradient(145deg,#06182F,#082F53 58%,#073658)!important;
+}
+.sq-zat-page .sq-zat-facts-section {
+  background:
+    radial-gradient(ellipse at 90% 10%,rgba(14,116,190,.2),transparent 34rem),
+    linear-gradient(140deg,#06182F,#082C4E 55%,#07365A)!important;
+}
+.sq-zat-page .sq-zat-section-heading h2,
+.sq-zat-page .sq-zat-phase-section .sq-zat-section-heading h2,
+.sq-zat-page .sq-zat-facts-heading h2 { color:#F0F9FF!important; }
+.sq-zat-page .sq-zat-section-heading p,
+.sq-zat-page .sq-zat-phase-section .sq-zat-section-heading p,
+.sq-zat-page .sq-zat-facts-heading>p { color:#A8CBE0!important; }
+.sq-zat-page .sq-zat-phase-container,
+.sq-zat-page .sq-zat-facts-container {
+  border-color:rgba(133,198,237,.24)!important;
+  color:#E9F7FF!important;
+  background:linear-gradient(145deg,rgba(12,55,91,.84),rgba(4,27,53,.91))!important;
+  box-shadow:0 22px 52px rgba(0,7,25,.28),inset 0 1px 0 rgba(219,243,255,.12)!important;
+}
+.sq-zat-page .sq-phase-card,
+.sq-zat-page .sq-zat-fact-card {
+  border-color:rgba(139,202,242,.22)!important;
+  color:#EAF7FF!important;
+  background:linear-gradient(145deg,rgba(24,76,116,.74),rgba(5,33,61,.88))!important;
+  box-shadow:0 12px 25px rgba(0,7,25,.2),inset 0 1px 0 rgba(219,243,255,.1)!important;
+}
+.sq-zat-page .sq-phase-card-title,
+.sq-zat-page .sq-zat-fact-card-name { color:#F0F9FF!important; }
+.sq-zat-page .sq-phase-card-direction,
+.sq-zat-page .sq-zat-fact-card-phenomenon { color:#A7CDE4!important; }
+.sq-zat-page .sq-phase-card-number,
+.sq-zat-page .sq-zat-fact-card-number,
+.sq-zat-page .sq-zat-fact-card-category { color:#8FCDF1!important; }
+.sq-zat-page .sq-phase-card:hover,
+.sq-zat-page .sq-phase-card.is-active,
+.sq-zat-page .sq-zat-fact-card:hover,
+.sq-zat-page .sq-zat-fact-card.is-active {
+  border-color:rgba(56,189,248,.57)!important;
+  background:linear-gradient(145deg,rgba(18,91,142,.82),rgba(5,40,73,.94))!important;
+  box-shadow:0 0 0 1px rgba(56,189,248,.13),0 15px 30px rgba(0,8,26,.26)!important;
+}
+.sq-zat-page .sq-phase-card-symbol,
+.sq-zat-page .sq-zat-fact-card-art {
+  border-color:rgba(142,209,246,.22)!important;
+  color:#A8E2FF!important;
+  background:linear-gradient(145deg,rgba(56,189,248,.22),rgba(10,69,111,.56))!important;
+}
+.sq-zat-page .sq-phase-detail-panel,
+.sq-zat-page .sq-zat-fact-detail {
+  border-color:rgba(140,202,241,.22)!important;
+  color:#EAF7FF!important;
+  background:linear-gradient(145deg,rgba(17,69,107,.77),rgba(4,29,55,.92))!important;
+}
+.sq-zat-page .sq-phase-detail-header h3,
+.sq-zat-page .sq-phase-state strong,
+.sq-zat-page .sq-phase-summary-item strong,
+.sq-zat-page .sq-zat-fact-detail-content h3,
+.sq-zat-page .sq-zat-fact-phenomenon strong { color:#F1FAFF!important; }
+.sq-zat-page .sq-phase-detail-description p,
+.sq-zat-page .sq-phase-detail-example p,
+.sq-zat-page .sq-phase-detail-fact p,
+.sq-zat-page .sq-phase-summary-item span,
+.sq-zat-page .sq-zat-fact-detail-subtitle,
+.sq-zat-page .sq-zat-fact-detail-content p { color:#B0D0E4!important; }
+.sq-zat-page .sq-phase-summary-item,
+.sq-zat-page .sq-phase-detail-direction,
+.sq-zat-page .sq-zat-fact-phenomenon>div,
+.sq-zat-page .sq-zat-fact-explanation,
+.sq-zat-page .sq-zat-fact-observation,
+.sq-zat-page .sq-zat-fact-science-note,
+.sq-zat-page .sq-zat-fact-connection {
+  border-color:rgba(133,198,237,.18)!important;
+  background:rgba(2,25,51,.48)!important;
+}
+.sq-zat-page .sq-zat-fact-detail-visual {
+  border-color:rgba(132,202,245,.22)!important;
+  background:radial-gradient(ellipse at 50% 48%,rgba(2,132,199,.25),transparent 62%),rgba(2,22,47,.56)!important;
+}
+.sq-zat-page .sq-zat-fact-energy.endothermic { background:rgba(154,82,32,.2)!important; }
+.sq-zat-page .sq-zat-fact-energy.exothermic { background:rgba(2,132,199,.22)!important; }
+.sq-zat-page .sq-zat-fact-science-note { background:rgba(92,66,29,.2)!important; }
+
+/* Final quest card: ocean blue with one mint claim action. */
+.sq-zat-page .sq-zat-closing-cta {
+  background:linear-gradient(180deg,rgba(4,29,54,.55),#06152B)!important;
+}
+.sq-zat-page .sq-zat-closing-inner {
+  border-color:rgba(142,204,242,.26)!important;
+  background:
+    radial-gradient(ellipse at 92% 6%,rgba(56,189,248,.23),transparent 32%),
+    linear-gradient(120deg,#082B50,#0A4D78 68%,#0C426A)!important;
+}
+.sq-zat-page .sq-zat-closing-inner .sq-zat-eyebrow { color:#9DDCFC!important; }
+.sq-zat-page .sq-zat-closing-button {
+  border-color:rgba(183,248,221,.55)!important;
+  background:linear-gradient(110deg,#6EE7B7,#B7F3D6)!important;
+  color:#07334A!important;
+}
+
+/* Lightly strengthen only blue rim lighting; mint stays an accent. */
+.sq-zat-page .sq-zat-live-dot { background:#38BDF8;box-shadow:0 0 0 4px rgba(56,189,248,.13),0 0 14px #38BDF8; }
+.sq-zat-page .sq-zat-lumi-toggle {
+  background:radial-gradient(circle at 42% 35%,#EAF9FF 0 7%,#BAE6FD 13%,#38BDF8 35%,#075985 72%,#062B50 100%);
+  box-shadow:0 0 0 7px rgba(56,189,248,.08),0 8px 28px rgba(0,0,0,.3),0 0 26px rgba(56,189,248,.34),inset 0 2px 5px rgba(255,255,255,.7);
+}
+.sq-zat-page .sq-zat-lumi-aura { border-color:rgba(125,211,252,.25); }
+.sq-zat-page .sq-zat-lumi-caption { color:#9BCFEA; }
+
+/* Desktop wide layout; tablets/mobile remain fluid. */
+@media(max-width:1200px) and (min-width:901px) {
+  .sq-zat-page .sq-zat-hero-content { grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)!important; }
+}
+@media(max-width:760px) {
+  .sq-zat-page .sq-zat-container,
+  .sq-zat-page .sq-container { width:calc(100% - 24px)!important; }
+}
