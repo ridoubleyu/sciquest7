@@ -252,6 +252,10 @@ body {
   display: none;
 }
 
+.sq-motion-bottom-nav[hidden] {
+  display: none !important;
+}
+
 .sq-motion-sheet[hidden] {
   display: none !important;
 }
