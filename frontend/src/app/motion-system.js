@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
 const CARD_SELECTOR = [
   '.sq-student-stat', '.sq-student-material-card', '.sq-student-continue-card',
-  '.sq-klasifikasi-objective-card', '.sq-specimen-tile', '.sq-world-card',
+  '.sq-specimen-tile', '.sq-world-card',
   '.sq-mission-card', '.sq-quiz-card', '.sq-quiz-answer-option',
   '.sq-ekologi-objective-card', '.sq-ekologi-component-type',
   '.sq-progress-card', '.sq-progress-stat', '.sq-profile-badge-card',
