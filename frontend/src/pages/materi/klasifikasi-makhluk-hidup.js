@@ -4,13 +4,12 @@
 
 1. Import Learning Features
 2. Hero Section
-3. Learning Objectives
-4. Organism Atlas
-5. Classification Exploration
-6. Organism Detail Section
-7. Classification Challenge
-8. Page Renderer
-9. Feature Mounting
+3. Organism Atlas
+4. Classification Exploration
+5. Organism Detail Section
+6. Classification Challenge
+7. Page Renderer
+8. Feature Mounting
 
    Visual direction:
    Natural History Specimen Archive
@@ -453,150 +452,6 @@ function renderClassificationHero() {
 03. LEARNING OBJECTIVES
 ========================================================= */
 
-function renderClassificationObjectives() {
-
-  return `
-
-    <section class="sq-klasifikasi-objectives sq-3d-scene">
-
-      <div class="sq-container">
-
-
-        <div class="sq-klasifikasi-section-heading">
-
-          <span class="sq-klasifikasi-eyebrow">
-
-            SEBELUM MENJELAJAH
-
-          </span>
-
-
-          <h2>
-
-            Apa yang akan kamu pelajari?
-
-          </h2>
-
-
-          <p>
-
-            Kenali konsep dasar pengelompokan makhluk hidup
-
-            sebelum menjelajahi berbagai spesimen.
-
-          </p>
-
-        </div>
-
-
-        <div class="sq-klasifikasi-objectives-grid sq-stagger">
-
-
-          <article class="sq-klasifikasi-objective-card sq-3d-card sq-surface-3d sq-interactive sq-interactive-ripple">
-
-            <span class="sq-klasifikasi-objective-number sq-3d-depth-1">
-
-              01
-
-            </span>
-
-
-            <div class="sq-klasifikasi-objective-icon sq-3d-depth-2 sq-float-gentle">
-
-              ◈
-
-            </div>
-
-
-            <h3 class="sq-3d-depth-1">Ciri-Ciri Makhluk Hidup</h3>
-
-
-            <p class="sq-3d-depth-1">
-
-              Mengenali karakteristik yang membedakan
-
-              makhluk hidup dari benda tak hidup.
-
-            </p>
-
-          </article>
-
-
-          <article class="sq-klasifikasi-objective-card sq-3d-card sq-surface-3d sq-interactive sq-interactive-ripple">
-
-            <span class="sq-klasifikasi-objective-number sq-3d-depth-1">
-
-              02
-
-            </span>
-
-
-            <div class="sq-klasifikasi-objective-icon sq-3d-depth-2 sq-float-gentle sq-float-delay-1">
-
-              ❖
-
-            </div>
-
-
-            <h3 class="sq-3d-depth-1">Pengelompokan Organisme</h3>
-
-
-            <p class="sq-3d-depth-1">
-
-              Memahami dasar klasifikasi berdasarkan
-
-              persamaan dan perbedaan karakteristik.
-
-            </p>
-
-          </article>
-
-
-          <article class="sq-klasifikasi-objective-card sq-3d-card sq-surface-3d sq-interactive sq-interactive-ripple">
-
-            <span class="sq-klasifikasi-objective-number sq-3d-depth-1">
-
-              03
-
-            </span>
-
-
-            <div class="sq-klasifikasi-objective-icon sq-3d-depth-2 sq-float-gentle sq-float-delay-2">
-
-              ✿
-
-            </div>
-
-
-            <h3 class="sq-3d-depth-1">Keanekaragaman</h3>
-
-
-            <p class="sq-3d-depth-1">
-
-              Mengamati variasi organisme dan
-
-              hubungan karakteristiknya dalam klasifikasi.
-
-            </p>
-
-          </article>
-
-
-        </div>
-
-      </div>
-
-    </section>
-
-  `;
-
-}
-
-
-/* =========================================================
-04. ORGANISM ATLAS
-========================================================= */
-
 function renderOrganismAtlas(
 
   classificationFilter,
@@ -718,22 +573,6 @@ function renderFieldNotes() {
     </section>`;
 }
 
-function renderClassificationProcess() {
-  const steps = [
-    ['01', 'Amati', 'Perhatikan ciri yang tampak pada organisme.'],
-    ['02', 'Bandingkan', 'Temukan persamaan dan perbedaan cirinya.'],
-    ['03', 'Kenali', 'Gunakan ciri tersebut untuk mengenali organisme.'],
-    ['04', 'Kelompokkan', 'Susun organisme menurut dasar yang dipelajari.'],
-  ];
-  return `
-    <section class="sq-klasifikasi-process" aria-labelledby="sq-process-title">
-      <div class="sq-container">
-        <header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">METODE PENGAMATAN</span><h2 id="sq-process-title">Dari pengamatan menjadi klasifikasi</h2><p>Mulai dari ciri yang dapat diamati, lalu gunakan persamaan dan perbedaannya untuk menyusun kelompok.</p></header>
-        <ol class="sq-process-flow">${steps.map(([number, title, copy]) => `<li><span class="sq-process-number">${number}</span><span class="sq-process-sketch" aria-hidden="true">${['⌕', '≋', '⌖', '⑂'][Number(number) - 1]}</span><h3>${title}</h3><p>${copy}</p></li>`).join('')}</ol>
-      </div>
-    </section>`;
-}
-
 function renderSpecimenGallery() {
   const specimens = [
     { number: 'COLLECTION 01', title: 'Daun dalam pengamatan', src: plantSpecimen, alt: 'Spesimen daun suplir pada kertas herbarium', className: 'plant' },
@@ -845,11 +684,7 @@ export function renderPage({ state, navigate }) {
 
       ${renderClassificationHero()}
 
-      ${renderClassificationObjectives()}
-
       ${renderChapterContainer()}
-
-      ${renderClassificationProcess()}
 
       ${renderOrganismAtlas(
         classificationFilter,
