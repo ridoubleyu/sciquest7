@@ -330,7 +330,8 @@ function createMotionSystem({ root, outlet }) {
         const heading = hero.querySelector('h1, h2');
         const copy = hero.querySelector('[class*="copy"], [class*="content"]');
         const visual = hero.querySelector('[class*="visual"], [class*="art"], [class*="landscape"], img');
-        if (heading) {
+        const pageOwnsWelcomeMotion = pageId === 'dashboard-siswa';
+        if (heading && !pageOwnsWelcomeMotion) {
           const titleLines = Array.from(heading.children)
             .filter((part) => part.tagName !== 'BR' && part.getClientRects().length > 0);
           if (titleLines.length > 1) {
@@ -350,7 +351,7 @@ function createMotionSystem({ root, outlet }) {
             );
           }
         }
-        if (copy && copy !== heading) {
+        if (copy && copy !== heading && !pageOwnsWelcomeMotion) {
           gsap.fromTo(copy,
             { autoAlpha: 0, y: 24 },
             { autoAlpha: 1, y: 0, duration: 0.78, delay: 0.16, ease: 'power3.out' }
