@@ -53,6 +53,7 @@ import {
   renderChapterContainer,
 } from '../../features/pembelajaran/integrasi-backend.js';
 import { mountFeature } from '../../features/pembelajaran/mount-feature.js';
+import '../../styles/full-width-layout.css';
 import { isAuthenticated } from '../../services/auth-service.js';
 import { getXPTransactions } from '../../services/progres-service.js';
 
