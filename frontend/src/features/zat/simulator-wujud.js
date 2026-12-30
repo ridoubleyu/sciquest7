@@ -285,12 +285,7 @@ function renderParticles(state) {
         data-sq-particle="${index}"
       >
 
-        <circle
-          cx="${x + 1.5}"
-          cy="${y + 3}"
-          r="8.5"
-          class="sq-zat-particle-shadow"
-        />
+        <circle cx="${x}" cy="${y}" r="12" fill="url(#sqZatParticleAura)" class="sq-zat-particle-shadow" />
 
         <circle
           cx="${x}"
@@ -305,13 +300,13 @@ function renderParticles(state) {
         />
 
         <ellipse
-          cx="${x - 2.6}"
-          cy="${y - 2.8}"
-          rx="3.1"
-          ry="1.8"
-          transform="rotate(-28 ${x - 2.6} ${y - 2.8})"
+          cx="${x - 2.7}" cy="${y - 3.2}" rx="3.2" ry="1.95"
+          transform="rotate(-28 ${x - 2.7} ${y - 3.2})"
           class="sq-zat-particle-highlight"
         />
+        <circle cx="${x + 3.1}" cy="${y - 1.4}" r="1.15" class="sq-zat-particle-highlight-secondary" />
+        <path d="M ${x - 4.8} ${y + 4.8} Q ${x} ${y + 7.2} ${x + 4.7} ${y + 4.3}" class="sq-zat-particle-rim" />
+        ${state === 'gas' ? `<ellipse cx="${x - 5}" cy="${y + 2}" rx="7.8" ry="2.2" class="sq-zat-particle-trail" />` : ''}
 
       </g>
 
@@ -326,9 +321,18 @@ function renderParticles(state) {
 05. PARTICLE SCENE
 ========================================================= */
 
-function renderParticleScene(state) {
+function renderParticleScene(state, temperature = 25) {
 
   const information = STATE_INFORMATION[state];
+  const palette = state === 'padat'
+    ? { light: '#BAE6FD', middle: '#0284C7', deep: '#0C4A6E', aura: '#38BDF8' }
+    : state === 'cair'
+      ? { light: '#99F6E4', middle: '#0D9488', deep: '#115E59', aura: '#2DD4BF' }
+      : temperature > 90
+        ? { light: '#CCFBF1', middle: '#38BDF8', deep: '#0C6070', aura: '#E7B16F' }
+        : { light: '#CCFBF1', middle: '#38BDF8', deep: '#075985', aura: '#67D6D0' };
+  if (temperature > 90) palette.aura = '#E7B16F';
+  const temperatureBand = temperature <= 0 ? 'freezing' : temperature >= 100 ? 'boiling' : 'liquid';
 
 
   return `
@@ -336,7 +340,9 @@ function renderParticleScene(state) {
     <svg
 
       class="sq-zat-particle-scene sq-3d-scene"
-
+      data-current-state="${state}"
+      data-temperature="${temperature}"
+      data-temperature-band="${temperatureBand}" data-thermal-glow="${temperature > 90 ? 'warm' : 'cool'}"
       viewBox="0 0 420 300"
 
       role="img"
@@ -359,17 +365,17 @@ function renderParticleScene(state) {
 
           <stop
             offset="0%"
-            stop-color="#F4F0FF"
+            stop-color="#F5FCFC"
           />
 
           <stop
             offset="55%"
-            stop-color="#EAF3FC"
+            stop-color="#E7F5F2"
           />
 
           <stop
             offset="100%"
-            stop-color="#E3F5F4"
+            stop-color="#DCEEF1"
           />
 
         </linearGradient>
@@ -391,7 +397,7 @@ function renderParticleScene(state) {
 
           <stop
             offset="100%"
-            stop-color="#DCE8F8"
+            stop-color="#B9E6E2"
             stop-opacity=".35"
           />
 
@@ -410,18 +416,30 @@ function renderParticleScene(state) {
             stop-color="#FFFFFF"
           />
 
-          <stop
-            offset="45%"
-            stop-color="#B5A8EA"
-          />
+          <stop offset="14%" stop-color="${palette.light}" stop-opacity=".98" />
+          <stop offset="50%" stop-color="${palette.middle}" stop-opacity=".96" />
 
           <stop
             offset="100%"
-            stop-color="#8174C2"
+            stop-color="${palette.deep}"
           />
 
         </radialGradient>
-
+        <radialGradient id="sqZatParticleAura">
+          <stop offset="0%" stop-color="${palette.aura}" stop-opacity=".34" />
+          <stop offset="100%" stop-color="${palette.aura}" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="sqZatFrostLayer" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#E0F7FF" stop-opacity=".72" />
+          <stop offset="100%" stop-color="#7DD3FC" stop-opacity=".12" />
+        </linearGradient>
+        <linearGradient id="sqZatVaporGlow" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stop-color="#E8C28D" stop-opacity=".2" />
+          <stop offset="100%" stop-color="#B8EAF1" stop-opacity=".02" />
+        </linearGradient>
+        <clipPath id="sqZatChamberClip">
+          <rect x="26" y="46" width="368" height="210" rx="18" />
+        </clipPath>
       </defs>
 
 
@@ -500,6 +518,22 @@ function renderParticleScene(state) {
         class="sq-zat-chamber-frame"
       />
 
+
+      <g clip-path="url(#sqZatChamberClip)">
+        <path d="M28 246 Q82 237 130 246 T230 246 T392 246 V270 H28 Z"
+          class="sq-zat-thermal-frost" fill="url(#sqZatFrostLayer)" />
+        <path d="M28 244 Q82 236 130 244 T230 244 T392 244 V266 H28 Z"
+          class="sq-zat-thermal-water" />
+        <path d="M28 244 Q82 236 130 244 T230 244 T392 244"
+          class="sq-zat-thermal-water-line" />
+        <g class="sq-zat-thermal-vapor">
+          <path d="M126 238 C105 213 150 204 128 180" />
+          <path d="M208 238 C185 213 231 195 209 170" />
+          <path d="M287 238 C267 213 310 202 286 178" />
+          <circle cx="96" cy="195" r="3" /><circle cx="250" cy="184" r="2.4" />
+          <circle cx="332" cy="205" r="2.8" />
+        </g>
+      </g>
 
       <!-- Particle Connections -->
 
@@ -614,7 +648,7 @@ function renderSimulator(initialState, initialTemperature) {
         data-sq-particle-scene
       >
 
-        ${renderParticleScene(initialState)}
+        ${renderParticleScene(initialState, initialTemperature)}
 
       </div>
 
@@ -886,6 +920,8 @@ export function createStateSimulator({
     mountedContainer.dataset.currentState = currentState;
     const energyMode = currentTemperature >= 35 ? 'endothermic' : currentTemperature <= 15 ? 'exothermic' : 'neutral';
     mountedContainer.dataset.energy = energyMode;
+    mountedContainer.dataset.temperature = String(currentTemperature);
+    mountedContainer.dataset.temperatureBand = currentTemperature <= 0 ? 'freezing' : currentTemperature >= 100 ? 'boiling' : 'liquid';
 
 
     /* Update particle scene */
@@ -898,7 +934,8 @@ export function createStateSimulator({
     if (particleScene) {
       particleScene.dataset.energy = energyMode;
       particleScene.innerHTML = renderParticleScene(
-        currentState
+        currentState,
+        currentTemperature
       );
 
       particleScene.classList.remove('sq-stage-transition');
@@ -1120,7 +1157,15 @@ export function createStateSimulator({
     } else {
 
       updateTemperatureDisplay();
-
+      mountedContainer.dataset.temperature = String(currentTemperature);
+      mountedContainer.dataset.temperatureBand = currentTemperature <= 0 ? 'freezing' : currentTemperature >= 100 ? 'boiling' : 'liquid';
+      const particleScene = mountedContainer.querySelector('[data-sq-particle-scene]');
+      particleScene?.setAttribute('data-temperature', String(currentTemperature));
+      particleScene?.setAttribute('data-temperature-band', mountedContainer.dataset.temperatureBand);
+      const scene = particleScene?.querySelector('.sq-zat-particle-scene');
+      scene?.setAttribute('data-temperature', String(currentTemperature));
+      scene?.setAttribute('data-temperature-band', mountedContainer.dataset.temperatureBand);
+      scene?.setAttribute('data-thermal-glow', currentTemperature > 90 ? 'warm' : 'cool');
     }
 
 

@@ -58,7 +58,7 @@ const SCIENCE_FACTS = {
     connection:
       'Fenomena ini merupakan contoh perubahan wujud dari zat padat menjadi zat cair.',
 
-    color: '#9182CF',
+    color: '#2B8D91',
 
   },
 
@@ -95,7 +95,7 @@ const SCIENCE_FACTS = {
     connection:
       'Penguapan dapat terjadi pada berbagai suhu, sedangkan mendidih terjadi ketika kondisi titik didih tercapai.',
 
-    color: '#6CAED8',
+    color: '#168F9E',
 
   },
 
@@ -132,7 +132,7 @@ const SCIENCE_FACTS = {
     connection:
       'Pengeringan pakaian merupakan contoh perubahan air dari fase cair menjadi gas melalui penguapan.',
 
-    color: '#D0A66C',
+    color: '#B9A16E',
 
   },
 
@@ -169,7 +169,7 @@ const SCIENCE_FACTS = {
     connection:
       'Fenomena ini merupakan contoh perubahan wujud dari gas menjadi cair.',
 
-    color: '#6FAFC5',
+    color: '#4A9EAD',
 
   },
 
@@ -206,7 +206,7 @@ const SCIENCE_FACTS = {
     connection:
       'Kapur barus merupakan contoh zat yang dapat mengalami proses menyublim dalam kondisi lingkungan tertentu.',
 
-    color: '#8C9B83',
+    color: '#4E8272',
 
   },
 
@@ -230,7 +230,7 @@ function renderFactArtwork(factId) {
 
       <svg
         viewBox="0 0 180 145"
-        class="sq-fact-artwork sq-ice-object"
+        class="sq-fact-artwork sq-fact-artwork--ice sq-ice-object"
         aria-hidden="true"
       >
 
@@ -259,7 +259,7 @@ function renderFactArtwork(factId) {
           cy="121"
           rx="50"
           ry="9"
-          fill="#8F84C9"
+          fill="#438F98"
           opacity="0.16"
           class="sq-anim-breathe"
         />
@@ -334,7 +334,7 @@ function renderFactArtwork(factId) {
 
         <path
           d="M146 55 L146 72 M137 64 L155 64"
-          stroke="#9A8BD4"
+          stroke="#3B9C9C"
           stroke-width="2"
           stroke-linecap="round"
           class="sq-star-sparkle"
@@ -353,7 +353,7 @@ function renderFactArtwork(factId) {
 
       <svg
         viewBox="0 0 180 145"
-        class="sq-fact-artwork sq-water-object"
+        class="sq-fact-artwork sq-fact-artwork--water sq-water-object"
         aria-hidden="true"
       >
 
@@ -409,7 +409,7 @@ function renderFactArtwork(factId) {
 
         <path
           d="M73 41 C60 25 85 20 74 7"
-          stroke="#A89BD4"
+          stroke="#73BAC3"
           stroke-width="3"
           fill="none"
           stroke-linecap="round"
@@ -429,7 +429,7 @@ function renderFactArtwork(factId) {
 
         <path
           d="M113 41 C103 28 126 22 116 10"
-          stroke="#A89BD4"
+          stroke="#73BAC3"
           stroke-width="3"
           fill="none"
           stroke-linecap="round"
@@ -459,15 +459,15 @@ function renderFactArtwork(factId) {
 
       <svg
         viewBox="0 0 180 145"
-        class="sq-fact-artwork sq-canopy-motion"
+        class="sq-fact-artwork sq-fact-artwork--cloth sq-canopy-motion"
         aria-hidden="true"
       >
 
         <defs>
 
           <linearGradient id="sqClothBody" x1="62" y1="45" x2="117" y2="119" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#D2E0F7" />
-            <stop offset="100%" stop-color="#9EB4DF" />
+            <stop offset="0%" stop-color="#C2E8E8" />
+            <stop offset="100%" stop-color="#81B9C7" />
           </linearGradient>
 
         </defs>
@@ -513,7 +513,7 @@ function renderFactArtwork(factId) {
              L55 74
              L44 56 Z"
           fill="url(#sqClothBody)"
-          stroke="#879CC6"
+          stroke="#70A7B9"
           stroke-width="2"
           stroke-linejoin="round"
         />
@@ -664,7 +664,7 @@ function renderFactArtwork(factId) {
 
         <path
           d="M42 76 L42 89 M36 82.5 H48"
-          stroke="#8A9ED1"
+          stroke="#57A9B9"
           stroke-width="2"
           stroke-linecap="round"
           class="sq-star-sparkle"
@@ -673,7 +673,7 @@ function renderFactArtwork(factId) {
 
         <path
           d="M143 22 L143 35 M137 28.5 H149"
-          stroke="#8A9ED1"
+          stroke="#57A9B9"
           stroke-width="2"
           stroke-linecap="round"
           class="sq-star-sparkle sq-float-delay-1"
@@ -719,22 +719,22 @@ function renderFactArtwork(factId) {
         <path
           d="M56 69 L90 50 L119 64 L85 84 Z"
           fill="url(#sqCamphorTop)"
-          stroke="#A1B398"
+          stroke="#72A9A0"
           stroke-width="2"
         />
 
 
         <path
           d="M56 69 L85 84 L85 112 L56 96 Z"
-          fill="#BCCBB1"
-          stroke="#A1B398"
+          fill="#A5D9C8"
+          stroke="#72A9A0"
           stroke-width="2"
         />
 
 
         <path
           d="M85 84 L119 64 L119 91 L85 112 Z"
-          fill="#9EAF96"
+          fill="#78BBA9"
           stroke="#8B9C85"
           stroke-width="2"
         />

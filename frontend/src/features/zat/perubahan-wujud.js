@@ -274,7 +274,9 @@ const STATE_VISUALS = {
 
     label: 'PADAT',
 
-    color: '#9182CF',
+    color: '#0284C7',
+    light: '#BAE6FD',
+    deep: '#0C4A6E',
 
     positions: [
 
@@ -291,7 +293,9 @@ const STATE_VISUALS = {
 
     label: 'CAIR',
 
-    color: '#6CAED8',
+    color: '#0D9488',
+    light: '#99F6E4',
+    deep: '#115E59',
 
     positions: [
 
@@ -308,7 +312,9 @@ const STATE_VISUALS = {
 
     label: 'GAS',
 
-    color: '#54BFC1',
+    color: '#38BDF8',
+    light: '#CCFBF1',
+    deep: '#075985',
 
     positions: [
 
@@ -327,7 +333,7 @@ const STATE_VISUALS = {
 03. PARTICLE ILLUSTRATION
 ========================================================= */
 
-function renderMiniParticleState(state, offset = 0) {
+function renderMiniParticleState(state, offset = 0, gradientId = '') {
 
   const visual = STATE_VISUALS[state];
 
@@ -349,37 +355,18 @@ function renderMiniParticleState(state, offset = 0) {
 
         <g class="sq-phase-mini-node">
 
+          <circle cx="${cx}" cy="${y}" r="7" class="sq-phase-mini-aura" />
           <circle
-
-            cx="${cx}"
-
-            cy="${y}"
-
-            r="4.2"
-
-            fill="${visual.color}"
-
-            fill-opacity="${state === 'gas' ? '0.82' : '0.95'}"
-
+            cx="${cx}" cy="${y}" r="5.05"
+            fill="url(#${gradientId})"
             class="sq-phase-mini-particle ${motionClass}"
-
             style="--particle-delay: ${delay}s"
-
           />
 
-          <circle
-
-            cx="${cx - 1.3}"
-
-            cy="${y - 1.4}"
-
-            r="1.35"
-
-            fill="#FFFFFF"
-
-            fill-opacity="0.72"
-
-          />
+          <ellipse cx="${cx - 1.55}" cy="${y - 1.9}" rx="1.9" ry="1.12"
+            transform="rotate(-28 ${cx - 1.55} ${y - 1.9})" class="sq-phase-mini-highlight" />
+          <circle cx="${cx + 1.75}" cy="${y - .5}" r=".72" class="sq-phase-mini-highlight-secondary" />
+          <path d="M ${cx - 2.7} ${y + 2.9} Q ${cx} ${y + 4.1} ${cx + 2.7} ${y + 2.6}" class="sq-phase-mini-rim" />
 
         </g>
 
@@ -411,6 +398,9 @@ function renderPhaseDiagram(phase) {
   const fromVisual = STATE_VISUALS[phase.fromState];
 
   const toVisual = STATE_VISUALS[phase.toState];
+  const fromGradient = `sqPhaseParticle-${phase.id}-from`;
+  const toGradient = `sqPhaseParticle-${phase.id}-to`;
+  const arrowGradient = `sqPhaseArrow-${phase.id}`;
 
 
   return `
@@ -428,6 +418,36 @@ function renderPhaseDiagram(phase) {
       xmlns="http://www.w3.org/2000/svg"
 
     >
+      <defs>
+        <radialGradient id="${fromGradient}" cx="30%" cy="24%" r="78%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".98" />
+          <stop offset="14%" stop-color="${fromVisual.light}" />
+          <stop offset="50%" stop-color="${fromVisual.color}" />
+          <stop offset="100%" stop-color="${fromVisual.deep}" />
+        </radialGradient>
+        <radialGradient id="${toGradient}" cx="30%" cy="24%" r="78%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".98" />
+          <stop offset="14%" stop-color="${toVisual.light}" />
+          <stop offset="50%" stop-color="${toVisual.color}" />
+          <stop offset="100%" stop-color="${toVisual.deep}" />
+        </radialGradient>
+        <radialGradient id="${fromGradient}-aura">
+          <stop offset="0%" stop-color="${fromVisual.color}" stop-opacity=".38" />
+          <stop offset="100%" stop-color="${fromVisual.color}" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="${toGradient}-aura">
+          <stop offset="0%" stop-color="${toVisual.color}" stop-opacity=".38" />
+          <stop offset="100%" stop-color="${toVisual.color}" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="${arrowGradient}" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#2B6CB0" />
+          <stop offset="100%" stop-color="#0D9488" />
+        </linearGradient>
+        <linearGradient id="${phase.id}-mini-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".9" />
+          <stop offset="100%" stop-color="#B9E6E2" stop-opacity=".24" />
+        </linearGradient>
+      </defs>
 
       <rect
 
@@ -467,7 +487,7 @@ function renderPhaseDiagram(phase) {
       />
 
 
-      ${renderMiniParticleState(phase.fromState, 7)}
+      ${renderMiniParticleState(phase.fromState, 7, fromGradient)}
 
 
       <path
@@ -476,7 +496,7 @@ function renderPhaseDiagram(phase) {
 
         fill="none"
 
-        stroke="#8E85B7"
+        stroke="url(#${arrowGradient})"
 
         stroke-width="2.2"
 
@@ -489,7 +509,7 @@ function renderPhaseDiagram(phase) {
       />
 
 
-      ${renderMiniParticleState(phase.toState, 181)}
+      ${renderMiniParticleState(phase.toState, 181, toGradient)}
 
 
       <text

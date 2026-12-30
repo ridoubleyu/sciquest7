@@ -1476,3 +1476,195 @@ body:has(.sq-zat-page) .sq-footer .sq-chip {
   .sq-zat-page :is(.sq-zat-method-card,.sq-api-experience-link,.sq-phase-card,.sq-zat-closing-button) { transition:none !important; }
   .sq-robot-companion--matter-welcome img { animation:none !important; }
 }
+
+
+/* ---------------------------------------------------------
+   HYDRO-GLASS PARTICLES · soft optical depth, no hard outlines
+--------------------------------------------------------- */
+.sq-zat-page .sq-zat-particle-scene {
+  overflow:visible;
+  border-radius:18px 7px 18px 7px;
+  background:linear-gradient(145deg,rgba(248,255,253,.92),rgba(220,240,241,.72));
+  filter:drop-shadow(0 8px 17px rgba(21,106,119,.075));
+}
+.sq-zat-page .sq-zat-particle-grid line {
+  stroke:rgba(41,111,125,.14) !important;
+  stroke-width:.62 !important;
+  stroke-dasharray:2 5;
+}
+.sq-zat-page .sq-zat-chamber-frame {
+  fill:rgba(226,248,244,.28) !important;
+  stroke:rgba(94,163,168,.34) !important;
+  stroke-width:1.15 !important;
+  filter:drop-shadow(0 5px 12px rgba(23,104,114,.075));
+}
+.sq-zat-page .sq-zat-chamber-reflection {
+  fill:rgba(255,255,255,.17);
+  opacity:.82;
+}
+.sq-zat-page .sq-zat-particle-shadow {
+  fill:currentColor !important;
+  color:#38BDF8;
+  opacity:.4;
+  filter:blur(3.2px);
+}
+.sq-zat-page .sq-zat-particle-unit--padat .sq-zat-particle-shadow { color:#38BDF8;opacity:.4; }
+.sq-zat-page .sq-zat-particle-unit--cair .sq-zat-particle-shadow { color:#2DD4BF;opacity:.39; }
+.sq-zat-page .sq-zat-particle-unit--gas .sq-zat-particle-shadow { color:#67D6D0;opacity:.31; }
+.sq-zat-page .sq-zat-particle {
+  stroke:none !important;
+  stroke-width:0 !important;
+  filter:drop-shadow(0 2px 3px rgba(15,91,111,.14));
+  transform-box:fill-box;
+  transform-origin:center;
+}
+.sq-zat-page .sq-zat-particle-unit--padat .sq-zat-particle { filter:drop-shadow(0 2px 3px rgba(2,132,199,.16)); }
+.sq-zat-page .sq-zat-particle-unit--cair .sq-zat-particle { filter:drop-shadow(0 2px 3px rgba(13,148,136,.16)); }
+.sq-zat-page .sq-zat-particle-unit--gas .sq-zat-particle { filter:drop-shadow(0 2px 4px rgba(56,189,248,.14)); }
+.sq-zat-page .sq-zat-particle-highlight { fill:rgba(255,255,255,.92);stroke:none;filter:drop-shadow(0 0 2px rgba(255,255,255,.52)); }
+.sq-zat-page .sq-zat-particle-highlight-secondary { fill:rgba(255,255,255,.68);stroke:none; }
+.sq-zat-page .sq-zat-particle-rim { fill:none;stroke:rgba(219,255,249,.76);stroke-width:1.1;stroke-linecap:round;opacity:.78; }
+.sq-zat-page .sq-zat-particle-trail { fill:none;stroke:rgba(91,194,210,.17);stroke-width:2.1;stroke-linecap:round;filter:blur(.8px); }
+
+.sq-zat-page .sq-zat-particle-bond {
+  stroke:rgba(24,113,130,.28) !important;
+  stroke-width:1.1 !important;
+  stroke-linecap:round;
+  filter:drop-shadow(0 0 2px rgba(69,177,174,.18));
+}
+.sq-zat-page .sq-zat-particle-bond--liquid {
+  stroke:rgba(36,154,148,.2) !important;
+  stroke-width:.95 !important;
+  stroke-dasharray:2.5 3.5;
+  animation:sqHydroBondDrift 4.8s ease-in-out infinite;
+}
+@keyframes sqHydroBondDrift {
+  0%,100% { opacity:.42;stroke-dashoffset:0; }
+  50% { opacity:.78;stroke-dashoffset:7; }
+}
+.sq-zat-page .sq-zat-particle-unit--padat { animation:sqHydroSolidVibration 2.8s ease-in-out infinite;animation-delay:var(--particle-delay,0s); }
+@keyframes sqHydroSolidVibration {
+  0%,100% { transform:translate3d(0,0,0); }
+  25% { transform:translate3d(.2px,-.32px,0); }
+  75% { transform:translate3d(-.25px,.2px,0); }
+}
+.sq-zat-page .sq-zat-particle-unit--cair { animation:sqHydroLiquidDrift 4.6s ease-in-out infinite;animation-delay:var(--particle-delay,0s); }
+@keyframes sqHydroLiquidDrift {
+  0%,100% { transform:translate3d(0,0,0); }
+  50% { transform:translate3d(1.2px,-1px,0); }
+}
+.sq-zat-page .sq-zat-particle-unit--gas { animation:sqHydroGasFloat 5.4s ease-in-out infinite;animation-delay:var(--particle-delay,0s); }
+@keyframes sqHydroGasFloat {
+  0%,100% { transform:translate3d(0,0,0); }
+  35% { transform:translate3d(2.2px,-2.8px,0); }
+  70% { transform:translate3d(-1.7px,1.9px,0); }
+}
+
+/* Temperature-responsive effects at the bottom of the glass chamber. */
+.sq-zat-page .sq-zat-thermal-frost,
+.sq-zat-page .sq-zat-thermal-water,
+.sq-zat-page .sq-zat-thermal-water-line,
+.sq-zat-page .sq-zat-thermal-vapor { opacity:0;transition:opacity .42s ease; }
+.sq-zat-page .sq-zat-thermal-frost { filter:drop-shadow(0 -3px 7px rgba(125,211,252,.28)); }
+.sq-zat-page .sq-zat-thermal-water { fill:rgba(13,148,136,.12); }
+.sq-zat-page .sq-zat-thermal-water-line { fill:none;stroke:rgba(13,148,136,.42);stroke-width:2;stroke-linecap:round; }
+.sq-zat-page .sq-zat-thermal-vapor path {
+  fill:none;stroke:#9BDCE0;stroke-opacity:.58;stroke-width:7;stroke-linecap:round;
+  filter:blur(2px);animation:sqHydroVaporRise 3.8s ease-in-out infinite;
+}
+.sq-zat-page .sq-zat-thermal-vapor path:nth-child(2) { animation-delay:-1.2s; }
+.sq-zat-page .sq-zat-thermal-vapor path:nth-child(3) { animation-delay:-2.2s; }
+.sq-zat-page .sq-zat-thermal-vapor circle { fill:#BDEEF0;opacity:.48;filter:drop-shadow(0 0 5px rgba(110,231,183,.4)); }
+@keyframes sqHydroVaporRise {
+  0%,100% { opacity:.28;transform:translateY(2px); }
+  50% { opacity:.76;transform:translateY(-5px); }
+}
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="freezing"] .sq-zat-thermal-frost { opacity:1; }
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="liquid"] .sq-zat-thermal-water,
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="liquid"] .sq-zat-thermal-water-line { opacity:1; }
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="boiling"] .sq-zat-thermal-vapor { opacity:1; }
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="boiling"] .sq-zat-thermal-vapor path { stroke:#D5B27D;stroke-opacity:.68; }
+.sq-zat-page .sq-zat-scene-label { fill:#39747D !important;letter-spacing:1.7px; }
+.sq-zat-page .sq-zat-scene-counter { fill:#5F8D8C !important;letter-spacing:1px; }
+.sq-zat-page .sq-zat-scene-thermal-label { fill:#4E8272;font:600 7px "JetBrains Mono",monospace;letter-spacing:.5px; }
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="boiling"] .sq-zat-particle-unit--gas .sq-zat-particle-shadow { color:#E7B16F;opacity:.48; }
+
+/* Compact transition diagrams share the same translucent molecule material. */
+.sq-zat-page .sq-phase-chamber {
+  fill-opacity:.2 !important;
+  stroke:rgba(94,163,168,.32) !important;
+  stroke-width:.8 !important;
+  filter:drop-shadow(0 2px 4px rgba(26,111,122,.055));
+}
+.sq-zat-page .sq-phase-chamber--padat { fill:rgba(186,230,253,.25) !important; }
+.sq-zat-page .sq-phase-chamber--cair { fill:rgba(153,246,228,.24) !important; }
+.sq-zat-page .sq-phase-chamber--gas { fill:rgba(204,251,241,.26) !important; }
+.sq-zat-page .sq-phase-mini-aura { fill:#38BDF8;opacity:.34;filter:blur(2.1px); }
+.sq-zat-page .sq-phase-mini-node:has(.sq-zat-particle--cair) .sq-phase-mini-aura { fill:#0D9488; }
+.sq-zat-page .sq-phase-mini-node:has(.sq-zat-particle--gas) .sq-phase-mini-aura { fill:#38BDF8; }
+.sq-zat-page .sq-phase-mini-particle { stroke:none !important;stroke-width:0 !important;filter:drop-shadow(0 1px 2px rgba(12,83,98,.15)); }
+.sq-zat-page .sq-phase-mini-highlight { fill:rgba(255,255,255,.92);stroke:none; }
+.sq-zat-page .sq-phase-mini-highlight-secondary { fill:rgba(255,255,255,.68);stroke:none; }
+.sq-zat-page .sq-phase-mini-rim { fill:none;stroke:rgba(224,255,248,.8);stroke-width:.72;stroke-linecap:round; }
+.sq-zat-page .sq-phase-flow-arrow {
+  stroke-width:2.8 !important;
+  filter:drop-shadow(0 1px 2px rgba(31,130,143,.18));
+  transition:filter .25s ease,stroke-width .25s ease;
+}
+.sq-zat-page .sq-phase-card:hover .sq-phase-flow-arrow,
+.sq-zat-page .sq-phase-card:focus-visible .sq-phase-flow-arrow {
+  stroke-width:3.4 !important;filter:drop-shadow(0 0 5px rgba(61,182,164,.52));
+}
+.sq-zat-page .sq-phase-mini-node { animation:sqHydroMiniBob 4.3s ease-in-out infinite;animation-delay:var(--particle-delay,0s); }
+@keyframes sqHydroMiniBob { 0%,100%{transform:translateY(0)}50%{transform:translateY(-.7px)} }
+
+/* Phenomena artwork: soft refractive glass and blue/teal ambient shadows. */
+.sq-zat-page .sq-fact-artwork {
+  overflow:visible;
+  filter:drop-shadow(0 8px 12px rgba(24,111,127,.15));
+}
+.sq-zat-page .sq-fact-artwork-ambient,
+.sq-zat-page .sq-fact-object-shadow {
+  fill:rgba(38,131,147,.18) !important;
+  filter:blur(5px);
+}
+.sq-zat-page .sq-fact-artwork--ice path,
+.sq-zat-page .sq-fact-artwork--water path {
+  stroke-linejoin:round;
+}
+.sq-zat-page .sq-fact-artwork--ice :is(path,circle,ellipse) {
+  filter:drop-shadow(0 2px 3px rgba(50,142,164,.08));
+}
+.sq-zat-page .sq-fact-artwork--water path[fill*="sqBeakerGlass"],
+.sq-zat-page .sq-fact-artwork--water path[fill*="sqColdLiquid"] {
+  filter:drop-shadow(0 4px 7px rgba(42,142,158,.16));
+}
+.sq-zat-page .sq-fact-artwork--cloth path[fill*="sqClothBody"] {
+  filter:drop-shadow(0 5px 8px rgba(28,130,134,.16));
+}
+.sq-zat-page .sq-zat-fact-card-art,
+.sq-zat-page .sq-zat-fact-detail-visual {
+  background:
+    radial-gradient(circle at 26% 18%,rgba(255,255,255,.86),transparent 42%),
+    linear-gradient(145deg,rgba(218,243,239,.78),rgba(225,241,248,.72)) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.92),0 9px 18px rgba(36,119,131,.09) !important;
+}
+.sq-zat-page .sq-zat-fact-card-art,
+.sq-zat-page .sq-zat-fact-detail-visual { border:1px solid rgba(100,168,166,.22); }
+@media (prefers-reduced-motion:reduce) {
+  .sq-zat-page .sq-zat-particle-unit,
+  .sq-zat-page .sq-phase-mini-node,
+  .sq-zat-page .sq-zat-thermal-vapor path,
+  .sq-zat-page .sq-fact-steam-line,
+  .sq-zat-page .sq-fact-boil-bubble { animation:none !important; }
+}
+
+/* Sub-boiling heat shimmer begins above 90°C; vapor appears at 100°C. */
+.sq-zat-page .sq-zat-particle-scene[data-thermal-glow="warm"] .sq-zat-particle-shadow {
+  color:#E7B16F !important;
+  opacity:.48;
+  filter:blur(3.8px);
+}
+.sq-zat-page .sq-zat-particle-scene[data-thermal-glow="warm"] .sq-zat-thermal-water {
+  fill:rgba(225,169,105,.12);
+}
