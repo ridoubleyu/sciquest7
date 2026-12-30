@@ -416,10 +416,30 @@ function attachOutletMotion(pageOutlet) {
     pageOutlet.querySelector('.sq-page-content') ||
     pageOutlet;
 
+  const routeTransitionClass = () => {
+    const path = window.location.pathname || '/';
+
+    if (path.startsWith('/dashboard')) return 'sq-page-enter--dashboard';
+    if (path.startsWith('/materi')) return 'sq-page-enter--materials';
+    if (path.startsWith('/expedition')) return 'sq-page-enter--expedition';
+    if (path.startsWith('/progres')) return 'sq-page-enter--progress';
+    if (path.startsWith('/profil')) return 'sq-page-enter--profile';
+
+    return 'sq-page-enter';
+  };
+
+  const routeTransitionClasses = [
+    'sq-page-enter',
+    'sq-page-enter--dashboard',
+    'sq-page-enter--materials',
+    'sq-page-enter--expedition',
+    'sq-page-enter--progress',
+    'sq-page-enter--profile'
+  ];
+
   const triggerPageEnter = () => {
-    contentContainer.classList.remove('sq-page-enter');
-    void contentContainer.offsetWidth;
-    contentContainer.classList.add('sq-page-enter');
+    contentContainer.classList.remove(...routeTransitionClasses);
+    contentContainer.classList.add(routeTransitionClass());
   };
 
   const observer = new MutationObserver((mutations) => {
