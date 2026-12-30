@@ -41,6 +41,7 @@ import { mountFeature } from '../../features/pembelajaran/mount-feature.js';
 import { isAuthenticated } from '../../services/auth-service.js';
 import { getXPTransactions } from '../../services/progres-service.js';
 import '../../styles/zat-science-lab.css';
+import '../../styles/full-width-layout.css';
 
 
 /* =========================================================
