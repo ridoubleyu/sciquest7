@@ -14,6 +14,7 @@
 
 import { createAppState } from './state.js';
 import { createRouter } from './router.js';
+import { createMotionSystem } from './motion-system.js';
 import { mountNavigation } from './navigation.js';
 import { initializeAudioManager } from '../services/audio-service.js';
 import robotMascot from '../assets/images/Aset SciQuest 7/01 Karakter dan Maskot/maskot robot jempol.webp';
@@ -440,10 +441,13 @@ function attachOutletMotion(pageOutlet) {
   const createMascot = () => {
     const appRoot = document.querySelector('[data-sq-app]');
     if (!appRoot || appRoot.querySelector('[data-sq-robot-companion]')) return;
-    const mascot = document.createElement('aside');
+    const mascot = document.createElement('button');
+    mascot.type = 'button';
+    mascot.dataset.sqLumiHelp = '';
+    mascot.setAttribute('aria-expanded', 'false');
     mascot.className = 'sq-robot-companion sq-robot-companion--visible';
     mascot.dataset.sqRobotCompanion = '';
-    mascot.setAttribute('aria-label', 'Maskot robot SciQuest 7');
+    mascot.setAttribute('aria-label', 'Buka panduan Lumi SciQuest 7');
     mascot.innerHTML = `
       <img src="${robotMascot}" alt="Robot maskot SciQuest 7 sedang memberi semangat" loading="eager" decoding="async">
       <span class="sq-robot-companion-tip" aria-hidden="true">Yuk, eksplorasi sains!</span>
@@ -687,6 +691,9 @@ export function initApp(root) {
       </section>
     </div>`;
 
+  const motionSystem = createMotionSystem({ root, outlet: pageOutlet });
+  const motionApi = motionSystem.mount();
+
   const {
     notify,
     announce,
@@ -795,7 +802,20 @@ export function initApp(root) {
     );
   };
 
+  const handleMotionNavigation = (event) => {
+    const target = event.target instanceof Element
+      ? event.target.closest('[data-sq-motion-nav], [data-sq-motion-sheet-route]')
+      : null;
+    if (!target || !root.contains(target) || event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const destination = target.getAttribute('href');
+    if (!destination || typeof router.navigate !== 'function') return;
+    event.preventDefault();
+    router.navigate(destination);
+  };
+
   root.addEventListener('click', handleShellClick);
+  root.addEventListener('click', handleMotionNavigation);
   window.addEventListener('sciquest:world-change', handleWorldEvent);
   window.addEventListener('hashchange', handleHashChange);
 
@@ -870,8 +890,10 @@ export function initApp(root) {
 
       unsubscribeState?.();
       disconnectOutletMotion();
+      motionApi?.destroy?.();
 
       root.removeEventListener('click', handleShellClick);
+      root.removeEventListener('click', handleMotionNavigation);
       window.removeEventListener('sciquest:world-change', handleWorldEvent);
       window.removeEventListener('hashchange', handleHashChange);
       window.removeEventListener('sciquest:logout', handleLogout);
