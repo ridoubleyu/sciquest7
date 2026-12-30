@@ -425,6 +425,52 @@ function attachOutletMotion(pageOutlet) {
   let activeMascotCleanup = null;
   let viewportShellCleanup = null;
 
+  /* Per-route entrance cues: subtle opacity/transform only, always 200 ms. */
+  const routeTransitions = Object.freeze({
+    home: { from: 'translate3d(0,5px,0)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    register: { from: 'translate3d(-5px,0,0) scale(.998)', easing: 'cubic-bezier(.16,1,.3,1)' },
+    login: { from: 'translate3d(5px,0,0) scale(.998)', easing: 'cubic-bezier(.22,.68,0,1)' },
+    dashboard: { from: 'translate3d(0,2px,0) scale(.999)', easing: 'ease-out' },
+    'dashboard-siswa': { from: 'translate3d(0,-3px,0)', easing: 'cubic-bezier(.2,.7,.2,1)' },
+    tantangan: { from: 'translate3d(-4px,2px,0)', easing: 'cubic-bezier(.3,0,.2,1)' },
+    expedition: { from: 'scale(.996)', easing: 'linear' },
+    'tantangan-world': { from: 'translate3d(4px,0,0)', easing: 'cubic-bezier(.18,.7,.25,1)' },
+    progres: { from: 'translate3d(0,-4px,0) scale(.999)', easing: 'ease-in-out' },
+    'dashboard-admin': { from: 'translate3d(3px,0,0) scale(.999)', easing: 'cubic-bezier(.2,.75,.25,1)' },
+    'admin-users': { from: 'translate3d(0,3px,0) scale(.998)', easing: 'ease-out' },
+    'admin-users-create': { from: 'translate3d(-4px,2px,0)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    'admin-user-detail': { from: 'translate3d(0,-3px,0) scale(.999)', easing: 'ease-in-out' },
+    'admin-user-edit': { from: 'translate3d(4px,2px,0)', easing: 'cubic-bezier(.18,.72,.2,1)' },
+    'admin-materials': { from: 'translate3d(0,4px,0) scale(.999)', easing: 'ease-out' },
+    'admin-material-create': { from: 'translate3d(-5px,-2px,0)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    'admin-material-detail': { from: 'translate3d(5px,-2px,0)', easing: 'cubic-bezier(.18,.72,.2,1)' },
+    'admin-material-edit': { from: 'translate3d(0,-4px,0) scale(.998)', easing: 'ease-in-out' },
+    'admin-submaterial-create': { from: 'translate3d(-4px,-2px,0) scale(.999)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    'admin-submaterial-edit': { from: 'translate3d(4px,-2px,0) scale(.999)', easing: 'cubic-bezier(.18,.72,.2,1)' },
+    'admin-submaterial-editor': { from: 'translate3d(0,2px,0) scale(.995)', easing: 'ease-out' },
+    'admin-quizzes': { from: 'translate3d(-3px,3px,0)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    'admin-quiz-create': { from: 'translate3d(3px,3px,0) scale(.998)', easing: 'cubic-bezier(.18,.72,.2,1)' },
+    'admin-challenges': { from: 'translate3d(0,3px,0) scale(.997)', easing: 'ease-out' },
+    'admin-challenge-create': { from: 'translate3d(-3px,-3px,0) scale(.999)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    'admin-challenge-edit': { from: 'translate3d(3px,-3px,0) scale(.999)', easing: 'cubic-bezier(.18,.72,.2,1)' },
+    'admin-challenge-detail': { from: 'translate3d(0,-2px,0) scale(.997)', easing: 'ease-in-out' },
+    'admin-challenge-preview': { from: 'scale(.994)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    'admin-monitoring': { from: 'translate3d(-2px,1px,0) scale(.998)', easing: 'ease-out' },
+    'admin-monitoring-detail': { from: 'translate3d(2px,-1px,0) scale(.998)', easing: 'ease-in-out' },
+    materi: { from: 'translate3d(0,4px,0)', easing: 'cubic-bezier(.2,.75,.25,1)' },
+    zat: { from: 'translate3d(-3px,0,0) scale(.999)', easing: 'ease-in-out' },
+    klasifikasi: { from: 'translate3d(3px,0,0) scale(.999)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    ekologi: { from: 'translate3d(0,3px,0) scale(.998)', easing: 'ease-out' },
+    'materi-pengalaman-subbab': { from: 'translate3d(0,-3px,0) scale(.999)', easing: 'cubic-bezier(.18,.72,.2,1)' },
+    quiz: { from: 'translate3d(0,0,0) scale(.994)', easing: 'ease-out' },
+    profil: { from: 'translate3d(-4px,0,0)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    pengaturan: { from: 'translate3d(0,4px,0) scale(.998)', easing: 'ease-in-out' },
+    tentang: { from: 'translate3d(0,-4px,0)', easing: 'ease-out' },
+    'not-found': { from: 'translate3d(4px,2px,0) scale(.998)', easing: 'cubic-bezier(.2,.8,.2,1)' },
+    'access-denied': { from: 'translate3d(-3px,2px,0) scale(.999)', easing: 'ease-in-out' },
+    'route-error': { from: 'translate3d(2px,-3px,0) scale(.998)', easing: 'ease-out' }
+  });
+
   const resolveMotionTarget = () =>
     contentContainer.querySelector('.sq-route-motion-target') ||
     contentContainer.firstElementChild ||
@@ -432,8 +478,7 @@ function attachOutletMotion(pageOutlet) {
 
   const handlePageRendered = (event) => {
     const route = event.detail || {};
-    const path = String(route.path || window.location.pathname || '/');
-    const routeId = String(route.id || '').toLowerCase();
+    const routeId = String(route.id || document.documentElement.dataset.sqPage || '').toLowerCase();
     const target = resolveMotionTarget();
     if (!(target instanceof HTMLElement)) return;
 
@@ -445,37 +490,28 @@ function attachOutletMotion(pageOutlet) {
     viewportShellCleanup = syncViewportShell(route);
     target.classList.remove(...legacyEntranceClasses);
 
-    const reducedMotion = document.documentElement.dataset.sqMotion === 'off' ||
+    /* Decorative motion can be disabled independently; navigation feedback
+       remains lightweight and respects the operating system reduce-motion flag. */
+    const systemReducedMotion =
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-    if (reducedMotion || typeof target.animate !== 'function') return;
+    if (systemReducedMotion || typeof target.animate !== 'function') return;
 
-    let frames = [{ opacity: 0 }, { opacity: 1 }];
-    let easing = 'ease-out';
+    const preset = routeTransitions[routeId] || {
+      from: 'translate3d(0,3px,0)',
+      easing: 'ease-out'
+    };
+    const animation = target.animate(
+      [
+        { opacity: 0, transform: preset.from },
+        { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }
+      ],
+      { duration: 200, easing: preset.easing, fill: 'both' }
+    );
+    activeAnimation = animation;
 
-    if (routeId === 'dashboard' || path.startsWith('/dashboard')) {
-      frames = [{ opacity: 0, transform: 'translateY(2px)' }, { opacity: 1, transform: 'translateY(0)' }];
-      easing = 'ease-out';
-    } else if (routeId === 'quiz' || path.startsWith('/quiz') || path.startsWith('/tantangan')) {
-      frames = [{ opacity: 0, transform: 'scale(.996)' }, { opacity: 1, transform: 'scale(1)' }];
-      easing = 'ease-out';
-    } else if (path.startsWith('/materi')) {
-      frames = [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }];
-      easing = 'ease-in-out';
-    } else if (path.startsWith('/expedition') || routeId === 'expedition') {
-      frames = [{ opacity: 0, transform: 'translateX(4px)' }, { opacity: 1, transform: 'translateX(0)' }];
-      easing = 'linear';
-    } else if (path.startsWith('/progres') || routeId === 'progres') {
-      frames = [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'translateY(0)' }];
-      easing = 'ease-in';
-    } else if (path.startsWith('/profil') || routeId === 'profil' || routeId === 'profile') {
-      frames = [{ opacity: 0, transform: 'translateX(-4px)' }, { opacity: 1, transform: 'translateX(0)' }];
-      easing = 'ease-in-out';
-    }
-
-    activeAnimation = target.animate(frames, { duration: 200, easing, fill: 'both' });
-    activeAnimation.onfinish = () => {
-      activeAnimation?.cancel?.();
-      activeAnimation = null;
+    animation.onfinish = () => {
+      animation.cancel();
+      if (activeAnimation === animation) activeAnimation = null;
     };
   };
 

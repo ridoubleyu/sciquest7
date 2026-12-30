@@ -206,7 +206,7 @@ body {
   z-index: 0;
 }
 
-.sq-shell > :not(.sq-ambient-layer) {
+.sq-shell > :not(.sq-ambient-layer):not(.sq-notification-region):not([data-sq-announcements]) {
   position: relative;
   z-index: 2;
 }

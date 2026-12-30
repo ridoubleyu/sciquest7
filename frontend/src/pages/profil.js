@@ -1406,10 +1406,10 @@ function createProfileSettingsSection(profileData) {
         <div class="sq-profile-setting-row">
           <span class="sq-profile-setting-icon" aria-hidden="true">✧</span>
           <span class="sq-profile-setting-copy">
-            <strong>Animasi Transisi</strong>
-            <small>Gerakan halaman dan efek animasi antarmuka.</small>
+            <strong>Efek Animasi Dekoratif</strong>
+            <small>Gerakan dekoratif antarmuka; transisi perpindahan halaman tetap 0,2 detik.</small>
           </span>
-          <label class="sq-profile-switch" aria-label="Aktifkan animasi transisi">
+          <label class="sq-profile-switch" aria-label="Aktifkan efek animasi dekoratif">
             <input type="checkbox" data-sq-audio-setting="motion" ${preferences.motion ? 'checked' : ''}>
             <span class="sq-profile-switch-track"></span>
           </label>
