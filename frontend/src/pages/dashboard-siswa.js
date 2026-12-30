@@ -331,7 +331,8 @@ export function renderPage({ state, navigate }) {
     const rewards = parts.rewards.value;
     const summary = rewards?.summary;
     const progress = parts.progress.value;
-    const level = safeNumber(summary?.level) || 1;
+    const hasRewards = parts.rewards.status === 'success';
+    const level = hasRewards ? (safeNumber(summary?.level) || 1) : null;
     const totalXP = safeNumber(summary?.totalXP);
     const currentLevelXP = safeNumber(summary?.currentLevelXP);
     const nextLevelXP = Math.max(1, safeNumber(summary?.nextLevelXP) || 100);
@@ -348,7 +349,7 @@ export function renderPage({ state, navigate }) {
     const statusNode = dashboardSplash.querySelector('[data-sq-splash-status]');
 
     if (nameNode) nameNode.textContent = name;
-    if (levelNode) levelNode.textContent = 'LEVEL ' + String(level).padStart(2, '0');
+    if (levelNode) levelNode.textContent = hasRewards ? 'LEVEL ' + String(level).padStart(2, '0') : 'LEVEL --';
     if (xpNode) {
       xpNode.textContent = parts.rewards.status === 'success'
         ? totalXP.toLocaleString('id-ID') + ' XP'
@@ -490,7 +491,7 @@ export function renderPage({ state, navigate }) {
             '<div class="sq-student-splash-player-orbit sq-student-splash-player-orbit--one" aria-hidden="true"></div>',
             '<div class="sq-student-splash-player-orbit sq-student-splash-player-orbit--two" aria-hidden="true"></div>',
             '<div class="sq-student-splash-level-ring" data-sq-splash-ring style="--sq-splash-xp-fill:0%">',
-              '<div class="sq-student-splash-level-core"><span>YOUR LEVEL</span><strong data-sq-splash-level>LEVEL 01</strong><small>SCIENCE EXPLORER</small></div>',
+              '<div class="sq-student-splash-level-core"><span>YOUR LEVEL</span><strong data-sq-splash-level>LEVEL --</strong><small>SCIENCE EXPLORER</small></div>',
             '</div>',
             '<div class="sq-student-splash-stat sq-student-splash-stat--xp"><span class="sq-student-splash-stat-icon" aria-hidden="true">✦</span><div><small>TOTAL EXPERIENCE</small><strong data-sq-splash-xp>Menyinkronkan…</strong><p data-sq-splash-xp-caption>Menyiapkan data perjalananmu</p></div></div>',
             '<div class="sq-student-splash-stat sq-student-splash-stat--lessons"><span class="sq-student-splash-stat-icon" aria-hidden="true">◈</span><div><small>SUBBAB TUNTAS</small><strong data-sq-splash-lessons>Sinkronisasi…</strong><p>Perjalanan belajarmu</p></div></div>',
@@ -514,6 +515,20 @@ export function renderPage({ state, navigate }) {
       if (event.key === 'Escape') {
         event.preventDefault();
         dismissDashboardSplash({ skip: true });
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusable = Array.from(splash.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     });
     syncDashboardSplash();
