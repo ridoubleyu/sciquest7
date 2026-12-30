@@ -1758,6 +1758,8 @@ export function createOrganismDetail({
 
 
   let mountedContainer = null;
+  let mountedDialog = null;
+  let dialogClickHandler = null;
 
 
   /* ================================================
@@ -1854,6 +1856,26 @@ export function createOrganismDetail({
 
       );
 
+  }
+
+
+  function openDialog() {
+    if (!mountedDialog || mountedDialog.open) return;
+    if (typeof mountedDialog.showModal === 'function') {
+      mountedDialog.showModal();
+    } else {
+      mountedDialog.setAttribute('open', '');
+    }
+    mountedDialog.querySelector('[data-sq-organism-dialog-close]')?.focus({ preventScroll: true });
+  }
+
+  function closeDialog() {
+    if (!mountedDialog) return;
+    if (mountedDialog.open && typeof mountedDialog.close === 'function') {
+      mountedDialog.close();
+    } else {
+      mountedDialog.removeAttribute('open');
+    }
   }
 
 
@@ -1958,13 +1980,36 @@ export function createOrganismDetail({
     : null;
 
 
-  const html = renderOrganismDetails(
-
-    initialOrganism,
-
-    0
-
-  );
+  const html = `
+    <dialog
+      class="sq-organism-detail-dialog"
+      data-sq-organism-dialog
+      aria-labelledby="sq-organism-dialog-title"
+    >
+      <div class="sq-organism-detail-dialog-shell">
+        <header class="sq-organism-detail-dialog-header">
+          <div>
+            <span>CATATAN SPESIMEN · SCIQUEST 7</span>
+            <h2 id="sq-organism-dialog-title">Lihat lebih dekat</h2>
+          </div>
+          <button
+            type="button"
+            class="sq-organism-detail-dialog-close"
+            data-sq-organism-dialog-close
+            aria-label="Tutup detail spesimen"
+          >×</button>
+        </header>
+        <div class="sq-organism-detail-dialog-body">
+          <div
+            class="sq-organism-detail-container"
+            data-sq-organism-detail
+          >
+            ${renderOrganismDetails(initialOrganism, 0)}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  `;
 
 
   /* =================================================
@@ -1981,15 +2026,25 @@ export function createOrganismDetail({
 
 
     mountedContainer = container;
-
+    mountedDialog = container.closest('[data-sq-organism-dialog]') || null;
 
     updateDetails();
 
+    dialogClickHandler = (event) => {
+      if (
+        event.target.closest?.('[data-sq-organism-dialog-close]') ||
+        event.target === mountedDialog
+      ) {
+        closeDialog();
+      }
+    };
+    mountedDialog?.addEventListener('click', dialogClickHandler);
 
     return () => {
-
+      mountedDialog?.removeEventListener('click', dialogClickHandler);
       mountedContainer = null;
-
+      mountedDialog = null;
+      dialogClickHandler = null;
     };
 
   }
@@ -2008,6 +2063,10 @@ export function createOrganismDetail({
     selectOrganism,
 
     setOrganisms,
+
+    open: openDialog,
+
+    close: closeDialog,
 
     getSelectedOrganism,
 
