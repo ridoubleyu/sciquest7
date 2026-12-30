@@ -1,4 +1,5 @@
 import '../styles/dashboard-siswa.css';
+import '../styles/full-width-layout.css';
 import { gsap } from 'gsap';
 import { getMyProfile } from '../services/profil-service.js';
 import { getMyProgress, getXPTransactions, getLearningActivityHistory } from '../services/progres-service.js';
