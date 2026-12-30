@@ -2197,3 +2197,51 @@ html[data-sq-motion="off"] .sq-student-splash *::after {
   animation-duration:.01ms!important;
   transition-duration:.01ms!important;
 }
+
+
+/* =========================================================
+   DASHBOARD BOTTOM GAP FIX
+   Keep the page canvas continuous to the viewport and trim
+   the oversized empty strip after the dashboard footer.
+========================================================= */
+html:has(body .sq-student-layout),
+html:has(body .sq-student-layout) body {
+  min-height:100%;
+  background-color:#e8f1ed!important;
+}
+html body:has(.sq-student-layout) {
+  min-height:100dvh!important;
+  background:
+    radial-gradient(ellipse at 95% 0%,rgba(74,174,183,.12),transparent 34rem),
+    radial-gradient(ellipse at 3% 94%,rgba(151,193,132,.16),transparent 36rem),
+    linear-gradient(135deg,#edf5ef 0%,#e3f0ef 56%,#eaf2e5 100%)!important;
+}
+html body:has(.sq-student-layout) #app,
+html body:has(.sq-student-layout) .sq-app.is-authenticated,
+html body:has(.sq-student-layout) .sq-workspace,
+html body:has(.sq-student-layout) .sq-main,
+html body:has(.sq-student-layout) .sq-page-content {
+  min-height:100dvh!important;
+  background-color:#e8f1ed!important;
+  background-image:
+    radial-gradient(ellipse at 95% 0%,rgba(74,174,183,.10),transparent 34rem),
+    radial-gradient(ellipse at 3% 94%,rgba(151,193,132,.13),transparent 36rem),
+    linear-gradient(135deg,#edf5ef 0%,#e3f0ef 56%,#eaf2e5 100%)!important;
+}
+html body:has(.sq-student-layout) .sq-student-layout,
+html body:has(.sq-student-layout) .sq-student-main {
+  min-height:100dvh!important;
+  background:transparent!important;
+}
+html body:has(.sq-student-layout) .sq-student-content {
+  min-height:0!important;
+  padding-bottom:12px!important;
+}
+html body:has(.sq-student-layout) .sq-student-footer {
+  margin-bottom:0!important;
+}
+@media(max-width:900px) {
+  html body:has(.sq-student-layout) .sq-student-content {
+    padding-bottom:14px!important;
+  }
+}
