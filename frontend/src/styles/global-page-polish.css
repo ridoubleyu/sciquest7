@@ -1,0 +1,594 @@
+/* =========================================================
+   SCIQUEST 7 — GLOBAL PAGE POLISH
+   One responsive layout contract across every SPA route.
+   Page art direction stays local; shell geometry is shared.
+========================================================= */
+
+:root {
+  --sq-shell-gutter: clamp(14px, 2.15vw, 34px);
+  --sq-shell-sidebar: var(--sq-auth-nav-width, clamp(258px, 18.5vw, 304px));
+}
+
+/* Document and app shell must never create a second viewport width. */
+html,
+body,
+#app {
+  width: 100%;
+  min-width: 320px;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+html {
+  scroll-padding-top: calc(var(--sq-navbar-height, 84px) + 16px);
+}
+body #app > .sq-app {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 100svh;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+body #app > .sq-app > .sq-header {
+  flex-shrink: 0;
+  z-index: 1200;
+}
+body #app > .sq-app > .sq-workspace {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body #app > .sq-app > .sq-workspace > .sq-main {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body #app > .sq-app > .sq-workspace > .sq-main > .sq-page-content {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: visible;
+}
+body #app > .sq-app > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+/* Public pages retain their top navigation and use the full content canvas. */
+body #app > .sq-app:not(.is-authenticated) > .sq-header {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  width: 100%;
+}
+body #app > .sq-app:not(.is-authenticated) > .sq-workspace {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Authenticated desktop: one persistent sidebar + the exact remaining width.
+   Flex-basis follows the live rail width, including its collapsed 86px state. */
+@media (min-width: 901px) {
+  html body #app > .sq-app.is-authenticated:not(:has(.sq-profile-page)) {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100svh !important;
+    height: auto !important;
+    overflow-x: clip !important;
+  }
+  html body:not(:has(.sq-admin-shell)) #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    position: sticky !important;
+    inset: 0 auto auto 0 !important;
+    display: block !important;
+    flex: 0 0 var(--sq-shell-sidebar) !important;
+    width: var(--sq-shell-sidebar) !important;
+    min-width: var(--sq-shell-sidebar) !important;
+    max-width: var(--sq-shell-sidebar) !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  html body:not(:has(.sq-admin-shell)) #app > .sq-app.is-authenticated.is-sidebar-collapsed > .sq-header.is-authenticated {
+    flex-basis: 86px !important;
+    width: 86px !important;
+    min-width: 86px !important;
+    max-width: 86px !important;
+  }
+  html body #app > .sq-app.is-authenticated:not(:has(.sq-profile-page)) > .sq-workspace {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+  html body #app > .sq-app.is-authenticated.is-sidebar-collapsed:not(:has(.sq-profile-page)) > .sq-workspace {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+  }
+  /* The material catalog uses the same persistent app rail, not a second
+     full-viewport layout layered beneath it. */
+  html body:has(.sq-materials-layout) #app > .sq-app.is-authenticated {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+  }
+  html body:has(.sq-materials-layout) #app > .sq-app.is-authenticated > .sq-workspace {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+
+/* Keep the admin's own editorial sidebar; it replaces, not duplicates,
+   the student navigation rail on every admin management screen. */
+html body:has(.sq-admin-shell) #app > .sq-app > .sq-header,
+html body:has(.sq-admin-shell) #app > .sq-app > .sq-page-toolbar,
+html body:has(.sq-admin-shell) #app > .sq-app > .sq-footer {
+  display: none !important;
+}
+html body:has(.sq-admin-shell) #app > .sq-app > .sq-workspace {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 100svh !important;
+}
+html body:has(.sq-admin-shell) #app > .sq-app > .sq-workspace > .sq-main,
+html body:has(.sq-admin-shell) #app > .sq-app > .sq-workspace > .sq-main > .sq-page-content,
+html body:has(.sq-admin-shell) #app > .sq-app > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body:has(.sq-admin-shell) .sq-admin-shell {
+  display: grid !important;
+  grid-template-columns: clamp(218px, 18.5vw, 270px) minmax(0, 1fr) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 100svh !important;
+}
+html body:has(.sq-admin-shell) .sq-admin-main {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+html body:has(.sq-admin-shell) .sq-admin-content {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* Auth toolbar: a single compact strip, never an empty spacer. */
+html body #app > .sq-app.is-authenticated .sq-page-toolbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 110 !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 54px !important;
+  margin: 0 !important;
+  padding: 7px clamp(14px, 2vw, 28px) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--sq-current-primary, #527c67) 15%, transparent) !important;
+  background: color-mix(in srgb, var(--sq-current-surface, #fbfaf4) 92%, transparent) !important;
+  box-shadow: 0 5px 18px rgba(29, 54, 44, .045);
+  backdrop-filter: blur(15px);
+}
+html body #app > .sq-app.is-authenticated .sq-page-toolbar[hidden] {
+  display: none !important;
+}
+html body #app > .sq-app.is-authenticated .sq-sidebar-toggle {
+  display: none !important;
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  place-items: center !important;
+}
+html body #app > .sq-app.is-authenticated .sq-page-toolbar-caption {
+  margin-left: auto !important;
+  color: var(--sq-ink-muted, #71827a) !important;
+  font: 700 .59rem/1.35 var(--sq-font-mono, monospace) !important;
+  letter-spacing: .13em !important;
+}
+
+/* The dashboard already has its own integrated search/profile bar.
+   Remove the duplicate app strip on desktop so content starts immediately. */
+@media (min-width: 901px) {
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar {
+    display: none !important;
+  }
+}
+
+/* Dashboard content: the previous 100vw workspace overflow clipped its
+   greeting; the workspace now occupies only the width left by the sidebar. */
+html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  flex-direction: column !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 100svh !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+}
+html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main,
+html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content,
+html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+html body:has(.sq-student-layout) .sq-student-layout,
+html body:has(.sq-student-layout) .sq-student-layout > .sq-student-main {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+html body:has(.sq-student-layout) .sq-student-layout > .sq-student-sidebar,
+html body:has(.sq-student-layout) .sq-student-layout > .sq-student-backdrop {
+  display: none !important;
+}
+html body:has(.sq-student-layout) .sq-student-main {
+  min-height: 0 !important;
+  height: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body:has(.sq-student-layout) .sq-student-topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: clamp(8px, 1.2vw, 18px) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 68px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 10px clamp(16px, 2.2vw, 36px) !important;
+  box-sizing: border-box !important;
+}
+html body:has(.sq-student-layout) .sq-student-content {
+  display: block !important;
+  width: 100% !important;
+  max-width: 1760px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  padding: clamp(18px, 2vw, 30px) clamp(16px, 2.3vw, 38px) 48px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+html body:has(.sq-student-layout) .sq-student-hero {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 0 clamp(18px, 2vw, 28px) !important;
+  grid-template-columns: minmax(0, 1.12fr) minmax(220px, .88fr) !important;
+  align-items: center !important;
+  gap: clamp(14px, 2vw, 28px) !important;
+}
+html body:has(.sq-student-layout) .sq-student-hero-copy,
+html body:has(.sq-student-layout) .sq-student-hero-art {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+html body:has(.sq-student-layout) .sq-student-hero h1 {
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  font-size: clamp(2.5rem, 4vw, 4.25rem) !important;
+  line-height: 1 !important;
+}
+html body:has(.sq-student-layout) .sq-student-hero-copy > p:not(.sq-student-eyebrow) {
+  max-width: 560px !important;
+  line-height: 1.65 !important;
+}
+html body:has(.sq-student-layout) .sq-student-hero-art {
+  min-height: clamp(195px, 25vh, 255px) !important;
+  overflow: visible !important;
+}
+html body:has(.sq-student-layout) .sq-student-mascot {
+  width: clamp(145px, 16vw, 220px) !important;
+  max-width: 100% !important;
+  max-height: 245px !important;
+  object-fit: contain !important;
+}
+html body:has(.sq-student-layout) .sq-student-overview {
+  width: 100% !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: clamp(10px, 1.2vw, 18px) !important;
+  margin-inline: 0 !important;
+}
+html body:has(.sq-student-layout) .sq-student-section,
+html body:has(.sq-student-layout) .sq-student-material-grid,
+html body:has(.sq-student-layout) .sq-student-continue-card {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-inline: 0 !important;
+}
+
+/* The materials catalogue has an inner navigation column, but the app rail
+   owns the persistent section navigation. Keep the content panel fluid. */
+html body:has(.sq-materials-layout) #app .sq-materials-layout {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+html body:has(.sq-materials-layout) #app .sq-materials-layout > .sq-materials-sidebar {
+  display: none !important;
+}
+html body:has(.sq-materials-layout) #app .sq-materials-layout > .sq-materials-content {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+/* Expedition keeps its own game canvas, but it stays inside the actual
+   workspace; the shared desktop sidebar remains available. */
+@media (min-width: 901px) {
+  html[data-sq-page="expedition"] body #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    display: block !important;
+    position: sticky !important;
+    inset: 0 auto auto 0 !important;
+    flex: 0 0 var(--sq-shell-sidebar) !important;
+    width: var(--sq-shell-sidebar) !important;
+    min-width: var(--sq-shell-sidebar) !important;
+    max-width: var(--sq-shell-sidebar) !important;
+    height: 100svh !important;
+    max-height: 100svh !important;
+    transform: none !important;
+  }
+  html[data-sq-page="expedition"] body #app > .sq-app.is-authenticated > .sq-workspace {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}
+html[data-sq-page="expedition"] body #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar {
+  display: none !important;
+}
+
+/* Profile keeps its editorial composition while removing fixed-width spill. */
+html body:has(.sq-profile-page) #app > .sq-app.is-authenticated {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+  grid-column: 1 !important;
+  width: var(--sq-shell-sidebar) !important;
+  min-width: var(--sq-shell-sidebar) !important;
+  max-width: var(--sq-shell-sidebar) !important;
+}
+html body:has(.sq-profile-page) #app > .sq-app.is-authenticated > .sq-workspace {
+  grid-column: 2 !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+/* All routed pages share fluid content widths, except deliberately narrow reading. */
+html body #app .sq-page-content .sq-container:not(.sq-container--narrow):not(.sq-container--reading) {
+  width: calc(100% - clamp(28px, 3vw, 62px));
+  max-width: 1760px;
+  min-width: 0;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+html body #app :is(
+  .sq-page, .sq-page-inner, .sq-home-page, .sq-zat-page,
+  .sq-klasifikasi-page, .sq-ekologi-page, .sq-quiz-page,
+  .sq-profile-page, .sq-progress-app, .sq-expedition-app,
+  .sq-expedition-page, .sq-student-layout, .sq-materials-layout
+) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+html body #app .sq-page-content :is(
+  .sq-grid, .sq-material-grid, .sq-organism-card-grid,
+  .sq-student-material-grid, .sq-progress-grid,
+  .sq-quiz-layout, .sq-quest-lower, .sq-admin-dashboard-grid,
+  .sq-admin-lower-grid
+) {
+  min-width: 0;
+  width: 100%;
+}
+html body #app [id] {
+  scroll-margin-top: calc(var(--sq-navbar-height, 84px) + 16px);
+}
+
+/* Paper-canvas texture is intentionally subtle: it should never read
+   as a large empty graph-paper block. Existing specimen cards keep their art. */
+html body #app .sq-page-content {
+  background-image:
+    radial-gradient(rgba(73, 91, 76, .035) .55px, transparent .8px);
+  background-size: 9px 9px;
+}
+html body #app :is(
+  .sq-panel, .sq-card, .sq-quiz-card, .sq-profile-panel,
+  .sq-student-stat, .sq-student-material-card, .sq-zat-fact-card,
+  .sq-phase-card, .sq-progress-section, .sq-admin-panel,
+  .sq-monitor-panel, .sq-challenge-panel, .sq-user-panel
+) {
+  min-width: 0;
+  box-sizing: border-box;
+  box-shadow: var(--sq-shadow-sm, 0 8px 22px rgba(26, 33, 30, .08));
+}
+html body #app :is(.sq-polaroid-surface, .sq-specimen-tile, .sq-field-note-photo) {
+  box-shadow: 0 12px 28px rgba(32, 48, 39, .13);
+}
+html body #app :is(.sq-polaroid-surface, .sq-specimen-tile, .sq-field-note-photo):hover {
+  box-shadow: 0 18px 36px rgba(32, 48, 39, .18);
+}
+
+/* Shared responsive guardrails for every learning and management screen. */
+@media (max-width: 900px) {
+  html body #app > .sq-app.is-authenticated:not(:has(.sq-profile-page)) {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100svh !important;
+  }
+  html body:not(:has(.sq-admin-shell)) #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    z-index: 1300 !important;
+    flex: 0 0 min(84vw, 292px) !important;
+    width: min(84vw, 292px) !important;
+    min-width: min(84vw, 292px) !important;
+    max-width: min(84vw, 292px) !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    transform: translateX(-105%);
+  }
+  html body:not(:has(.sq-admin-shell)) #app > .sq-app.is-authenticated > .sq-header.is-authenticated.is-mobile-open {
+    transform: translateX(0) !important;
+  }
+  html body #app > .sq-app.is-authenticated:not(:has(.sq-profile-page)) > .sq-workspace {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 100svh !important;
+    margin: 0 !important;
+  }
+  html body #app > .sq-app.is-authenticated .sq-page-toolbar:not([hidden]) {
+    display: flex !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1100 !important;
+    min-height: 54px !important;
+  }
+  html body #app > .sq-app.is-authenticated .sq-sidebar-toggle {
+    display: inline-grid !important;
+  }
+  html body #app > .sq-app.is-authenticated .sq-page-toolbar-caption {
+    display: none !important;
+  }
+  html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar {
+    display: flex !important;
+  }
+  html body:has(.sq-admin-shell) #app > .sq-app > .sq-header,
+  html body:has(.sq-admin-shell) #app > .sq-app > .sq-page-toolbar {
+    display: none !important;
+  }
+  html body:has(.sq-admin-shell) .sq-admin-shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+  }
+  html body:has(.sq-admin-shell) .sq-admin-sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    z-index: 1300 !important;
+    width: min(84vw, 290px) !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+  }
+}
+@media (max-width: 620px) {
+  html body #app .sq-page-content .sq-container:not(.sq-container--narrow):not(.sq-container--reading) {
+    width: calc(100% - 28px);
+  }
+  html body #app .sq-page-content {
+    background-size: 7px 7px;
+  }
+  html body #app .sq-student-hero h1 {
+    overflow-wrap: break-word !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  html body #app * { scroll-behavior: auto !important; }
+}
+
+/* =========================================================
+   END GLOBAL PAGE POLISH
+========================================================= */

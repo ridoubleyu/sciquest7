@@ -860,8 +860,10 @@ html body:has(.sq-student-layout) .sq-shell::after {
 }
 
 html body:has(.sq-student-layout) .sq-workspace {
+  display: flex !important;
   flex: 1 1 0 !important;
-  width: calc(100% - var(--sq-auth-nav-width, 282px)) !important;
+  flex-direction: column !important;
+  width: 0 !important;
   min-width: 0 !important;
   max-width: none !important;
   margin: 0 !important;
@@ -1078,10 +1080,11 @@ html body:has(.sq-student-layout) .sq-shell {
 @media (min-width: 901px) {
   html body:has(.sq-student-layout) .sq-app.is-authenticated .sq-workspace {
     display: flex !important;
-    flex: 0 0 calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
-    width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    width: 0 !important;
     min-width: 0 !important;
-    max-width: calc(100vw - var(--sq-auth-nav-width, 282px)) !important;
+    max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
     position: relative !important;
