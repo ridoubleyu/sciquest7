@@ -839,7 +839,7 @@ function createResultsView() {
 
 function createQuizPageHTML() {
   return `
-    <main class="sq-quiz-page">
+    <main class="sq-quiz-page sq-route-motion-target">
 
       ${createQuizHero()}
 

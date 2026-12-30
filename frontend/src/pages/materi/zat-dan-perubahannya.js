@@ -665,7 +665,7 @@ export function renderPage({ state, navigate }) {
         sq-world--zat
         sq-zat-page
         sq-page-enter-depth
-      "
+      " sq-route-motion-target
       data-sq-zat-page
     >
 

@@ -326,7 +326,7 @@ export function renderPage({ state, navigate }) {
   };
 
   return {
-    html: '<div class="sq-progress-app" data-sq-progress></div>',
+    html: '<div class="sq-progress-app sq-route-motion-target" data-sq-progress></div>',
     mount({ outlet }) {
       root = outlet.querySelector('[data-sq-progress]');
       if (!root) return;

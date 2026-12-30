@@ -587,7 +587,7 @@ export function renderPage({ state, navigate }) {
       : `<div class="sq-student-empty"><span aria-hidden="true">✦</span><h3>Tantangan ada di dalam materi</h3><p>Belum ada tantangan yang dapat ditampilkan dari subbab akunmu. Buka katalog materi untuk melihat tantangan yang tersedia.</p><a class="sq-student-text-link" href="/materi" data-dashboard-route>Buka katalog materi <span aria-hidden="true">↗</span></a></div>`);
 
     root.innerHTML = `
-      <div class="sq-student-layout ${drawerOpen ? 'is-drawer-open' : ''}">
+      <div class="sq-student-layout sq-route-motion-target ${drawerOpen ? 'is-drawer-open' : ''}">
         <button class="sq-student-backdrop" type="button" data-dashboard-close aria-label="Tutup menu"></button>
         <aside class="sq-student-sidebar" aria-label="Menu dashboard siswa">
           <a class="sq-student-brand" href="/dashboard/siswa" data-dashboard-route><span class="sq-student-brand-mark">S7</span><span>SciQuest<span>7</span></span></a>

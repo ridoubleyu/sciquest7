@@ -354,7 +354,7 @@ export function renderPage({ state, navigate }) {
 
       sq-klasifikasi-page
 
-    " data-sq-forest-world data-sq-museum-world>
+    " sq-route-motion-target data-sq-forest-world data-sq-museum-world>
 
       <div class="sq-museum-ambient" aria-hidden="true"></div>
       ${renderForestGameHUD()}

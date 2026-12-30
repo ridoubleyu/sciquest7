@@ -1452,7 +1452,7 @@ function createProfilePageHTML(
   ` : '';
 
   return `
-    <main class="sq-profile-page">
+    <main class="sq-profile-page sq-route-motion-target">
       <div class="sq-profile-pin-layout">
         <aside class="sq-profile-pin-visual" aria-label="Visual profil SciQuest 7">
           <div class="sq-profile-pin-visual-topbar">

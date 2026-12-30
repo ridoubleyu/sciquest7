@@ -160,7 +160,7 @@ function createEcosystemPageHTML() {
   });
 
   return `
-    <main class="sq-ekologi-page">
+    <main class="sq-ekologi-page sq-route-motion-target">
 
       <!-- ===============================================
            HERO

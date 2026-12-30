@@ -31,7 +31,7 @@ function renderWorldCard(world, chapter, index) {
 }
 
 function renderJournalPage() {
-  return `<div class="sq-page sq-materials-page journal-page" data-sq-materials-page>
+  return `<div class="sq-page sq-materials-page journal-page sq-route-motion-target" data-sq-materials-page>
     <section class="journal-hero" aria-labelledby="journal-title">
       <div class="journal-hero-grid" aria-hidden="true"></div><span class="journal-hero-sun" aria-hidden="true"></span>
       <div class="journal-container journal-hero-layout">
