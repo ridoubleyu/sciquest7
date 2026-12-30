@@ -655,7 +655,7 @@ function renderSpecimenGallery() {
 }
 
 function renderHabitatStory() {
-  return `<section class="sq-klasifikasi-habitat" aria-labelledby="sq-habitat-title"><div class="sq-habitat-image" style="--habitat-image:url('${meadowHabitat}')" role="img" aria-label="Lanskap padang rumput dan pegunungan"></div><div class="sq-habitat-note"><span class="sq-klasifikasi-eyebrow">FIELD NOTE · HABITAT</span><h2 id="sq-habitat-title">Setiap makhluk hidup memiliki habitat.</h2><p>Perhatikan beragam organisme yang dapat ditemukan pada lingkungan berbeda. Habitat memberi konteks untuk mengamati bentuk dan ciri kehidupan.</p><a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Lihat koleksi organisme <span aria-hidden="true">→</span></a></div><span class="sq-habitat-index" aria-hidden="true">OBSERVATION<br>02 / 05</span></section>`;
+  return `<section class="sq-klasifikasi-habitat" aria-labelledby="sq-habitat-title"><div class="sq-habitat-image" style="--habitat-image:url('${rainforestHabitat}')" role="img" aria-label="Kanopi hutan hujan tropis yang lebat"></div><div class="sq-habitat-note"><span class="sq-klasifikasi-eyebrow">FIELD NOTE · HABITAT</span><h2 id="sq-habitat-title">Setiap makhluk hidup memiliki habitat.</h2><p>Perhatikan beragam organisme yang dapat ditemukan pada lingkungan berbeda. Habitat memberi konteks untuk mengamati bentuk dan ciri kehidupan.</p><a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Lihat koleksi organisme <span aria-hidden="true">→</span></a></div><span class="sq-habitat-index" aria-hidden="true">OBSERVATION<br>02 / 05</span></section>`;
 }
 
 function renderLearningMethod() {
