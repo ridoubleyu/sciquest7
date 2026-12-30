@@ -522,3 +522,72 @@ html[data-sq-motion="off"] *::after {
   transition-duration: .01ms !important;
   scroll-behavior: auto !important;
 }
+
+
+/* =========================================================
+   PRIMARY TITLE SCAN — TEXT ITSELF NEVER MOVES
+   Applied only by motion-system.js to the first page H1,
+   book cover title, and the student entry title.
+========================================================= */
+.sq-title-scan {
+  transform:none!important;
+}
+.sq-title-scan-run {
+  display:inline;
+  position:relative;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  background-image:linear-gradient(
+    108deg,
+    var(--sq-title-ink) 0%,
+    var(--sq-title-ink) 43%,
+    color-mix(in srgb,var(--sq-title-ink),white 58%) 49%,
+    color-mix(in srgb,var(--sq-title-ink),white 76%) 51%,
+    color-mix(in srgb,var(--sq-title-ink),white 48%) 53%,
+    var(--sq-title-ink) 60%,
+    var(--sq-title-ink) 100%
+  );
+  background-repeat:no-repeat;
+  background-size:260% 100%;
+  background-position:145% 0;
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  transform:none!important;
+  animation:sq-title-scan-pass 6.4s cubic-bezier(.42,0,.24,1) infinite;
+  will-change:background-position;
+}
+@keyframes sq-title-scan-pass {
+  0%,12% {background-position:145% 0}
+  72%,100% {background-position:-145% 0}
+}
+
+/* Text and controls stay anchored; hover feedback uses color/shadow only. */
+.sq-app :is(h1,h2,h3,h4,h5,p,li,small,label,strong,em,span,a,button) {
+  transform:none!important;
+}
+.sq-app :is(a,button,[role="button"]):hover,
+.sq-app :is(a,button,[role="button"]):active {
+  transform:none!important;
+}
+.sq-app [data-tilt-3d]:has(h1,h2,h3,h4,p,button,a,label) {
+  transform:none!important;
+  transition:none!important;
+}
+.sq-app :is(h1,h2,h3,h4,h5,p,li,small,label,strong,em,span,button,a).sq-float-gentle,
+.sq-app [class*="label"].sq-float-gentle,
+.sq-app [class*="note"].sq-float-gentle {
+  animation:none!important;
+  transform:none!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  .sq-title-scan-run {
+    animation:none!important;
+    background-image:none!important;
+    background-position:center!important;
+    color:var(--sq-title-ink)!important;
+    -webkit-text-fill-color:var(--sq-title-ink)!important;
+    will-change:auto;
+  }
+}
