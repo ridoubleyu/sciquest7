@@ -695,74 +695,6 @@ function renderOrganismAtlas(
 05. ORGANISM DETAIL SECTION
 ========================================================= */
 
-function renderOrganismDetail(organismDetail) {
-
-  return `
-
-    <section
-
-      class="sq-klasifikasi-detail-section sq-3d-scene"
-
-      id="sq-klasifikasi-detail"
-
-    >
-
-      <div class="sq-container">
-
-
-        <div class="sq-klasifikasi-section-heading">
-
-
-          <span class="sq-klasifikasi-eyebrow">
-
-            CATATAN SPESIMEN
-
-          </span>
-
-
-          <h2>
-
-            Lihat lebih dekat.
-
-          </h2>
-
-
-          <p>
-
-            Pilih salah satu organisme pada koleksi
-
-            untuk mengenali nama, karakteristik,
-
-            habitat, dan klasifikasinya.
-
-          </p>
-
-
-        </div>
-
-
-        <div
-
-          class="sq-klasifikasi-detail-container sq-surface-3d sq-stage-transition"
-
-          data-sq-organism-detail
-
-        >
-
-          ${organismDetail.html}
-
-        </div>
-
-
-      </div>
-
-    </section>
-
-  `;
-
-}
-
-
 function renderFieldNotes() {
   return `
     <section class="sq-klasifikasi-field-notes" aria-labelledby="sq-field-notes-title">
@@ -924,7 +856,7 @@ export function renderPage({ state, navigate }) {
         organismCards
       )}
 
-      ${renderOrganismDetail(organismDetail)}
+      ${organismDetail.html}
 
       ${renderFieldNotes()}
 
@@ -992,6 +924,17 @@ export function renderPage({ state, navigate }) {
       -------------------------------------------- */
 
       mountFeature({ root: outlet, feature: organismDetail, selector: '[data-sq-organism-detail]', cleanupFunctions, label: 'Detail organisme' });
+
+      const openOrganismDetail = (event) => {
+        const trigger = event.target.closest?.('[data-sq-organism]');
+        if (!trigger || !outlet.contains(trigger)) return;
+        organismDetail.open();
+      };
+      outlet.addEventListener('click', openOrganismDetail);
+      cleanupFunctions.push(() => {
+        outlet.removeEventListener('click', openOrganismDetail);
+        organismDetail.close();
+      });
 
       const specimenDialog = outlet.querySelector('[data-sq-specimen-dialog]');
       const openSpecimen = (event) => {
