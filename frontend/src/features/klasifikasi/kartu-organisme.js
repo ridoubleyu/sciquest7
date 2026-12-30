@@ -142,6 +142,156 @@ const VISUAL_THEMES = {
 
 
 /* =========================================================
+   REAL-WORLD SPECIMEN PHOTOGRAPHS
+   Photo attribution and license links are shown below the grid.
+========================================================= */
+const SPECIMEN_PHOTOS = Object.freeze({
+  'kupu-kupu-jeruk': {
+    file: 'Lime butterfly (Papilio demoleus) resting on a leaf.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lime_butterfly_(Papilio_demoleus)_resting_on_a_leaf.jpg',
+    credit: 'AntanO',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    alt: 'Papilio demoleus resting on a green leaf'
+  },
+  padi: {
+    file: 'Oryza sativa L.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Oryza_sativa_L.jpg',
+    credit: 'Syariful Msth',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    alt: 'Oryza sativa growing in a rice paddy in Central Java'
+  },
+  'jamur-tiram': {
+    file: 'Pleurotus ostreatus, (26156491568).jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pleurotus_ostreatus,_(26156491568).jpg',
+    credit: 'Bernard Spragg. NZ',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    alt: 'Pleurotus ostreatus growing in layered clusters on wood'
+  },
+  'escherichia-coli': {
+    file: 'Escherichia coli (SEM).jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Escherichia_coli_(SEM).jpg',
+    credit: 'CDC / Evangeline Sowers, Janice Carr',
+    license: 'Public domain (U.S. CDC)',
+    licenseUrl: 'https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain',
+    alt: 'Scanning electron micrograph of Escherichia coli bacteria'
+  },
+  'ikan-mas': {
+    file: 'Cyprinus carpio, Sunshine Aquarium.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Cyprinus_carpio,_Sunshine_Aquarium.jpg',
+    credit: 'Motokoka',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    alt: 'Common carp swimming in an aquarium'
+  },
+  'pohon-mangga': {
+    file: 'Mango tree with mangoes.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mango_tree_with_mangoes.jpg',
+    credit: 'Muralikrishna m',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    alt: 'Mangifera indica tree with mango fruits and green leaves'
+  },
+  'jamur-kancing': {
+    file: 'Button mushroom.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Button_mushroom.jpg',
+    credit: 'Pavimps',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    alt: 'Fresh white Agaricus bisporus button mushrooms'
+  },
+  'bacillus-subtilis': {
+    src: 'https://media.springernature.com/lw1200/springer-static/image/art%3A10.1186%2F1475-2859-7-10/MediaObjects/12934_2007_Article_292_Fig1_HTML.jpg',
+    sourceUrl: 'https://link.springer.com/article/10.1186/1475-2859-7-10',
+    credit: 'Zweers et al. (2008), Figure 1',
+    license: 'CC BY 2.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+    alt: 'Scanning electron micrograph of rod-shaped Bacillus subtilis 168'
+  },
+  kucing: {
+    file: 'Felis catus.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Felis_catus.jpg',
+    credit: 'Elucidate',
+    license: 'CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+    alt: 'Domestic cat Felis catus'
+  },
+  'bunga-matahari': {
+    file: 'Common sunflower Helianthus annuus.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Common_sunflower_Helianthus_annuus.jpg',
+    credit: 'Dcrjsr',
+    license: 'CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+    alt: 'Sunlit Helianthus annuus flower'
+  },
+  'burung-merpati': {
+    file: 'Feral pigeon (Columba livia domestica) perched on a tree stump.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Feral_pigeon_(Columba_livia_domestica)_perched_on_a_tree_stump.jpg',
+    credit: 'Godwin Borg',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    alt: 'Columba livia perched naturally on a tree stump'
+  },
+  suplir: {
+    file: 'Adiantum capillus-veneris.jpg',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Adiantum_capillus-veneris.jpg',
+    credit: 'Júlio Reis',
+    license: 'CC BY-SA 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    alt: 'Fresh green Adiantum capillus-veneris maidenhair fern'
+  }
+});
+
+function getSpecimenPhotoSource(photo) {
+  if (photo.src) return photo.src;
+  return 'https://commons.wikimedia.org/wiki/Special:Redirect/file/' +
+    encodeURIComponent(photo.file) + '?width=1200';
+}
+
+function renderSpecimenPhoto(organism) {
+  const photo = SPECIMEN_PHOTOS[organism.id];
+  if (!photo) return renderOrganismArtwork(organism.visual);
+
+  const alt = photo.alt || (organism.name + ' (' + organism.scientificName + ')');
+  const source = getSpecimenPhotoSource(photo);
+  return [
+    '<span class="sq-organism-art-frame sq-3d-depth-2 sq-organism-photo-frame" aria-busy="true">',
+    '<img class="sq-organism-photo w-full h-full object-cover" src="' + escapeHTML(source) + '" alt="' + escapeHTML(alt) + '" loading="lazy" decoding="async" data-sq-specimen-photo>',
+    '<span class="sq-organism-photo-skeleton" aria-hidden="true"></span>',
+    '<span class="sq-organism-photo-overlay" aria-hidden="true"></span>',
+    '<span class="sq-organism-photo-error" aria-hidden="true">FOTO BELUM DAPAT DIMUAT</span>',
+    '</span>'
+  ].join('');
+}
+
+function renderSpecimenPhotoCredits(organisms) {
+  const credits = organisms
+    .map((organism, index) => ({ organism, photo: SPECIMEN_PHOTOS[organism.id], index }))
+    .filter((entry) => entry.photo);
+
+  if (!credits.length) return '';
+
+  const items = credits.map(({ organism, photo, index }) => {
+    return '<li>' +
+      '<span class="sq-specimen-credit-number">' + String(index + 1).padStart(3, '0') + '</span>' +
+      '<span class="sq-specimen-credit-species"><strong>' + escapeHTML(organism.name) + '</strong><em>' + escapeHTML(organism.scientificName) + '</em></span>' +
+      '<span class="sq-specimen-credit-source">' +
+        '<a href="' + escapeHTML(photo.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(photo.credit) + '</a>' +
+        '<a class="sq-specimen-credit-license" href="' + escapeHTML(photo.licenseUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(photo.license) + '</a>' +
+      '</span>' +
+    '</li>';
+  }).join('');
+
+  return '<details class="sq-specimen-photo-credits">' +
+    '<summary>Foto spesimen · kredit & lisensi</summary>' +
+    '<ol>' + items + '</ol>' +
+  '</details>';
+}
+
+
+/* =========================================================
 02. HTML ESCAPING
 ========================================================= */
 
@@ -1178,11 +1328,7 @@ function renderOrganismCard(
         </span>
 
 
-        <span class="sq-organism-art-frame sq-3d-depth-2">
-
-          ${renderOrganismArtwork(organism.visual)}
-
-        </span>
+        ${renderSpecimenPhoto(organism)}
 
 
         <span
@@ -1358,6 +1504,8 @@ function renderOrganismCollection(
 
     </div>
 
+    ${renderSpecimenPhotoCredits(organisms)}
+
   `;
 
 }
@@ -1414,6 +1562,39 @@ export function createOrganismCards({
 
 
   let mountedContainer = null;
+
+  function setSpecimenPhotoState(image, state) {
+    const frame = image?.closest?.('.sq-organism-photo-frame');
+    if (!frame) return;
+    frame.classList.toggle('is-loaded', state === 'loaded');
+    frame.classList.toggle('is-error', state === 'error');
+    frame.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+  }
+
+  function syncSpecimenPhotoStates() {
+    if (!mountedContainer) return;
+    mountedContainer.querySelectorAll('[data-sq-specimen-photo]').forEach((image) => {
+      if (!image.complete) {
+        setSpecimenPhotoState(image, 'loading');
+      } else if (image.naturalWidth > 0) {
+        setSpecimenPhotoState(image, 'loaded');
+      } else {
+        setSpecimenPhotoState(image, 'error');
+      }
+    });
+  }
+
+  function handleSpecimenPhotoLoad(event) {
+    const image = event.target;
+    if (!image?.matches?.('[data-sq-specimen-photo]')) return;
+    setSpecimenPhotoState(image, 'loaded');
+  }
+
+  function handleSpecimenPhotoError(event) {
+    const image = event.target;
+    if (!image?.matches?.('[data-sq-specimen-photo]')) return;
+    setSpecimenPhotoState(image, 'error');
+  }
 
 
   /* ================================================
@@ -1540,6 +1721,8 @@ export function createOrganismCards({
 
         );
 
+      syncSpecimenPhotoStates();
+
     }
 
 
@@ -1642,6 +1825,10 @@ export function createOrganismCards({
 
       );
 
+    mountedContainer.addEventListener('load', handleSpecimenPhotoLoad, true);
+    mountedContainer.addEventListener('error', handleSpecimenPhotoError, true);
+    syncSpecimenPhotoStates();
+
 
     /* --------------------------------------------
        HANDLE ORGANISM SELECTION
@@ -1701,6 +1888,8 @@ export function createOrganismCards({
 
       );
 
+      mountedContainer?.removeEventListener('load', handleSpecimenPhotoLoad, true);
+      mountedContainer?.removeEventListener('error', handleSpecimenPhotoError, true);
 
       mountedContainer = null;
 
