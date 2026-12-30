@@ -7,6 +7,7 @@
    organisme yang dimakan -> organisme yang memakan
    ========================================================= */
 
+import { createEcoOrganismSVG } from './eco-svg-atlas.js';
 
 /* =========================================================
    UTILITIES
@@ -144,14 +145,8 @@ function getRoleClass(role) {
 }
 
 
-function getDefaultIcon(role) {
-  const icons = {
-    produsen: '🌿',
-    konsumen: '🦋',
-    pengurai: '🍄'
-  };
-
-  return icons[role] || '✳';
+function getDefaultIcon() {
+  return '';
 }
 
 
@@ -274,11 +269,7 @@ function normalizeOrganism(rawOrganism, index) {
     diet: Array.isArray(diet)
       ? diet.map(getDisplayName).join(', ')
       : getDisplayName(diet),
-    icon:
-      organism.icon ||
-      organism.emoji ||
-      organism.symbol ||
-      getDefaultIcon(role),
+    icon: getDefaultIcon(role),
     position,
     facts: Array.isArray(organism.facts)
       ? organism.facts
@@ -428,66 +419,30 @@ function normalizeFoodWeb(rawFoodWeb, index) {
 ========================================================= */
 
 function createRelationshipLines(web, selectedId) {
-  const organismMap = new Map(
-    web.organisms.map((organism) => [
-      organism.id,
-      organism
-    ])
-  );
-
-  if (!web.relationships.length) {
-    return '';
-  }
-
-  return web.relationships.map((relationship) => {
+  const organismMap = new Map(web.organisms.map((organism) => [organism.id, organism]));
+  if (!web.relationships.length) return '';
+  return web.relationships.map((relationship, index) => {
     const from = organismMap.get(relationship.from);
     const to = organismMap.get(relationship.to);
-
-    if (!from || !to) {
-      return '';
-    }
-
-    const x1 = from.position.x * 10;
-    const y1 = from.position.y * 5.5;
-
-    const x2 = to.position.x * 10;
-    const y2 = to.position.y * 5.5;
-
-    const distance = Math.hypot(
-      x2 - x1,
-      y2 - y1
-    ) || 1;
-
-    const offsetX = (y2 - y1) / distance * 18;
-    const offsetY = (x1 - x2) / distance * 18;
-
-    const curveX = (x1 + x2) / 2 + offsetX;
-    const curveY = (y1 + y2) / 2 + offsetY;
-
-    const isRelated =
-      selectedId &&
-      (relationship.from === selectedId ||
-        relationship.to === selectedId);
-
-    const isDimmed = selectedId && !isRelated;
-
-    return `
-      <path
-        class="
-          sq-food-relationship-line
-          ${isRelated ? 'is-related' : ''}
-          ${isDimmed ? 'is-dimmed' : ''}
-        "
-        d="M ${x1} ${y1} Q ${curveX} ${curveY} ${x2} ${y2}"
-        marker-end="url(#sq-food-arrow)"
-      >
-        <title>
-          ${escapeHTML(from.name)}
-          ${escapeHTML(relationship.label)}
-          ${escapeHTML(to.name)}
-        </title>
-      </path>
-    `;
+    if (!from || !to) return '';
+    const x1 = from.position.x * 10, y1 = from.position.y * 5.5;
+    const x2 = to.position.x * 10, y2 = to.position.y * 5.5;
+    const bend = (x2 - x1) * .36;
+    const c1x = x1 + bend, c2x = x2 - bend;
+    const c1y = y1 + (y2 - y1) * .08 - 20;
+    const c2y = y2 - (y2 - y1) * .08 + 20;
+    const path = 'M ' + x1 + ' ' + y1 + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + x2 + ' ' + y2;
+    const pathId = 'sq-food-route-' + toSlug(web.id + '-' + relationship.id + '-' + index);
+    const isRelated = Boolean(selectedId && (relationship.from === selectedId || relationship.to === selectedId));
+    const isDimmed = Boolean(selectedId && !isRelated);
+    return '<path id="' + escapeHTML(pathId) + '" class="sq-food-relationship-line ' +
+      (isRelated ? 'is-related ' : '') + (isDimmed ? 'is-dimmed' : '') +
+      '" d="' + path + '" marker-end="url(#sq-food-arrow)"><title>' +
+      escapeHTML(from.name) + ' ' + escapeHTML(relationship.label) + ' ' + escapeHTML(to.name) +
+      '</title></path>' +
+      '<circle class="sq-food-energy-dot ' + (isDimmed ? 'is-dimmed' : '') + '" r="' + (isRelated ? '5.2' : '3.6') + '">' +
+      '<animateMotion dur="' + (3.1 + (index % 4) * .55) + 's" begin="' + (-index * .37) + 's" repeatCount="indefinite" rotate="auto"><mpath href="#' + escapeHTML(pathId) + '"/></animateMotion>' +
+      '</circle>';
   }).join('');
 }
 
@@ -499,38 +454,12 @@ function createRelationshipLines(web, selectedId) {
 function createOrganismNodes(web, selectedId) {
   return web.organisms.map((organism) => {
     const isSelected = organism.id === selectedId;
-
-    return `
-      <button
-        type="button"
-        class="
-          sq-food-node
-          ${getRoleClass(organism.role)}
-          ${isSelected ? 'is-active' : ''}
-        "
-        data-food-node="${escapeHTML(organism.id)}"
-        style="
-          left: ${organism.position.x}%;
-          top: ${organism.position.y}%;
-        "
-        aria-pressed="${isSelected}"
-        aria-label="Lihat informasi ${escapeHTML(organism.name)}"
-      >
-
-        <span class="sq-food-node-icon" aria-hidden="true">
-          ${escapeHTML(organism.icon)}
-        </span>
-
-        <span class="sq-food-node-name">
-          ${escapeHTML(organism.name)}
-        </span>
-
-        <span class="sq-food-node-role">
-          ${escapeHTML(organism.roleLabel)}
-        </span>
-
-      </button>
-    `;
+    return '<button type="button" class="sq-food-node ' + getRoleClass(organism.role) + (isSelected ? ' is-active' : '') +
+      '" data-food-node="' + escapeHTML(organism.id) + '" style="left:' + organism.position.x + '%;top:' + organism.position.y + '%;" aria-pressed="' + isSelected + '" aria-label="Lihat informasi ' + escapeHTML(organism.name) + '">' +
+      '<span class="sq-food-node-icon" aria-hidden="true">' + createEcoOrganismSVG(organism.id, organism.name, organism.role) + '</span>' +
+      '<span class="sq-food-node-name">' + escapeHTML(organism.name) + '</span>' +
+      '<span class="sq-food-node-role">' + escapeHTML(organism.roleLabel) + '</span>' +
+    '</button>';
   }).join('');
 }
 
@@ -578,8 +507,8 @@ function createOrganismDetail(web, selectedId) {
   const incomingHTML = incoming.length
     ? incoming.map((item) => `
         <span class="sq-food-relation-tag">
-          ${escapeHTML(item.icon)}
-          ${escapeHTML(item.name)}
+          ${createEcoOrganismSVG(item.id, item.name, item.role)}
+          <span>${escapeHTML(item.name)}</span>
         </span>
       `).join('')
     : '<span class="sq-food-no-relation">Belum ada data sumber makanan.</span>';
@@ -587,8 +516,8 @@ function createOrganismDetail(web, selectedId) {
   const outgoingHTML = outgoing.length
     ? outgoing.map((item) => `
         <span class="sq-food-relation-tag">
-          ${escapeHTML(item.icon)}
-          ${escapeHTML(item.name)}
+          ${createEcoOrganismSVG(item.id, item.name, item.role)}
+          <span>${escapeHTML(item.name)}</span>
         </span>
       `).join('')
     : '<span class="sq-food-no-relation">Belum ada data pemangsa.</span>';
@@ -599,7 +528,7 @@ function createOrganismDetail(web, selectedId) {
       <div class="sq-food-detail-header">
 
         <span class="sq-food-detail-icon" aria-hidden="true">
-          ${escapeHTML(organism.icon)}
+          ${createEcoOrganismSVG(organism.id, organism.name, organism.role)}
         </span>
 
         <div class="sq-food-detail-title">
@@ -704,38 +633,15 @@ function createOrganismDetail(web, selectedId) {
 
 function createRoleLegend() {
   const roles = [
-    {
-      id: 'produsen',
-      icon: '🌿',
-      label: 'Produsen'
-    },
-    {
-      id: 'konsumen',
-      icon: '🦋',
-      label: 'Konsumen'
-    },
-    {
-      id: 'pengurai',
-      icon: '🍄',
-      label: 'Pengurai'
-    }
+    { id: 'produsen', label: 'Produsen', sample: 'padi' },
+    { id: 'konsumen', label: 'Konsumen', sample: 'belalang-sawah' },
+    { id: 'pengurai', label: 'Pengurai', sample: 'pengurai-sawah' }
   ];
-
-  return `
-    <div class="sq-food-legend">
-
-      ${roles.map((role) => `
-        <div class="sq-food-legend-item">
-          <span class="sq-food-legend-icon" aria-hidden="true">
-            ${role.icon}
-          </span>
-
-          <span>${role.label}</span>
-        </div>
-      `).join('')}
-
-    </div>
-  `;
+  return '<div class="sq-food-legend">' + roles.map((role) =>
+    '<div class="sq-food-legend-item"><span class="sq-food-legend-icon" aria-hidden="true">' +
+      createEcoOrganismSVG(role.sample, role.label, role.id) +
+    '</span><span>' + role.label + '</span></div>'
+  ).join('') + '</div>';
 }
 
 

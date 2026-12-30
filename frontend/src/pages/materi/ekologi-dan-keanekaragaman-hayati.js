@@ -1,4 +1,5 @@
 import '../../styles/full-width-layout.css';
+import { createRainforestHeroSVG } from '../../features/ekologi/eco-svg-atlas.js';
 import { createSectionHeading } from '../../components/section-heading.js';
 
 import {
@@ -30,103 +31,11 @@ const MATERIAL_ID = 'ekologi-dan-keanekaragaman-hayati';
 ========================================================= */
 
 function createEcosystemHeroArtwork() {
-  return `
-    <div class="sq-ekologi-landscape" aria-hidden="true">
-
-      <div class="sq-ekologi-sky">
-        <div class="sq-ekologi-sun"></div>
-
-        <div class="sq-ekologi-cloud sq-ekologi-cloud--one"></div>
-        <div class="sq-ekologi-cloud sq-ekologi-cloud--two"></div>
-        <div class="sq-ekologi-cloud sq-ekologi-cloud--three"></div>
-      </div>
-
-      <svg
-        class="sq-ekologi-mountain"
-        viewBox="0 0 900 360"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <path
-          d="M0 250 L150 65 L235 155 L350 20 L510 205 L625 85 L790 230 L900 130 L900 360 L0 360Z"
-          fill="#A8B6A1"
-        />
-
-        <path
-          d="M150 65 L195 120 L165 110 L145 135 L125 111Z"
-          fill="#EDF0E7"
-        />
-
-        <path
-          d="M350 20 L410 108 L370 88 L345 125 L315 91Z"
-          fill="#F2F1E8"
-        />
-
-        <path
-          d="M625 85 L680 150 L640 132 L620 160 L595 135Z"
-          fill="#E9EDE2"
-        />
-
-        <path
-          d="M0 270 Q220 180 430 255 T900 230 L900 360 L0 360Z"
-          fill="#789777"
-        />
-
-        <path
-          d="M0 295 Q200 235 400 290 T900 270 L900 360 L0 360Z"
-          fill="#557A60"
-        />
-
-        <path
-          d="M0 320 Q210 275 420 315 T900 300 L900 360 L0 360Z"
-          fill="#3F6852"
-        />
-
-        <path
-          d="M390 360 Q450 305 520 300 Q590 295 625 360Z"
-          fill="#83B5AE"
-          opacity=".9"
-        />
-
-        <path
-          d="M0 345 Q130 320 250 345 T480 338"
-          stroke="#C4D7B4"
-          stroke-width="5"
-          fill="none"
-          opacity=".7"
-        />
-      </svg>
-
-      <div class="sq-ekologi-forest">
-        <div class="sq-ekologi-tree sq-ekologi-tree--one"></div>
-        <div class="sq-ekologi-tree sq-ekologi-tree--two"></div>
-        <div class="sq-ekologi-tree sq-ekologi-tree--three"></div>
-        <div class="sq-ekologi-tree sq-ekologi-tree--four"></div>
-        <div class="sq-ekologi-tree sq-ekologi-tree--five"></div>
-      </div>
-
-      <div class="sq-ekologi-floating-label sq-ekologi-floating-label--one">
-        <span>01</span>
-        <small>BIOTIK</small>
-      </div>
-
-      <div class="sq-ekologi-floating-label sq-ekologi-floating-label--two">
-        <span>02</span>
-        <small>ABIOTIK</small>
-      </div>
-
-      <div class="sq-ekologi-floating-label sq-ekologi-floating-label--three">
-        <span>03</span>
-        <small>EKOSISTEM</small>
-      </div>
-
-      <div class="sq-ekologi-landscape-caption">
-        <span class="sq-ekologi-caption-dot"></span>
-        <span>KEHIDUPAN DALAM SATU KESATUAN</span>
-      </div>
-
-    </div>
-  `;
+  return '<div class="sq-ekologi-landscape sq-ekologi-landscape--living">' +
+    createRainforestHeroSVG() +
+    '<div class="sq-ekologi-landscape-caption"><span class="sq-ekologi-caption-dot"></span><span>WORLD 03 · THE ECO ADVENTURE</span></div>' +
+    '<span class="sq-eco-scene-coordinate">KALIMANTAN · 0° 42′ S / 114° 12′ E</span>' +
+  '</div>';
 }
 
 

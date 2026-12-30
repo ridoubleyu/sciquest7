@@ -1,3 +1,5 @@
+import { createEcoChainNodeSVG, createEcoDioramaSVG } from './eco-svg-atlas.js';
+
 /* =========================================================
    SCIQUEST 7
    INTERACTIVE ECOLOGY MODULE — KOMPONEN EKOSISTEM
@@ -228,7 +230,7 @@ const FOOD_CHAINS = Object.freeze({
     nodes: [
       {
         id: 'padi',
-        icon: '🌾',
+        icon: '',
         name: 'Tanaman Padi',
         trophic: 'Produsen (Tingkat Trofik I)',
         energySource: 'Cahaya matahari, air, dan CO₂ (Fotosintesis)',
@@ -236,7 +238,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'belalang',
-        icon: '🦗',
+        icon: '',
         name: 'Belalang',
         trophic: 'Konsumen I • Herbivora (Trofik II)',
         energySource: 'Daun dan batang tanaman padi',
@@ -244,7 +246,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'katak',
-        icon: '🐸',
+        icon: '',
         name: 'Katak Sawah',
         trophic: 'Konsumen II • Karnivora (Trofik III)',
         energySource: 'Belalang dan serangga kecil',
@@ -252,7 +254,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'ular',
-        icon: '🐍',
+        icon: '',
         name: 'Ular Sawah',
         trophic: 'Konsumen III • Karnivora (Trofik IV)',
         energySource: 'Katak dan tikus sawah',
@@ -260,7 +262,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'elang',
-        icon: '🦅',
+        icon: '',
         name: 'Burung Elang',
         trophic: 'Konsumen Puncak (Trofik V)',
         energySource: 'Ular sawah',
@@ -268,7 +270,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'dekomposer-sawah',
-        icon: '🍄',
+        icon: '',
         name: 'Jamur & Bakteri',
         trophic: 'Pengurai (Dekomposer)',
         energySource: 'Sisa organisme mati di seluruh tingkat trofik',
@@ -283,7 +285,7 @@ const FOOD_CHAINS = Object.freeze({
     nodes: [
       {
         id: 'tumbuhan-hutan',
-        icon: '🌳',
+        icon: '',
         name: 'Tumbuhan Hutan',
         trophic: 'Produsen (Tingkat Trofik I)',
         energySource: 'Cahaya matahari dan mineral tanah humus',
@@ -291,7 +293,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'rusa',
-        icon: '🦌',
+        icon: '',
         name: 'Rusa',
         trophic: 'Konsumen I • Herbivora (Trofik II)',
         energySource: 'Dedaunan muda dan tunas tumbuhan',
@@ -299,7 +301,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'harimau',
-        icon: '🐅',
+        icon: '',
         name: 'Harimau',
         trophic: 'Konsumen II / Puncak (Trofik III)',
         energySource: 'Rusa dan herbivora hutan lainnya',
@@ -307,7 +309,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'dekomposer-hutan',
-        icon: '🦠',
+        icon: '',
         name: 'Bakteri & Jamur Hutan',
         trophic: 'Pengurai (Dekomposer)',
         energySource: 'Serasah daun dan sisa makhluk hidup mati',
@@ -322,7 +324,7 @@ const FOOD_CHAINS = Object.freeze({
     nodes: [
       {
         id: 'fitoplankton',
-        icon: '🟢',
+        icon: '',
         name: 'Fitoplankton',
         trophic: 'Produsen Akuatik (Trofik I)',
         energySource: 'Cahaya matahari yang menembus permukaan air',
@@ -330,7 +332,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'zooplankton',
-        icon: '🦐',
+        icon: '',
         name: 'Zooplankton',
         trophic: 'Konsumen I (Trofik II)',
         energySource: 'Fitoplankton',
@@ -338,7 +340,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'ikan-kecil',
-        icon: '🐟',
+        icon: '',
         name: 'Ikan Kecil',
         trophic: 'Konsumen II (Trofik III)',
         energySource: 'Zooplankton dan larva serangga air',
@@ -346,7 +348,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'ikan-besar',
-        icon: '🐠',
+        icon: '',
         name: 'Ikan Predator / Bangau',
         trophic: 'Konsumen III / Puncak (Trofik IV)',
         energySource: 'Ikan kecil',
@@ -354,7 +356,7 @@ const FOOD_CHAINS = Object.freeze({
       },
       {
         id: 'dekomposer-danau',
-        icon: '🧫',
+        icon: '',
         name: 'Bakteri Dasar Danau',
         trophic: 'Pengurai (Dekomposer)',
         energySource: 'Sisa organisme yang mengendap di dasar danau',
@@ -513,114 +515,7 @@ const ECOSYSTEM_TYPES = Object.freeze([
 ========================================================= */
 
 function renderEcosystemIllustrationSVG(typeId) {
-  switch (typeId) {
-    case 'hutan':
-      return `
-        <svg viewBox="0 0 360 170" class="sq-eko-svg" role="img" aria-label="Ilustrasi ekosistem hutan dengan pepohonan lebat dan sinar matahari">
-          <defs>
-            <linearGradient id="sq-sky-hutan" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#e8f1ec" />
-              <stop offset="100%" stop-color="#f7f4ed" />
-            </linearGradient>
-          </defs>
-          <rect width="360" height="170" rx="14" fill="url(#sq-sky-hutan)" />
-          <circle cx="295" cy="38" r="20" fill="#e5c57b" opacity="0.75" />
-          <path d="M0 132 Q90 118 180 128 T360 124 L360 170 L0 170 Z" fill="#4f7c66" opacity="0.28" />
-          <rect x="66" y="88" width="12" height="58" rx="4" fill="#6b4f3a" />
-          <circle cx="72" cy="74" r="34" fill="#2d5a4c" />
-          <circle cx="52" cy="84" r="22" fill="#3b705f" />
-          <circle cx="94" cy="84" r="22" fill="#23483c" />
-          <rect x="168" y="76" width="14" height="72" rx="4" fill="#5e4431" />
-          <circle cx="175" cy="58" r="40" fill="#23483c" />
-          <circle cx="148" cy="70" r="26" fill="#2d5a4c" />
-          <circle cx="202" cy="72" r="25" fill="#3f7866" />
-          <rect x="262" y="96" width="10" height="50" rx="4" fill="#6b4f3a" />
-          <circle cx="267" cy="84" r="27" fill="#356858" />
-          <path d="M0 142 Q120 134 240 142 T360 138 L360 170 L0 170 Z" fill="#2d5a4c" />
-          <ellipse cx="122" cy="143" rx="14" ry="5" fill="#b79c6b" opacity="0.7" />
-        </svg>
-      `;
-
-    case 'sawah':
-      return `
-        <svg viewBox="0 0 360 170" class="sq-eko-svg" role="img" aria-label="Ilustrasi ekosistem sawah berteras dengan irigasi dan padi">
-          <defs>
-            <linearGradient id="sq-sky-sawah" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f3efe4" />
-              <stop offset="100%" stop-color="#faf8f5" />
-            </linearGradient>
-          </defs>
-          <rect width="360" height="170" rx="14" fill="url(#sq-sky-sawah)" />
-          <circle cx="64" cy="38" r="19" fill="#d9b466" opacity="0.85" />
-          <path d="M0 95 L135 66 L255 88 L360 72 L360 170 L0 170 Z" fill="#89a87a" opacity="0.42" />
-          <path d="M0 108 Q120 96 240 108 T360 104 L360 170 L0 170 Z" fill="#699362" />
-          <path d="M0 128 Q140 118 260 130 T360 124 L360 170 L0 170 Z" fill="#4f7c52" />
-          <path d="M24 148 Q180 138 340 150 L360 170 L0 170 Z" fill="#5e96ad" opacity="0.65" />
-          <g stroke="#d4b15f" stroke-width="2.2" fill="none" stroke-linecap="round">
-            <path d="M48 126 Q46 114 54 108" />
-            <path d="M84 124 Q82 112 90 106" />
-            <path d="M126 125 Q124 113 132 107" />
-            <path d="M174 127 Q172 115 180 109" />
-            <path d="M222 126 Q220 114 228 108" />
-            <path d="M276 124 Q274 112 282 106" />
-          </g>
-        </svg>
-      `;
-
-    case 'sungai':
-      return `
-        <svg viewBox="0 0 360 170" class="sq-eko-svg" role="img" aria-label="Ilustrasi ekosistem sungai mengalir di antara bebatuan dan tepian hijau">
-          <rect width="360" height="170" rx="14" fill="#edf4f2" />
-          <path d="M0 78 L115 54 L225 74 L360 52 L360 170 L0 170 Z" fill="#7aa38e" opacity="0.35" />
-          <path d="M0 95 L145 95 L95 170 L0 170 Z" fill="#3a6e5c" />
-          <path d="M225 95 L360 95 L360 170 L265 170 Z" fill="#2d5a4c" />
-          <path d="M145 95 L225 95 L265 170 L95 170 Z" fill="#4f8da8" />
-          <path d="M168 110 Q185 114 198 110" stroke="#e0f2fe" stroke-width="2.5" fill="none" stroke-linecap="round" />
-          <path d="M154 134 Q182 140 212 134" stroke="#e0f2fe" stroke-width="2.5" fill="none" stroke-linecap="round" />
-          <path d="M142 154 Q180 160 224 154" stroke="#e0f2fe" stroke-width="2.5" fill="none" stroke-linecap="round" />
-          <ellipse cx="122" cy="116" rx="14" ry="8" fill="#78828a" />
-          <ellipse cx="242" cy="128" rx="16" ry="9" fill="#68727a" />
-        </svg>
-      `;
-
-    case 'danau':
-      return `
-        <svg viewBox="0 0 360 170" class="sq-eko-svg" role="img" aria-label="Ilustrasi ekosistem danau tenang dengan zona perairan dan tumbuhan air">
-          <rect width="360" height="170" rx="14" fill="#eef3f6" />
-          <path d="M0 84 Q95 54 185 78 T360 66 L360 170 L0 170 Z" fill="#89a79a" opacity="0.34" />
-          <path d="M0 98 Q180 90 360 98 L360 170 L0 170 Z" fill="#3b6e5c" />
-          <ellipse cx="180" cy="126" rx="146" ry="30" fill="#4c88a3" />
-          <ellipse cx="180" cy="128" rx="112" ry="18" fill="#67a3bd" opacity="0.65" />
-          <ellipse cx="82" cy="126" rx="16" ry="6" fill="#4f8a58" />
-          <circle cx="84" cy="122" r="4" fill="#e6a493" />
-          <ellipse cx="274" cy="130" rx="18" ry="6" fill="#4f8a58" />
-          <path d="M156 126 Q180 129 204 126" stroke="#e0f2fe" stroke-width="2" fill="none" stroke-linecap="round" />
-        </svg>
-      `;
-
-    case 'laut':
-    default:
-      return `
-        <svg viewBox="0 0 360 170" class="sq-eko-svg" role="img" aria-label="Ilustrasi ekosistem laut dengan gelombang permukaan dan terumbu karang">
-          <defs>
-            <linearGradient id="sq-sea-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#4e8ca8" />
-              <stop offset="100%" stop-color="#27566e" />
-            </linearGradient>
-          </defs>
-          <rect width="360" height="170" rx="14" fill="#f1f5f7" />
-          <circle cx="294" cy="34" r="17" fill="#e2be72" opacity="0.8" />
-          <path d="M0 64 Q45 56 90 64 T180 64 T270 64 T360 64 L360 170 L0 170 Z" fill="url(#sq-sea-grad)" />
-          <path d="M26 88 Q62 82 98 88" stroke="#bae6fd" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.7" />
-          <path d="M210 96 Q252 90 294 96" stroke="#bae6fd" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.7" />
-          <path d="M0 144 Q120 136 240 144 T360 140 L360 170 L0 170 Z" fill="#c9b084" />
-          <path d="M68 144 L68 120 M68 132 L58 124 M68 128 L78 121" stroke="#c97a63" stroke-width="4" stroke-linecap="round" />
-          <path d="M276 144 Q272 126 278 114 M286 144 Q290 124 284 112" stroke="#3f826d" stroke-width="4" fill="none" stroke-linecap="round" />
-          <ellipse cx="164" cy="112" rx="11" ry="6" fill="#e0a958" />
-          <polygon points="151,112 143,107 143,117" fill="#e0a958" />
-        </svg>
-      `;
-  }
+  return createEcoDioramaSVG(typeId);
 }
 
 
@@ -1616,7 +1511,7 @@ export function createKomponenEkosistem(options = {}) {
           aria-pressed="${isSelected ? 'true' : 'false'}"
         >
           <div class="sq-eko-comp-top">
-            <span class="sq-eko-comp-icon" aria-hidden="true">${escapeHTML(comp.icon)}</span>
+            <span class="sq-eko-comp-icon" aria-hidden="true">${createEcoChainNodeSVG(comp.id, comp.name, comp.category)}</span>
             <span class="sq-eko-comp-pill sq-eko-comp-pill--${comp.group}">
               ${isExplored ? '✓ ' : ''}${escapeHTML(comp.badge)}
             </span>
@@ -1636,7 +1531,7 @@ export function createKomponenEkosistem(options = {}) {
         <div>
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
             <h4 style="margin: 0; font-size: 1.05rem; color: #182226;">
-              ${escapeHTML(selectedComponent.icon)} ${escapeHTML(selectedComponent.name)}
+              ${createEcoChainNodeSVG(selectedComponent.id, selectedComponent.name, selectedComponent.category)} ${escapeHTML(selectedComponent.name)}
             </h4>
             <span class="sq-eko-comp-pill sq-eko-comp-pill--${selectedComponent.group}">
               ${escapeHTML(selectedComponent.badge)}
@@ -1763,7 +1658,7 @@ export function createKomponenEkosistem(options = {}) {
             data-node-id="${escapeHTML(node.id)}"
             aria-pressed="${isSelected ? 'true' : 'false'}"
           >
-            <span class="sq-eko-node-icon" aria-hidden="true">${escapeHTML(node.icon)}</span>
+            <span class="sq-eko-node-icon" aria-hidden="true">${createEcoChainNodeSVG(node.id, node.name, node.trophic)}</span>
             <span class="sq-eko-node-name">${escapeHTML(node.name)}</span>
             <span class="sq-eko-node-role">${escapeHTML(node.trophic)}</span>
           </button>
@@ -1779,6 +1674,39 @@ export function createKomponenEkosistem(options = {}) {
       `;
     }).join('');
 
+    const cycleNodes = [
+      { id:'padi', name:'Padi (Produsen)', role:'produsen', pos:'padi' },
+      { id:'belalang-sawah', name:'Belalang', role:'konsumen', pos:'belalang' },
+      { id:'tikus-sawah', name:'Tikus Sawah', role:'konsumen', pos:'tikus' },
+      { id:'katak-sawah', name:'Katak', role:'konsumen', pos:'katak' },
+      { id:'burung-pipit', name:'Burung Pipit', role:'konsumen', pos:'pipit' },
+      { id:'ular-sawah', name:'Ular Sawah', role:'konsumen', pos:'ular' },
+      { id:'elang-sawah', name:'Elang', role:'konsumen', pos:'elang' },
+      { id:'pengurai-sawah', name:'Pengurai (Hara)', role:'pengurai', pos:'pengurai' }
+    ];
+    const cycleNodesMarkup = cycleNodes.map((node) =>
+      '<article class="sq-eco-cycle-node sq-eco-cycle-node--' + node.pos + ' sq-eco-cycle-node--' + node.role + '">' +
+        createEcoChainNodeSVG(node.id, node.name, node.role) +
+        '<strong>' + escapeHTML(node.name) + '</strong>' +
+        '<span>' + (node.role === 'produsen' ? 'PRODUSEN' : node.role === 'pengurai' ? 'PENGURAI' : 'KONSUMEN') + '</span>' +
+      '</article>'
+    ).join('');
+    const cycleConnections = '<svg class="sq-eco-cycle-links" viewBox="0 0 1000 420" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs><marker id="sq-eco-cycle-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#b8d98d"/></marker></defs>' +
+      '<g fill="none" stroke="#b8d98d" stroke-width="3" marker-end="url(#sq-eco-cycle-arrow)" opacity=".82">' +
+        '<path d="M130 93 C190 44 250 44 365 93"/><path d="M130 107 C192 178 252 178 365 327"/>' +
+        '<path d="M130 105 C240 12 450 18 625 92"/><path d="M365 93 C415 57 474 57 610 93"/>' +
+        '<path d="M365 327 C432 275 490 250 625 243"/><path d="M625 93 C690 75 744 75 865 93"/>' +
+        '<path d="M365 93 C560 5 725 15 865 93"/><path d="M625 243 C720 224 790 224 865 243"/>' +
+      '</g>' +
+      '<g fill="none" stroke="#dcae56" stroke-width="2.5" stroke-dasharray="9 8" opacity=".85">' +
+        '<path d="M130 110 C160 370 670 388 865 340"/><path d="M365 113 C395 320 690 370 865 340"/><path d="M865 265 Q940 295 865 340"/>' +
+      '</g>' +
+      '<g fill="#fff0b3">' +
+        '<circle r="5"><animateMotion path="M130 93 C190 44 250 44 365 93" dur="3.4s" repeatCount="indefinite"/></circle>' +
+        '<circle r="5"><animateMotion path="M365 93 C415 57 474 57 610 93" dur="3.8s" begin="-1.1s" repeatCount="indefinite"/></circle>' +
+        '<circle r="5"><animateMotion path="M625 93 C690 75 744 75 865 93" dur="3.2s" begin="-2s" repeatCount="indefinite"/></circle>' +
+      '</g></svg>';
     const symbiosisMarkup = INTERACTION_PATTERNS.map((pattern) => `
       <article class="sq-eko-symbiosis-card">
         <div class="sq-eko-symbiosis-head">
@@ -1818,7 +1746,7 @@ export function createKomponenEkosistem(options = {}) {
         <div class="sq-eko-inspector sq-eko-inspector--biotik" aria-live="polite">
           <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
             <h4 style="margin: 0; font-size: 1rem; color: #182226;">
-              ${escapeHTML(selectedNode.icon)} ${escapeHTML(selectedNode.name)}
+              ${createEcoChainNodeSVG(selectedNode.id, selectedNode.name, selectedNode.trophic)} ${escapeHTML(selectedNode.name)}
             </h4>
             <span class="sq-eko-comp-pill sq-eko-comp-pill--biotik">
               ${escapeHTML(selectedNode.trophic)}
@@ -1839,43 +1767,7 @@ export function createKomponenEkosistem(options = {}) {
               Di alam, beberapa rantai makanan saling bertaut membentuk <strong>jaring-jaring makanan</strong>.
               Zat hara dari <strong>pengurai</strong> kembali dimanfaatkan oleh <strong>produsen</strong>.
             </p>
-            <svg viewBox="0 0 360 185" class="sq-eko-web-svg" role="img" aria-label="Diagram jaring-jaring makanan ekosistem sawah">
-              <rect width="360" height="185" rx="12" fill="#faf8f5" />
-              <g stroke="#8a6d36" stroke-width="1.6" fill="none" opacity="0.78">
-                <line x1="72" y1="145" x2="55" y2="96" />
-                <line x1="72" y1="145" x2="145" y2="96" />
-                <line x1="55" y1="96" x2="96" y2="48" />
-                <line x1="145" y1="96" x2="96" y2="48" />
-                <line x1="145" y1="96" x2="215" y2="48" />
-                <line x1="96" y1="48" x2="215" y2="48" />
-                <line x1="215" y1="48" x2="300" y2="28" />
-                <line x1="145" y1="96" x2="300" y2="28" />
-                <path d="M300 44 Q326 115 288 148" stroke="#2d5a4c" stroke-dasharray="4 3" />
-                <path d="M245 154 L118 154" stroke="#2d5a4c" stroke-dasharray="4 3" />
-              </g>
-              <g font-family="DM Sans, sans-serif" font-size="11" font-weight="700" text-anchor="middle">
-                <rect x="26" y="138" width="92" height="26" rx="8" fill="#2d5a4c" />
-                <text x="72" y="155" fill="#ffffff">🌾 Padi (Produsen)</text>
-
-                <rect x="14" y="80" width="82" height="24" rx="8" fill="#e6f0ec" stroke="#2d5a4c" />
-                <text x="55" y="96" fill="#182226">🦗 Belalang</text>
-
-                <rect x="108" y="80" width="76" height="24" rx="8" fill="#e6f0ec" stroke="#2d5a4c" />
-                <text x="146" y="96" fill="#182226">🐀 Tikus</text>
-
-                <rect x="58" y="34" width="76" height="24" rx="8" fill="#f3ebd9" stroke="#b79c6b" />
-                <text x="96" y="50" fill="#182226">🐸 Katak</text>
-
-                <rect x="178" y="34" width="74" height="24" rx="8" fill="#f3ebd9" stroke="#b79c6b" />
-                <text x="215" y="50" fill="#182226">🐍 Ular</text>
-
-                <rect x="262" y="14" width="78" height="24" rx="8" fill="#f7e4df" stroke="#c97a63" />
-                <text x="301" y="30" fill="#182226">🦅 Elang</text>
-
-                <rect x="242" y="138" width="102" height="26" rx="8" fill="#36637d" />
-                <text x="293" y="155" fill="#ffffff">🍄 Pengurai (Hara)</text>
-              </g>
-            </svg>
+            <div class="sq-eco-cycle-diagram" role="group" aria-label="Jaring-jaring makanan dan siklus zat hara">${cycleConnections}<div class="sq-eco-cycle-nodes">${cycleNodesMarkup}</div><p class="sq-eco-cycle-caption">Panah hijau menunjukkan aliran energi. Garis emas putus-putus menunjukkan sisa organisme yang diurai menjadi hara dan kembali dimanfaatkan tumbuhan.</p></div>
             <p style="margin: 0; font-size: 0.78rem; color: #5b6770;">
               Garis penuh menunjukkan aliran energi makanan; garis putus-putus menunjukkan siklus zat hara melalui pengurai.
             </p>
@@ -1966,11 +1858,11 @@ export function createKomponenEkosistem(options = {}) {
 
             <div class="sq-eko-type-lists">
               <div class="sq-eko-type-box sq-eko-type-box--biotik">
-                <h5>🌱 Contoh Komponen Biotik</h5>
+                <h5><span class="sq-eko-mini-heading-art">${createEcoChainNodeSVG("tumbuhan","Tumbuhan","produsen")}</span> Contoh Komponen Biotik</h5>
                 <ul>${bioticListMarkup}</ul>
               </div>
               <div class="sq-eko-type-box sq-eko-type-box--abiotik">
-                <h5>💧 Contoh Komponen Abiotik</h5>
+                <h5><span class="sq-eko-mini-heading-art">${createEcoChainNodeSVG("abiotik-air","Air","abiotik")}</span> Contoh Komponen Abiotik</h5>
                 <ul>${abioticListMarkup}</ul>
               </div>
             </div>

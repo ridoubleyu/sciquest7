@@ -977,7 +977,7 @@ export const FOOD_WEBS = [
         name: 'Padi',
         scientificName: 'Oryza sativa',
         role: 'produsen',
-        icon: '🌾',
+        icon: '',
 
         position: {
           x: 16,
@@ -1001,7 +1001,7 @@ export const FOOD_WEBS = [
         scientificName: 'Orthoptera',
 
         role: 'konsumen',
-        icon: '🦗',
+        icon: '',
 
         position: {
           x: 37,
@@ -1025,7 +1025,7 @@ export const FOOD_WEBS = [
         scientificName: 'Rattus argentiventer',
 
         role: 'konsumen',
-        icon: '🐀',
+        icon: '',
 
         position: {
           x: 37,
@@ -1049,7 +1049,7 @@ export const FOOD_WEBS = [
         scientificName: 'Anura',
 
         role: 'konsumen',
-        icon: '🐸',
+        icon: '',
 
         position: {
           x: 61,
@@ -1073,7 +1073,7 @@ export const FOOD_WEBS = [
         scientificName: 'Lonchura',
 
         role: 'konsumen',
-        icon: '🐦',
+        icon: '',
 
         position: {
           x: 63,
@@ -1097,7 +1097,7 @@ export const FOOD_WEBS = [
         scientificName: 'Serpentes',
 
         role: 'konsumen',
-        icon: '🐍',
+        icon: '',
 
         position: {
           x: 84,
@@ -1121,7 +1121,7 @@ export const FOOD_WEBS = [
         scientificName: 'Accipitridae',
 
         role: 'konsumen',
-        icon: '🦅',
+        icon: '',
 
         position: {
           x: 85,
@@ -1145,7 +1145,7 @@ export const FOOD_WEBS = [
         scientificName: 'Berbagai kelompok pengurai',
 
         role: 'pengurai',
-        icon: '🍄',
+        icon: '',
 
         position: {
           x: 52,
@@ -1269,7 +1269,7 @@ export const FOOD_WEBS = [
         scientificName: 'Vegetasi hutan',
 
         role: 'produsen',
-        icon: '🌳',
+        icon: '',
 
         position: {
           x: 15,
@@ -1293,7 +1293,7 @@ export const FOOD_WEBS = [
         scientificName: 'Vegetasi rumput',
 
         role: 'produsen',
-        icon: '🌱',
+        icon: '',
 
         position: {
           x: 15,
@@ -1317,7 +1317,7 @@ export const FOOD_WEBS = [
         scientificName: 'Larva Lepidoptera',
 
         role: 'konsumen',
-        icon: '🐛',
+        icon: '',
 
         position: {
           x: 39,
@@ -1341,7 +1341,7 @@ export const FOOD_WEBS = [
         scientificName: 'Cervidae',
 
         role: 'konsumen',
-        icon: '🦌',
+        icon: '',
 
         position: {
           x: 39,
@@ -1365,7 +1365,7 @@ export const FOOD_WEBS = [
         scientificName: 'Insectivorous birds',
 
         role: 'konsumen',
-        icon: '🐦',
+        icon: '',
 
         position: {
           x: 63,
@@ -1389,7 +1389,7 @@ export const FOOD_WEBS = [
         scientificName: 'Serpentes',
 
         role: 'konsumen',
-        icon: '🐍',
+        icon: '',
 
         position: {
           x: 82,
@@ -1413,7 +1413,7 @@ export const FOOD_WEBS = [
         scientificName: 'Accipitridae',
 
         role: 'konsumen',
-        icon: '🦅',
+        icon: '',
 
         position: {
           x: 82,
@@ -1437,7 +1437,7 @@ export const FOOD_WEBS = [
         scientificName: 'Berbagai kelompok pengurai',
 
         role: 'pengurai',
-        icon: '🍄',
+        icon: '',
 
         position: {
           x: 53,
@@ -1549,7 +1549,7 @@ export const FOOD_WEBS = [
         scientificName: 'Phytoplankton',
 
         role: 'produsen',
-        icon: '🟢',
+        icon: '',
 
         position: {
           x: 14,
@@ -1573,7 +1573,7 @@ export const FOOD_WEBS = [
         scientificName: 'Aquatic plants',
 
         role: 'produsen',
-        icon: '🪷',
+        icon: '',
 
         position: {
           x: 14,
@@ -1597,7 +1597,7 @@ export const FOOD_WEBS = [
         scientificName: 'Zooplankton',
 
         role: 'konsumen',
-        icon: '🦠',
+        icon: '',
 
         position: {
           x: 39,
@@ -1621,7 +1621,7 @@ export const FOOD_WEBS = [
         scientificName: 'Small freshwater fish',
 
         role: 'konsumen',
-        icon: '🐟',
+        icon: '',
 
         position: {
           x: 61,
@@ -1645,7 +1645,7 @@ export const FOOD_WEBS = [
         scientificName: 'Large freshwater fish',
 
         role: 'konsumen',
-        icon: '🐠',
+        icon: '',
 
         position: {
           x: 83,
@@ -1669,7 +1669,7 @@ export const FOOD_WEBS = [
         scientificName: 'Water birds',
 
         role: 'konsumen',
-        icon: '🦆',
+        icon: '',
 
         position: {
           x: 83,
@@ -1693,7 +1693,7 @@ export const FOOD_WEBS = [
         scientificName: 'Aquatic decomposers',
 
         role: 'pengurai',
-        icon: '🍄',
+        icon: '',
 
         position: {
           x: 48,

@@ -4,6 +4,7 @@
    File: src/features/ekologi/peta-ekosistem.js
 ========================================================= */
 
+import { createRainforestMapSVG, createEcoMapIconSVG } from './eco-svg-atlas.js';
 
 /* =========================================================
    UTILITIES
@@ -204,175 +205,7 @@ function normalizeEcosystem(rawEcosystem, index) {
 ========================================================= */
 
 function createMapArtwork() {
-  return `
-    <svg
-      class="sq-ekologi-map-artwork"
-      viewBox="0 0 1000 560"
-      xmlns="http://www.w3.org/2000/svg"
-      preserveAspectRatio="xMidYMid slice"
-      role="img"
-      aria-label="Ilustrasi lanskap pegunungan, hutan, sungai, dan lingkungan alami"
-    >
-
-      <defs>
-        <linearGradient id="sq-map-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#BFD5C9"/>
-          <stop offset="100%" stop-color="#DDE8D8"/>
-        </linearGradient>
-
-        <linearGradient id="sq-map-water" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#9BCBC0"/>
-          <stop offset="100%" stop-color="#568F88"/>
-        </linearGradient>
-
-        <linearGradient id="sq-map-ground" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#91AB81"/>
-          <stop offset="100%" stop-color="#526F56"/>
-        </linearGradient>
-
-        <filter id="sq-map-soft-shadow">
-          <feGaussianBlur stdDeviation="10"/>
-        </filter>
-      </defs>
-
-
-      <!-- SKY -->
-
-      <rect
-        width="1000"
-        height="560"
-        fill="url(#sq-map-sky)"
-      />
-
-      <circle
-        cx="800"
-        cy="100"
-        r="54"
-        fill="#F1DFA8"
-        opacity=".85"
-      />
-
-      <circle
-        cx="800"
-        cy="100"
-        r="75"
-        fill="#F1DFA8"
-        opacity=".17"
-        filter="url(#sq-map-soft-shadow)"
-      />
-
-
-      <!-- CLOUDS -->
-
-      <g fill="#F5F5EA" opacity=".75">
-        <ellipse cx="160" cy="105" rx="60" ry="18"/>
-        <ellipse cx="195" cy="95" rx="35" ry="25"/>
-        <ellipse cx="230" cy="108" rx="45" ry="16"/>
-
-        <ellipse cx="590" cy="145" rx="53" ry="15"/>
-        <ellipse cx="620" cy="133" rx="32" ry="23"/>
-        <ellipse cx="650" cy="146" rx="39" ry="14"/>
-      </g>
-
-
-      <!-- DISTANT MOUNTAINS -->
-
-      <path
-        d="M0 300 L145 120 L260 270 L390 90 L570 295 L720 135 L900 285 L1000 190 L1000 560 L0 560Z"
-        fill="#98AF9C"
-        opacity=".8"
-      />
-
-      <path
-        d="M390 90 L430 155 L395 140 L375 171 L350 142Z"
-        fill="#EEF0E7"
-      />
-
-      <path
-        d="M720 135 L765 194 L730 174 L708 205 L687 175Z"
-        fill="#F1F1E8"
-      />
-
-
-      <!-- HILLS -->
-
-      <path
-        d="M0 320 Q180 230 350 310 T700 300 T1000 280 L1000 560 L0 560Z"
-        fill="#8AA77F"
-      />
-
-      <path
-        d="M0 385 Q190 300 420 375 T780 340 T1000 365 L1000 560 L0 560Z"
-        fill="#658764"
-      />
-
-      <path
-        d="M0 445 Q170 390 350 430 T710 410 T1000 430 L1000 560 L0 560Z"
-        fill="url(#sq-map-ground)"
-      />
-
-
-      <!-- RIVER -->
-
-      <path
-        d="M520 560
-           Q485 480 550 430
-           Q620 380 565 320
-           Q530 280 590 240
-           Q670 205 700 180
-           Q620 245 650 305
-           Q700 370 620 425
-           Q560 475 610 560Z"
-        fill="url(#sq-map-water)"
-      />
-
-      <path
-        d="M555 560
-           Q525 480 580 430
-           Q650 375 590 320"
-        stroke="#D5E9D9"
-        stroke-width="4"
-        fill="none"
-        opacity=".65"
-      />
-
-
-      <!-- FOREST -->
-
-      <g>
-        <path d="M55 435 L85 295 L115 435Z" fill="#426A52"/>
-        <path d="M70 380 L85 250 L100 380Z" fill="#557B5B"/>
-
-        <path d="M130 455 L170 275 L210 455Z" fill="#355F49"/>
-        <path d="M145 380 L170 245 L195 380Z" fill="#5A825E"/>
-
-        <path d="M850 430 L885 280 L920 430Z" fill="#416B51"/>
-        <path d="M865 360 L885 235 L905 360Z" fill="#638765"/>
-
-        <path d="M910 455 L950 300 L990 455Z" fill="#315A46"/>
-        <path d="M925 380 L950 255 L975 380Z" fill="#557F5A"/>
-      </g>
-
-
-      <!-- FOREGROUND DETAILS -->
-
-      <g fill="#C2D1A8" opacity=".9">
-        <circle cx="260" cy="480" r="5"/>
-        <circle cx="285" cy="493" r="4"/>
-        <circle cx="305" cy="478" r="6"/>
-        <circle cx="760" cy="480" r="5"/>
-        <circle cx="790" cy="493" r="4"/>
-        <circle cx="815" cy="480" r="6"/>
-      </g>
-
-      <g stroke="#E5E9D5" stroke-width="2" opacity=".45">
-        <path d="M320 525 Q360 510 395 525"/>
-        <path d="M710 510 Q745 495 775 510"/>
-        <path d="M100 510 Q130 495 160 510"/>
-      </g>
-
-    </svg>
-  `;
+  return createRainforestMapSVG();
 }
 
 
@@ -424,7 +257,7 @@ function createEcosystemDetail(ecosystem, index, total) {
 
       <div class="sq-ekologi-detail-heading">
         <span class="sq-ekologi-detail-symbol" aria-hidden="true">
-          ${escapeHTML(ecosystem.visual || '✳')}
+          ${createEcoMapIconSVG(ecosystem.id)}
         </span>
 
         <h4>${escapeHTML(ecosystem.name)}</h4>
