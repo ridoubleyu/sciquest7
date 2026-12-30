@@ -224,6 +224,8 @@ function renderZatHero() {
               <span>150°</span><i></i><i></i><i></i><i></i><span>−20°</span>
             </div>
 
+            ${renderMatterTransition()}
+
           </div>
 
         </div>
@@ -394,14 +396,15 @@ function renderLearningMethods() {
 
 function renderMatterTransition() {
   return `
-    <header class="sq-zat-transition" aria-labelledby="sq-zat-transition-title">
-      <div class="sq-container sq-zat-transition-inner">
-        <span class="sq-zat-eyebrow">THE WORLD OF MATTER &middot; 01&mdash;03</span>
-        <h2 id="sq-zat-transition-title">Discover the <em>World of Matter</em></h2>
-        <p>Semua benda di sekitar kita tersusun dari zat. Melalui pengamatan dan eksperimen, kita dapat memahami sifat serta perubahan yang terjadi pada materi.</p>
-        <span class="sq-zat-transition-mark" aria-hidden="true">M / 01</span>
-      </div>
-    </header>
+    <aside class="sq-zat-discover-card" aria-label="Discover the World of Matter, tiga submateri">
+      <span class="sq-zat-discover-mark" aria-hidden="true">M</span>
+      <span class="sq-zat-discover-copy">
+        <small>THE WORLD OF MATTER · 01—03</small>
+        <strong>Discover the <em>World of Matter</em></strong>
+        <span>Tiga catatan eksplorasi untuk memahami zat di sekitar kita.</span>
+      </span>
+      <span class="sq-zat-discover-index">M / 01</span>
+    </aside>
   `;
 }
 
@@ -704,6 +707,9 @@ function renderChapterClosingCTA() {
 
 export function renderPage({ state, navigate }) {
 
+  const activeUser = state?.getState?.()?.auth?.user || {};
+  const mascotDisplayName = activeUser.name || 'Alyssa Sheezan';
+
   let currentTemperature = 25;
   let currentState = 'cair';
 
@@ -787,8 +793,6 @@ export function renderPage({ state, navigate }) {
 
       ${renderZatHero()}
 
-      ${renderMatterTransition()}
-
       ${renderChapterContainer()}
 
       ${renderLearningObjectives()}
@@ -834,6 +838,26 @@ export function renderPage({ state, navigate }) {
 
 
       const cleanupFunctions = [];
+
+      // Reuse the shared SciQuest robot companion and show a page-specific greeting.
+      const mascotCompanion = document.querySelector('[data-sq-robot-companion]');
+      const mascotTip = mascotCompanion?.querySelector('.sq-robot-companion-tip');
+      const previousMascotTip = mascotTip?.textContent;
+      const previousMascotTipHidden = mascotTip?.getAttribute('aria-hidden');
+      if (mascotTip) {
+        mascotTip.textContent = `Selamat datang kembali, ${mascotDisplayName}. Yuk, eksplorasi sains!`;
+        mascotTip.setAttribute('aria-hidden', 'false');
+      }
+      mascotCompanion?.classList.add('sq-robot-companion--matter-welcome');
+      cleanupFunctions.push(() => {
+        if (mascotTip) {
+          mascotTip.textContent = previousMascotTip || 'Yuk, eksplorasi sains!';
+          if (previousMascotTipHidden === null) mascotTip.removeAttribute('aria-hidden');
+          else mascotTip.setAttribute('aria-hidden', previousMascotTipHidden);
+        }
+        mascotCompanion?.classList.remove('sq-robot-companion--matter-welcome');
+      });
+
       const backendCleanup = mountChapterLearning({
         container: outlet.querySelector('[data-sq-chapter-api-learning]'),
         chapterTitle: 'Zat dan Perubahannya',
