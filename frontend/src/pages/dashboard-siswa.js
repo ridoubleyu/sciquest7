@@ -1,4 +1,5 @@
 import '../styles/dashboard-siswa.css';
+import { gsap } from 'gsap';
 import { getMyProfile } from '../services/profil-service.js';
 import { getMyProgress, getXPTransactions, getLearningActivityHistory } from '../services/progres-service.js';
 import { getAllChapters } from '../services/materi-service.js';
@@ -263,6 +264,10 @@ export function renderPage({ state, navigate }) {
   let active = true;
   let drawerOpen = false;
   let query = '';
+  let dashboardSplash = null;
+  let splashExitTimeline = null;
+  let splashDismissed = false;
+  let welcomeIntroPlayed = false;
   const parts = {
     profile: { status: 'loading', value: null, error: '' },
     progress: { status: 'loading', value: null, error: '' },
@@ -314,6 +319,229 @@ export function renderPage({ state, navigate }) {
     <a class="sq-student-nav-link" href="/profil" data-dashboard-route><span>◎</span><b>Profil Saya</b></a>
     <button class="sq-student-nav-link sq-student-logout" type="button" data-dashboard-logout><span>↗</span><b>Logout</b></button>`;
 
+  const prefersReducedMotion = () =>
+    document.documentElement.dataset.sqMotion === 'off' ||
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
+  const syncDashboardSplash = () => {
+    if (!dashboardSplash) return;
+    const stateUser = authUser();
+    const profile = parts.profile.value?.user || parts.profile.value || {};
+    const name = profile.name || stateUser.name || 'Explorer';
+    const rewards = parts.rewards.value;
+    const summary = rewards?.summary;
+    const progress = parts.progress.value;
+    const level = safeNumber(summary?.level) || 1;
+    const totalXP = safeNumber(summary?.totalXP);
+    const currentLevelXP = safeNumber(summary?.currentLevelXP);
+    const nextLevelXP = Math.max(1, safeNumber(summary?.nextLevelXP) || 100);
+    const xpPercent = Math.min(100, (currentLevelXP / nextLevelXP) * 100);
+    const completed = safeNumber(progress?.completedLessons);
+    const total = safeNumber(progress?.totalLessons);
+
+    const nameNode = dashboardSplash.querySelector('[data-sq-splash-name]');
+    const levelNode = dashboardSplash.querySelector('[data-sq-splash-level]');
+    const xpNode = dashboardSplash.querySelector('[data-sq-splash-xp]');
+    const xpCaption = dashboardSplash.querySelector('[data-sq-splash-xp-caption]');
+    const ring = dashboardSplash.querySelector('[data-sq-splash-ring]');
+    const lessonsNode = dashboardSplash.querySelector('[data-sq-splash-lessons]');
+    const statusNode = dashboardSplash.querySelector('[data-sq-splash-status]');
+
+    if (nameNode) nameNode.textContent = name;
+    if (levelNode) levelNode.textContent = 'LEVEL ' + String(level).padStart(2, '0');
+    if (xpNode) {
+      xpNode.textContent = parts.rewards.status === 'success'
+        ? totalXP.toLocaleString('id-ID') + ' XP'
+        : parts.rewards.status === 'error' ? 'XP belum tersedia' : 'Menyinkronkan…';
+    }
+    if (xpCaption) {
+      xpCaption.textContent = parts.rewards.status === 'success'
+        ? currentLevelXP.toLocaleString('id-ID') + ' / ' + nextLevelXP.toLocaleString('id-ID') + ' XP menuju level berikutnya'
+        : parts.rewards.status === 'error' ? 'Data reward belum dapat dimuat' : 'Menyiapkan data perjalananmu';
+    }
+    if (ring) ring.style.setProperty('--sq-splash-xp-fill', xpPercent + '%');
+    if (lessonsNode) {
+      lessonsNode.textContent = parts.progress.status === 'success'
+        ? completed + ' / ' + total + ' subbab'
+        : parts.progress.status === 'error' ? 'Belum tersedia' : 'Sinkronisasi…';
+    }
+    if (statusNode) {
+      statusNode.textContent = parts.rewards.status === 'success'
+        ? 'PLAYER PROFILE · TERSINKRON'
+        : parts.rewards.status === 'error' ? 'PLAYER PROFILE · XP OFFLINE' : 'MENYIAPKAN PLAYER PROFILE';
+    }
+  };
+
+  const playWelcomeEntrance = () => {
+    if (!root || welcomeIntroPlayed) return;
+    welcomeIntroPlayed = true;
+    const steps = Array.from(root.querySelectorAll('[data-sq-welcome-step]'));
+    const mascot = root.querySelector('.sq-student-hero-art .sq-student-mascot');
+    if (prefersReducedMotion()) {
+      gsap.set(steps, { clearProps: 'all' });
+      if (mascot) gsap.set(mascot, { clearProps: 'all' });
+      return;
+    }
+
+    gsap.killTweensOf(steps);
+    gsap.set(steps, { autoAlpha: 0, y: -64, scale: 0.965, filter: 'blur(9px)' });
+    const timeline = gsap.timeline({ defaults: { overwrite: 'auto' } });
+    steps.forEach((step, index) => {
+      const position = index === 0 ? 0 : '-=' + (index === 1 ? 0.3 : 0.32);
+      timeline.to(step, {
+        autoAlpha: 1,
+        y: 0,
+        scale: 1,
+        filter: 'blur(0px)',
+        duration: index === 1 ? 0.82 : 0.62,
+        ease: index === 1 ? 'elastic.out(1, 0.62)' : 'back.out(1.75)',
+        clearProps: 'filter,transform'
+      }, position);
+    });
+    if (mascot) {
+      timeline.fromTo(mascot,
+        { autoAlpha: 0, y: 34, scale: 0.78, rotation: 7 },
+        {
+          autoAlpha: 1, y: 0, scale: 1, rotation: 0,
+          duration: 1.05, ease: 'elastic.out(1, 0.58)',
+          clearProps: 'filter,transform'
+        },
+        0.16
+      );
+    }
+    const decorations = root.querySelectorAll('.sq-student-orbit, .sq-student-hero-orbit-glow, .sq-student-hero-tag');
+    if (decorations.length) {
+      timeline.fromTo(decorations,
+        { autoAlpha: 0, scale: 0.7 },
+        { autoAlpha: 1, scale: 1, duration: 0.72, stagger: 0.1, ease: 'back.out(1.8)' },
+        0.24
+      );
+    }
+  };
+
+  const dismissDashboardSplash = ({ skip = false } = {}) => {
+    if (!dashboardSplash || splashDismissed) return;
+    splashDismissed = true;
+    const splash = dashboardSplash;
+    const focusTarget = root?.querySelector('#sq-student-title');
+    if (prefersReducedMotion()) {
+      splash.remove();
+      dashboardSplash = null;
+      document.documentElement.classList.remove('sq-student-splash-open');
+      window.sqLenis?.start?.();
+      playWelcomeEntrance();
+      focusTarget?.setAttribute('tabindex', '-1');
+      focusTarget?.focus({ preventScroll: true });
+      return;
+    }
+
+    playWelcomeEntrance();
+    splashExitTimeline?.kill();
+    splashExitTimeline = gsap.timeline({
+      defaults: { ease: 'power3.inOut' },
+      onComplete: () => {
+        splash.remove();
+        if (dashboardSplash === splash) dashboardSplash = null;
+        document.documentElement.classList.remove('sq-student-splash-open');
+        window.sqLenis?.start?.();
+        focusTarget?.setAttribute('tabindex', '-1');
+        focusTarget?.focus({ preventScroll: true });
+      }
+    });
+    splashExitTimeline.to(splash, {
+      autoAlpha: 0,
+      yPercent: skip ? -70 : -100,
+      scale: skip ? 0.985 : 0.96,
+      duration: skip ? 0.42 : 0.72
+    });
+  };
+
+  const mountDashboardSplash = () => {
+    if (dashboardSplash || !document.body) return;
+    const splash = document.createElement('section');
+    splash.className = 'sq-student-splash';
+    splash.dataset.sqDashboardSplash = '';
+    splash.setAttribute('role', 'dialog');
+    splash.setAttribute('aria-modal', 'true');
+    splash.setAttribute('aria-labelledby', 'sq-student-splash-title');
+    splash.innerHTML = [
+      '<div class="sq-student-splash-aurora" aria-hidden="true"></div>',
+      '<div class="sq-student-splash-stars" aria-hidden="true"></div>',
+      '<div class="sq-student-splash-card">',
+        '<header class="sq-student-splash-topbar">',
+          '<span class="sq-student-splash-brand"><b>S7</b><span>SCIQUEST <strong>7</strong></span></span>',
+          '<span class="sq-student-splash-status"><i></i><span data-sq-splash-status>MENYIAPKAN PLAYER PROFILE</span></span>',
+        '</header>',
+        '<div class="sq-student-splash-main">',
+          '<div class="sq-student-splash-copy">',
+            '<p class="sq-student-splash-kicker"><span>✦</span> YOUR NEXT DISCOVERY STARTS HERE</p>',
+            '<p class="sq-student-splash-overline">MISSION CONTROL · PLAYER ENTRY</p>',
+            '<h2 id="sq-student-splash-title">Welcome back,<br><em data-sq-splash-name>Explorer</em>!</h2>',
+            '<p class="sq-student-splash-description">Setiap rasa ingin tahu membuka dunia baru. Siapkan dirimu untuk menemukan, mencoba, dan mengumpulkan pengalaman sains.</p>',
+            '<div class="sq-student-splash-mission-tags" aria-label="Area petualangan">',
+              '<span><i>01</i> DISCOVER</span><span><i>02</i> EXPERIMENT</span><span><i>03</i> LEVEL UP</span>',
+            '</div>',
+            '<div class="sq-student-splash-actions">',
+              '<button type="button" class="sq-student-splash-start" data-sq-splash-start><span class="sq-student-splash-start-icon" aria-hidden="true">▶</span><span>MULAI PETUALANGAN</span><b aria-hidden="true">↗</b></button>',
+              '<button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro</button>',
+            '</div>',
+          '</div>',
+          '<div class="sq-student-splash-player" aria-label="Status level dan pengalaman">',
+            '<div class="sq-student-splash-player-orbit sq-student-splash-player-orbit--one" aria-hidden="true"></div>',
+            '<div class="sq-student-splash-player-orbit sq-student-splash-player-orbit--two" aria-hidden="true"></div>',
+            '<div class="sq-student-splash-level-ring" data-sq-splash-ring style="--sq-splash-xp-fill:0%">',
+              '<div class="sq-student-splash-level-core"><span>YOUR LEVEL</span><strong data-sq-splash-level>LEVEL 01</strong><small>SCIENCE EXPLORER</small></div>',
+            '</div>',
+            '<div class="sq-student-splash-stat sq-student-splash-stat--xp"><span class="sq-student-splash-stat-icon" aria-hidden="true">✦</span><div><small>TOTAL EXPERIENCE</small><strong data-sq-splash-xp>Menyinkronkan…</strong><p data-sq-splash-xp-caption>Menyiapkan data perjalananmu</p></div></div>',
+            '<div class="sq-student-splash-stat sq-student-splash-stat--lessons"><span class="sq-student-splash-stat-icon" aria-hidden="true">◈</span><div><small>SUBBAB TUNTAS</small><strong data-sq-splash-lessons>Sinkronisasi…</strong><p>Perjalanan belajarmu</p></div></div>',
+            '<span class="sq-student-splash-player-spark sq-student-splash-player-spark--one" aria-hidden="true">✧</span>',
+            '<span class="sq-student-splash-player-spark sq-student-splash-player-spark--two" aria-hidden="true">✦</span>',
+          '</div>',
+        '</div>',
+        '<footer class="sq-student-splash-footer"><span>SCIQUEST 7 · INTERACTIVE SCIENCE WORLD</span><span>STAY CURIOUS. KEEP DISCOVERING.</span></footer>',
+      '</div>'
+    ].join('');
+    document.body.append(splash);
+    dashboardSplash = splash;
+    document.documentElement.classList.add('sq-student-splash-open');
+    window.sqLenis?.stop?.();
+
+    const startButton = splash.querySelector('[data-sq-splash-start]');
+    const skipButton = splash.querySelector('[data-sq-splash-skip]');
+    startButton?.addEventListener('click', () => dismissDashboardSplash());
+    skipButton?.addEventListener('click', () => dismissDashboardSplash({ skip: true }));
+    splash.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dismissDashboardSplash({ skip: true });
+      }
+    });
+    syncDashboardSplash();
+
+    if (prefersReducedMotion()) {
+      splash.classList.add('is-static');
+    } else {
+      const card = splash.querySelector('.sq-student-splash-card');
+      const items = splash.querySelectorAll('.sq-student-splash-topbar, .sq-student-splash-kicker, .sq-student-splash-overline, .sq-student-splash-copy h2, .sq-student-splash-description, .sq-student-splash-mission-tags, .sq-student-splash-actions, .sq-student-splash-player');
+      gsap.fromTo(card, { autoAlpha: 0, scale: 0.92, y: 34, filter: 'blur(12px)' }, {
+        autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)',
+        duration: 0.95, ease: 'expo.out', clearProps: 'filter'
+      });
+      gsap.fromTo(items, { autoAlpha: 0, y: 26 }, {
+        autoAlpha: 1, y: 0, duration: 0.66,
+        stagger: 0.095, delay: 0.16, ease: 'back.out(1.55)',
+        clearProps: 'transform'
+      });
+      gsap.fromTo(splash.querySelectorAll('.sq-student-splash-player-orbit'), {
+        rotation: -18, scale: 0.8
+      }, {
+        rotation: 0, scale: 1, duration: 1.2,
+        stagger: 0.12, delay: 0.26, ease: 'elastic.out(1, 0.75)'
+      });
+    }
+    startButton?.focus({ preventScroll: true });
+  };
+
   const render = () => {
     if (!root) return;
     const stateUser = authUser();
@@ -355,7 +583,27 @@ export function renderPage({ state, navigate }) {
         <div class="sq-student-main">
           <header class="sq-student-topbar"><button class="sq-student-menu-toggle" type="button" data-dashboard-toggle aria-expanded="${drawerOpen}" aria-label="${drawerOpen ? 'Tutup' : 'Buka'} menu siswa"><span></span><span></span><span></span></button><div class="sq-student-breadcrumb"><span>MY LEARNING SPACE</span><b>/</b><strong>Dashboard</strong></div><label class="sq-student-search"><span aria-hidden="true">⌕</span><input type="search" data-dashboard-search placeholder="Cari materi atau ekspedisi…" value="${escapeAttribute(query)}" aria-label="Cari materi atau kuis"></label><div class="sq-student-top-user"><span class="sq-student-xp-pill">✦ <strong>${rewardsState.status === 'success' ? `${safeNumber(xp?.totalXP)} XP` : rewardsState.status === 'error' ? 'XP —' : 'XP …'}</strong></span><span class="sq-student-avatar">${escapeHTML(initial)}</span><div><strong>${escapeHTML(name)}</strong><small>Siswa</small></div><a href="/profil" data-dashboard-route class="sq-student-profile-chevron" aria-label="Buka profil">⌄</a></div></header>
           <div class="sq-student-content">
-            <section class="sq-student-hero" aria-labelledby="sq-student-title"><div class="sq-student-hero-copy"><p class="sq-student-eyebrow">YOUR PERSONAL EXPLORATION HUB</p><h1 id="sq-student-title">Hello, <em>${escapeHTML(name)}</em>!</h1><p>Siap menemukan sesuatu yang baru hari ini? Pilih satu rasa ingin tahu dan mulai jelajahimu.</p>${profileState.status === 'error' ? `<p class="sq-student-profile-alert" role="status">Detail profil belum dapat dimuat. Nama berasal dari sesi terverifikasi. <button type="button" data-dashboard-retry="profile">Coba lagi</button></p>` : ''}<a class="sq-student-button" href="/materi" data-dashboard-route>Mulai eksplorasi <span aria-hidden="true">↗</span></a></div><div class="sq-student-hero-art"><span class="sq-student-orbit sq-student-orbit--one" aria-hidden="true"></span><span class="sq-student-orbit sq-student-orbit--two" aria-hidden="true"></span><img class="sq-student-mascot" src="${mascotImage}" alt="Maskot sains SciQuest7 menyambut ${escapeAttribute(name)} untuk belajar hari ini"><span class="sq-student-bubble sq-student-bubble--one" aria-hidden="true"></span><span class="sq-student-bubble sq-student-bubble--two" aria-hidden="true"></span><span class="sq-student-bubble sq-student-bubble--three" aria-hidden="true"></span><span class="sq-student-star" aria-hidden="true">✦</span><span class="sq-student-hero-tag">FIELD NOTE · ${escapeHTML(String(profile?.role || stateUser.role || 'STUDENT').toUpperCase())}</span></div><span class="sq-student-hero-tape" aria-hidden="true"></span></section>
+            <section class="sq-student-hero sq-student-hero--welcome" aria-labelledby="sq-student-title" data-sq-dashboard-welcome>
+              <div class="sq-student-hero-copy">
+                <p class="sq-student-eyebrow" data-sq-welcome-step="1">YOUR PERSONAL EXPLORATION HUB</p>
+                <h1 id="sq-student-title" data-sq-welcome-step="2">Hello, <em>${escapeHTML(name)}</em>!</h1>
+                <p data-sq-welcome-step="3">Siap menemukan sesuatu yang baru hari ini? Pilih satu rasa ingin tahu dan mulai jelajahimu.</p>
+                ${profileState.status === 'error' ? `<p class="sq-student-profile-alert" role="status">Detail profil belum dapat dimuat. Nama berasal dari sesi terverifikasi. <button type="button" data-dashboard-retry="profile">Coba lagi</button></p>` : ''}
+                <a class="sq-student-button" href="/materi" data-dashboard-route data-sq-welcome-step="4">Mulai eksplorasi <span aria-hidden="true">↗</span></a>
+              </div>
+              <div class="sq-student-hero-art">
+                <span class="sq-student-orbit sq-student-orbit--one" aria-hidden="true"></span>
+                <span class="sq-student-orbit sq-student-orbit--two" aria-hidden="true"></span>
+                <img class="sq-student-mascot" src="${mascotImage}" alt="Maskot sains SciQuest7 menyambut ${escapeAttribute(name)} untuk belajar hari ini">
+                <span class="sq-student-bubble sq-student-bubble--one" aria-hidden="true"></span>
+                <span class="sq-student-bubble sq-student-bubble--two" aria-hidden="true"></span>
+                <span class="sq-student-bubble sq-student-bubble--three" aria-hidden="true"></span>
+                <span class="sq-student-star" aria-hidden="true">✦</span>
+                <span class="sq-student-hero-tag">FIELD NOTE · ${escapeHTML(String(profile?.role || stateUser.role || 'STUDENT').toUpperCase())}</span>
+              </div>
+              <span class="sq-student-hero-tape" aria-hidden="true"></span>
+              <span class="sq-student-hero-orbit-glow" aria-hidden="true"></span>
+            </section>
 
             <section class="sq-student-overview" id="sq-student-overview" aria-label="Ringkasan belajar">
               <article class="sq-student-stat sq-student-stat--xp"><span class="sq-student-stat-icon">✦</span><div><small>TOTAL EXPERIENCE</small>${rewardsState.status === 'loading' ? '<div class="sq-student-line-skeleton"></div>' : rewardsState.status === 'error' ? `<strong class="sq-student-stat-error">XP tidak tersedia</strong><button class="sq-student-inline-retry" data-dashboard-retry="rewards">Coba lagi</button>` : `<strong>${safeNumber(xp?.totalXP)} <span>XP</span></strong><p>${xp?.level ? `Level ${safeNumber(xp.level)}` : 'Tercatat di akunmu'}</p>`}</div><span class="sq-student-stat-decoration" aria-hidden="true">✧</span></article>
@@ -403,6 +651,7 @@ export function renderPage({ state, navigate }) {
       </div>`;
 
     if (query) applySearch(query);
+    syncDashboardSplash();
   };
 
   const applySearch = (value) => {
@@ -478,9 +727,16 @@ export function renderPage({ state, navigate }) {
       root.addEventListener('click', onClick);
       root.addEventListener('input', onInput);
       render();
+      mountDashboardSplash();
       ['profile', 'progress', 'rewards', 'materials', 'activities'].forEach(loadPart);
       return () => {
         active = false;
+        splashExitTimeline?.kill();
+        splashExitTimeline = null;
+        dashboardSplash?.remove();
+        dashboardSplash = null;
+        document.documentElement.classList.remove('sq-student-splash-open');
+        window.sqLenis?.start?.();
         root?.removeEventListener('click', onClick);
         root?.removeEventListener('input', onInput);
       };
