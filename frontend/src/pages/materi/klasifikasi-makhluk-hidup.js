@@ -105,17 +105,17 @@ function renderForestGameHUD() {
     '<span class="sq-forest-hud-identity"><strong>Alyssa Sheezan</strong><small><span data-sq-forest-level>LVL --</span><i aria-hidden="true">·</i> FOREST EXPLORER</small></span>' +
     '<span class="sq-forest-hud-xp"><span class="sq-forest-hud-xp-track"><i data-sq-forest-xp-fill></i></span><small data-sq-forest-xp-copy>XP sedang disinkronkan…</small></span></div>' +
     '<a class="sq-forest-hud-quest" href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas"><span class="sq-forest-quest-pulse" aria-hidden="true"></span>' +
-    '<span><small>ACTIVE QUEST</small><strong>Kenali 12 Spesimen</strong><em>+100 XP</em></span><span class="sq-forest-quest-badge" aria-label="Badge quest">✦</span></a>' +
+    '<span><small>ACTIVE QUEST</small><strong>Amati 12 Spesimen</strong><em>+100 XP</em></span><span class="sq-forest-quest-badge" aria-label="Badge quest">✦</span></a>' +
     '</header></div>';
 }
 
 function renderForestLumi() {
   return '<aside class="sq-forest-lumi" aria-label="Asisten Lumi">' +
-    '<div class="sq-forest-lumi-bubble" data-sq-forest-lumi-tip aria-live="polite">Halo, Penjelajah! Selamat datang di The Living Kingdom.</div>' +
+    '<div class="sq-forest-lumi-bubble" data-sq-forest-lumi-tip aria-live="polite">Halo, Penjelajah! Selamat datang di Natural History Archive.</div>' +
     '<button class="sq-forest-lumi-toggle" type="button" data-sq-forest-lumi-toggle aria-expanded="false" aria-label="Buka panduan Lumi">' +
     '<span class="sq-forest-lumi-aura" aria-hidden="true"></span><span class="sq-forest-lumi-wing sq-forest-lumi-wing--left" aria-hidden="true"></span>' +
     '<span class="sq-forest-lumi-wing sq-forest-lumi-wing--right" aria-hidden="true"></span><span class="sq-forest-lumi-core" aria-hidden="true"><i></i><i></i></span>' +
-    '<span class="sq-forest-lumi-spark" aria-hidden="true">✦</span></button><span class="sq-forest-lumi-caption">LUMI · FOREST GUIDE</span></aside>';
+    '<span class="sq-forest-lumi-spark" aria-hidden="true">✦</span></button><span class="sq-forest-lumi-caption">LUMI · ARCHIVE GUIDE</span></aside>';
 }
 
 
@@ -124,491 +124,93 @@ function renderForestLumi() {
 ========================================================= */
 
 function renderClassificationHero() {
-
   return `
-
-    <section class="sq-klasifikasi-hero sq-3d-scene">
-
-      <div class="sq-klasifikasi-hero-background">
-
-        <span class="sq-klasifikasi-glow sq-klasifikasi-glow--one"></span>
-
-        <span class="sq-klasifikasi-glow sq-klasifikasi-glow--two"></span>
-
-        <span class="sq-klasifikasi-orbit sq-klasifikasi-orbit--one"></span>
-
-        <span class="sq-klasifikasi-orbit sq-klasifikasi-orbit--two"></span>
-
-      </div>
-
-
+    <section class="sq-klasifikasi-hero sq-museum-hero" aria-labelledby="sq-museum-title">
       <div class="sq-container">
-
-        <div class="sq-klasifikasi-breadcrumb">
-
-          <a
-            href="/"
-            data-sq-klasifikasi-navigation="/"
-          >
-
-            Beranda
-
-          </a>
-
-
+        <nav class="sq-klasifikasi-breadcrumb sq-museum-breadcrumb" aria-label="Breadcrumb">
+          <a href="/" data-sq-klasifikasi-navigation="/">Beranda</a>
           <span aria-hidden="true">/</span>
-
-
-          <a
-            href="/materi"
-            data-sq-klasifikasi-navigation="/materi"
-          >
-
-            Materi
-
-          </a>
-
-
+          <a href="/materi" data-sq-klasifikasi-navigation="/materi">Materi</a>
           <span aria-hidden="true">/</span>
+          <span aria-current="page">Klasifikasi Makhluk Hidup</span>
+        </nav>
 
-
-          <span aria-current="page">
-
-            Klasifikasi Makhluk Hidup
-
-          </span>
-
-        </div>
-
-
-        <div class="sq-klasifikasi-hero-content">
-
-
-          <div class="sq-klasifikasi-hero-copy">
-
-
-            <span class="sq-klasifikasi-eyebrow">
-
-              WORLD 02 · THE LIVING KINGDOM
-
-            </span>
-
-
-            <h1 class="sq-klasifikasi-hero-title">
-
-              The Living
-
-              <span>Kingdom.</span>
-
-            </h1>
-
-
-            <p class="sq-klasifikasi-hero-subtitle">
-
-              Klasifikasi makhluk hidup · menjelajahi kehidupan di dalam hutan tropis
-
-            </p>
-
-
+        <div class="sq-museum-hero-layout">
+          <div class="sq-museum-hero-copy">
+            <span class="sq-museum-exhibit-label"><i aria-hidden="true"></i> EXHIBIT 02 · BIOLOGY ARCHIVE</span>
+            <span class="sq-museum-hero-kicker">NATURAL HISTORY MUSEUM · SCIENCE COLLECTION</span>
+            <h1 id="sq-museum-title" class="sq-klasifikasi-hero-title">Klasifikasi Makhluk Hidup<span>.</span></h1>
+            <p class="sq-klasifikasi-hero-subtitle">Sebuah arsip kehidupan, dirawat melalui pengamatan dan pengetahuan.</p>
             <p class="sq-klasifikasi-hero-description">
-
-              Setiap makhluk hidup memiliki karakteristik
-
-              yang menarik. Kenali persamaan dan perbedaannya,
-
-              amati ciri-cirinya, lalu temukan bagaimana
-
-              organisme dikelompokkan berdasarkan karakteristiknya.
-
+              Selamat datang di galeri sejarah alam. Amati karakteristik organisme,
+              telusuri persamaan dan perbedaannya, lalu temukan alasan setiap spesimen
+              ditempatkan dalam kingdom yang tepat.
             </p>
-
-
-            <a
-
-              href="#sq-klasifikasi-atlas"
-
-              class="sq-klasifikasi-start-button sq-interactive sq-interactive-ripple"
-
-              data-sq-klasifikasi-scroll="sq-klasifikasi-atlas"
-
-            >
-
-              Mulai Eksplorasi
-
-              <span class="sq-float-gentle" aria-hidden="true">↓</span>
-
-            </a>
-
-            <a href="#sq-chapter-learning" class="sq-klasifikasi-journal-link" data-sq-klasifikasi-scroll="sq-chapter-learning">Buka Jurnal Materi <span aria-hidden="true">↗</span></a>
-
-
-          </div>
-
-
-          <!-- Specimen Archive Hero Artwork -->
-
-          <div
-
-            class="sq-klasifikasi-hero-visual sq-3d-scene"
-
-            aria-label="Kolase jurnal spesimen tumbuhan dan kupu-kupu"
-
-          >
-
-            <div class="sq-klasifikasi-specimen-board sq-3d-card sq-surface-3d">
-
-
-              <div class="sq-klasifikasi-specimen-frame sq-3d-depth-1">
-
-                <span class="sq-klasifikasi-frame-number">
-
-                  SPECIMEN 001
-
-                </span>
-
-
-                <div class="sq-klasifikasi-specimen-plant sq-3d-depth-2">
-
-                  <img src="${plantSpecimen}" alt="Spesimen daun suplir pada halaman herbarium" fetchpriority="high">
-
-                  <svg
-
-                    viewBox="0 0 220 270"
-
-                    xmlns="http://www.w3.org/2000/svg"
-
-                  >
-
-                    <defs>
-
-                      <linearGradient
-                        id="sqSpecimenLeaf"
-                        x1="0%"
-                        y1="0%"
-                        x2="100%"
-                        y2="100%"
-                      >
-
-                        <stop
-                          offset="0%"
-                          stop-color="#A8BE98"
-                        />
-
-                        <stop
-                          offset="100%"
-                          stop-color="#688A72"
-                        />
-
-                      </linearGradient>
-
-                    </defs>
-
-
-                    <path
-
-                      d="M110 235 C111 183 106 135 111 80"
-
-                      stroke="#718A71"
-
-                      stroke-width="4"
-
-                      fill="none"
-
-                      stroke-linecap="round"
-
-                    />
-
-
-                    <path
-
-                      d="M108 176 C79 165 66 137 68 115 C92 117 112 141 108 176Z"
-
-                      fill="url(#sqSpecimenLeaf)"
-
-                      class="sq-float-gentle"
-
-                    />
-
-
-                    <path
-
-                      d="M110 147 C135 137 148 114 146 91 C121 95 104 120 110 147Z"
-
-                      fill="#9AB38C"
-
-                      class="sq-float-gentle sq-float-delay-1"
-
-                    />
-
-
-                    <path
-
-                      d="M109 112 C83 102 77 78 85 57 C107 67 120 91 109 112Z"
-
-                      fill="#8EA985"
-
-                      class="sq-float-gentle sq-float-delay-2"
-
-                    />
-
-
-                    <path
-
-                      d="M111 88 C127 67 150 64 166 75 C153 96 131 104 111 88Z"
-
-                      fill="#A9BE95"
-
-                      class="sq-float-gentle"
-
-                    />
-
-
-                    <path
-
-                      d="M110 235 L86 256 M110 235 L136 254"
-
-                      stroke="#947E66"
-
-                      stroke-width="3"
-
-                      stroke-linecap="round"
-
-                    />
-
-
-                    <path
-
-                      d="M87 256 Q110 246 136 254"
-
-                      stroke="#947E66"
-
-                      stroke-width="2"
-
-                      fill="none"
-
-                    />
-
-
-                    <g
-
-                      stroke="rgba(255,255,255,0.65)"
-
-                      stroke-width="1.6"
-
-                      fill="none"
-
-                    >
-
-                      <path d="M72 119 L106 168"/>
-
-                      <path d="M143 96 L112 140"/>
-
-                      <path d="M89 61 L109 105"/>
-
-                    </g>
-
-
-                  </svg>
-
-                </div>
-
-
-                <span class="sq-klasifikasi-specimen-caption">
-
-                  PLANTAE · LEAF STUDY
-
-                </span>
-
-
-              </div>
-
-
-              <div class="sq-klasifikasi-floating-specimen sq-surface-3d sq-3d-depth-3 sq-float-gentle">
-
-                <span class="sq-klasifikasi-floating-label">
-
-                  SPECIMEN 002
-
-                </span>
-
-
-                <img src="${animalSpecimen}" alt="Kupu-kupu sebagai spesimen pengamatan" loading="eager">
-                <svg class="sq-klasifikasi-butterfly-doodle"
-
-                  viewBox="0 0 110 90"
-
-                  xmlns="http://www.w3.org/2000/svg"
-
-                >
-
-                  <path
-
-                    d="M55 44 C28 7 4 15 15 47 C23 67 43 62 55 44Z"
-
-                    fill="#D5C7A1"
-
-                    class="sq-anim-breathe"
-
-                  />
-
-
-                  <path
-
-                    d="M55 44 C82 7 106 15 95 47 C87 67 67 62 55 44Z"
-
-                    fill="#AFC1A0"
-
-                    class="sq-anim-breathe"
-
-                  />
-
-
-                  <path
-
-                    d="M55 44 C25 48 31 83 55 71 C79 83 85 48 55 44Z"
-
-                    fill="#B6C8AB"
-
-                  />
-
-
-                  <path
-
-                    d="M55 25 V72"
-
-                    stroke="#647C65"
-
-                    stroke-width="2"
-
-                    stroke-linecap="round"
-
-                  />
-
-                </svg>
-
-              </div>
-
-
-              <span class="sq-klasifikasi-hero-note sq-3d-depth-2">
-
-                KEANEKARAGAMAN ORGANISME
-
-              </span>
-
-
+            <div class="sq-museum-hero-meta" aria-label="Informasi pameran">
+              <span>12 SPESIMEN TERKURASI</span><i aria-hidden="true"></i><span>4 KINGDOM</span><i aria-hidden="true"></i><span>IPA · KELAS VII</span>
             </div>
-
+            <div class="sq-museum-hero-actions">
+              <a href="#sq-klasifikasi-atlas" class="sq-klasifikasi-start-button" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">
+                Jelajahi Koleksi <span aria-hidden="true">→</span>
+              </a>
+              <a href="#sq-chapter-learning" class="sq-klasifikasi-journal-link" data-sq-klasifikasi-scroll="sq-chapter-learning">
+                Baca catatan kurator <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
 
-
+          <div class="sq-museum-hero-display" aria-label="Etalase utama Biology Archive">
+            <div class="sq-museum-display-topline"><span>THE NATURAL HISTORY ARCHIVE</span><span>ROOM 02 / 04</span></div>
+            <div class="sq-museum-display-scene">
+              <div class="sq-museum-display-halo" aria-hidden="true"></div>
+              <figure class="sq-museum-hero-main-specimen">
+                <img src="${biologyArchive}" alt="Ruang koleksi sejarah alam dengan suasana galeri museum" fetchpriority="high">
+                <figcaption><span>COLLECTION ROOM</span><strong>Life, observed.</strong></figcaption>
+              </figure>
+              <figure class="sq-museum-hero-side-specimen sq-museum-hero-side-specimen--plant">
+                <img src="${plantSpecimen}" alt="Spesimen tumbuhan dari koleksi herbarium" loading="eager">
+                <figcaption>HERBARIUM · 012</figcaption>
+              </figure>
+              <figure class="sq-museum-hero-side-specimen sq-museum-hero-side-specimen--animal">
+                <img src="${animalSpecimen}" alt="Spesimen kupu-kupu dalam koleksi zoologi" loading="eager">
+                <figcaption>ZOOLOGY · 001</figcaption>
+              </figure>
+              <span class="sq-museum-display-serial">BIO / 02 — CURATED COLLECTION</span>
+            </div>
+            <div class="sq-museum-display-bottomline"><span>OBSERVE WITH CURIOSITY</span><span>EST. SCIQUEST 7</span></div>
+          </div>
         </div>
-
       </div>
-
     </section>
-
   `;
-
 }
-
 
 /* =========================================================
 03. LEARNING OBJECTIVES
 ========================================================= */
 
-function renderOrganismAtlas(
-
-  classificationFilter,
-
-  organismCards
-
-) {
-
+function renderOrganismAtlas(classificationFilter, organismCards) {
   return `
-
-    <section
-
-      class="sq-klasifikasi-atlas sq-3d-scene"
-
-      id="sq-klasifikasi-atlas"
-
-    >
-
+    <section class="sq-klasifikasi-atlas sq-museum-atlas" id="sq-klasifikasi-atlas" aria-labelledby="sq-museum-atlas-title">
       <div class="sq-container">
+        <header class="sq-klasifikasi-section-heading sq-museum-atlas-heading">
+          <span class="sq-klasifikasi-eyebrow">01 — THE SPECIMEN GALLERY</span>
+          <h2 id="sq-museum-atlas-title">Koleksi kehidupan.</h2>
+          <p>Setiap etalase menyimpan kisah organisme. Pilih sayap pameran untuk menelusuri ciri, kingdom, dan habitatnya.</p>
+          <span class="sq-museum-atlas-total"><strong>12</strong><small>CATALOGUED SPECIMENS</small></span>
+        </header>
 
-
-        <div class="sq-klasifikasi-section-heading">
-
-
-          <span class="sq-klasifikasi-eyebrow">
-
-            ARSIP KEANEKARAGAMAN HAYATI
-
-          </span>
-
-
-          <h2>
-
-            Kenali setiap spesimen.
-
-          </h2>
-
-
-          <p>
-
-            Jelajahi berbagai jenis organisme,
-
-            amati ciri-cirinya, dan temukan
-
-            karakteristik yang membedakannya.
-
-          </p>
-
-
-        </div>
-
-
-
-
-
-        <!-- Classification Filter -->
-
-        <div
-
-          class="sq-klasifikasi-filter-container"
-
-          data-sq-klasifikasi-filter
-
-        >
-
+        <div class="sq-klasifikasi-filter-container sq-museum-filter-container" data-sq-klasifikasi-filter>
           ${classificationFilter.html}
-
         </div>
 
-
-        <!-- Organism Collection -->
-
-        <div
-
-          class="sq-klasifikasi-organism-container sq-stagger"
-
-          data-sq-organism-cards
-
-        >
-
+        <div class="sq-klasifikasi-organism-container sq-stagger sq-museum-organism-container" data-sq-organism-cards>
           ${organismCards.html}
-
         </div>
-
-
       </div>
-
     </section>
-
   `;
-
 }
-
 
 /* =========================================================
 05. ORGANISM DETAIL SECTION
@@ -616,47 +218,55 @@ function renderOrganismAtlas(
 
 function renderFieldNotes() {
   return `
-    <section class="sq-klasifikasi-field-notes" aria-labelledby="sq-field-notes-title">
+    <section class="sq-klasifikasi-field-notes sq-museum-curator-note" aria-labelledby="sq-field-notes-title">
       <div class="sq-container sq-field-notes-layout">
         <div class="sq-field-notes-copy">
-          <span class="sq-klasifikasi-eyebrow">CATATAN PENJELAJAH ALAM</span>
-          <h2 id="sq-field-notes-title">Setiap bentuk kehidupan menyimpan petunjuk.</h2>
-          <p>Amati, bandingkan, dan temukan hubungan di antara berbagai bentuk kehidupan.</p>
-          <span class="sq-field-notes-hand">Lihat dekat. Catat cirinya. Temukan polanya.</span>
+          <span class="sq-klasifikasi-eyebrow">CURATOR’S NOTE · 01</span>
+          <h2 id="sq-field-notes-title">Setiap spesimen menyimpan petunjuk kehidupan.</h2>
+          <p>Perhatikan bentuk, struktur, dan kebiasaan organisme. Dari detail yang tampak, kita dapat membaca hubungan antara makhluk hidup dan lingkungan tempatnya bertahan.</p>
+          <span class="sq-field-notes-hand">Observe carefully. Understand deeply.</span>
         </div>
         <figure class="sq-field-note-photo sq-field-note-photo--large">
-          <img src="${biologyArchive}" alt="Ruang koleksi sejarah alam dengan lembar pengamatan dan spesimen" loading="lazy">
-          <figcaption><span>FIG. 01</span> Ruang untuk rasa ingin tahu</figcaption>
+          <img src="${biologyArchive}" alt="Ruang pamer koleksi sejarah alam" loading="lazy">
+          <figcaption><span>FIG. 01</span> Ruang koleksi sejarah alam</figcaption>
         </figure>
         <figure class="sq-field-note-photo sq-field-note-photo--small">
-          <img src="${fungiSpecimen}" alt="Catatan koleksi jamur dan mikroorganisme" loading="lazy">
-          <figcaption><span>STUDY 02</span> Ragam organisme</figcaption>
+          <img src="${fungiSpecimen}" alt="Spesimen jamur dalam koleksi biologi" loading="lazy">
+          <figcaption><span>STUDY 02</span> Ragam bentuk kehidupan</figcaption>
         </figure>
-        <span class="sq-field-note-stamp" aria-hidden="true">OBSERVE<br>· 02 ·</span>
+        <span class="sq-field-note-stamp" aria-hidden="true">BIOLOGY<br>· 02 ·</span>
       </div>
-    </section>`;
+    </section>
+  `;
 }
 
 function renderSpecimenGallery() {
   const specimens = [
-    { number: 'COLLECTION 01', title: 'Daun dalam pengamatan', src: plantSpecimen, alt: 'Spesimen daun suplir pada kertas herbarium', className: 'plant' },
-    { number: 'COLLECTION 02', title: 'Sayap dan pola', src: animalSpecimen, alt: 'Kupu-kupu spesimen pada lembar koleksi', className: 'insect' },
-    { number: 'COLLECTION 03', title: 'Jamur & mikroorganisme', src: fungiSpecimen, alt: 'Lembar spesimen jamur dan mikroorganisme', className: 'fungi' },
-    { number: 'HABITAT 04', title: 'Kanopi hutan hujan', src: rainforestHabitat, alt: 'Habitat hutan hujan tropis', className: 'forest' },
-    { number: 'HABITAT 05', title: 'Kehidupan perairan', src: aquaticHabitat, alt: 'Habitat terumbu karang dan kehidupan perairan', className: 'water' },
+    { number: 'ARCHIVE 001', title: 'Herbarium studies', src: plantSpecimen, alt: 'Spesimen daun suplir pada kertas herbarium', className: 'plant' },
+    { number: 'ARCHIVE 002', title: 'The wing collection', src: animalSpecimen, alt: 'Kupu-kupu dalam koleksi spesimen zoologi', className: 'insect' },
+    { number: 'ARCHIVE 003', title: 'Mycology studies', src: fungiSpecimen, alt: 'Spesimen jamur dan mikroorganisme', className: 'fungi' },
+    { number: 'HABITAT 004', title: 'Rainforest specimens', src: rainforestHabitat, alt: 'Habitat hutan hujan tropis', className: 'forest' },
+    { number: 'HABITAT 005', title: 'Aquatic life', src: aquaticHabitat, alt: 'Habitat terumbu karang dan kehidupan perairan', className: 'water' },
   ];
   return `
-    <section class="sq-klasifikasi-gallery" aria-labelledby="sq-gallery-title">
+    <section class="sq-klasifikasi-gallery sq-museum-visual-index" aria-labelledby="sq-gallery-title">
       <div class="sq-container">
-        <header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">ARSIP VISUAL · 05 CATATAN</span><h2 id="sq-gallery-title">Satu dunia, beragam kehidupan</h2><p>Keanekaragaman kehidupan hadir dalam aneka bentuk dan habitat—siap diamati lebih dekat.</p></header>
-        <div class="sq-specimen-gallery">${specimens.map((item) => `<figure class="sq-specimen-tile sq-specimen-tile--${item.className}"><button type="button" data-sq-specimen-open data-image="${item.src}" data-alt="${item.alt}" aria-label="Perbesar: ${item.title}"><img src="${item.src}" alt="${item.alt}" loading="lazy"><span class="sq-specimen-zoom" aria-hidden="true">↗</span></button><figcaption><span>${item.number}</span><strong>${item.title}</strong></figcaption></figure>`).join('')}</div>
+        <header class="sq-klasifikasi-section-heading">
+          <span class="sq-klasifikasi-eyebrow">02 — VISUAL INDEX · 05 RECORDS</span>
+          <h2 id="sq-gallery-title">Fragmen dari koleksi.</h2>
+          <p>Catatan visual yang memperlihatkan keragaman bentuk dan habitat dari dunia kehidupan.</p>
+        </header>
+        <div class="sq-specimen-gallery">
+          ${specimens.map((item) => `<figure class="sq-specimen-tile sq-specimen-tile--${item.className}"><button type="button" data-sq-specimen-open data-image="${item.src}" data-alt="${item.alt}" aria-label="Perbesar: ${item.title}"><img src="${item.src}" alt="${item.alt}" loading="lazy"><span class="sq-specimen-zoom" aria-hidden="true">↗</span></button><figcaption><span>${item.number}</span><strong>${item.title}</strong></figcaption></figure>`).join('')}
+        </div>
       </div>
       <dialog class="sq-specimen-dialog" data-sq-specimen-dialog aria-label="Tampilan spesimen"><button type="button" data-sq-specimen-close aria-label="Tutup gambar">×</button><img alt=""></dialog>
-    </section>`;
+    </section>
+  `;
 }
 
 function renderHabitatStory() {
-  return `<section class="sq-klasifikasi-habitat" aria-labelledby="sq-habitat-title"><div class="sq-habitat-image" style="--habitat-image:url('${rainforestHabitat}')" role="img" aria-label="Kanopi hutan hujan tropis yang lebat"></div><div class="sq-habitat-note"><span class="sq-klasifikasi-eyebrow">FIELD NOTE · HABITAT</span><h2 id="sq-habitat-title">Setiap makhluk hidup memiliki habitat.</h2><p>Perhatikan beragam organisme yang dapat ditemukan pada lingkungan berbeda. Habitat memberi konteks untuk mengamati bentuk dan ciri kehidupan.</p><a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Lihat koleksi organisme <span aria-hidden="true">→</span></a></div><span class="sq-habitat-index" aria-hidden="true">OBSERVATION<br>02 / 05</span></section>`;
+  return `<section class="sq-klasifikasi-habitat sq-museum-habitat" aria-labelledby="sq-habitat-title"><div class="sq-habitat-image" style="--habitat-image:url('${rainforestHabitat}')" role="img" aria-label="Habitat hutan hujan tropis yang menjadi ruang hidup beragam organisme"></div><div class="sq-habitat-note"><span class="sq-klasifikasi-eyebrow">03 — HABITAT RECORD</span><h2 id="sq-habitat-title">Kehidupan selalu terhubung dengan tempatnya.</h2><p>Habitat memberi konteks bagi setiap spesimen. Suhu, air, cahaya, dan ketersediaan makanan membentuk cara organisme hidup dan beradaptasi.</p><a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Kembali ke katalog <span aria-hidden="true">→</span></a></div><span class="sq-habitat-index" aria-hidden="true">ARCHIVE<br>02 / 04</span></section>`;
 }
 
 function renderLearningMethod() {
@@ -669,7 +279,7 @@ function renderLearningMethod() {
 }
 
 function renderFinalCTA() {
-  return `<section class="sq-klasifikasi-closing" data-sq-klasifikasi-closing aria-labelledby="sq-closing-title"><div class="sq-closing-leaf sq-closing-leaf--one" aria-hidden="true">❧</div><div class="sq-closing-leaf sq-closing-leaf--two" aria-hidden="true">❧</div><div class="sq-container"><span>FIELD JOURNAL · ENTRY 02</span><h2 id="sq-closing-title">Penemuan berikutnya dimulai dari sini.</h2><p>Kenali keanekaragaman makhluk hidup dan temukan keunikan setiap organisme melalui perjalanan belajar SciQuest7.</p><a href="/login" data-api-continue-learning>Masuk dan Mulai Belajar <span aria-hidden="true">→</span></a></div></section>`;
+  return `<section class="sq-klasifikasi-closing sq-museum-closing" data-sq-klasifikasi-closing aria-labelledby="sq-closing-title"><div class="sq-closing-leaf sq-closing-leaf--one" aria-hidden="true">✧</div><div class="sq-closing-leaf sq-closing-leaf--two" aria-hidden="true">✧</div><div class="sq-container"><span>THE NATURAL HISTORY ARCHIVE · EXHIBIT 02</span><h2 id="sq-closing-title">Keep observing. Keep discovering.</h2><p>Perjalanan memahami kehidupan berlanjut melalui pengamatan, pertanyaan, dan penemuan baru.</p><a href="/login" data-api-continue-learning>Masuk dan Lanjutkan Belajar <span aria-hidden="true">→</span></a></div></section>`;
 }
 
 
@@ -743,9 +353,9 @@ export function renderPage({ state, navigate }) {
 
       sq-klasifikasi-page
 
-    " data-sq-forest-world>
+    " data-sq-forest-world data-sq-museum-world>
 
-      ${renderForestAtmosphere()}
+      <div class="sq-museum-ambient" aria-hidden="true"></div>
       ${renderForestGameHUD()}
       ${renderClassificationHero()}
 
@@ -829,11 +439,11 @@ export function renderPage({ state, navigate }) {
       const forestLumiTip = outlet.querySelector('[data-sq-forest-lumi-tip]');
       const forestReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
       const forestMessages = [
-        { selector: '.sq-klasifikasi-hero', text: 'Selamat datang di The Living Kingdom. Cahaya kanopi menuntun ekspedisimu.' },
+        { selector: '.sq-klasifikasi-hero', text: 'Selamat datang di Natural History Archive. Mari mulai dari satu spesimen.' },
         { selector: '#sq-chapter-learning', text: 'Buka jurnal materi untuk memahami ciri dan pengelompokan kehidupan.' },
-        { selector: '#sq-klasifikasi-atlas', text: 'Pilih kingdom untuk menyaring 12 spesimen dan membuka catatan detailnya.' },
-        { selector: '.sq-klasifikasi-field-notes', text: 'Amati habitat. Setiap organisme punya peran di dalam ekosistem.' },
-        { selector: '.sq-klasifikasi-habitat', text: 'Perhatikan hubungan antara makhluk hidup dan lingkungan tempat tinggalnya.' }
+        { selector: '#sq-klasifikasi-atlas', text: 'Pilih sayap pameran untuk menyaring 12 spesimen dan membuka catatan kurator.' },
+        { selector: '.sq-klasifikasi-field-notes', text: 'Amati detail spesimen; setiap ciri menyimpan petunjuk klasifikasi.' },
+        { selector: '.sq-klasifikasi-habitat', text: 'Telusuri hubungan spesimen dengan habitat dan cara hidupnya.' }
       ];
       let forestScrollFrame = 0;
       const updateForestOnScroll = () => {
