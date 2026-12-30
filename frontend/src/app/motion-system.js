@@ -128,6 +128,41 @@ function getSectionEffect(section, index, effects) {
   return effects[index % effects.length] || 'depth';
 }
 
+
+function applyPrimaryTitleScan(root) {
+  if (!root || prefersReducedMotion()) return;
+  const titles = new Set();
+  const firstMainTitle = root.querySelector('h1');
+  if (firstMainTitle) titles.add(firstMainTitle);
+  root.querySelectorAll('.sq-book-cover-title').forEach((title) => titles.add(title));
+  document.querySelectorAll('.sq-student-splash-copy h2').forEach((title) => titles.add(title));
+
+  titles.forEach((title) => {
+    if (title.dataset.sqTitleScanReady === 'true') return;
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.nodeValue?.trim()) continue;
+      if (node.parentElement?.closest('svg,script,style,.sq-title-scan-run')) continue;
+      textNodes.push(node);
+    }
+    if (!textNodes.length) return;
+
+    title.classList.add('sq-title-scan');
+    title.dataset.sqTitleScanReady = 'true';
+    textNodes.forEach((node) => {
+      const parent = node.parentElement || title;
+      const ink = getComputedStyle(parent).color || getComputedStyle(title).color;
+      const run = document.createElement('span');
+      run.className = 'sq-title-scan-run';
+      run.style.setProperty('--sq-title-ink', ink);
+      run.textContent = node.nodeValue;
+      node.replaceWith(run);
+    });
+  });
+}
+
 function createMotionSystem({ root, outlet }) {
   let curtain;
   let mobileNav;
@@ -202,7 +237,7 @@ function createMotionSystem({ root, outlet }) {
       document.querySelector('[data-sq-lumi-help]')?.setAttribute('aria-expanded', 'false');
       return;
     }
-    const exit = animate(panel, { y: [0, 36], opacity: [1, 0] }, {
+    const exit = animate(panel, { opacity: [1, 0] }, {
       duration: 0.2,
       ease: 'easeIn'
     });
@@ -222,8 +257,8 @@ function createMotionSystem({ root, outlet }) {
     if (!prefersReducedMotion()) {
       animate(lumiSheet, { opacity: [0, 1] }, { duration: 0.22, ease: 'easeOut' });
       animate(lumiSheet.querySelector('.sq-motion-sheet-panel'), {
-        y: [64, 0], scale: [0.97, 1], opacity: [0.7, 1]
-      }, { duration: 0.48, type: 'spring', stiffness: 290, damping: 25 });
+        opacity: [0, 1]
+      }, { duration: 0.32, ease: 'easeOut' });
     }
     lumiSheet.querySelector('[data-sq-sheet-close]')?.focus({ preventScroll: true });
   }
@@ -312,8 +347,10 @@ function createMotionSystem({ root, outlet }) {
 
   function initialisePageScenes(route = {}) {
     killPageScenes();
-    if (!outlet || prefersReducedMotion()) {
-      outlet?.querySelectorAll('[data-sq-motion-reveal]').forEach((element) => {
+    if (!outlet) return;
+    applyPrimaryTitleScan(outlet);
+    if (prefersReducedMotion()) {
+      outlet.querySelectorAll('[data-sq-motion-reveal]').forEach((element) => {
         element.style.opacity = '1';
         element.style.transform = 'none';
       });
@@ -325,36 +362,7 @@ function createMotionSystem({ root, outlet }) {
     activeContext = gsap.context(() => {
       const hero = outlet.querySelector(HERO_SELECTOR) || outlet.querySelector('[class*="hero"]');
       if (hero) {
-        const heading = hero.querySelector('h1, h2');
-        const copy = hero.querySelector('[class*="copy"], [class*="content"]');
         const visual = hero.querySelector('[class*="visual"], [class*="art"], [class*="landscape"], img');
-        const pageOwnsWelcomeMotion = pageId === 'dashboard-siswa';
-        if (heading && !pageOwnsWelcomeMotion) {
-          const titleLines = Array.from(heading.children)
-            .filter((part) => part.tagName !== 'BR' && part.getClientRects().length > 0);
-          if (titleLines.length > 1) {
-            gsap.fromTo(titleLines,
-              { autoAlpha: 0, filter: 'blur(5px)' },
-              {
-                autoAlpha: 1, filter: 'blur(0px)',
-                duration: 0.84, delay: 0.06,
-                stagger: { each: 0.085, from: 'start' },
-                ease: 'power2.out', clearProps: 'filter'
-              }
-            );
-          } else {
-            gsap.fromTo(heading,
-              { autoAlpha: 0, filter: 'blur(5px)' },
-              { autoAlpha: 1, filter: 'blur(0px)', duration: 0.92, delay: 0.06, ease: 'power2.out', clearProps: 'filter' }
-            );
-          }
-        }
-        if (copy && copy !== heading && !pageOwnsWelcomeMotion) {
-          gsap.fromTo(copy,
-            { autoAlpha: 0, filter: 'blur(4px)' },
-            { autoAlpha: 1, filter: 'blur(0px)', duration: 0.78, delay: 0.16, ease: 'power2.out', clearProps: 'filter' }
-          );
-        }
         if (visual) {
           gsap.to(visual, {
             yPercent: -8,
@@ -369,17 +377,6 @@ function createMotionSystem({ root, outlet }) {
             }
           });
         }
-        if (window.innerWidth >= 1120 && heading && hero.offsetHeight > 480 && pageId !== 'expedition') {
-          ScrollTrigger.create({
-            trigger: hero,
-            start: 'top top+=96',
-            end: '+=112',
-            pin: heading,
-            pinSpacing: false,
-            anticipatePin: 1,
-            id: 'sq-motion-' + pageId + '-pinned-heading'
-          });
-        }
       }
 
       const sections = Array.from(outlet.querySelectorAll('section, [data-sq-motion-section]'))
@@ -387,23 +384,6 @@ function createMotionSystem({ root, outlet }) {
       sections.forEach((section, index) => {
         const effect = getSectionEffect(section, index, effects);
         section.dataset.sqMotionSection = effect;
-        const heading = section.querySelector('h2, h3');
-        if (heading) {
-          gsap.fromTo(heading,
-            { autoAlpha: 0, filter: 'blur(3px)', clipPath: 'inset(0 0 22% 0)' },
-            {
-              autoAlpha: 1, filter: 'blur(0px)', clipPath: 'inset(0 0 0% 0)',
-              duration: 0.7, ease: 'power2.out', clearProps: 'filter',
-              scrollTrigger: {
-                trigger: heading,
-                start: 'top 88%',
-                once: true,
-                id: 'sq-motion-' + pageId + '-heading-' + index
-              }
-            }
-          );
-        }
-
         const cards = Array.from(section.querySelectorAll(CARD_SELECTOR))
           .filter((card) => card.closest('section') === section || !card.closest('section'));
         cards.forEach((card) => card.classList.add('sq-motion-card'));
