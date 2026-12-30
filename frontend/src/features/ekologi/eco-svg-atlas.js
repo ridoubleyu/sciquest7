@@ -196,11 +196,6 @@ function organismIllustration(kind, name, role, className) {
   return outer + defs + '<ellipse cx="70" cy="92" rx="50" ry="5" fill="#071b13" opacity=".12" filter="url(#' + id + '-shadow)"/>' + art + close;
 }
 
-function createEcoOrganismSVG(id, name, role) {
-  const key = String(id || name || '').toLowerCase();
-  return organismIllustration(key, name || id, role || '', 'sq-eco-organism-art');
-}
-
 export function createEcoDioramaSVG(typeId) {
   const id = nextSvgId(typeId || 'diorama');
   const start = '<svg class="sq-eko-svg sq-eco-diorama" viewBox="0 0 900 360" role="img" xmlns="http://www.w3.org/2000/svg">';
