@@ -248,25 +248,44 @@ export function renderPage({ navigate } = {}) {
           <span class="sq-book-cover-bottom"><span>SUBBAB ${String(subchapterId).padStart(2, '0')} · JURNAL EKSPLORASI</span><strong>Buka buku <i aria-hidden="true">↗</i></strong></span>
         </button>`;
     bookTurnDirection = '';
-    const learningContent = `<section class="sq-world-content" id="sq-world-content" aria-label="Buku materi">
-      <div class="sq-world-bookcase ${bookOpened ? 'is-open' : 'is-closed'}">${markup}</div>
-      <div data-sq-learning-video></div>
+    const learningContent = `<section class="sq-world-content" id="sq-world-content" aria-label="Buku dan video pembelajaran">
+      <div class="sq-world-media-row">
+        <div class="sq-world-bookcase ${bookOpened ? 'is-open' : 'is-closed'}">${markup}</div>
+        <div class="sq-world-video-slot" data-sq-learning-video aria-label="Video pembelajaran subbab ${subchapterId}"></div>
+      </div>
     </section>`;
+    const explorerNote = `<aside class="sq-world-note-action">
+      <button type="button" class="sq-world-note-button" data-world-note-open aria-haspopup="dialog" aria-controls="sq-world-note-dialog">
+        <span class="sq-world-note-button-kicker">CATATAN PENJELAJAH</span>
+        <span class="sq-world-note-button-title">${esc(world.companion)}</span>
+        <span class="sq-world-note-button-copy">${esc(world.companionRole)}.</span>
+        <span class="sq-world-note-button-hint"><span>Ketuk untuk membuka catatan</span><strong aria-hidden="true">↗</strong></span>
+      </button>
+      <dialog class="sq-world-note-dialog" id="sq-world-note-dialog" data-world-note-dialog aria-labelledby="sq-world-note-title">
+        <div class="sq-world-note-dialog-inner">
+          <div class="sq-world-note-dialog-top">
+            <span class="sq-world-eyebrow">FIELD NOTE · SCIQUEST 7</span>
+            <button type="button" class="sq-world-note-close" data-world-note-close aria-label="Tutup catatan">×</button>
+          </div>
+          <h2 id="sq-world-note-title">${esc(world.companion)}</h2>
+          <p class="sq-world-note-role">${esc(world.companionRole)}.</p>
+          <div class="sq-world-note-details">
+            <p><strong>Suasana</strong><span>${esc(world.atmosphere)}</span></p>
+            <p><strong>Format materi</strong><span>${esc(world.format)}</span></p>
+            <p><strong>Komposisi</strong><span>${esc(world.layout)}</span></p>
+            <p><strong>Lingkungan</strong><span>${esc(world.environment)}</span></p>
+          </div>
+          <p class="sq-world-note-foot">Amati · Pelajari · Temukan</p>
+        </div>
+      </dialog>
+    </aside>`;
     const navigation = `<nav class="sq-world-subnav" aria-label="Navigasi antar submateri"><a href="${chapterHref}" data-world-route>← Kembali ke bab</a>${previous ? `<a href="/materi/pengalaman?subchapterId=${previous.id}" data-world-route>← ${esc(previous.title)}</a>` : '<span>Awal bab</span>'}${next ? `<a class="is-next" href="/materi/pengalaman?subchapterId=${next.id}" data-world-route>Submateri berikutnya: ${esc(next.title)} →</a>` : `<a class="is-next" href="/materi" data-world-route>Jelajahi bab lainnya →</a>`}</nav>`;
     setPageHTML(`<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}">
       <div class="sq-world-shell">
         ${intro}
         <div class="sq-world-main-grid">
           ${learningContent}
-          <aside class="sq-world-side-note">
-            <span class="sq-world-eyebrow">CATATAN PENJELAJAH</span>
-            <h2>${esc(world.companion)}</h2>
-            <p>${esc(world.companionRole)}.</p>
-            <p><strong>Suasana:</strong> ${esc(world.atmosphere)}</p>
-            <p><strong>Format materi:</strong> ${esc(world.format)}</p>
-            <p><strong>Komposisi:</strong> ${esc(world.layout)}</p>
-            <p><strong>Lingkungan:</strong> ${esc(world.environment)}</p>
-          </aside>
+          ${explorerNote}
         </div>
         ${navigation}
       </div>
@@ -313,6 +332,24 @@ export function renderPage({ navigate } = {}) {
       root = outlet.querySelector('[data-sq-learning-world]');
       if (!root) return;
       const onClick = (event) => {
+        const noteDialog = root.querySelector('[data-world-note-dialog]');
+        if (event.target.closest('[data-world-note-open]')) {
+          if (noteDialog && !noteDialog.open) {
+            if (typeof noteDialog.showModal === 'function') noteDialog.showModal();
+            else noteDialog.setAttribute('open', '');
+          }
+          return;
+        }
+        if (event.target.closest('[data-world-note-close]')) {
+          if (noteDialog?.open && typeof noteDialog.close === 'function') noteDialog.close();
+          else noteDialog?.removeAttribute('open');
+          return;
+        }
+        if (event.target === noteDialog) {
+          if (noteDialog.open && typeof noteDialog.close === 'function') noteDialog.close();
+          else noteDialog.removeAttribute('open');
+          return;
+        }
         if (event.target.closest('[data-book-open]')) {
           bookOpened = true; bookSpread = 0; bookTurnDirection = 'open'; render(); return;
         }
