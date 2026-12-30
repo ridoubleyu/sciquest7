@@ -1816,3 +1816,202 @@ body:has(.sq-zat-page) .sq-footer .sq-chip {
   .sq-zat-page .sq-zat-fact-card-art .sq-fact-artwork,
   .sq-zat-page .sq-zat-fact-detail-visual .sq-fact-artwork { animation:none !important; }
 }
+
+
+/* =========================================================
+   MATTER LAB · PAPER / SCRAPBOOK RHYTHM
+   Existing per-world blue, aqua and lavender accents remain intact.
+========================================================= */
+.sq-zat-page .sq-zat-laboratory {
+  position:relative;
+  background:
+    radial-gradient(rgba(43,108,176,.06) .55px,transparent .75px),
+    linear-gradient(145deg,#f2f7f6,#e8f2f0);
+  background-size:8px 8px,auto;
+}
+.sq-zat-page .sq-zat-simulator-panel,
+.sq-zat-page .sq-zat-temperature-panel {
+  border-radius:5px 22px 5px 17px;
+  box-shadow:0 15px 32px rgba(35,73,84,.09),inset 0 1px 0 rgba(255,255,255,.86);
+}
+.sq-zat-page .sq-zat-phase-section,
+.sq-zat-page .sq-zat-facts-section {
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
+  padding-block:clamp(3.5rem,6vw,5.4rem);
+  color:#fbf8ef;
+  background:
+    radial-gradient(circle at 15% 10%,color-mix(in srgb,var(--sq-accent, #2b6cb0) 22%,transparent),transparent 38%),
+    radial-gradient(circle at 86% 88%,rgba(16,185,129,.13),transparent 34%),
+    linear-gradient(132deg,
+      color-mix(in srgb,var(--sq-accent, #2b6cb0) 22%,#10202b 78%),
+      color-mix(in srgb,var(--sq-accent, #2b6cb0) 13%,#102b2d 87%));
+}
+.sq-zat-page .sq-zat-phase-section::before,
+.sq-zat-page .sq-zat-facts-section::before {
+  position:absolute;top:-1px;left:0;right:0;height:22px;content:"";pointer-events:none;
+  background:#e8f2f0;
+  clip-path:polygon(0 0,100% 0,100% 35%,95% 58%,90% 31%,85% 56%,80% 27%,75% 60%,70% 33%,65% 55%,60% 26%,55% 57%,50% 30%,45% 58%,40% 29%,35% 57%,30% 28%,25% 56%,20% 30%,15% 58%,10% 27%,5% 55%,0 31%);
+}
+.sq-zat-page .sq-zat-phase-section::after,
+.sq-zat-page .sq-zat-facts-section::after {
+  position:absolute;bottom:-1px;left:0;right:0;height:22px;content:"";pointer-events:none;
+  background:#e8f2f0;
+  clip-path:polygon(0 70%,5% 38%,10% 66%,15% 39%,20% 72%,25% 36%,30% 66%,35% 38%,40% 72%,45% 39%,50% 68%,55% 36%,60% 69%,65% 38%,70% 72%,75% 38%,80% 67%,85% 36%,90% 69%,95% 40%,100% 70%,100% 100%,0 100%);
+}
+.sq-zat-page .sq-zat-phase-section .sq-zat-section-heading h2,
+.sq-zat-page .sq-zat-facts-section .sq-zat-section-heading h2,
+.sq-zat-page .sq-zat-facts-heading h2 { color:#fffdf6; }
+.sq-zat-page .sq-zat-phase-section .sq-zat-section-heading p,
+.sq-zat-page .sq-zat-facts-section .sq-zat-section-heading p,
+.sq-zat-page .sq-zat-facts-heading p { color:rgba(247,249,239,.78); }
+.sq-zat-page .sq-zat-phase-section .sq-zat-eyebrow,
+.sq-zat-page .sq-zat-facts-section .sq-zat-eyebrow { color:#b9d7cd; }
+
+/* Six phase cards: tilted photo prints with a tactile metal clip. */
+.sq-zat-page .sq-phase-card-grid {
+  gap:clamp(1rem,2vw,1.5rem);
+  align-items:stretch;
+  padding:1rem .35rem 1.25rem;
+}
+.sq-zat-page .sq-phase-card {
+  position:relative;
+  overflow:visible;
+  border:7px solid rgba(255,253,246,.97);
+  border-bottom-width:25px;
+  border-radius:3px;
+  color:#30443a;
+  background:#fffdf6;
+  box-shadow:0 15px 30px rgba(4,18,24,.27),inset 0 1px 0 #fff;
+  transform:rotate(-1.15deg);
+}
+.sq-zat-page .sq-phase-card:nth-child(6n + 2),
+.sq-zat-page .sq-phase-card:nth-child(6n + 5) { transform:rotate(1.35deg) translateY(5px); }
+.sq-zat-page .sq-phase-card:nth-child(6n + 3),
+.sq-zat-page .sq-phase-card:nth-child(6n + 6) { transform:rotate(-.45deg) translateY(2px); }
+.sq-zat-page .sq-phase-card::before,
+.sq-zat-page .sq-zat-fact-card::before {
+  position:absolute;top:-14px;left:50%;z-index:8;width:36px;height:24px;
+  border:2px solid #b8a77d;border-bottom:0;border-radius:7px 7px 2px 2px;
+  background:linear-gradient(90deg,#f5e8c5,#c8b17b 48%,#f5e8c5);
+  box-shadow:0 3px 6px rgba(9,25,30,.19);
+  content:"";transform:translateX(-50%) rotate(2deg);pointer-events:none;
+}
+.sq-zat-page .sq-phase-card::after,
+.sq-zat-page .sq-zat-fact-card::after {
+  position:absolute;top:-18px;left:calc(50% - 8px);z-index:9;width:16px;height:8px;
+  border:1.5px solid #ad9b72;border-bottom:0;border-radius:6px 6px 0 0;
+  content:"";pointer-events:none;
+}
+.sq-zat-page .sq-phase-card:hover,
+.sq-zat-page .sq-phase-card.is-active,
+.sq-zat-page .sq-phase-card[aria-pressed="true"] {
+  z-index:5;
+  transform:translateY(-7px) rotate(0deg) scale(1.015);
+  box-shadow:0 21px 36px rgba(3,16,22,.33);
+}
+.sq-zat-page .sq-phase-card-title { color:#30483c; }
+.sq-zat-page .sq-phase-card-direction { color:#728077; }
+.sq-zat-page .sq-phase-card-diagram {
+  border-radius:3px 3px 9px 9px;
+  border:1px solid rgba(96,141,147,.14);
+  background:linear-gradient(145deg,rgba(243,249,248,.98),rgba(224,239,237,.88));
+  box-shadow:inset 0 1px 0 #fff,0 4px 11px rgba(40,75,78,.06);
+}
+.sq-zat-page .sq-phase-diagram-label { color:#6a8585; }
+
+/* The science-fact cards use the same print treatment; their object art stays colored. */
+.sq-zat-page .sq-zat-facts-section .sq-zat-fact-explorer-intro {
+  margin-bottom:1.1rem;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:5px 15px 5px 12px;
+  color:#f8f6ea;
+  background:rgba(255,255,255,.09);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(10px);
+}
+.sq-zat-page .sq-zat-fact-explorer-intro p { color:rgba(250,248,238,.82); }
+.sq-zat-page .sq-zat-fact-grid {
+  gap:clamp(.85rem,1.6vw,1.2rem);
+  padding:1rem .3rem 1.6rem;
+}
+.sq-zat-page .sq-zat-fact-card {
+  overflow:visible;
+  min-height:230px;
+  border:7px solid rgba(255,253,246,.98);
+  border-bottom-width:25px;
+  border-radius:3px;
+  background:#fffdf6;
+  box-shadow:0 14px 27px rgba(2,16,22,.24);
+  color:#30443a;
+  transform:rotate(-1deg);
+}
+.sq-zat-page .sq-zat-fact-card:nth-child(5n + 2),
+.sq-zat-page .sq-zat-fact-card:nth-child(5n + 4) { transform:rotate(1.25deg) translateY(5px); }
+.sq-zat-page .sq-zat-fact-card:nth-child(5n + 3) { transform:rotate(-.45deg) translateY(2px); }
+.sq-zat-page .sq-zat-fact-card:hover,
+.sq-zat-page .sq-zat-fact-card.is-active,
+.sq-zat-page .sq-zat-fact-card[aria-pressed="true"] {
+  z-index:5;
+  transform:translateY(-7px) rotate(0deg);
+  box-shadow:0 22px 38px rgba(2,16,22,.34);
+}
+.sq-zat-page .sq-zat-fact-card-art {
+  min-height:122px;
+  border-radius:2px;
+  background:linear-gradient(145deg,#edf5f3,#dcece9);
+}
+.sq-zat-page .sq-zat-fact-card-name { color:#2e483d; }
+.sq-zat-page .sq-zat-fact-card-phenomenon { color:#728178; }
+.sq-zat-page .sq-zat-fact-detail {
+  position:relative;
+  border:1px solid rgba(100,140,146,.2);
+  border-radius:6px 20px 6px 16px;
+  background:
+    radial-gradient(rgba(74,101,91,.045) .6px,transparent .8px),
+    linear-gradient(145deg,#fffdf7,#f1f6f1);
+  background-size:8px 8px,auto;
+  box-shadow:0 19px 40px rgba(4,21,27,.2),inset 0 1px 0 #fff;
+}
+.sq-zat-page .sq-zat-fact-detail::before {
+  position:absolute;top:15px;right:16px;z-index:4;
+  display:grid;place-items:center;width:48px;height:48px;
+  border:2px solid rgba(183,145,76,.55);border-radius:50%;
+  color:#8b7041;background:radial-gradient(circle at 32% 27%,#fff9e9,#e8d6aa);
+  box-shadow:0 4px 10px rgba(94,74,39,.16);
+  content:"IPA";font:700 10px 'IBM Plex Mono',monospace;
+  letter-spacing:.08em;transform:rotate(9deg);
+}
+.sq-zat-page .sq-zat-fact-science-note {
+  position:relative;
+  padding:1rem 1.1rem;
+  border:1px solid rgba(182,151,97,.2);
+  border-radius:2px;
+  background:#fbf2da;
+  box-shadow:0 7px 15px rgba(83,69,42,.08);
+  clip-path:polygon(0 2%,9% 0,17% 2%,27% 0,37% 2%,47% 0,58% 2%,68% 0,78% 2%,89% 0,100% 2%,99% 100%,90% 97%,80% 100%,69% 97%,58% 100%,48% 97%,37% 100%,27% 97%,17% 100%,7% 97%,0 100%);
+}
+.sq-zat-page .sq-zat-fact-science-note strong { color:#70592f; }
+.sq-zat-page .sq-zat-fact-science-note p { color:#746747; }
+.sq-zat-page .sq-zat-closing-cta {
+  border-radius:6px 20px 6px 16px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--sq-accent,#2b6cb0) 22%,#172d33 78%),color-mix(in srgb,var(--sq-accent,#2b6cb0) 15%,#213d35 85%));
+  box-shadow:0 17px 35px rgba(18,45,48,.18);
+}
+.sq-zat-page .sq-zat-closing-cta h2,
+.sq-zat-page .sq-zat-closing-cta p { color:#fffdf5; }
+.sq-zat-page .sq-zat-closing-cta .sq-zat-eyebrow { color:#c1dcd1; }
+
+@media(max-width:760px) {
+  .sq-zat-page .sq-phase-card,
+  .sq-zat-page .sq-zat-fact-card { transform:none; }
+  .sq-zat-page .sq-phase-card:nth-child(n),
+  .sq-zat-page .sq-zat-fact-card:nth-child(n) { transform:none; }
+  .sq-zat-page .sq-phase-card:hover,
+  .sq-zat-page .sq-zat-fact-card:hover { transform:translateY(-3px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sq-zat-page .sq-phase-card,
+  .sq-zat-page .sq-zat-fact-card { transition:none; }
+}

@@ -27,7 +27,7 @@
 
 @font-face {
   font-family: 'Baloo 2';
-  src: url('../assets/fonts/Baloo2-latin-ext.ttf') format('truetype');
+  src: url('../assets/fonts/Baloo2[wght].ttf') format('truetype');
   font-style: normal;
   font-weight: 400 800;
   font-display: swap;
@@ -240,6 +240,7 @@
   /* Editorial Serif */
 
   --sq-font-editorial:
+    'Playfair Display',
     'Cormorant Garamond',
     Georgia,
     serif;
@@ -248,7 +249,8 @@
   /* Main Interface Sans Serif */
 
   --sq-font-sans:
-    'DM Sans',
+    'Baloo 2',
+    'Plus Jakarta Sans',
     'Segoe UI',
     sans-serif;
 

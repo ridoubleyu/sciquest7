@@ -27,23 +27,17 @@
 1. DOCUMENT RESET
 ========================================================= */
 
-html[data-sq-page='materi'],
-html[data-sq-page='zat'],
-html[data-sq-page='klasifikasi'],
-html[data-sq-page='ekologi'],
-html[data-sq-page='materi-pengalaman-subbab'],
-html[data-sq-page='tantangan'],
-html[data-sq-page='quiz'] {
-  --sq-font-editorial: 'Baloo 2', system-ui, sans-serif;
-  --sq-font-sans: 'Baloo 2', system-ui, sans-serif;
-  --sq-font-display: 'Baloo 2', system-ui, sans-serif;
-  --sq-font-heading: 'Baloo 2', system-ui, sans-serif;
-  --sq-font-body: 'Baloo 2', system-ui, sans-serif;
-  --sq-font-navigation: 'Baloo 2', system-ui, sans-serif;
-  --font-display: 'Baloo 2', system-ui, sans-serif;
-  --font-editorial: 'Baloo 2', system-ui, sans-serif;
-  --font-body: 'Baloo 2', system-ui, sans-serif;
-  --font-sans: 'Baloo 2', system-ui, sans-serif;
+html[data-sq-page] {
+  --sq-font-editorial: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --sq-font-sans: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --sq-font-display: var(--sq-font-editorial);
+  --sq-font-heading: var(--sq-font-editorial);
+  --sq-font-body: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --sq-font-navigation: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: var(--sq-font-editorial);
+  --font-editorial: var(--sq-font-editorial);
+  --font-body: var(--sq-font-body);
+  --font-sans: var(--sq-font-body);
 }
 
 *,

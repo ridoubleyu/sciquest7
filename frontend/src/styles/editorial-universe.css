@@ -1,0 +1,171 @@
+/* =========================================================
+   SCIQUEST 7 · EDITORIAL EXPLORATION SYSTEM
+   Cross-page typography, tactile surfaces and visual rhythm.
+   Color is inherited from the active SciQuest world tokens.
+========================================================= */
+
+:root {
+  --sq-font-editorial: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  --sq-font-sans: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --sq-font-display: var(--sq-font-editorial);
+  --sq-font-heading: var(--sq-font-editorial);
+  --sq-font-body: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --sq-font-navigation: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --sq-paper-grain: radial-gradient(rgba(70, 91, 83, .075) .55px, transparent .75px);
+  --sq-card-lift: 0 16px 34px rgba(31, 47, 43, .12);
+}
+
+/* Dynamic world wrappers sometimes declare their own font aliases.
+   Keep the active world colors intact while standardizing typography. */
+body :where(
+  .sq-world,
+  .sq-world--zat,
+  .sq-world--klasifikasi,
+  .sq-world--ekologi,
+  .sq-home-page,
+  .sq-materials-page,
+  .sq-quiz-page,
+  .sq-profile-page,
+  .sq-student-layout,
+  .sq-admin-shell,
+  .sq-expedition-app
+) {
+  --sq-font-editorial: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
+  --sq-font-sans: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  --sq-font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
+  --sq-font-heading: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
+  --sq-font-body: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  --sq-font-navigation: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}
+
+html, body {
+  font-family: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+}
+
+body :where(p, li, label, button, input, textarea, select, summary, dd, dt) {
+  font-family: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  letter-spacing: .005em;
+}
+
+body :where(h1, h2, h3, h4, h5, h6, .sq-display-title, .sq-editorial-heading) {
+  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+/* Keep scientific metadata legible and deliberately technical. */
+body :where(
+  code, pre, kbd, samp, time,
+  .sq-text-mono, .sq-eyebrow, .sq-text-uppercase,
+  [class*="eyebrow"], [class*="mono"],
+  [class*="index"], [class*="number"],
+  [class*="temperature"], [class*="counter"]
+) {
+  font-family: 'IBM Plex Mono', Consolas, monospace !important;
+  letter-spacing: .095em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Friendlier explanatory copy on every learning page. */
+body :where(p, li) {
+  line-height: 1.68;
+  font-weight: 500;
+}
+body :where(.sq-description, [class*="description"], [class*="subtitle"]) {
+  font-family: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  line-height: 1.68;
+}
+
+/* CTA language is consistently pill-shaped; icon-only controls are excluded. */
+body :where(
+  a.sq-button, button.sq-button,
+  a[class*="button"]:not([class*="toggle"]),
+  button[class*="button"]:not([class*="toggle"]),
+  .sq-student-button, .sq-expedition-primary
+) {
+  border-radius: 999px !important;
+  font-family: 'Baloo 2', system-ui, sans-serif !important;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+body :where(
+  a.sq-button, button.sq-button,
+  a[class*="button"]:not([class*="toggle"]),
+  button[class*="button"]:not([class*="toggle"])
+)::after {
+  transition: transform .25s ease;
+}
+body :where(
+  a.sq-button, button.sq-button,
+  a[class*="button"]:not([class*="toggle"]),
+  button[class*="button"]:not([class*="toggle"])
+):hover {
+  transform: translateY(-2px);
+}
+
+/* Tactile cards: one consistent lift, retaining each page's own color. */
+body :where(
+  .sq-material-card, .sq-quiz-card, .sq-profile-panel,
+  .sq-specimen-tile, .sq-field-note-photo,
+  .sq-api-experience-link, .sq-student-material-card,
+  .sq-student-stat, .sq-zat-fact-card, .sq-phase-card
+) {
+  transform-style: preserve-3d;
+  transition:
+    transform .32s cubic-bezier(.2,.8,.2,1),
+    box-shadow .32s ease,
+    border-color .25s ease;
+}
+body :where(
+  .sq-material-card, .sq-quiz-card,
+  .sq-api-experience-link, .sq-student-material-card,
+  .sq-zat-fact-card, .sq-phase-card
+):hover {
+  box-shadow: var(--sq-card-lift);
+}
+
+/* Scrapbook utility surfaces reused by material, quiz and journal pages. */
+.sq-polaroid-surface {
+  position: relative;
+  padding: 10px 10px 28px;
+  border: 1px solid rgba(115, 105, 84, .18);
+  background: #fffdf6;
+  box-shadow: 0 9px 22px rgba(30, 43, 40, .14);
+}
+.sq-torn-paper-surface {
+  clip-path: polygon(0 1%, 8% 2.5%, 15% 0, 23% 2%, 32% 0, 42% 2.3%, 52% 0, 62% 2%, 72% 0, 82% 2%, 92% 0, 100% 2%, 100% 96%, 92% 98%, 82% 96%, 72% 100%, 62% 97%, 52% 100%, 42% 97%, 32% 100%, 22% 97%, 12% 100%, 0 97%);
+}
+
+/* Existing page backgrounds and each world's color palette remain untouched. */
+
+/* More tactile image notes on botanical/science atlas cards. */
+body :where(.sq-specimen-tile, .sq-field-note-photo) {
+  border: 7px solid rgba(255, 253, 246, .94);
+  border-bottom-width: 24px;
+  border-radius: 3px;
+  background-color: #fffdf6;
+  box-shadow: 0 12px 28px rgba(26, 39, 35, .16);
+}
+body .sq-specimen-tile:nth-child(3n + 1),
+body .sq-field-note-photo:nth-child(3n + 1) { transform: rotate(-1.4deg); }
+body .sq-specimen-tile:nth-child(3n + 2),
+body .sq-field-note-photo:nth-child(3n + 2) { transform: rotate(1.25deg); }
+body .sq-specimen-tile:hover,
+body .sq-field-note-photo:hover { transform: translateY(-5px) rotate(0deg); }
+
+/* Shared accessibility and motion settings. */
+html[data-sq-motion="off"] *,
+html[data-sq-motion="off"] *::before,
+html[data-sq-motion="off"] *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body *, body *::before, body *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

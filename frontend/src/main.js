@@ -11,6 +11,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 
 // 3. Global stylesheet
 import './style.css';
+import './styles/editorial-universe.css';
 
 // 4. Main application
 import { initApp } from './app/app.js';
