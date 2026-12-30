@@ -417,7 +417,7 @@ function renderPhaseDiagram(phase) {
 
     <svg
 
-      class="sq-phase-diagram sq-3d-scene"
+      class="sq-phase-diagram sq-3d-scene ${phase.energyClass}"
 
       viewBox="0 0 250 78"
 
@@ -442,10 +442,8 @@ function renderPhaseDiagram(phase) {
         rx="13"
 
         fill="${fromVisual.color}"
-
-        fill-opacity="0.12"
-
-        class="sq-phase-chamber"
+        fill-opacity="0.13"
+        class="sq-phase-chamber sq-phase-chamber--${phase.fromState}"
 
       />
 
@@ -463,10 +461,8 @@ function renderPhaseDiagram(phase) {
         rx="13"
 
         fill="${toVisual.color}"
-
-        fill-opacity="0.12"
-
-        class="sq-phase-chamber"
+        fill-opacity="0.13"
+        class="sq-phase-chamber sq-phase-chamber--${phase.toState}"
 
       />
 
@@ -567,7 +563,7 @@ function renderPhaseCard(phase, selectedPhase) {
       "
 
       data-sq-phase="${phase.id}"
-
+      data-energy="${phase.energyClass}"
       aria-pressed="${isActive}"
 
     >
@@ -599,11 +595,7 @@ function renderPhaseCard(phase, selectedPhase) {
       </h3>
 
 
-      <p class="sq-phase-card-direction sq-3d-depth-1">
-
-        ${phase.direction}
-
-      </p>
+      <p class="sq-phase-card-direction sq-3d-depth-1"><span class="sq-phase-direction-label">${phase.direction}</span></p>
 
 
       <div class="sq-phase-card-diagram sq-surface-3d sq-3d-depth-2">
@@ -616,9 +608,8 @@ function renderPhaseCard(phase, selectedPhase) {
       <div class="sq-phase-card-footer sq-3d-depth-1">
 
         <span class="sq-phase-card-energy ${phase.energyClass}">
-
+          <span class="sq-phase-energy-icon" aria-hidden="true">${phase.energyClass === 'endothermic' ? '♨' : '❄'}</span>
           ${phase.energyType}
-
         </span>
 
 
@@ -626,9 +617,8 @@ function renderPhaseCard(phase, selectedPhase) {
           class="sq-phase-card-indicator"
           aria-hidden="true"
         >
-
-          →
-
+          <span class="sq-phase-card-indicator-arrow" aria-hidden="true">→</span>
+          <span class="sq-phase-card-indicator-label">Mulai</span>
         </span>
 
       </div>

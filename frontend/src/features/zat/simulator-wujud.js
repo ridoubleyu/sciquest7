@@ -575,8 +575,8 @@ function renderSimulator(initialState, initialTemperature) {
       class="sq-zat-simulator sq-3d-scene"
 
       data-sq-state-simulator
-
       data-current-state="${initialState}"
+      data-energy="neutral"
 
     >
 
@@ -610,6 +610,7 @@ function renderSimulator(initialState, initialTemperature) {
 
       <div
         class="sq-zat-particle-stage sq-surface-3d sq-3d-depth-2"
+        data-energy="neutral"
         data-sq-particle-scene
       >
 
@@ -883,6 +884,8 @@ export function createStateSimulator({
 
 
     mountedContainer.dataset.currentState = currentState;
+    const energyMode = currentTemperature >= 35 ? 'endothermic' : currentTemperature <= 15 ? 'exothermic' : 'neutral';
+    mountedContainer.dataset.energy = energyMode;
 
 
     /* Update particle scene */
@@ -893,7 +896,7 @@ export function createStateSimulator({
 
 
     if (particleScene) {
-
+      particleScene.dataset.energy = energyMode;
       particleScene.innerHTML = renderParticleScene(
         currentState
       );

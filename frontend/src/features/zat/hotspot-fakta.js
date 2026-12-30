@@ -811,7 +811,7 @@ function renderFactCard(fact, selectedFact) {
       "
 
       data-sq-fact="${fact.id}"
-
+      data-energy="${fact.energyType === 'endothermic' ? 'endothermic' : 'exothermic'}"
       aria-pressed="${isActive}"
 
     >

@@ -223,8 +223,8 @@ function renderTemperatureControl({
       class="sq-zat-temperature-control sq-3d-scene"
 
       data-sq-temperature-control
-
       data-temperature-level="${information.className}"
+      data-energy="${temperature >= 35 ? 'endothermic' : temperature <= 15 ? 'exothermic' : 'neutral'}"
 
     >
 
@@ -822,6 +822,7 @@ export function createTemperatureControl({
 
       control.dataset.temperatureLevel =
         information.className;
+      control.dataset.energy = currentTemperature >= 35 ? 'endothermic' : currentTemperature <= 15 ? 'exothermic' : 'neutral';
 
     }
 
