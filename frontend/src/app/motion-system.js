@@ -253,32 +253,30 @@ function createMotionSystem({ root, outlet }) {
     const target = event.target instanceof Element ? event.target : null;
     const card = target?.closest('.sq-motion-card');
     if (!card || card.contains(event.relatedTarget)) return;
-    runMotion(card, { y: -5, scale: 1.018, rotateX: 1.2, rotateY: -1.1 }, {
-      duration: 0.24, ease: 'easeOut'
-    });
+    card.classList.add('sq-motion-hover');
+
   }
 
   function handlePointerOut(event) {
     const target = event.target instanceof Element ? event.target : null;
     const card = target?.closest('.sq-motion-card');
     if (!card || card.contains(event.relatedTarget)) return;
-    runMotion(card, { y: 0, scale: 1, rotateX: 0, rotateY: 0 }, {
-      duration: 0.34, ease: [0.22, 1, 0.36, 1]
-    });
+    card.classList.remove('sq-motion-hover', 'sq-motion-pressed');
+
   }
 
   function handlePointerDown(event) {
     const target = event.target instanceof Element ? event.target : null;
     const control = target?.closest('button, [role="button"], .sq-btn-primary, .sq-student-button');
     if (!control || control.disabled || prefersReducedMotion()) return;
-    runMotion(control, { scale: 0.965 }, { duration: 0.1, ease: 'easeOut' });
+    control.classList.add('sq-motion-pressed');
   }
 
   function handlePointerUp(event) {
     const target = event.target instanceof Element ? event.target : null;
     const control = target?.closest('button, [role="button"], .sq-btn-primary, .sq-student-button');
-    if (!control || prefersReducedMotion()) return;
-    runMotion(control, { scale: 1 }, { duration: 0.22, ease: [0.22, 1, 0.36, 1] });
+    if (!control) return;
+    control.classList.remove('sq-motion-pressed');
   }
 
   function handleScroll() {
@@ -336,25 +334,25 @@ function createMotionSystem({ root, outlet }) {
             .filter((part) => part.tagName !== 'BR' && part.getClientRects().length > 0);
           if (titleLines.length > 1) {
             gsap.fromTo(titleLines,
-              { autoAlpha: 0, y: 34, scale: 0.94, filter: 'blur(9px)' },
+              { autoAlpha: 0, filter: 'blur(5px)' },
               {
-                autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)',
+                autoAlpha: 1, filter: 'blur(0px)',
                 duration: 0.84, delay: 0.06,
                 stagger: { each: 0.085, from: 'start' },
-                ease: 'power4.out', clearProps: 'filter'
+                ease: 'power2.out', clearProps: 'filter'
               }
             );
           } else {
             gsap.fromTo(heading,
-              { autoAlpha: 0, y: 34, scale: 0.9, filter: 'blur(11px)' },
-              { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.92, delay: 0.06, ease: 'power4.out', clearProps: 'filter' }
+              { autoAlpha: 0, filter: 'blur(5px)' },
+              { autoAlpha: 1, filter: 'blur(0px)', duration: 0.92, delay: 0.06, ease: 'power2.out', clearProps: 'filter' }
             );
           }
         }
         if (copy && copy !== heading && !pageOwnsWelcomeMotion) {
           gsap.fromTo(copy,
-            { autoAlpha: 0, y: 24 },
-            { autoAlpha: 1, y: 0, duration: 0.78, delay: 0.16, ease: 'power3.out' }
+            { autoAlpha: 0, filter: 'blur(4px)' },
+            { autoAlpha: 1, filter: 'blur(0px)', duration: 0.78, delay: 0.16, ease: 'power2.out', clearProps: 'filter' }
           );
         }
         if (visual) {
@@ -392,10 +390,10 @@ function createMotionSystem({ root, outlet }) {
         const heading = section.querySelector('h2, h3');
         if (heading) {
           gsap.fromTo(heading,
-            { autoAlpha: 0, y: 24, clipPath: 'inset(0 0 22% 0)' },
+            { autoAlpha: 0, filter: 'blur(3px)', clipPath: 'inset(0 0 22% 0)' },
             {
-              autoAlpha: 1, y: 0, clipPath: 'inset(0 0 0% 0)',
-              duration: 0.7, ease: 'power3.out',
+              autoAlpha: 1, filter: 'blur(0px)', clipPath: 'inset(0 0 0% 0)',
+              duration: 0.7, ease: 'power2.out', clearProps: 'filter',
               scrollTrigger: {
                 trigger: heading,
                 start: 'top 88%',
@@ -430,11 +428,12 @@ function createMotionSystem({ root, outlet }) {
 
         if (effect === 'stack') {
           gsap.fromTo(cards, {
-            y: (cardIndex) => 54 + cardIndex * 17,
-            scale: (cardIndex) => 0.91 + cardIndex * 0.012,
-            autoAlpha: 0.35
+            autoAlpha: 0.35,
+            filter: 'blur(5px)'
           }, {
-            y: 0, scale: 1, autoAlpha: 1,
+            autoAlpha: 1,
+            filter: 'blur(0px)',
+            clearProps: 'filter',
             stagger: 0.08, ease: 'power2.out',
             scrollTrigger: {
               trigger: section, start: 'top 78%', end: 'bottom 48%',
@@ -443,12 +442,13 @@ function createMotionSystem({ root, outlet }) {
           });
         } else if (effect === 'stamp') {
           gsap.fromTo(cards, {
-            y: -22, rotation: (cardIndex) => cardIndex % 2 ? 8 : -8,
-            scale: 1.28, autoAlpha: 0
+            autoAlpha: 0,
+            filter: 'blur(5px)'
           }, {
-            x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1,
-            duration: 0.86, stagger: 0.13, ease: 'elastic.out(1, 0.58)',
-            clearProps: 'transform,filter,opacity,visibility',
+            autoAlpha: 1,
+            filter: 'blur(0px)',
+            duration: 0.86, stagger: 0.13, ease: 'power2.out',
+            clearProps: 'filter,opacity,visibility',
             scrollTrigger: {
               trigger: section, start: 'top 84%', once: true,
               id: 'sq-motion-' + pageId + '-stamp-' + index
@@ -456,11 +456,10 @@ function createMotionSystem({ root, outlet }) {
           });
         } else if (effect === 'zoom') {
           gsap.fromTo(cards, {
-            y: (cardIndex) => 46 + cardIndex * 7,
-            scale: 0.82, autoAlpha: 0, filter: 'blur(12px)'
+            autoAlpha: 0, filter: 'blur(8px)'
           }, {
-            x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)',
-            duration: 1.05, stagger: 0.105, ease: 'power4.out', clearProps: 'transform,filter,opacity,visibility',
+            autoAlpha: 1, filter: 'blur(0px)',
+            duration: 1.05, stagger: 0.105, ease: 'power2.out', clearProps: 'filter,opacity,visibility',
             scrollTrigger: {
               trigger: section, start: 'top 82%', once: true,
               id: 'sq-motion-' + pageId + '-zoom-' + index
@@ -468,14 +467,11 @@ function createMotionSystem({ root, outlet }) {
           });
         } else if (effect === 'scatter') {
           gsap.fromTo(cards, {
-            x: (cardIndex) => cardIndex % 2 ? 42 + cardIndex * 3 : -42 - cardIndex * 3,
-            y: (cardIndex) => 36 + (cardIndex % 3) * 10,
-            rotation: (cardIndex) => cardIndex % 2 ? 5 : -5,
-            scale: 0.9, autoAlpha: 0, filter: 'blur(8px)'
+            autoAlpha: 0, filter: 'blur(7px)'
           }, {
-            x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)',
+            autoAlpha: 1, filter: 'blur(0px)',
             duration: 0.88, stagger: { each: 0.105, from: 'edges' },
-            ease: 'power3.out', clearProps: 'transform,filter,opacity,visibility',
+            ease: 'power2.out', clearProps: 'filter,opacity,visibility',
             scrollTrigger: {
               trigger: section, start: 'top 86%', once: true,
               id: 'sq-motion-' + pageId + '-scatter-' + index
@@ -483,11 +479,10 @@ function createMotionSystem({ root, outlet }) {
           });
         } else {
           gsap.fromTo(cards, {
-            y: (cardIndex) => 30 + cardIndex * 5,
-            rotateX: 7, scale: 0.96, autoAlpha: 0, filter: 'blur(6px)'
+            autoAlpha: 0, filter: 'blur(5px)'
           }, {
-            x: 0, y: 0, rotateX: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)',
-            duration: 0.88, stagger: 0.105, ease: 'power3.out', clearProps: 'transform,filter,opacity,visibility',
+            autoAlpha: 1, filter: 'blur(0px)',
+            duration: 0.88, stagger: 0.105, ease: 'power2.out', clearProps: 'filter,opacity,visibility',
             scrollTrigger: {
               trigger: section, start: 'top 86%', once: true,
               id: 'sq-motion-' + pageId + '-depth-' + index
@@ -514,9 +509,9 @@ function createMotionSystem({ root, outlet }) {
         '.sq-field-note-stamp, .sq-profile-badge, .sq-achievement-badge, .sq-quiz-progress-stamp, [data-sq-stamp]'
       );
       if (stamps.length) {
-        gsap.fromTo(stamps, { scale: 1.65, rotation: -13, autoAlpha: 0, y: -16 }, {
-          scale: 1, rotation: 0, autoAlpha: 1, y: 0,
-          duration: 0.82, stagger: 0.12, ease: 'elastic.out(1, 0.48)',
+        gsap.fromTo(stamps, { autoAlpha: 0, filter: 'blur(5px)' }, {
+          autoAlpha: 1, filter: 'blur(0px)',
+          duration: 0.82, stagger: 0.12, ease: 'power2.out', clearProps: 'filter',
           scrollTrigger: {
             trigger: stamps[0].parentElement || outlet,
             start: 'top 86%', once: true,
@@ -543,7 +538,7 @@ function createMotionSystem({ root, outlet }) {
 
     initialisePageScenes(route);
     if (outlet) {
-      runMotion(outlet, { opacity: [0.72, 1], y: [12, 0], scale: [0.988, 1] }, {
+      runMotion(outlet, { opacity: [0.82, 1], filter: ['blur(3px)', 'blur(0px)'] }, {
         duration: 0.68, ease: [0.22, 1, 0.36, 1]
       });
     }
