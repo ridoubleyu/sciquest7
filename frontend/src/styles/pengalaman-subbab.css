@@ -1359,60 +1359,13 @@
   }
 }
 
-/* =========================================================
-   TYPOGRAPHY STAYS IN PLACE — SOFT SCANNING LIGHT
-   No letter/heading translation, scale, or bounce. The scan
-   passes over the text region while every glyph stays still.
-========================================================= */
-.sq-learning-world :is(
-  h1,h2,h3,h4,h5,p,span,strong,em,a,button,small,label,li,summary
-) {
+
+
+/* Typography in the learning world never translates on hover or entry. */
+.sq-learning-world :is(.sq-world-button,.sq-world-option,.sq-book-closed,.sq-book-control):hover,
+.sq-learning-world :is(.sq-world-button,.sq-world-option,.sq-book-closed,.sq-book-control):active {
   transform:none!important;
 }
-.sq-learning-world .sq-world-opening-copy,
-.sq-learning-world .sq-book-leaf-content,
-.sq-learning-world .sq-learning-video-heading,
-.sq-learning-world .sq-world-note-dialog-inner {
-  position:relative;
-  isolation:isolate;
-}
-.sq-learning-world .sq-world-opening-copy::after,
-.sq-learning-world .sq-book-leaf-content::after,
-.sq-learning-world .sq-learning-video-heading::after,
-.sq-learning-world .sq-world-note-dialog-inner::after {
-  position:absolute;
-  z-index:6;
-  inset:0;
-  border-radius:inherit;
-  content:"";
-  background:linear-gradient(
-    to bottom,
-    transparent 0%,
-    transparent 43%,
-    rgba(110,231,183,.035) 47%,
-    rgba(110,231,183,.16) 50%,
-    rgba(255,255,255,.26) 51%,
-    rgba(110,231,183,.07) 53%,
-    transparent 59%,
-    transparent 100%
-  );
-  background-size:100% 235%;
-  background-position:0 -120%;
-  mix-blend-mode:soft-light;
-  opacity:.68;
-  animation:sq-world-stationary-text-scan 8.5s ease-in-out infinite;
-  pointer-events:none;
-}
-@keyframes sq-world-stationary-text-scan {
-  0% {background-position:0 -120%}
-  70%,100% {background-position:0 120%}
-}
-@media(prefers-reduced-motion:reduce) {
-  .sq-learning-world .sq-world-opening-copy::after,
-  .sq-learning-world .sq-book-leaf-content::after,
-  .sq-learning-world .sq-learning-video-heading::after,
-  .sq-learning-world .sq-world-note-dialog-inner::after {
-    animation:none!important;
-    opacity:.18;
-  }
+.sq-learning-world :is(h1,h2,h3,h4,h5,p,li,small,label,strong,em,span,a,button) {
+  transform:none!important;
 }
