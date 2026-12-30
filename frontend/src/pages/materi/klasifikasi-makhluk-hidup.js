@@ -53,6 +53,69 @@ import {
   renderChapterContainer,
 } from '../../features/pembelajaran/integrasi-backend.js';
 import { mountFeature } from '../../features/pembelajaran/mount-feature.js';
+import { isAuthenticated } from '../../services/auth-service.js';
+import { getXPTransactions } from '../../services/progres-service.js';
+
+
+
+/* =========================================================
+   WORLD 02 — LIVING FOREST ATMOSPHERE + GAME HUD
+   Ambient foliage, rays, spores and fireflies are built
+   directly from inline SVG and CSS. No background images.
+========================================================= */
+function renderForestAtmosphere() {
+  const fireflyPositions = [[7,18],[13,42],[18,77],[25,24],[31,63],[38,13],[44,48],[52,79],[58,29],[64,60],[70,16],[76,45],[82,72],[88,26],[93,54],[22,89],[48,92],[97,84]];
+  const fireflies = fireflyPositions.map(([x,y], index) =>
+    '<span class="sq-forest-firefly" style="--firefly-x:' + x + '%;--firefly-y:' + y + '%;--firefly-delay:' + (index * -.73).toFixed(2) + 's;--firefly-duration:' + (5.8 + (index % 5) * .8).toFixed(1) + 's"></span>'
+  ).join('');
+  const spores = Array.from({ length: 12 }, (_, index) =>
+    '<span class="sq-forest-spore" style="--spore-x:' + (5 + ((index * 17) % 91)) + '%;--spore-delay:' + (index * -.91).toFixed(2) + 's;--spore-duration:' + (12 + (index % 4) * 2.1).toFixed(1) + 's"></span>'
+  ).join('');
+
+  const landscape = [
+    '<svg class="sq-forest-landscape" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">',
+    '<defs><linearGradient id="sqForestFarCanopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#164B38"/><stop offset="1" stop-color="#061D17"/></linearGradient>',
+    '<linearGradient id="sqForestNearCanopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D3B2A"/><stop offset="1" stop-color="#03130F"/></linearGradient>',
+    '<linearGradient id="sqForestFern" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4E9A62"/><stop offset="1" stop-color="#0A3B29"/></linearGradient>',
+    '<radialGradient id="sqForestMistGlow"><stop offset="0" stop-color="#A7F3D0" stop-opacity=".28"/><stop offset="1" stop-color="#A7F3D0" stop-opacity="0"/></radialGradient>',
+    '<filter id="sqForestSoftGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter></defs>',
+    '<g data-sq-forest-parallax="-0.035"><ellipse cx="840" cy="660" rx="780" ry="250" fill="url(#sqForestMistGlow)" filter="url(#sqForestSoftGlow)"/><path d="M0 600Q170 430 360 560T760 525T1170 535T1600 490V1000H0Z" fill="#174A36" opacity=".38"/><path d="M0 700Q240 510 460 655T920 640T1320 610T1600 660V1000H0Z" fill="#0C3928" opacity=".48"/></g>',
+    '<g data-sq-forest-parallax="-0.075" fill="url(#sqForestFarCanopy)" opacity=".82"><path d="M40 790V265Q5 266 0 208Q48 150 93 205Q84 126 145 94Q209 133 191 219Q248 176 284 224Q274 285 231 298V790Z"/><path d="M310 790V210Q280 210 277 156Q329 101 373 148Q377 62 438 38Q499 76 479 165Q540 122 571 180Q559 235 516 251V790Z"/><path d="M1040 790V240Q1000 234 1002 180Q1053 120 1098 165Q1110 78 1167 54Q1226 87 1211 177Q1262 130 1305 184Q1295 243 1250 263V790Z"/><path d="M1320 790V260Q1288 253 1291 203Q1342 148 1380 185Q1393 94 1450 72Q1510 104 1492 195Q1544 155 1580 211Q1574 268 1534 284V790Z"/></g>',
+    '<g data-sq-forest-parallax="-0.12" fill="url(#sqForestNearCanopy)" opacity=".92"><path d="M0 1000V430Q34 407 65 355Q82 305 116 282Q150 305 163 362Q197 388 224 444V1000Z"/><path d="M190 1000V520Q225 485 252 430Q282 390 315 380Q354 403 366 470Q396 495 425 546V1000Z"/><path d="M1225 1000V505Q1260 467 1291 405Q1320 357 1353 350Q1391 379 1403 443Q1440 480 1475 532V1000Z"/><path d="M1450 1000V445Q1480 416 1510 360Q1540 317 1570 310Q1602 347 1600 399V1000Z"/><path d="M95 0Q104 120 85 205T115 392M1460 0Q1418 124 1450 223T1410 395" fill="none" stroke="#061A12" stroke-width="30" stroke-linecap="round"/></g>',
+    '<g data-sq-forest-parallax="-0.17" fill="none" stroke="#276B48" stroke-linecap="round" opacity=".8"><path d="M60 0Q95 105 55 175T92 330T38 475" stroke-width="8"/><path d="M1525 0Q1480 85 1530 160T1490 315T1565 455" stroke-width="7"/><path d="M150 0Q185 85 164 150T206 268" stroke-width="4"/><path d="M1385 0Q1354 90 1385 153T1350 292" stroke-width="4"/></g>',
+    '<g data-sq-forest-parallax="-0.2" fill="url(#sqForestFern)" opacity=".9"><path d="M0 1000Q22 900 108 850Q70 933 104 968Q122 874 205 824Q160 917 173 954Q216 858 295 838Q244 920 254 1000Z"/><path d="M1600 1000Q1572 899 1491 847Q1526 932 1492 968Q1472 873 1390 820Q1437 916 1421 956Q1380 858 1302 835Q1354 922 1343 1000Z"/></g></svg>'
+  ].join('');
+
+  const leftFern = '<svg class="sq-forest-edge-art sq-forest-edge-art--left" viewBox="0 0 180 330" xmlns="http://www.w3.org/2000/svg"><path d="M18 330Q65 250 47 164T70 0" fill="none" stroke="#174B31" stroke-width="7" stroke-linecap="round"/><g fill="#2C7046" stroke="#6CB477" stroke-opacity=".28"><path d="M54 198Q5 163 8 122Q53 130 64 169Z"/><path d="M57 166Q93 116 139 121Q122 166 57 177Z"/><path d="M49 121Q7 83 26 45Q67 66 61 112Z"/><path d="M59 101Q90 54 132 63Q112 104 59 111Z"/><path d="M39 270Q2 237 10 204Q48 211 54 252Z"/><path d="M54 249Q100 205 142 219Q111 256 54 258Z"/></g><path d="M126 318Q140 288 131 266Q166 262 175 288Q157 321 126 318Z" fill="#8EAF70"/></svg>';
+  const rightFern = '<svg class="sq-forest-edge-art sq-forest-edge-art--right" viewBox="0 0 180 330" xmlns="http://www.w3.org/2000/svg"><path d="M160 330Q116 249 136 164T111 0" fill="none" stroke="#174B31" stroke-width="7" stroke-linecap="round"/><g fill="#2C7046" stroke="#6CB477" stroke-opacity=".28"><path d="M126 198Q174 163 172 122Q127 130 116 169Z"/><path d="M123 166Q87 116 41 121Q58 166 123 177Z"/><path d="M131 121Q173 83 154 45Q113 66 119 112Z"/><path d="M121 101Q90 54 48 63Q68 104 121 111Z"/><path d="M141 270Q178 237 170 204Q132 211 126 252Z"/><path d="M126 249Q80 205 38 219Q69 256 126 258Z"/></g><path d="M54 318Q40 288 49 266Q14 262 5 288Q23 321 54 318Z" fill="#8EAF70"/></svg>';
+  const butterflyOne = '<svg class="sq-forest-butterfly sq-forest-butterfly--one" viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg"><path d="M50 39C22 0 0 17 15 45C26 65 41 55 50 39Z" fill="#D9F99D" fill-opacity=".72"/><path d="M50 39C78 0 100 17 85 45C74 65 59 55 50 39Z" fill="#FACC15" fill-opacity=".68"/><path d="M50 34V64M50 35Q38 13 30 10M50 35Q62 13 70 10" fill="none" stroke="#E8F8C0" stroke-width="2" stroke-linecap="round"/></svg>';
+  const butterflyTwo = '<svg class="sq-forest-butterfly sq-forest-butterfly--two" viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg"><path d="M50 39C22 0 0 17 15 45C26 65 41 55 50 39Z" fill="#A7F3D0" fill-opacity=".72"/><path d="M50 39C78 0 100 17 85 45C74 65 59 55 50 39Z" fill="#10B981" fill-opacity=".68"/><path d="M50 34V64" stroke="#D1FAE5" stroke-width="2" stroke-linecap="round"/></svg>';
+
+  return '<div class="sq-forest-atmosphere" aria-hidden="true">' +
+    '<div class="sq-forest-sky-mist"></div><div class="sq-forest-god-rays"></div>' +
+    landscape + leftFern + rightFern + butterflyOne + butterflyTwo +
+    '<div class="sq-forest-firefly-field">' + fireflies + '</div>' +
+    '<div class="sq-forest-spore-field">' + spores + '</div><div class="sq-forest-vignette"></div></div>';
+}
+
+function renderForestGameHUD() {
+  return '<div class="sq-forest-hud-wrap"><header class="sq-forest-game-hud" aria-label="Status penjelajah">' +
+    '<div class="sq-forest-hud-player"><span class="sq-forest-hud-avatar" aria-hidden="true">A</span>' +
+    '<span class="sq-forest-hud-identity"><strong>Alyssa Sheezan</strong><small><span data-sq-forest-level>LVL --</span><i aria-hidden="true">·</i> FOREST EXPLORER</small></span>' +
+    '<span class="sq-forest-hud-xp"><span class="sq-forest-hud-xp-track"><i data-sq-forest-xp-fill></i></span><small data-sq-forest-xp-copy>XP sedang disinkronkan…</small></span></div>' +
+    '<a class="sq-forest-hud-quest" href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas"><span class="sq-forest-quest-pulse" aria-hidden="true"></span>' +
+    '<span><small>ACTIVE QUEST</small><strong>Kenali 12 Spesimen</strong><em>+100 XP</em></span><span class="sq-forest-quest-badge" aria-label="Badge quest">✦</span></a>' +
+    '</header></div>';
+}
+
+function renderForestLumi() {
+  return '<aside class="sq-forest-lumi" aria-label="Asisten Lumi">' +
+    '<div class="sq-forest-lumi-bubble" data-sq-forest-lumi-tip aria-live="polite">Halo, Penjelajah! Selamat datang di The Living Kingdom.</div>' +
+    '<button class="sq-forest-lumi-toggle" type="button" data-sq-forest-lumi-toggle aria-expanded="false" aria-label="Buka panduan Lumi">' +
+    '<span class="sq-forest-lumi-aura" aria-hidden="true"></span><span class="sq-forest-lumi-wing sq-forest-lumi-wing--left" aria-hidden="true"></span>' +
+    '<span class="sq-forest-lumi-wing sq-forest-lumi-wing--right" aria-hidden="true"></span><span class="sq-forest-lumi-core" aria-hidden="true"><i></i><i></i></span>' +
+    '<span class="sq-forest-lumi-spark" aria-hidden="true">✦</span></button><span class="sq-forest-lumi-caption">LUMI · FOREST GUIDE</span></aside>';
+}
 
 
 /* =========================================================
@@ -125,23 +188,23 @@ function renderClassificationHero() {
 
             <span class="sq-klasifikasi-eyebrow">
 
-              FIELD JOURNAL · VOL. 02
+              WORLD 02 · THE LIVING KINGDOM
 
             </span>
 
 
             <h1 class="sq-klasifikasi-hero-title">
 
-              Klasifikasi
+              The Living
 
-              <span>Makhluk Hidup.</span>
+              <span>Kingdom.</span>
 
             </h1>
 
 
             <p class="sq-klasifikasi-hero-subtitle">
 
-              Mengenal dan mengelompokkan makhluk hidup
+              Klasifikasi makhluk hidup · menjelajahi kehidupan di dalam hutan tropis
 
             </p>
 
@@ -679,9 +742,10 @@ export function renderPage({ state, navigate }) {
 
       sq-klasifikasi-page
 
-    ">
+    " data-sq-forest-world>
 
-
+      ${renderForestAtmosphere()}
+      ${renderForestGameHUD()}
       ${renderClassificationHero()}
 
       ${renderChapterContainer()}
@@ -700,7 +764,7 @@ export function renderPage({ state, navigate }) {
       ${renderHabitatStory()}
 
       ${renderFinalCTA()}
-
+      ${renderForestLumi()}
 
     </div>
 
