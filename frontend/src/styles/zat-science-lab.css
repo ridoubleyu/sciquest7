@@ -2015,3 +2015,676 @@ body:has(.sq-zat-page) .sq-footer .sq-chip {
   .sq-zat-page .sq-phase-card,
   .sq-zat-page .sq-zat-fact-card { transition:none; }
 }
+
+
+/* =========================================================
+   WORLD 01 — THE MATTER LABORATORY
+   Spatial sci-fi lab / dark liquid glass / compact game HUD
+========================================================= */
+html:has(.sq-zat-page) .sq-header.is-authenticated {
+  color:#e6f6f2!important;
+  background:rgba(6,19,31,.9)!important;
+  border-bottom:1px solid rgba(110,231,183,.14)!important;
+  box-shadow:0 8px 30px rgba(0,0,0,.16)!important;
+  backdrop-filter:blur(20px) saturate(1.2);
+}
+html:has(.sq-zat-page) .sq-main,
+html:has(.sq-zat-page) .sq-page-content,
+html:has(.sq-zat-page) .sq-workspace {
+  background:#06131F!important;
+}
+.sq-zat-page {
+  --zat-deep:#06131F;
+  --zat-teal:#0B2B30;
+  --zat-forest:#09211D;
+  --zat-blue:#0284C7;
+  --zat-sage:#5F8D7E;
+  --zat-mint:#6EE7B7;
+  --zat-amber:#FB923C;
+  --zat-text:#E8F7F2;
+  --zat-muted:#98B9B1;
+  --zat-line:rgba(185,235,220,.16);
+  --zat-glass:rgba(13,42,48,.62);
+  --zat-glass-light:rgba(221,255,247,.055);
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  overflow:visible!important;
+  color:var(--zat-text)!important;
+  background:
+    radial-gradient(ellipse at 9% 8%,rgba(2,132,199,.19),transparent 35rem),
+    radial-gradient(ellipse at 92% 28%,rgba(16,185,129,.16),transparent 36rem),
+    radial-gradient(ellipse at 52% 82%,rgba(2,132,199,.09),transparent 44rem),
+    linear-gradient(145deg,#06131F 0%,#0B2B30 48%,#09211D 100%)!important;
+  font-family:var(--sq-font-body,'Plus Jakarta Sans',system-ui,sans-serif);
+}
+.sq-zat-page::before {
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  content:"";
+  opacity:.12;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(185,235,220,.12) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(185,235,220,.12) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.55),transparent 75%);
+}
+.sq-zat-page::after {
+  position:absolute;
+  z-index:-1;
+  top:12%;
+  right:-14rem;
+  width:35rem;
+  height:35rem;
+  border-radius:50%;
+  content:"";
+  background:radial-gradient(circle,rgba(110,231,183,.095),transparent 69%);
+  filter:blur(25px);
+  pointer-events:none;
+}
+.sq-zat-page .sq-container {
+  width:min(100% - 42px,1280px)!important;
+  max-width:1280px!important;
+}
+.sq-zat-page :is(h1,h2,h3,h4,p,span,strong,small,label,button,a) {
+  text-shadow:none;
+}
+.sq-zat-page a {color:inherit}
+.sq-zat-page .sq-zat-eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:#8FE8CF!important;
+  font:700 .62rem/1.35 var(--sq-font-mono,'JetBrains Mono',monospace)!important;
+  letter-spacing:.16em!important;
+  text-transform:uppercase;
+}
+.sq-zat-page .sq-zat-eyebrow::before {display:none!important}
+.sq-zat-page .sq-zat-eyebrow i {
+  width:7px;height:7px;border-radius:50%;
+  background:var(--zat-mint);
+  box-shadow:0 0 0 4px rgba(110,231,183,.12),0 0 16px rgba(110,231,183,.7);
+}
+
+/* Persistent player + active quest HUD. */
+.sq-zat-hud-wrap {
+  position:sticky;
+  z-index:65;
+  top:72px;
+  width:min(100% - 36px,1260px);
+  margin:12px auto 0;
+  pointer-events:none;
+}
+.sq-zat-game-hud {
+  display:flex;
+  min-height:66px;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:9px 12px 9px 14px;
+  border:1px solid rgba(192,244,226,.19);
+  border-radius:15px;
+  color:#EAFBF5;
+  background:linear-gradient(115deg,rgba(5,25,34,.88),rgba(11,48,49,.82) 55%,rgba(11,38,35,.84));
+  box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(22px) saturate(1.24);
+  pointer-events:auto;
+}
+.sq-zat-hud-player {
+  display:flex;min-width:0;align-items:center;gap:11px;
+}
+.sq-zat-hud-avatar {
+  display:grid;width:39px;height:39px;flex:none;place-items:center;
+  border:1px solid rgba(222,255,246,.5);border-radius:12px;
+  color:#F0FFF9;background:linear-gradient(145deg,#247B83,#0E4F5B);
+  box-shadow:0 0 18px rgba(110,231,183,.14),inset 0 1px 0 rgba(255,255,255,.38);
+  font-weight:800;
+}
+.sq-zat-hud-identity {display:grid;min-width:116px;gap:4px}
+.sq-zat-hud-identity strong {overflow:hidden;color:#F1FCF8;font-size:.76rem;text-overflow:ellipsis;white-space:nowrap}
+.sq-zat-hud-identity small {color:#8FB6AB;font:600 .49rem/1.3 var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.06em}
+.sq-zat-hud-identity small i {color:#6EE7B7;font-style:normal}
+.sq-zat-hud-xp {display:grid;width:min(23vw,205px);min-width:110px;gap:5px}
+.sq-zat-hud-xp-track {display:block;height:6px;overflow:hidden;border:1px solid rgba(190,243,223,.16);border-radius:99px;background:rgba(0,0,0,.28)}
+.sq-zat-hud-xp-track i {display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0284C7,#5F8D7E,#6EE7B7);box-shadow:0 0 12px rgba(110,231,183,.48);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sq-zat-hud-xp small {overflow:hidden;color:#93BEB1;font:500 .48rem/1.3 var(--sq-font-mono,'JetBrains Mono',monospace);text-overflow:ellipsis;white-space:nowrap}
+.sq-zat-hud-quest {
+  display:flex;min-height:43px;align-items:center;gap:10px;
+  padding:6px 10px;border:1px solid rgba(110,231,183,.23);border-radius:11px;
+  color:#DDFBF1!important;text-decoration:none!important;
+  background:linear-gradient(105deg,rgba(16,94,81,.54),rgba(10,43,46,.58));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:border-color .2s ease,box-shadow .2s ease,background .2s ease;
+}
+.sq-zat-hud-quest:hover {border-color:rgba(110,231,183,.55);box-shadow:0 0 22px rgba(16,185,129,.14),inset 0 1px 0 rgba(255,255,255,.12);background:rgba(16,94,81,.68)}
+.sq-zat-hud-quest>span:nth-child(2) {display:grid;gap:2px}
+.sq-zat-hud-quest small {color:#87C8B2;font:700 .46rem/1.2 var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.14em}
+.sq-zat-hud-quest strong {font-size:.68rem;line-height:1.25}
+.sq-zat-hud-quest em {color:#FDBA74;font:700 .54rem/1.2 var(--sq-font-mono,'JetBrains Mono',monospace);font-style:normal}
+.sq-zat-quest-pulse {width:7px;height:7px;flex:none;border-radius:50%;background:#6EE7B7;box-shadow:0 0 0 4px rgba(110,231,183,.1),0 0 12px #6EE7B7;animation:sq-zat-quest-pulse 2.4s ease-in-out infinite}
+.sq-zat-quest-badge {display:grid;width:28px;height:28px;flex:none;place-items:center;border:1px solid rgba(251,191,36,.3);border-radius:9px;color:#FCD38D;background:rgba(251,146,60,.12);font-size:.95rem}
+@keyframes sq-zat-quest-pulse {50%{box-shadow:0 0 0 7px rgba(110,231,183,.035),0 0 18px #6EE7B7}}
+
+/* Hero portal — typography remains stationary; only the beaker and aura move. */
+.sq-zat-page .sq-zat-hero.sq-zat-portal {
+  position:relative;
+  min-height:560px;
+  padding:18px 0 72px;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 78% 51%,rgba(2,132,199,.18),transparent 28rem),
+    radial-gradient(ellipse at 15% 4%,rgba(16,185,129,.11),transparent 30rem),
+    linear-gradient(135deg,rgba(6,19,31,.1),rgba(11,43,48,.24));
+}
+.sq-zat-portal-grid {
+  position:absolute;z-index:-1;inset:0;opacity:.22;pointer-events:none;
+  background-image:linear-gradient(rgba(180,239,221,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(180,239,221,.12) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(ellipse at 72% 48%,black,transparent 68%);
+}
+.sq-zat-portal-aurora {
+  position:absolute;z-index:-1;width:32rem;height:25rem;border-radius:50%;
+  filter:blur(65px);pointer-events:none;opacity:.45;
+  animation:sq-zat-aurora-breathe 11s ease-in-out infinite alternate;
+}
+.sq-zat-portal-aurora--one {top:5%;right:5%;background:rgba(2,132,199,.25)}
+.sq-zat-portal-aurora--two {bottom:-25%;left:22%;background:rgba(16,185,129,.17);animation-delay:-4s}
+@keyframes sq-zat-aurora-breathe {to{transform:scale(1.12);opacity:.7}}
+.sq-zat-page .sq-zat-breadcrumb {
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  margin:4px 0 42px;
+  color:#71958D;font:600 .59rem/1.5 var(--sq-font-mono,'JetBrains Mono',monospace);
+  letter-spacing:.045em;
+}
+.sq-zat-page .sq-zat-breadcrumb a {color:#B5D5CB;text-decoration:none}
+.sq-zat-page .sq-zat-breadcrumb a:hover {color:#6EE7B7}
+.sq-zat-page .sq-zat-breadcrumb span[aria-current="page"] {color:#E5F7EF}
+.sq-zat-page .sq-zat-hero-content {
+  display:grid;grid-template-columns:minmax(0,1.03fr) minmax(360px,.97fr);
+  align-items:center;gap:clamp(24px,5vw,75px);
+}
+.sq-zat-page .sq-zat-hero-copy {max-width:680px;z-index:2;animation:sq-zat-copy-appear .75s ease both}
+@keyframes sq-zat-copy-appear {from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+.sq-zat-page .sq-zat-portal-kicker {
+  margin:18px 0 12px;color:#80B9AC;
+  font:700 .64rem/1.5 var(--sq-font-mono,'JetBrains Mono',monospace);
+  letter-spacing:.19em;
+}
+.sq-zat-page .sq-zat-portal-kicker span {padding:0 7px;color:#2AA5A5}
+.sq-zat-page .sq-zat-hero-title {
+  max-width:740px;margin:0;color:#F1FBF6!important;
+  font:700 clamp(3.1rem,6.3vw,6.25rem)/.97 var(--sq-font-display,'Fraunces',Georgia,serif)!important;
+  letter-spacing:-.055em;
+}
+.sq-zat-page .sq-zat-hero-title span {display:block;color:#8FE8CF!important;font-style:italic}
+.sq-zat-page .sq-zat-hero-subtitle {
+  margin:19px 0 0;color:#C5E1D8!important;
+  font:600 clamp(1rem,1.55vw,1.3rem)/1.45 var(--sq-font-body,'Plus Jakarta Sans',system-ui,sans-serif);
+}
+.sq-zat-page .sq-zat-hero-description {max-width:590px;margin:13px 0 0;color:#9EBDB4!important;font-size:.88rem;line-height:1.8}
+.sq-zat-page .sq-zat-hero-meta {display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.sq-zat-page .sq-zat-hero-meta span {
+  padding:7px 10px;border:1px solid rgba(173,229,210,.2);border-radius:8px;
+  color:#B9DDD0;background:rgba(10,41,46,.5);
+  font:600 .53rem/1.35 var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.09em;
+}
+.sq-zat-page .sq-zat-hero-actions {display:flex;flex-wrap:wrap;gap:11px;margin-top:25px}
+.sq-zat-page .sq-zat-start-button {
+  display:inline-flex;min-height:47px;align-items:center;justify-content:center;gap:14px;
+  padding:0 20px;border:1px solid rgba(186,255,227,.5);border-radius:10px;
+  color:#06231F!important;background:linear-gradient(110deg,#6EE7B7,#A7F3D0);
+  box-shadow:0 10px 26px rgba(16,185,129,.18),inset 0 1px 0 rgba(255,255,255,.7);
+  font-size:.76rem;font-weight:800;text-decoration:none;
+  transition:box-shadow .22s ease,filter .22s ease;
+}
+.sq-zat-page .sq-zat-start-button:hover {color:#041B18!important;filter:brightness(1.07);box-shadow:0 13px 35px rgba(16,185,129,.3),0 0 20px rgba(110,231,183,.16)}
+.sq-zat-page .sq-zat-secondary-button {
+  display:inline-flex;min-height:47px;align-items:center;justify-content:center;
+  padding:0 18px;border:1px solid rgba(178,224,211,.23);border-radius:10px;
+  color:#D2E9E0!important;background:rgba(234,255,247,.045);font-size:.72rem;font-weight:700;text-decoration:none;
+}
+.sq-zat-page .sq-zat-secondary-button:hover {border-color:rgba(110,231,183,.55);background:rgba(110,231,183,.08)}
+.sq-zat-portal-readout {display:flex;flex-wrap:wrap;gap:18px;margin-top:23px;color:#789F94;font:600 .5rem/1.4 var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.11em}
+.sq-zat-portal-readout span:first-child {color:#77DDBD}
+.sq-zat-portal-readout i,.sq-zat-live-dot {display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#6EE7B7;box-shadow:0 0 12px #6EE7B7}
+
+/* Three-dimensional beaker portal. */
+.sq-zat-page .sq-zat-hero-visual {
+  position:relative;display:grid;min-height:430px;place-items:center;
+  perspective:1000px;transform-style:preserve-3d;
+}
+.sq-zat-beaker-platform {
+  position:relative;z-index:2;width:min(100%,455px);aspect-ratio:1/1;
+  display:grid;place-items:center;
+  border:1px solid rgba(180,242,222,.16);border-radius:50%;
+  background:radial-gradient(circle at 50% 46%,rgba(110,231,183,.075),transparent 58%);
+  box-shadow:inset 0 0 70px rgba(2,132,199,.07),0 0 55px rgba(2,132,199,.07);
+}
+.sq-zat-beaker-platform::before {
+  position:absolute;inset:8%;border:1px dashed rgba(157,225,207,.22);border-radius:50%;content:"";
+  animation:sq-zat-beaker-orbit 55s linear infinite;
+}
+.sq-zat-beaker-platform::after {
+  position:absolute;inset:17%;border:1px solid rgba(157,225,207,.12);border-radius:50%;content:"";
+}
+@keyframes sq-zat-beaker-orbit {to{transform:rotate(360deg)}}
+.sq-zat-beaker-svg {
+  position:relative;z-index:2;display:block;width:100%;height:100%;overflow:visible;
+  filter:drop-shadow(0 28px 30px rgba(0,0,0,.24)) drop-shadow(0 0 20px rgba(2,132,199,.16));
+}
+.sq-zat-beaker-body {transform-origin:50% 50%;animation:sq-zat-beaker-hover 6.8s ease-in-out infinite}
+@keyframes sq-zat-beaker-hover {0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.sq-zat-beaker-molecules {animation:sq-zat-beaker-molecule-drift 7.5s ease-in-out infinite}
+.sq-zat-beaker-bubbles {animation:sq-zat-bubbles-rise 4.3s ease-in-out infinite}
+@keyframes sq-zat-beaker-molecule-drift {0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(2px,-5px,0)}}
+@keyframes sq-zat-bubbles-rise {0%,100%{transform:translateY(4px);opacity:.55}50%{transform:translateY(-6px);opacity:1}}
+.sq-zat-hero-visual-orbit {position:absolute;z-index:0;border:1px solid rgba(110,231,183,.19);border-radius:50%;pointer-events:none}
+.sq-zat-hero-visual-orbit--one {width:93%;height:47%;transform:rotate(-25deg)}
+.sq-zat-hero-visual-orbit--two {width:78%;height:65%;transform:rotate(32deg);border-style:dashed;opacity:.6}
+.sq-zat-hero-float-label,.sq-zat-hero-visual-code {
+  position:absolute;z-index:4;padding:10px 12px;border:1px solid rgba(177,239,217,.22);
+  border-radius:9px;color:#BDE8D9;background:rgba(5,29,35,.72);
+  box-shadow:0 13px 28px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(16px);font:600 .52rem/1.35 var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.08em;
+}
+.sq-zat-hero-float-label--top {top:13%;left:-1%}
+.sq-zat-hero-float-label--bottom {right:-1%;bottom:15%}
+.sq-zat-hero-float-label--bottom span {margin-right:6px;color:#FDBA74;font-weight:800}
+.sq-zat-hero-visual-code {right:5%;top:7%;color:#88BDB0}
+.sq-zat-hero-visual-code i {margin-left:6px;color:#6EE7B7;font-style:normal}
+
+/* Materi explorer: keep the server-driven 3 cards and preserve their labels. */
+.sq-zat-page #sq-chapter-learning {
+  position:relative;scroll-margin-top:155px;padding:38px 0 62px;
+  border-top:1px solid rgba(157,225,207,.1);border-bottom:1px solid rgba(157,225,207,.12);
+  background:linear-gradient(180deg,rgba(7,29,37,.78),rgba(7,32,34,.55));
+}
+.sq-zat-page #sq-chapter-learning .sq-api-learning--journey {
+  max-width:1280px;margin:0 auto;padding:clamp(18px,2.4vw,30px);
+  border:1px solid rgba(181,239,216,.17);border-radius:17px;
+  color:#E8F7F2;background:linear-gradient(145deg,rgba(12,45,49,.78),rgba(7,27,37,.83));
+  box-shadow:0 25px 65px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(18px);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-journey-heading {max-width:750px;margin:0 auto 24px;text-align:center}
+.sq-zat-page #sq-chapter-learning .sq-api-journey-kicker {color:#6EE7B7;font:700 .57rem/1.45 var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.16em}
+.sq-zat-page #sq-chapter-learning .sq-api-journey-heading h2 {margin:0;color:#F0FBF6;font:700 clamp(2rem,3.2vw,3rem)/1.04 var(--sq-font-display,'Fraunces',Georgia,serif);letter-spacing:-.04em}
+.sq-zat-page #sq-chapter-learning .sq-api-journey-heading p {margin:.55rem auto 0;color:#A4C7BB;font-size:.76rem;line-height:1.7}
+.sq-zat-page #sq-chapter-learning .sq-api-journey-count {margin-top:.75rem;border-color:rgba(110,231,183,.24);color:#9AE6C8;background:rgba(16,94,81,.24);font-size:.65rem}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-list {max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link {
+  min-height:230px;grid-template-rows:145px auto 1fr auto;gap:0;
+  border:1px solid rgba(184,239,219,.17);border-radius:13px;
+  color:#E8F7F2;background:linear-gradient(145deg,rgba(221,255,247,.075),rgba(7,29,37,.64));
+  box-shadow:0 13px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.09);
+  transition:border-color .3s ease,box-shadow .3s ease,background .3s ease;
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:hover,
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:focus-visible {
+  transform:none;border-color:rgba(110,231,183,.52);
+  background:linear-gradient(145deg,rgba(221,255,247,.11),rgba(7,29,37,.72));
+  box-shadow:0 18px 42px rgba(0,0,0,.22),0 0 24px rgba(16,185,129,.09),inset 0 1px 0 rgba(255,255,255,.13);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art {min-height:145px;border-bottom:1px solid rgba(185,239,218,.14)}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat--01 {background:radial-gradient(ellipse at 80% 64%,rgba(110,231,183,.2),transparent 43%),linear-gradient(120deg,#0B2B30,#123D4E 58%,#1E4E5F)}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat--02 {background:radial-gradient(ellipse at 53% 50%,rgba(110,231,183,.2),transparent 44%),linear-gradient(120deg,#0B3640,#145B61 54%,#315F58)}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat--03 {background:radial-gradient(ellipse at 83% 84%,rgba(251,146,60,.24),transparent 43%),linear-gradient(120deg,#071E2B,#0B2B30 58%,#244B51)}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat::before {opacity:.5}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat .sq-api-experience-number {
+  min-width:37px;height:34px;top:10px;left:11px;padding:0 7px;
+  border:1px solid rgba(236,255,249,.45);border-radius:8px;
+  color:#F3FFF9;background:rgba(242,255,251,.13);
+  box-shadow:0 5px 15px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.32);
+  font:700 .72rem/1 var(--sq-font-mono,'JetBrains Mono',monospace);
+}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-copy {gap:4px;padding:12px 14px 2px}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-copy strong {color:#ECFAF4;font-size:.83rem}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-copy small {color:#9BBAB0;font-size:.67rem;line-height:1.5}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-footer {padding:9px 14px 12px;color:#9AE6C8;font-size:.63rem}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-status {padding:4px 7px;color:#9AE6C8;background:rgba(16,94,81,.3);font-size:.57rem}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:nth-child(3) .sq-api-experience-footer {color:#FDBA74}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:nth-child(3) .sq-api-experience-status {color:#FDC58B;background:rgba(154,82,32,.22)}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat .sq-api-zat-illustration {transform-origin:72% 50%}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:hover .sq-api-zat-illustration {transform:scale(1.045)}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-art--zat--03 .sq-api-zat-illustration {transform-origin:70% 50%}
+
+/* Laboratory: split workbench, dark glass instrument panels. */
+.sq-zat-page .sq-zat-laboratory {
+  position:relative;padding:72px 0 78px;
+  background:
+    radial-gradient(ellipse at 8% 30%,rgba(2,132,199,.16),transparent 32rem),
+    radial-gradient(ellipse at 92% 8%,rgba(16,185,129,.12),transparent 30rem),
+    linear-gradient(145deg,#071923 0%,#0B2B30 53%,#09211D 100%);
+}
+.sq-zat-page .sq-zat-laboratory::before,.sq-zat-page .sq-zat-facts-section::before {
+  position:absolute;inset:0;content:"";pointer-events:none;opacity:.12;
+  background-image:radial-gradient(circle,rgba(158,239,215,.6) .7px,transparent 1px);
+  background-size:27px 27px;mask-image:linear-gradient(90deg,transparent,black,transparent);
+}
+.sq-zat-page .sq-zat-laboratory .sq-zat-section-heading {max-width:760px;margin:0 0 26px}
+.sq-zat-page .sq-zat-laboratory .sq-zat-section-heading h2 {margin:8px 0;color:#F1FBF6;font:700 clamp(2rem,3.5vw,3.3rem)/1.04 var(--sq-font-display,'Fraunces',Georgia,serif);letter-spacing:-.04em}
+.sq-zat-page .sq-zat-laboratory .sq-zat-section-heading p {max-width:650px;color:#9EBDB4;font-size:.77rem;line-height:1.75}
+.sq-zat-page .sq-zat-laboratory-layout {display:grid;grid-template-columns:minmax(0,1.42fr) minmax(300px,.78fr);align-items:stretch;gap:17px}
+.sq-zat-page .sq-zat-simulator-panel,.sq-zat-page .sq-zat-temperature-panel {
+  min-width:0;padding:clamp(16px,2vw,24px);
+  border:1px solid rgba(180,238,218,.18);border-radius:15px;
+  color:#E9F8F2;background:linear-gradient(145deg,rgba(17,61,62,.64),rgba(5,28,37,.78));
+  box-shadow:0 24px 55px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.1);
+  backdrop-filter:blur(18px) saturate(1.2);
+}
+.sq-zat-page .sq-zat-panel-header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sq-zat-page .sq-zat-panel-index {color:#6EE7B7;font:700 .56rem/1.4 var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.15em}
+.sq-zat-page .sq-zat-panel-header h3 {margin:5px 0 0;color:#F1FBF6;font:650 1.32rem/1.15 var(--sq-font-display,'Fraunces',Georgia,serif)}
+.sq-zat-page .sq-zat-live-indicator {display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid rgba(110,231,183,.2);border-radius:7px;color:#9EE6C9;background:rgba(16,94,81,.2);font:700 .49rem var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.08em}
+.sq-zat-page .sq-zat-live-indicator .sq-glow-beacon {background:#6EE7B7;box-shadow:0 0 11px #6EE7B7}
+.sq-zat-page .sq-zat-simulator-caption,.sq-zat-page .sq-zat-temperature-intro,.sq-zat-page .sq-zat-temperature-note {color:#9DBDB3;font-size:.7rem;line-height:1.65}
+.sq-zat-page .sq-zat-temperature-intro {margin:0 0 16px}
+.sq-zat-page .sq-zat-simulator-container {border:1px solid rgba(182,239,218,.15);border-radius:12px;overflow:hidden;background:linear-gradient(145deg,rgba(2,20,29,.72),rgba(10,53,55,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.sq-zat-page .sq-zat-particle-stage,.sq-zat-page .sq-zat-simulator {color:#E6F7F1;background:transparent!important}
+.sq-zat-page .sq-zat-particle-scene {display:block;width:100%;height:auto;max-height:390px;background:transparent}
+.sq-zat-page .sq-zat-particle-scene #sqZatParticleBackground stop:nth-child(1) {stop-color:#092832!important}
+.sq-zat-page .sq-zat-particle-scene #sqZatParticleBackground stop:nth-child(2) {stop-color:#0B3C43!important}
+.sq-zat-page .sq-zat-particle-scene #sqZatParticleBackground stop:nth-child(3) {stop-color:#0B2B30!important}
+.sq-zat-page .sq-zat-particle-scene #sqZatChamberGlass stop:nth-child(1) {stop-color:#DDFBF2!important;stop-opacity:.22!important}
+.sq-zat-page .sq-zat-particle-scene #sqZatChamberGlass stop:nth-child(2) {stop-color:#6EE7B7!important;stop-opacity:.08!important}
+.sq-zat-page .sq-zat-particle-scene>rect:first-of-type {fill:transparent!important}
+.sq-zat-page .sq-zat-particle-grid line {stroke:rgba(168,239,219,.18)!important;stroke-width:.8}
+.sq-zat-page .sq-zat-chamber-frame {stroke:rgba(207,255,238,.52)!important;stroke-width:2.2}
+.sq-zat-page .sq-zat-particle {stroke:rgba(226,255,247,.4)!important;stroke-width:.65!important}
+.sq-zat-page .sq-zat-particle-shadow {opacity:.38}
+.sq-zat-page .sq-zat-particle-highlight {fill:#FFFFFF!important;opacity:.96}
+.sq-zat-page .sq-zat-particle-highlight-secondary {fill:#EFFFFA!important;opacity:.78}
+.sq-zat-page .sq-zat-particle-rim {stroke:rgba(217,255,246,.62)!important;stroke-width:.8}
+.sq-zat-page .sq-zat-particle-bond {stroke:rgba(162,247,221,.5)!important;stroke-width:1.2}
+.sq-zat-page .sq-zat-particle-bond--liquid {stroke:rgba(110,231,183,.62)!important;stroke-dasharray:3 5}
+.sq-zat-page .sq-zat-scene-label,.sq-zat-page .sq-zat-simulator-status {fill:#A9D9CA!important;color:#A9D9CA!important}
+.sq-zat-page .sq-zat-state-information {border-top:1px solid rgba(180,238,218,.15);color:#E5F6EF}
+.sq-zat-page .sq-zat-state-heading,.sq-zat-page .sq-zat-state-label {color:#BCE7D8}
+.sq-zat-page .sq-zat-state-properties {color:#A3C5B9}
+.sq-zat-page .sq-zat-state-button {border-color:rgba(174,230,213,.22);color:#BFE5D9;background:rgba(225,255,247,.045)}
+.sq-zat-page .sq-zat-state-button:hover,.sq-zat-page .sq-zat-state-button.is-active {border-color:rgba(110,231,183,.56);color:#EFFFF8;background:rgba(16,94,81,.5);box-shadow:0 0 18px rgba(16,185,129,.1)}
+.sq-zat-page .sq-zat-simulator-disclaimer {color:#88AFA2}
+.sq-zat-page .sq-zat-temperature-display,.sq-zat-page .sq-zat-temperature-range-wrapper {
+  padding:14px;border:1px solid rgba(176,232,213,.15);border-radius:11px;
+  color:#E6F8F0;background:rgba(1,20,29,.43);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.sq-zat-page .sq-zat-temperature-caption,.sq-zat-page .sq-zat-temperature-range-label {color:#8FBFB0;font:700 .55rem var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.12em}
+.sq-zat-page .sq-zat-temperature-value {color:#F1FBF7!important;font:700 clamp(2.4rem,4vw,3.6rem)/1 var(--sq-font-mono,'JetBrains Mono',monospace)!important;text-shadow:0 0 28px rgba(110,231,183,.15)}
+.sq-zat-page .sq-zat-temperature-indicator {border:1px solid rgba(110,231,183,.2);border-radius:9px;color:#9EE8CD;background:rgba(16,94,81,.24)}
+.sq-zat-page .sq-zat-temperature-description {color:#B5D3C8;font-size:.69rem;line-height:1.65}
+.sq-zat-page .sq-zat-temperature-range-heading {display:flex;justify-content:space-between;gap:10px}
+.sq-zat-page .sq-zat-temperature-range-limit {color:#89AA9D;font:600 .53rem var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-zat-temperature-range {
+  width:100%;height:8px;border:0;border-radius:99px;outline:none;
+  background:linear-gradient(90deg,#7DD3FC,#6EE7B7 52%,#FB923C);
+  accent-color:#6EE7B7;cursor:pointer;
+}
+.sq-zat-page .sq-zat-temperature-range::-webkit-slider-thumb {width:18px;height:18px;border:3px solid #D8FFF0;border-radius:50%;background:#0F766E;box-shadow:0 0 0 5px rgba(110,231,183,.15),0 0 18px rgba(110,231,183,.46);-webkit-appearance:none}
+.sq-zat-page .sq-zat-temperature-range::-moz-range-thumb {width:13px;height:13px;border:3px solid #D8FFF0;border-radius:50%;background:#0F766E;box-shadow:0 0 0 5px rgba(110,231,183,.15),0 0 18px rgba(110,231,183,.46)}
+.sq-zat-page .sq-zat-temperature-range-labels {display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;margin-top:11px}
+.sq-zat-page .sq-zat-temp-preset {padding:6px 8px;border:1px solid rgba(173,230,211,.18);border-radius:7px;color:#A6CDBE;background:rgba(218,255,243,.045);font:600 .55rem var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-zat-temp-preset:hover {border-color:rgba(110,231,183,.5);color:#E5FFF2;background:rgba(16,94,81,.35)}
+.sq-zat-page .sq-zat-temperature-button {min-height:37px;border:1px solid rgba(178,232,215,.2);border-radius:8px;color:#DDF5EA;background:rgba(220,255,245,.06);font-size:.65rem}
+.sq-zat-page .sq-zat-temperature-button--increase {border-color:rgba(251,146,60,.3);color:#FFD0A1;background:rgba(154,82,32,.17)}
+.sq-zat-page .sq-zat-temperature-reset {color:#8FBBAA}
+.sq-zat-page .sq-zat-temperature-scale {color:#9ABCB0}
+.sq-zat-page .sq-zat-temperature-tip {border-color:rgba(110,231,183,.18);color:#AED8C8;background:rgba(16,94,81,.17)}
+
+/* Thermal boundaries trigger small ambient flashes on the visual chamber only. */
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="freezing"] .sq-zat-thermal-frost {opacity:.8;filter:drop-shadow(0 0 9px rgba(125,211,252,.4))}
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="freezing"] .sq-zat-chamber-frame {stroke:#BAE6FD!important;filter:drop-shadow(0 0 7px rgba(125,211,252,.32))}
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="boiling"] .sq-zat-thermal-vapor {opacity:1;filter:drop-shadow(0 0 8px rgba(251,146,60,.48))}
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="boiling"] .sq-zat-chamber-frame {stroke:#FDBA74!important;filter:drop-shadow(0 0 9px rgba(251,146,60,.4))}
+.sq-zat-page .sq-zat-particle-scene[data-temperature-band="liquid"] .sq-zat-thermal-water-line {filter:drop-shadow(0 0 7px rgba(110,231,183,.42))}
+
+/* Six phase-change cards — dense three-by-two instrument grid. */
+.sq-zat-page .sq-zat-phase-section {
+  position:relative;padding:70px 0 76px;
+  background:radial-gradient(ellipse at 90% 0%,rgba(16,185,129,.1),transparent 31rem),linear-gradient(145deg,#061B25,#0B2B30 58%,#09211D);
+}
+.sq-zat-page .sq-zat-phase-section .sq-zat-section-heading {max-width:720px;margin:0 0 24px}
+.sq-zat-page .sq-zat-phase-section .sq-zat-eyebrow {color:#8DE5C8}
+.sq-zat-page .sq-zat-phase-section .sq-zat-section-heading h2 {margin:8px 0;color:#F0FAF5;font:700 clamp(2rem,3.2vw,3rem)/1.05 var(--sq-font-display,'Fraunces',Georgia,serif);letter-spacing:-.04em}
+.sq-zat-page .sq-zat-phase-section .sq-zat-section-heading p {color:#9EBDB4;font-size:.77rem;line-height:1.7}
+.sq-zat-page .sq-zat-phase-container {padding:clamp(14px,2vw,22px);border:1px solid rgba(177,235,214,.16);border-radius:16px;color:#E7F7F0;background:linear-gradient(145deg,rgba(14,51,54,.78),rgba(5,27,36,.82));box-shadow:0 22px 52px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(17px)}
+.sq-zat-page .sq-zat-phase-explorer {display:grid;gap:16px}
+.sq-zat-page .sq-phase-introduction {color:#A9CBBE}
+.sq-zat-page .sq-phase-card-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.sq-zat-page .sq-phase-card {
+  min-width:0;min-height:0;padding:13px;
+  border:1px solid rgba(173,230,209,.16);border-radius:12px;
+  color:#E6F7F0;background:linear-gradient(145deg,rgba(222,255,245,.065),rgba(4,26,35,.62));
+  box-shadow:0 12px 25px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.07);
+  text-align:left;transition:border-color .24s ease,box-shadow .24s ease,background .24s ease;
+}
+.sq-zat-page .sq-phase-card:hover,.sq-zat-page .sq-phase-card:focus-visible {transform:none;border-color:rgba(110,231,183,.46);box-shadow:0 16px 31px rgba(0,0,0,.19),0 0 18px rgba(16,185,129,.08);background:linear-gradient(145deg,rgba(222,255,245,.1),rgba(4,26,35,.7))}
+.sq-zat-page .sq-phase-card.is-active {border-color:rgba(110,231,183,.6);background:linear-gradient(145deg,rgba(16,94,81,.35),rgba(4,26,35,.76));box-shadow:0 0 0 1px rgba(110,231,183,.08),0 16px 32px rgba(0,0,0,.18)}
+.sq-zat-page .sq-phase-card-top {display:flex;align-items:center;justify-content:space-between}
+.sq-zat-page .sq-phase-card-symbol {display:grid;width:31px;height:31px;place-items:center;border:1px solid rgba(174,237,215,.2);border-radius:9px;color:#8FE8CB;background:rgba(110,231,183,.08)}
+.sq-zat-page .sq-phase-card-number {color:#6C9D8D;font:700 .55rem var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.12em}
+.sq-zat-page .sq-phase-card-title {margin:10px 0 4px;color:#F0FAF5;font:650 1.07rem/1.2 var(--sq-font-display,'Fraunces',Georgia,serif)}
+.sq-zat-page .sq-phase-card-direction {margin:0;color:#91B6A8;font:600 .57rem var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-phase-card-diagram {margin:10px 0 9px;padding:5px;border:1px solid rgba(173,230,209,.12);border-radius:9px;background:rgba(2,18,27,.54)}
+.sq-zat-page .sq-phase-diagram {display:block;width:100%;height:auto}
+.sq-zat-page .sq-phase-chamber {fill:rgba(110,231,183,.07)!important;stroke:rgba(187,241,222,.13);stroke-width:1}
+.sq-zat-page .sq-phase-diagram-label {fill:#9CC6B6;font:600 8px var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-phase-mini-particle {stroke:rgba(226,255,247,.42);stroke-width:.5}
+.sq-zat-page .sq-phase-mini-highlight {fill:#fff!important;opacity:.94}
+.sq-zat-page .sq-phase-mini-highlight-secondary {fill:#EFFFFA!important}
+.sq-zat-page .sq-phase-mini-rim {stroke:rgba(220,255,245,.62);stroke-width:.7;fill:none}
+.sq-zat-page .sq-phase-flow-arrow {stroke:#6EE7B7;filter:drop-shadow(0 0 4px rgba(110,231,183,.4))}
+.sq-zat-page .sq-phase-card-footer {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sq-zat-page .sq-phase-card-energy {display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:7px;font-size:.55rem;font-weight:800}
+.sq-zat-page .sq-phase-card-energy.endothermic {border:1px solid rgba(251,146,60,.28);color:#FDBA74;background:rgba(154,82,32,.17)}
+.sq-zat-page .sq-phase-card-energy.exothermic {border:1px solid rgba(125,211,252,.26);color:#A7DFFC;background:rgba(2,132,199,.15)}
+.sq-zat-page .sq-phase-card-indicator {color:#89CBB0;font-size:.6rem}
+.sq-zat-page .sq-phase-detail-panel {display:grid;gap:14px;padding:17px;border:1px solid rgba(174,231,211,.17);border-radius:13px;color:#E7F8F0;background:linear-gradient(135deg,rgba(19,68,64,.4),rgba(4,26,35,.7));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.sq-zat-page .sq-phase-detail-header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sq-zat-page .sq-phase-detail-eyebrow,.sq-zat-page .sq-phase-state-label,.sq-zat-page .sq-phase-energy-label,.sq-zat-page .sq-phase-example-label,.sq-zat-page .sq-phase-summary-item span {color:#78B7A0;font:700 .52rem var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.12em}
+.sq-zat-page .sq-phase-detail-header h3 {margin:5px 0 0;color:#F0FBF6;font:650 1.5rem var(--sq-font-display,'Fraunces',Georgia,serif)}
+.sq-zat-page .sq-phase-detail-symbol {color:#6EE7B7;font-size:1.5rem}
+.sq-zat-page .sq-phase-detail-direction {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px;border:1px solid rgba(181,239,216,.12);border-radius:10px;background:rgba(2,19,28,.42)}
+.sq-zat-page .sq-phase-state {display:grid;gap:5px}
+.sq-zat-page .sq-phase-state strong {color:#E9FBF3;font:700 1rem var(--sq-font-display,'Fraunces',Georgia,serif)}
+.sq-zat-page .sq-phase-direction-arrow {color:#6EE7B7;font-size:1.2rem}
+.sq-zat-page .sq-phase-detail-description p,.sq-zat-page .sq-phase-detail-example p,.sq-zat-page .sq-phase-detail-fact p {margin:5px 0 0;color:#A8C9BC;font-size:.7rem;line-height:1.7}
+.sq-zat-page .sq-phase-detail-energy {padding:11px;border-radius:9px}
+.sq-zat-page .sq-phase-detail-energy.endothermic {border:1px solid rgba(251,146,60,.23);background:rgba(154,82,32,.12)}
+.sq-zat-page .sq-phase-detail-energy.exothermic {border:1px solid rgba(125,211,252,.22);background:rgba(2,132,199,.12)}
+.sq-zat-page .sq-phase-detail-energy strong {color:#EAF8F2}
+.sq-zat-page .sq-phase-detail-example,.sq-zat-page .sq-phase-detail-fact {padding-top:5px}
+.sq-zat-page .sq-phase-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.sq-zat-page .sq-phase-summary-item {padding:10px;border:1px solid rgba(173,229,212,.13);border-radius:9px;background:rgba(255,255,255,.035)}
+.sq-zat-page .sq-phase-summary-item strong {display:block;margin-top:5px;color:#E4F5ED;font-size:.75rem}
+
+/* Five everyday phenomena — science journal cards and evidence panel. */
+.sq-zat-page .sq-zat-facts-section {
+  position:relative;padding:72px 0 78px;
+  background:radial-gradient(ellipse at 90% 10%,rgba(2,132,199,.17),transparent 32rem),linear-gradient(140deg,#061923,#0A2B30 55%,#09211D);
+}
+.sq-zat-page .sq-zat-facts-section .sq-zat-facts-heading {position:relative;z-index:1;max-width:720px;margin:0 0 25px}
+.sq-zat-page .sq-zat-facts-section .sq-zat-eyebrow {color:#8FE8CF}
+.sq-zat-page .sq-zat-facts-heading h2 {margin:8px 0;color:#F2FBF6;font:700 clamp(2rem,3.2vw,3rem)/1.04 var(--sq-font-display,'Fraunces',Georgia,serif);letter-spacing:-.04em}
+.sq-zat-page .sq-zat-facts-heading>p {color:#9EBDB4;font-size:.77rem;line-height:1.7}
+.sq-zat-page .sq-zat-facts-container {position:relative;z-index:1;padding:16px;border:1px solid rgba(180,238,218,.17);border-radius:16px;background:linear-gradient(145deg,rgba(16,58,59,.7),rgba(5,27,36,.82));box-shadow:0 24px 56px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px)}
+.sq-zat-page .sq-zat-fact-explorer {display:grid;gap:13px}
+.sq-zat-page .sq-zat-fact-explorer-intro {padding:9px 12px;border:1px solid rgba(174,230,211,.12);border-radius:9px;color:#A9CBBE;background:rgba(1,20,29,.32);font-size:.68rem}
+.sq-zat-page .sq-zat-fact-explorer-intro p {margin:0}
+.sq-zat-page .sq-zat-fact-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.sq-zat-page .sq-zat-fact-card {
+  min-width:0;overflow:hidden;padding:9px;border:1px solid rgba(172,229,209,.15);border-radius:11px;
+  color:#E6F6EF;background:linear-gradient(145deg,rgba(225,255,246,.07),rgba(2,23,31,.58));
+  text-align:left;transition:border-color .23s ease,box-shadow .23s ease,background .23s ease;
+}
+.sq-zat-page .sq-zat-fact-card:hover,.sq-zat-page .sq-zat-fact-card:focus-visible {transform:none;border-color:rgba(110,231,183,.48);box-shadow:0 0 22px rgba(16,185,129,.08);background:rgba(221,255,247,.09)}
+.sq-zat-page .sq-zat-fact-card.is-active {border-color:rgba(110,231,183,.58);background:linear-gradient(145deg,rgba(16,94,81,.3),rgba(2,23,31,.64));box-shadow:inset 0 0 0 1px rgba(110,231,183,.07),0 0 20px rgba(16,185,129,.09)}
+.sq-zat-page .sq-zat-fact-card-number {color:#75BBA3;font:700 .53rem var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-zat-fact-card-art {height:72px;margin:5px 0;overflow:hidden}
+.sq-zat-page .sq-zat-fact-card-art svg {width:100%;height:100%;max-height:74px}
+.sq-zat-page .sq-zat-fact-card-content {display:grid;gap:3px}
+.sq-zat-page .sq-zat-fact-card-category {color:#77BDA5;font:700 .46rem var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.08em}
+.sq-zat-page .sq-zat-fact-card-name {color:#F0FBF5;font:650 .9rem var(--sq-font-display,'Fraunces',Georgia,serif)}
+.sq-zat-page .sq-zat-fact-card-phenomenon {color:#A4C9BA;font-size:.59rem;line-height:1.4}
+.sq-zat-page .sq-zat-fact-card-arrow {color:#6EE7B7}
+.sq-zat-page .sq-zat-fact-detail {display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.28fr);gap:18px;padding:16px;border:1px solid rgba(176,234,213,.16);border-radius:12px;background:linear-gradient(135deg,rgba(225,255,246,.065),rgba(2,19,27,.52))}
+.sq-zat-page .sq-zat-fact-detail-visual {position:relative;min-height:270px;overflow:hidden;border:1px solid rgba(177,237,215,.19);border-radius:10px;background:radial-gradient(ellipse at 50% 48%,rgba(2,132,199,.17),transparent 62%),rgba(2,20,29,.43)}
+.sq-zat-page .sq-zat-fact-detail-visual svg {width:100%;height:100%;max-height:320px}
+.sq-zat-page .sq-zat-fact-detail-visual-label {position:absolute;left:12px;bottom:10px;padding:5px 7px;border:1px solid rgba(181,239,219,.17);border-radius:6px;color:#8ECAB4;background:rgba(4,27,34,.7);font:700 .49rem var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-zat-fact-detail-content {display:grid;align-content:start;gap:10px}
+.sq-zat-page .sq-zat-fact-detail-category,.sq-zat-page .sq-zat-fact-section-label {color:#75BDA3;font:700 .52rem var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.13em}
+.sq-zat-page .sq-zat-fact-detail-content h3 {margin:3px 0;color:#F1FBF6;font:700 1.8rem var(--sq-font-display,'Fraunces',Georgia,serif)}
+.sq-zat-page .sq-zat-fact-detail-subtitle {margin:0;color:#C2E2D6;font-size:.78rem}
+.sq-zat-page .sq-zat-fact-phenomenon {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sq-zat-page .sq-zat-fact-phenomenon>div {display:grid;gap:4px;padding:9px;border:1px solid rgba(173,231,210,.12);border-radius:8px;background:rgba(255,255,255,.035)}
+.sq-zat-page .sq-zat-fact-phenomenon span {color:#7FB6A2;font:700 .47rem var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-zat-fact-phenomenon strong {color:#EAF8F1;font-size:.72rem}
+.sq-zat-page .sq-zat-fact-explanation p,.sq-zat-page .sq-zat-fact-observation p,.sq-zat-page .sq-zat-fact-science-note p,.sq-zat-page .sq-zat-fact-connection p {margin:5px 0 0;color:#A9C9BD;font-size:.67rem;line-height:1.65}
+.sq-zat-page .sq-zat-fact-energy {display:flex;align-items:center;gap:10px;padding:9px;border-radius:8px}
+.sq-zat-page .sq-zat-fact-energy.endothermic {border:1px solid rgba(251,146,60,.22);background:rgba(154,82,32,.13)}
+.sq-zat-page .sq-zat-fact-energy.exothermic {border:1px solid rgba(125,211,252,.22);background:rgba(2,132,199,.13)}
+.sq-zat-page .sq-zat-fact-energy>span {font:700 1.1rem var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-zat-fact-energy.endothermic>span {color:#FDBA74}
+.sq-zat-page .sq-zat-fact-energy.exothermic>span {color:#9DDCFA}
+.sq-zat-page .sq-zat-fact-energy>div {display:grid;gap:3px}
+.sq-zat-page .sq-zat-fact-energy>div>span {color:#8CB8A8;font:700 .47rem var(--sq-font-mono,'JetBrains Mono',monospace)}
+.sq-zat-page .sq-zat-fact-energy strong {color:#F1FBF5;font-size:.7rem}
+.sq-zat-page .sq-zat-fact-science-note {display:flex;gap:9px;padding:10px;border:1px solid rgba(251,191,36,.17);border-radius:8px;background:rgba(154,93,32,.09)}
+.sq-zat-page .sq-zat-fact-science-note>span {color:#FBBF65}
+.sq-zat-page .sq-zat-fact-science-note strong {color:#FAD59C;font-size:.72rem}
+
+/* Stamp-in applies to the badge artwork only, never to copy or headings. */
+.sq-zat-page .sq-zat-fact-card.is-active .sq-zat-fact-card-number {animation:sq-zat-fact-stamp .35s cubic-bezier(.2,.8,.25,1) both}
+@keyframes sq-zat-fact-stamp {from{opacity:.35;filter:blur(2px)}to{opacity:1;filter:blur(0)}}
+
+/* Final quest CTA. */
+.sq-zat-page .sq-zat-closing-cta {padding:52px 0 64px;background:linear-gradient(180deg,rgba(5,24,32,.5),#06131F)}
+.sq-zat-page .sq-zat-closing-inner {
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:clamp(22px,3vw,34px);border:1px solid rgba(178,238,216,.2);border-radius:16px;
+  background:radial-gradient(ellipse at 92% 6%,rgba(2,132,199,.21),transparent 30%),linear-gradient(120deg,rgba(12,50,51,.94),rgba(5,26,36,.97));
+  box-shadow:0 23px 52px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.sq-zat-page .sq-zat-closing-inner h2 {margin:8px 0;color:#F2FCF6;font:700 clamp(1.8rem,3.1vw,2.7rem)/1.05 var(--sq-font-display,'Fraunces',Georgia,serif)}
+.sq-zat-page .sq-zat-closing-inner p {max-width:680px;margin:0;color:#9DBDB2;font-size:.76rem;line-height:1.7}
+.sq-zat-page .sq-zat-closing-button {display:inline-flex;min-height:44px;flex:none;align-items:center;justify-content:center;padding:0 17px;border:1px solid rgba(110,231,183,.45);border-radius:9px;color:#05211D!important;background:linear-gradient(110deg,#6EE7B7,#B0F3D7);font-size:.7rem;font-weight:800;text-decoration:none;box-shadow:0 10px 23px rgba(16,185,129,.15);transition:filter .2s ease,box-shadow .2s ease}
+.sq-zat-page .sq-zat-closing-button:hover {filter:brightness(1.06);box-shadow:0 13px 28px rgba(16,185,129,.24)}
+
+/* Lumi firefly guide: lightweight CSS vector, no external media. */
+html:has(.sq-zat-page) .sq-robot-companion {display:none!important}
+.sq-zat-lumi {position:fixed;z-index:110;right:22px;bottom:22px;display:grid;justify-items:center;gap:6px;pointer-events:none}
+.sq-zat-lumi-toggle {position:relative;display:grid;width:54px;height:54px;place-items:center;border:1px solid rgba(196,255,222,.7);border-radius:50%;background:radial-gradient(circle at 42% 35%,#E9FFF6 0 7%,#A7F3D0 13%,#6EE7B7 33%,#0D7967 70%,#063D42 100%);box-shadow:0 0 0 7px rgba(110,231,183,.07),0 8px 28px rgba(0,0,0,.3),0 0 26px rgba(110,231,183,.33),inset 0 2px 5px rgba(255,255,255,.7);pointer-events:auto;cursor:pointer;animation:sq-zat-lumi-float 4.6s ease-in-out infinite}
+.sq-zat-lumi-aura {position:absolute;inset:-13px;border:1px solid rgba(110,231,183,.2);border-radius:50%;box-shadow:0 0 22px rgba(110,231,183,.15);animation:sq-zat-lumi-pulse 3.5s ease-in-out infinite}
+.sq-zat-lumi-wing {position:absolute;top:14px;width:15px;height:18px;border:1px solid rgba(231,255,246,.75);border-radius:70% 70% 45% 45%;background:rgba(225,255,247,.38);filter:drop-shadow(0 0 5px rgba(210,255,239,.35))}
+.sq-zat-lumi-wing--left {left:4px;transform:rotate(-30deg)}
+.sq-zat-lumi-wing--right {right:4px;transform:rotate(30deg)}
+.sq-zat-lumi-core {position:relative;z-index:2;display:flex;width:24px;height:16px;align-items:center;justify-content:center;gap:6px;border-radius:50%;background:linear-gradient(145deg,#E9FFF6,#6EE7B7 65%,#0F766E);box-shadow:0 0 15px rgba(255,255,255,.42)}
+.sq-zat-lumi-core i {width:3px;height:5px;border-radius:50%;background:#073B38}
+.sq-zat-lumi-star {position:absolute;top:0;right:0;color:#FFF4C2;font-size:.65rem;text-shadow:0 0 10px #FB923C}
+.sq-zat-lumi-caption {color:#88BFA9;font:700 .42rem var(--sq-font-mono,'JetBrains Mono',monospace);letter-spacing:.14em}
+.sq-zat-lumi-bubble {position:absolute;right:0;bottom:83px;width:min(270px,calc(100vw - 42px));padding:12px 14px;border:1px solid rgba(178,239,218,.23);border-radius:12px 12px 3px 12px;color:#DDF7EC;background:rgba(5,29,37,.93);box-shadow:0 15px 35px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(18px);font-size:.68rem;line-height:1.55;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+.sq-zat-lumi.is-open .sq-zat-lumi-bubble {opacity:1;visibility:visible}
+.sq-zat-lumi-toggle:hover {box-shadow:0 0 0 9px rgba(110,231,183,.1),0 8px 31px rgba(0,0,0,.3),0 0 35px rgba(110,231,183,.48),inset 0 2px 5px rgba(255,255,255,.72)}
+@keyframes sq-zat-lumi-float {0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes sq-zat-lumi-pulse {0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
+
+/* Section-specific entrances: opacity/depth only; keep every glyph anchored. */
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link {animation:sq-zat-card-arrive .58s ease both}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:nth-child(2) {animation-delay:.09s}
+.sq-zat-page #sq-chapter-learning .sq-api-experience-link:nth-child(3) {animation-delay:.18s}
+@keyframes sq-zat-card-arrive {from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+.sq-zat-page .sq-zat-simulator-container {animation:sq-zat-lab-reveal .75s cubic-bezier(.2,.75,.25,1) both}
+@keyframes sq-zat-lab-reveal {from{opacity:0;filter:blur(7px)}to{opacity:1;filter:blur(0)}}
+.sq-zat-page .sq-phase-card {animation:sq-zat-phase-enter .55s ease both}
+.sq-zat-page .sq-phase-card:nth-child(2) {animation-delay:.06s}
+.sq-zat-page .sq-phase-card:nth-child(3) {animation-delay:.12s}
+.sq-zat-page .sq-phase-card:nth-child(4) {animation-delay:.18s}
+.sq-zat-page .sq-phase-card:nth-child(5) {animation-delay:.24s}
+.sq-zat-page .sq-phase-card:nth-child(6) {animation-delay:.30s}
+@keyframes sq-zat-phase-enter {from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}
+.sq-zat-page .sq-zat-fact-card.is-active {box-shadow:0 0 0 1px rgba(110,231,183,.12),0 0 23px rgba(16,185,129,.1)}
+.sq-zat-page .sq-zat-fact-detail-container.sq-stage-transition {animation:sq-zat-fact-flash .4s ease both}
+@keyframes sq-zat-fact-flash {0%{opacity:.5;filter:brightness(1.8)}100%{opacity:1;filter:brightness(1)}}
+
+/* Breakpoints: retain a compact two-column laboratory and mobile HUD. */
+@media(max-width:1000px) {
+  .sq-zat-page .sq-zat-hero-content {grid-template-columns:minmax(0,1fr) minmax(300px,.8fr);gap:20px}
+  .sq-zat-page .sq-zat-laboratory-layout {grid-template-columns:minmax(0,1fr) minmax(270px,.82fr)}
+  .sq-zat-page #sq-chapter-learning .sq-api-experience-link {min-height:220px}
+  .sq-zat-page .sq-zat-fact-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px) {
+  .sq-zat-page .sq-container {width:min(100% - 28px,1280px)!important}
+  .sq-zat-hud-wrap {top:60px;width:calc(100% - 20px);margin-top:8px}
+  .sq-zat-game-hud {min-height:58px;gap:8px;padding:7px 8px;border-radius:11px}
+  .sq-zat-hud-avatar {width:32px;height:32px;border-radius:9px;font-size:.78rem}
+  .sq-zat-hud-player {gap:7px}
+  .sq-zat-hud-identity {min-width:0;max-width:95px}
+  .sq-zat-hud-identity strong {font-size:.62rem}
+  .sq-zat-hud-identity small {font-size:.42rem}
+  .sq-zat-hud-xp {width:90px;min-width:70px}
+  .sq-zat-hud-xp small {font-size:.4rem}
+  .sq-zat-hud-quest {min-height:37px;gap:6px;padding:5px 7px}
+  .sq-zat-hud-quest strong {max-width:122px;font-size:.56rem}
+  .sq-zat-hud-quest small {font-size:.4rem}
+  .sq-zat-hud-quest em {font-size:.45rem}
+  .sq-zat-quest-badge {width:22px;height:22px}
+  .sq-zat-page .sq-zat-hero.sq-zat-portal {min-height:0;padding:16px 0 49px}
+  .sq-zat-page .sq-zat-breadcrumb {gap:7px;margin:2px 0 28px;font-size:.5rem}
+  .sq-zat-page .sq-zat-hero-content {grid-template-columns:1fr;gap:14px}
+  .sq-zat-page .sq-zat-hero-title {font-size:clamp(2.9rem,12vw,4.3rem)}
+  .sq-zat-page .sq-zat-hero-subtitle {font-size:1rem}
+  .sq-zat-page .sq-zat-hero-description {font-size:.76rem}
+  .sq-zat-page .sq-zat-hero-meta span {font-size:.46rem}
+  .sq-zat-page .sq-zat-hero-actions {margin-top:18px}
+  .sq-zat-page .sq-zat-start-button,.sq-zat-page .sq-zat-secondary-button {min-height:42px;padding:0 13px;font-size:.68rem}
+  .sq-zat-page .sq-zat-hero-visual {min-height:300px;margin-top:0}
+  .sq-zat-beaker-platform {width:min(86vw,340px)}
+  .sq-zat-hero-float-label {font-size:.43rem;padding:7px 8px}
+  .sq-zat-page #sq-chapter-learning {padding:24px 0 38px}
+  .sq-zat-page #sq-chapter-learning .sq-api-learning--journey {padding:13px;border-radius:12px}
+  .sq-zat-page #sq-chapter-learning .sq-api-experience-list {grid-template-columns:1fr;gap:10px}
+  .sq-zat-page #sq-chapter-learning .sq-api-experience-link {min-height:0;grid-template-rows:126px auto auto}
+  .sq-zat-page #sq-chapter-learning .sq-api-experience-art {min-height:126px}
+  .sq-zat-page .sq-zat-laboratory,.sq-zat-page .sq-zat-phase-section,.sq-zat-page .sq-zat-facts-section {padding:48px 0}
+  .sq-zat-page .sq-zat-laboratory-layout {grid-template-columns:1fr;gap:12px}
+  .sq-zat-page .sq-zat-simulator-panel,.sq-zat-page .sq-zat-temperature-panel {padding:13px}
+  .sq-zat-page .sq-phase-card-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sq-zat-page .sq-phase-card {padding:9px}
+  .sq-zat-page .sq-phase-card-title {font-size:.94rem}
+  .sq-zat-page .sq-phase-card-energy {font-size:.48rem}
+  .sq-zat-page .sq-phase-detail-panel {padding:12px}
+  .sq-zat-page .sq-zat-facts-container {padding:10px}
+  .sq-zat-page .sq-zat-fact-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .sq-zat-page .sq-zat-fact-card {padding:7px}
+  .sq-zat-page .sq-zat-fact-card-art {height:58px}
+  .sq-zat-page .sq-zat-fact-detail {grid-template-columns:1fr;gap:12px;padding:10px}
+  .sq-zat-page .sq-zat-fact-detail-visual {min-height:185px;max-height:215px}
+  .sq-zat-page .sq-zat-fact-detail-visual svg {max-height:210px}
+  .sq-zat-page .sq-zat-closing-inner {align-items:flex-start;flex-direction:column}
+  .sq-zat-lumi {right:12px;bottom:14px}
+  .sq-zat-lumi-toggle {width:48px;height:48px}
+}
+@media(max-width:420px) {
+  .sq-zat-hud-xp {display:none}
+  .sq-zat-hud-identity {max-width:102px}
+  .sq-zat-hud-quest strong {max-width:105px}
+  .sq-zat-page .sq-phase-card-grid {grid-template-columns:1fr}
+  .sq-zat-page .sq-phase-summary {grid-template-columns:1fr}
+  .sq-zat-page .sq-zat-fact-phenomenon {grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce) {
+  .sq-zat-page *,
+  .sq-zat-page *::before,
+  .sq-zat-page *::after {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+  .sq-zat-page .sq-zat-hero-title,
+  .sq-zat-page .sq-zat-hero-copy {animation:none!important}
+}
