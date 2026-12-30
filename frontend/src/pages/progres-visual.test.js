@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const css = await readFile(new URL('../styles/progres.css', import.meta.url), 'utf8');
-const marker = '/* PROGRESS — QUEST HUD VISUAL SKIN';
+const marker = 'PROGRESS — QUEST HUD VISUAL SKIN';
 const skin = css.slice(css.lastIndexOf(marker));
 
 test('Progress quest skin is page-scoped and includes the gamification hierarchy', () => {
