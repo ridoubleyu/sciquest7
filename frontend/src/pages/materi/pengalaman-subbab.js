@@ -145,7 +145,12 @@ function isCompactBookLayout() {
 function getBookStepCount(lesson) {
   const coverUrl = lesson?.coverUrl ? resolveMaterialMediaUrl(lesson.coverUrl) : '';
   const pageCount = makeLessonBookPages(lesson, coverUrl).length;
-  return isCompactBookLayout() ? pageCount : Math.max(1, Math.ceil(pageCount / 2));
+  const needsClosingPage = pageCount % 2 === 0;
+  const endpaperIndex = pageCount + (needsClosingPage ? 1 : 0);
+  const totalPages = endpaperIndex + 1;
+  return isCompactBookLayout()
+    ? totalPages
+    : Math.max(1, Math.ceil(totalPages / 2));
 }
 
 export function renderPage({ navigate } = {}) {
@@ -211,11 +216,60 @@ export function renderPage({ navigate } = {}) {
     const lessonCover = lesson.coverUrl ? resolveMaterialMediaUrl(lesson.coverUrl) : '';
     const bookPages = makeLessonBookPages(lesson, lessonCover);
     const compactBook = isCompactBookLayout();
-    const totalSpreads = compactBook ? bookPages.length : Math.max(1, Math.ceil(bookPages.length / 2));
+    const needsClosingPage = bookPages.length % 2 === 0;
+    const closingPageIndex = needsClosingPage ? bookPages.length : -1;
+    const endpaperIndex = bookPages.length + (needsClosingPage ? 1 : 0);
+    const totalBookPages = endpaperIndex + 1;
+    const totalSpreads = compactBook
+      ? totalBookPages
+      : Math.max(1, Math.ceil(totalBookPages / 2));
     bookSpread = Math.min(bookSpread, totalSpreads - 1);
+
+    const noteDialog = `<dialog class="sq-world-note-dialog" id="sq-world-note-dialog" data-world-note-dialog aria-labelledby="sq-world-note-title">
+      <div class="sq-world-note-dialog-inner">
+        <div class="sq-world-note-dialog-top">
+          <span class="sq-world-eyebrow">FIELD NOTE · SCIQUEST 7</span>
+          <button type="button" class="sq-world-note-close" data-world-note-close aria-label="Tutup catatan">×</button>
+        </div>
+        <h2 id="sq-world-note-title">${esc(world.companion)}</h2>
+        <p class="sq-world-note-role">${esc(world.companionRole)}.</p>
+        <div class="sq-world-note-details">
+          <p><strong>Suasana</strong><span>${esc(world.atmosphere)}</span></p>
+          <p><strong>Format materi</strong><span>${esc(world.format)}</span></p>
+          <p><strong>Komposisi</strong><span>${esc(world.layout)}</span></p>
+          <p><strong>Lingkungan</strong><span>${esc(world.environment)}</span></p>
+        </div>
+        <p class="sq-world-note-foot">Amati · Pelajari · Temukan</p>
+      </div>
+    </dialog>`;
+
+    const renderExplorerNoteEndpaper = () => `<div class="sq-book-endpaper sq-book-endpaper--interactive">
+      <button type="button" class="sq-world-note-button sq-world-note-button--book" data-world-note-open aria-haspopup="dialog" aria-controls="sq-world-note-dialog">
+        <span class="sq-world-note-button-icon" aria-hidden="true">✦</span>
+        <span class="sq-world-note-button-kicker">CATATAN PENJELAJAH</span>
+        <strong class="sq-world-note-button-title">${esc(world.companion)}</strong>
+        <span class="sq-world-note-button-copy">${esc(world.companionRole)}.</span>
+        <span class="sq-world-note-button-message">Semua halaman materi sudah dibaca.</span>
+        <span class="sq-world-note-button-hint"><span>Ketuk untuk membuka catatan</span><strong aria-hidden="true">↗</strong></span>
+      </button>
+      ${noteDialog}
+    </div>`;
+
+    const renderClosingPage = () => `<div class="sq-book-closing-page">
+      <span class="sq-book-closing-mark" aria-hidden="true">✧</span>
+      <span class="sq-book-closing-kicker">FIELD STUDY · ${String(subchapterId).padStart(2, '0')}</span>
+      <strong>Rangkuman Pengamatan</strong>
+      <p>${esc(lesson.summary || 'Setiap pengamatan membantu kita memahami konsep sains dengan lebih dekat.')}</p>
+      <span class="sq-book-closing-foot">TERUS AMATI · TERUS TEMUKAN</span>
+    </div>`;
+
     const renderBookPage = (index, side) => {
       const blocks = bookPages[index];
-      const body = blocks ? renderStructuredContent(blocks, '') : '<div class="sq-book-endpaper"><span>✦</span><strong>Catatan Penjelajah</strong><p>Semua halaman materi sudah dibaca.</p></div>';
+      const body = blocks
+        ? renderStructuredContent(blocks, '')
+        : index === closingPageIndex
+          ? renderClosingPage()
+          : renderExplorerNoteEndpaper();
       return `<article class="sq-book-leaf sq-book-leaf--${side}" aria-label="Halaman ${index + 1}">
         <div class="sq-book-leaf-top"><span>SCIQUEST 7</span><span>FIELD NOTES · ${String(subchapterId).padStart(2, '0')}</span></div>
         <div class="sq-book-leaf-content">${body}</div>
@@ -254,38 +308,12 @@ export function renderPage({ navigate } = {}) {
         <div class="sq-world-video-slot" data-sq-learning-video aria-label="Video pembelajaran subbab ${subchapterId}"></div>
       </div>
     </section>`;
-    const explorerNote = `<aside class="sq-world-note-action">
-      <button type="button" class="sq-world-note-button" data-world-note-open aria-haspopup="dialog" aria-controls="sq-world-note-dialog">
-        <span class="sq-world-note-button-kicker">CATATAN PENJELAJAH</span>
-        <span class="sq-world-note-button-title">${esc(world.companion)}</span>
-        <span class="sq-world-note-button-copy">${esc(world.companionRole)}.</span>
-        <span class="sq-world-note-button-hint"><span>Ketuk untuk membuka catatan</span><strong aria-hidden="true">↗</strong></span>
-      </button>
-      <dialog class="sq-world-note-dialog" id="sq-world-note-dialog" data-world-note-dialog aria-labelledby="sq-world-note-title">
-        <div class="sq-world-note-dialog-inner">
-          <div class="sq-world-note-dialog-top">
-            <span class="sq-world-eyebrow">FIELD NOTE · SCIQUEST 7</span>
-            <button type="button" class="sq-world-note-close" data-world-note-close aria-label="Tutup catatan">×</button>
-          </div>
-          <h2 id="sq-world-note-title">${esc(world.companion)}</h2>
-          <p class="sq-world-note-role">${esc(world.companionRole)}.</p>
-          <div class="sq-world-note-details">
-            <p><strong>Suasana</strong><span>${esc(world.atmosphere)}</span></p>
-            <p><strong>Format materi</strong><span>${esc(world.format)}</span></p>
-            <p><strong>Komposisi</strong><span>${esc(world.layout)}</span></p>
-            <p><strong>Lingkungan</strong><span>${esc(world.environment)}</span></p>
-          </div>
-          <p class="sq-world-note-foot">Amati · Pelajari · Temukan</p>
-        </div>
-      </dialog>
-    </aside>`;
     const navigation = `<nav class="sq-world-subnav" aria-label="Navigasi antar submateri"><a href="${chapterHref}" data-world-route>← Kembali ke bab</a>${previous ? `<a href="/materi/pengalaman?subchapterId=${previous.id}" data-world-route>← ${esc(previous.title)}</a>` : '<span>Awal bab</span>'}${next ? `<a class="is-next" href="/materi/pengalaman?subchapterId=${next.id}" data-world-route>Submateri berikutnya: ${esc(next.title)} →</a>` : `<a class="is-next" href="/materi" data-world-route>Jelajahi bab lainnya →</a>`}</nav>`;
     setPageHTML(`<main class="sq-learning-world" data-world="${subchapterId}" style="--world-bg:url('${escAttr(world.background)}');--world-a:${world.colors[0]};--world-b:${world.colors[1]};--world-c:${world.colors[2]}">
       <div class="sq-world-shell">
         ${intro}
         <div class="sq-world-main-grid">
           ${learningContent}
-          ${explorerNote}
         </div>
         ${navigation}
       </div>
