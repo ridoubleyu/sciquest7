@@ -702,7 +702,7 @@ body {
 }
 
 .sq-option-btn:hover:not(:disabled) {
-  transform: translateX(4px);
+  transform: none;
   border-color: var(--sq-accent-primary);
 }
 
@@ -739,34 +739,24 @@ body {
 ========================================================= */
 
 [data-reveal] {
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 0.5s var(--sq-ease-out),
-    transform 0.5s var(--sq-ease-out);
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s var(--sq-ease-out);
 }
 
 [data-reveal][data-revealed='true'] {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
-/* Efek seolah ditarik masuk ke ruang/dunia baru */
+/* Page entry fades in place; no text or content translation. */
 .sq-page-enter {
-  animation: sqWorldPullIn 0.58s var(--sq-ease-out) both;
+  animation: sqWorldPullIn 0.48s var(--sq-ease-out) both;
 }
 
 @keyframes sqWorldPullIn {
-  0% {
-    opacity: 0;
-    transform: translateY(18px) scale(0.972);
-    filter: blur(2px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
+  0% { opacity: 0; filter: blur(2px); }
+  100% { opacity: 1; filter: blur(0); }
 }
 
 @keyframes sqParticleDrift {
@@ -955,4 +945,37 @@ html[data-sq-motion="off"] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: .01ms !important;
   scroll-behavior: auto !important;
+}
+
+
+/* =========================================================
+   STATIONARY TYPOGRAPHY — NO UP / DOWN / LEFT / RIGHT DRIFT
+========================================================= */
+.sq-app :is(h1,h2,h3,h4,h5,p,li,small,label,strong,em,span,a,button) {
+  transform:none!important;
+}
+.sq-app :is(.sq-animate-up,.sq-animate-down,.sq-animate-left,.sq-animate-right) {
+  transform:none!important;
+}
+.sq-app [data-reveal],
+.sq-app [data-reveal][data-revealed='true'] {
+  transform:none!important;
+}
+.sq-app :is(a,button,[role="button"]):hover,
+.sq-app :is(a,button,[role="button"]):active {
+  transform:none!important;
+}
+.sq-app :is(h1,h2,h3,h4,h5,p,li,small,label,strong,em,span,button,a).sq-float-gentle,
+.sq-app [class*="label"].sq-float-gentle,
+.sq-app [class*="note"].sq-float-gentle {
+  animation:none!important;
+  transform:none!important;
+}
+.sq-app [data-tilt-3d]:has(h1,h2,h3,h4,p,button,a,label) {
+  transform:none!important;
+  transition:none!important;
+}
+.sq-learning-world :is(.sq-world-button,.sq-world-option,.sq-book-closed,.sq-book-control):hover,
+.sq-learning-world :is(.sq-world-button,.sq-world-option,.sq-book-closed,.sq-book-control):active {
+  transform:none!important;
 }
