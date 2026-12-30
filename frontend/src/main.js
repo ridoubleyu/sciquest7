@@ -211,6 +211,16 @@ function initInteractiveDepth(container) {
     const card = event.target.closest('[data-tilt-3d]');
     if (!card || !container.contains(card)) return;
 
+    // Keep text-bearing cards perfectly still; reserve pointer tilt for visual-only cards.
+    if (card.querySelector('h1,h2,h3,h4,h5,p,li,label,button,a')) {
+      if (activeCard) {
+        targetTiltX = 0;
+        targetTiltY = 0;
+        if (!rafId) rafId = window.requestAnimationFrame(stepPhysics);
+      }
+      return;
+    }
+
     if (activeCard && activeCard !== card) {
       resetCardVars(activeCard);
       currentTiltX = 0;
