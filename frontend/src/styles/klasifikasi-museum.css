@@ -1,0 +1,1311 @@
+/* =========================================================
+   SCIQUEST 7 — WORLD 02 / NATURAL HISTORY MUSEUM
+   Curated specimen archive skin. All existing data, filtering,
+   detail dialogs, navigation and gamification remain page-owned.
+========================================================= */
+
+.sq-klasifikasi-page[data-sq-museum-world] {
+  --museum-night:#0E1715;
+  --museum-gallery:#14221E;
+  --museum-surface:rgba(22,35,31,.86);
+  --museum-surface-soft:rgba(22,35,31,.68);
+  --museum-brass:#C6A868;
+  --museum-brass-soft:rgba(198,168,104,.30);
+  --museum-ivory:#F4F1EA;
+  --museum-muted:#B8C0B5;
+  --museum-sage:#7FA69B;
+  position:relative;
+  display:block;
+  isolation:isolate;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+  overflow-x:clip!important;
+  color:var(--museum-ivory)!important;
+  background:
+    radial-gradient(ellipse 64% 28% at 50% 0%,rgba(198,168,104,.16),transparent 72%),
+    radial-gradient(ellipse 36% 26% at 12% 27%,rgba(127,166,155,.075),transparent 76%),
+    radial-gradient(ellipse 40% 32% at 88% 64%,rgba(198,168,104,.055),transparent 78%),
+    linear-gradient(180deg,#0E1715 0%,#101B18 36%,#14221E 100%)!important;
+  font-family:"Plus Jakarta Sans",var(--sq-font-body,system-ui,sans-serif)!important;
+}
+.sq-klasifikasi-page[data-sq-museum-world] *,
+.sq-klasifikasi-page[data-sq-museum-world] *::before,
+.sq-klasifikasi-page[data-sq-museum-world] *::after {
+  box-sizing:border-box;
+}
+.sq-klasifikasi-page[data-sq-museum-world] .sq-container {
+  width:min(100% - clamp(28px,4vw,88px),1760px)!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin-inline:auto!important;
+  padding-inline:0!important;
+}
+.sq-klasifikasi-page[data-sq-museum-world] .sq-forest-atmosphere {
+  display:none!important;
+}
+.sq-museum-ambient {
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  opacity:.52;
+  background:
+    radial-gradient(ellipse 40% 16% at 50% 0%,rgba(236,215,165,.11),transparent 75%),
+    repeating-linear-gradient(90deg,transparent 0 119px,rgba(198,168,104,.018) 120px,transparent 121px);
+}
+
+/* Shared authenticated toolbar follows the same dark gallery palette. */
+html body:has(.sq-klasifikasi-page) .sq-app.is-authenticated .sq-page-toolbar {
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  min-height:62px;
+  padding:9px clamp(14px,2.1vw,32px)!important;
+  border-bottom:1px solid rgba(198,168,104,.22)!important;
+  background:rgba(14,23,21,.94)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16)!important;
+  backdrop-filter:blur(16px);
+}
+html body:has(.sq-klasifikasi-page) .sq-page-toolbar-caption {
+  color:rgba(244,241,234,.6)!important;
+}
+html body:has(.sq-klasifikasi-page) .sq-global-back {
+  border-color:rgba(198,168,104,.35)!important;
+  color:var(--museum-ivory)!important;
+  background:rgba(22,35,31,.9)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.15)!important;
+}
+html body:has(.sq-klasifikasi-page) .sq-global-back-arrow {
+  color:#151b16!important;
+  background:linear-gradient(145deg,#d9c58e,#aa8c4e)!important;
+}
+
+/* HUD: dark enamel, fine brass edging and quiet XP illumination. */
+.sq-klasifikasi-page .sq-forest-hud-wrap {
+  position:relative;
+  z-index:5;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0;
+  margin:0 auto;
+  padding:16px clamp(14px,2.3vw,40px) 0;
+  box-sizing:border-box;
+}
+.sq-klasifikasi-page .sq-forest-game-hud {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  width:100%;
+  min-width:0;
+  padding:12px 16px;
+  border:1px solid rgba(198,168,104,.34);
+  border-radius:8px;
+  color:var(--museum-ivory);
+  background:
+    linear-gradient(110deg,rgba(31,43,36,.96),rgba(18,30,26,.94)),
+    var(--museum-surface);
+  box-shadow:0 15px 36px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,244,213,.09),inset 0 0 0 4px rgba(198,168,104,.035);
+  backdrop-filter:blur(18px);
+}
+.sq-klasifikasi-page .sq-forest-hud-player,
+.sq-klasifikasi-page .sq-forest-hud-identity,
+.sq-klasifikasi-page .sq-forest-hud-xp,
+.sq-klasifikasi-page .sq-forest-hud-quest {
+  min-width:0;
+}
+.sq-klasifikasi-page .sq-forest-hud-avatar {
+  border:1px solid rgba(198,168,104,.7);
+  color:#19221d;
+  background:linear-gradient(145deg,#e5d3a4,#987b47);
+  box-shadow:0 0 18px rgba(198,168,104,.14),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.sq-klasifikasi-page .sq-forest-hud-identity strong,
+.sq-klasifikasi-page .sq-forest-hud-quest strong {
+  color:var(--museum-ivory)!important;
+}
+.sq-klasifikasi-page .sq-forest-hud-identity small,
+.sq-klasifikasi-page .sq-forest-hud-xp small,
+.sq-klasifikasi-page .sq-forest-hud-quest small {
+  color:rgba(244,241,234,.58)!important;
+}
+.sq-klasifikasi-page .sq-forest-hud-xp-track {
+  border:1px solid rgba(198,168,104,.25);
+  background:rgba(5,12,10,.65);
+}
+.sq-klasifikasi-page .sq-forest-hud-xp-track i {
+  background:linear-gradient(90deg,#8caa98,#c6a868,#e0d0a1);
+  box-shadow:0 0 12px rgba(198,168,104,.18);
+}
+.sq-klasifikasi-page .sq-forest-hud-quest {
+  border:1px solid rgba(198,168,104,.34)!important;
+  border-radius:6px!important;
+  color:var(--museum-ivory)!important;
+  background:linear-gradient(120deg,rgba(116,93,53,.2),rgba(27,43,36,.93))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.sq-klasifikasi-page .sq-forest-hud-quest em {
+  color:#d8bd7e!important;
+}
+.sq-klasifikasi-page .sq-forest-quest-pulse {
+  background:#b9a16c!important;
+  box-shadow:0 0 0 4px rgba(198,168,104,.12),0 0 12px rgba(198,168,104,.52)!important;
+}
+.sq-klasifikasi-page .sq-forest-quest-badge {
+  color:#171e18!important;
+  background:linear-gradient(145deg,#e3d3a8,#b39457)!important;
+  border:1px solid rgba(255,244,213,.58);
+}
+
+/* Hero — quiet curator typography, warm spotlight and a glass display case. */
+.sq-klasifikasi-page .sq-museum-hero {
+  position:relative;
+  isolation:isolate;
+  width:100%;
+  min-width:0;
+  padding:clamp(20px,2.8vw,38px) 0 clamp(54px,6vw,88px);
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 56% 48% at 77% 18%,rgba(198,168,104,.14),transparent 75%),
+    linear-gradient(180deg,rgba(16,27,23,.2),rgba(14,23,21,.06));
+}
+.sq-klasifikasi-page .sq-museum-hero::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-12rem;
+  left:50%;
+  width:min(1000px,90vw);
+  height:470px;
+  transform:translateX(-50%);
+  pointer-events:none;
+  background:radial-gradient(ellipse,rgba(214,190,132,.15),rgba(198,168,104,.05) 42%,transparent 72%);
+  filter:blur(12px);
+}
+.sq-klasifikasi-page .sq-museum-hero::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  right:0;
+  bottom:0;
+  left:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(198,168,104,.42),transparent);
+}
+.sq-klasifikasi-page .sq-museum-breadcrumb {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:9px;
+  margin:0 0 clamp(28px,4vw,58px);
+  color:rgba(244,241,234,.48);
+  font:600 .58rem/1.5 "JetBrains Mono",var(--sq-font-mono,monospace);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.sq-klasifikasi-page .sq-museum-breadcrumb a {
+  color:#b9a77d;
+  text-decoration:none;
+  transition:color .2s ease;
+}
+.sq-klasifikasi-page .sq-museum-breadcrumb a:hover { color:#f0dfb3; }
+.sq-klasifikasi-page .sq-museum-hero-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.02fr) minmax(360px,.98fr);
+  align-items:center;
+  gap:clamp(26px,4vw,72px);
+  min-width:0;
+}
+.sq-klasifikasi-page .sq-museum-hero-copy,
+.sq-klasifikasi-page .sq-museum-hero-display {
+  min-width:0;
+  max-width:100%;
+}
+.sq-klasifikasi-page .sq-museum-exhibit-label {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:8px 12px;
+  border:1px solid rgba(198,168,104,.45);
+  border-radius:3px;
+  color:#dec78f;
+  background:rgba(198,168,104,.075);
+  font:700 .56rem/1.35 "JetBrains Mono",var(--sq-font-mono,monospace);
+  letter-spacing:.18em;
+}
+.sq-klasifikasi-page .sq-museum-exhibit-label i {
+  display:block;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#d0b779;
+  box-shadow:0 0 10px rgba(198,168,104,.7);
+}
+.sq-klasifikasi-page .sq-museum-hero-kicker {
+  display:block;
+  margin:28px 0 12px;
+  color:var(--museum-sage);
+  font:700 .56rem/1.5 "JetBrains Mono",var(--sq-font-mono,monospace);
+  letter-spacing:.21em;
+}
+.sq-klasifikasi-page .sq-museum-hero-copy h1 {
+  width:100%;
+  max-width:840px;
+  margin:0;
+  color:var(--museum-ivory)!important;
+  font:700 clamp(2.75rem,5.65vw,6.2rem)/.98 "Playfair Display",var(--sq-font-display,Georgia,serif)!important;
+  letter-spacing:-.055em;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+}
+.sq-klasifikasi-page .sq-museum-hero-copy h1 span {
+  color:#d1b777;
+  font-style:italic;
+}
+.sq-klasifikasi-page .sq-museum-hero-copy .sq-klasifikasi-hero-subtitle {
+  max-width:600px;
+  margin:20px 0 0;
+  color:#d7c69e!important;
+  font:italic 500 clamp(1rem,1.6vw,1.3rem)/1.5 "Playfair Display",Georgia,serif!important;
+}
+.sq-klasifikasi-page .sq-museum-hero-copy .sq-klasifikasi-hero-description {
+  max-width:620px;
+  margin:15px 0 0;
+  color:rgba(244,241,234,.72)!important;
+  font:400 clamp(.8rem,.95vw,.94rem)/1.85 "Plus Jakarta Sans",system-ui,sans-serif!important;
+}
+.sq-klasifikasi-page .sq-museum-hero-meta {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+  margin-top:23px;
+  color:rgba(198,168,104,.85);
+  font:600 .52rem/1.5 "JetBrains Mono",monospace;
+  letter-spacing:.12em;
+}
+.sq-klasifikasi-page .sq-museum-hero-meta i {
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:#b49b64;
+}
+.sq-klasifikasi-page .sq-museum-hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px 20px;
+  margin-top:27px;
+}
+.sq-klasifikasi-page .sq-museum-hero-actions .sq-klasifikasi-start-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:15px;
+  min-height:47px;
+  margin:0;
+  padding:12px 18px;
+  border:1px solid rgba(226,207,158,.65);
+  border-radius:4px;
+  color:#17211b!important;
+  background:linear-gradient(145deg,#d9c58f,#aa8e57)!important;
+  box-shadow:0 9px 23px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.5);
+  font-size:.72rem;
+  font-weight:800;
+  text-decoration:none;
+}
+.sq-klasifikasi-page .sq-museum-hero-actions .sq-klasifikasi-start-button:hover {
+  background:linear-gradient(145deg,#ead8a6,#c2a66b)!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.25),0 0 22px rgba(198,168,104,.13);
+}
+.sq-klasifikasi-page .sq-museum-hero-actions .sq-klasifikasi-journal-link {
+  margin:0;
+  color:#c7b687!important;
+  font-size:.7rem;
+}
+.sq-klasifikasi-page .sq-museum-display {
+  position:relative;
+  min-width:0;
+  padding:13px;
+  border:1px solid rgba(198,168,104,.38);
+  border-radius:7px;
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018)),rgba(22,35,31,.76);
+  box-shadow:0 25px 65px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 5px rgba(198,168,104,.035);
+  backdrop-filter:blur(16px);
+}
+.sq-klasifikasi-page .sq-museum-display-topline,
+.sq-klasifikasi-page .sq-museum-display-bottomline {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:8px;
+  color:rgba(198,168,104,.78);
+  font:600 .48rem/1.5 "JetBrains Mono",monospace;
+  letter-spacing:.15em;
+}
+.sq-klasifikasi-page .sq-museum-display-scene {
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(84px,.35fr);
+  grid-template-rows:1fr 1fr;
+  gap:12px;
+  min-height:clamp(280px,34vw,440px);
+  margin:12px 0;
+  padding:clamp(12px,2vw,24px);
+  overflow:hidden;
+  border:1px solid rgba(198,168,104,.24);
+  background:
+    radial-gradient(ellipse at 49% 31%,rgba(215,194,147,.18),transparent 54%),
+    linear-gradient(145deg,#23352d,#111d18 74%);
+}
+.sq-klasifikasi-page .sq-museum-display-halo {
+  position:absolute;
+  top:10%;
+  left:20%;
+  width:62%;
+  aspect-ratio:1;
+  border:1px solid rgba(198,168,104,.19);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(198,168,104,.025),0 0 0 48px rgba(198,168,104,.018),inset 0 0 35px rgba(198,168,104,.04);
+  pointer-events:none;
+}
+.sq-klasifikasi-page .sq-museum-hero-main-specimen {
+  position:relative;
+  z-index:1;
+  grid-column:1;
+  grid-row:1 / span 2;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+  border:1px solid rgba(198,168,104,.3);
+  border-radius:90px 90px 3px 3px;
+  background:#16251f;
+  box-shadow:0 18px 35px rgba(0,0,0,.3),inset 0 0 0 5px rgba(198,168,104,.055);
+}
+.sq-klasifikasi-page .sq-museum-hero-main-specimen img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:280px;
+  object-fit:cover;
+  opacity:.82;
+  filter:saturate(.72) sepia(.1) contrast(1.05);
+}
+.sq-klasifikasi-page .sq-museum-hero-main-specimen figcaption {
+  position:absolute;
+  right:0;
+  bottom:0;
+  left:0;
+  display:grid;
+  gap:4px;
+  padding:28px 15px 14px;
+  color:var(--museum-ivory);
+  background:linear-gradient(180deg,transparent,rgba(8,14,11,.88));
+}
+.sq-klasifikasi-page .sq-museum-hero-main-specimen figcaption span,
+.sq-klasifikasi-page .sq-museum-hero-side-specimen figcaption {
+  color:#d3bd83;
+  font:600 .46rem/1.4 "JetBrains Mono",monospace;
+  letter-spacing:.13em;
+}
+.sq-klasifikasi-page .sq-museum-hero-main-specimen figcaption strong {
+  font:600 italic 1.22rem/1.2 "Playfair Display",Georgia,serif;
+}
+.sq-klasifikasi-page .sq-museum-hero-side-specimen {
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  overflow:hidden;
+  border:1px solid rgba(198,168,104,.28);
+  background:rgba(6,15,11,.62);
+  box-shadow:0 12px 26px rgba(0,0,0,.2),inset 0 0 0 3px rgba(198,168,104,.04);
+}
+.sq-klasifikasi-page .sq-museum-hero-side-specimen img {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  padding:6px;
+  object-fit:contain;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.24));
+}
+.sq-klasifikasi-page .sq-museum-hero-side-specimen figcaption {
+  padding:7px 4px;
+  text-align:center;
+  font-size:.4rem;
+}
+.sq-klasifikasi-page .sq-museum-hero-side-specimen--plant { grid-column:2;grid-row:1; }
+.sq-klasifikasi-page .sq-museum-hero-side-specimen--animal { grid-column:2;grid-row:2; }
+.sq-klasifikasi-page .sq-museum-display-serial {
+  position:absolute;
+  right:12px;
+  bottom:9px;
+  z-index:2;
+  color:rgba(244,241,234,.38);
+  font:500 .4rem "JetBrains Mono",monospace;
+  letter-spacing:.12em;
+  writing-mode:vertical-rl;
+}
+.sq-klasifikasi-page .sq-museum-display-bottomline { padding-top:2px; }
+
+/* Specimen gallery section and accession index. */
+.sq-klasifikasi-page .sq-museum-atlas {
+  position:relative;
+  padding:clamp(64px,7vw,104px) 0 clamp(70px,7vw,110px);
+  border-top:1px solid rgba(198,168,104,.13);
+  border-bottom:1px solid rgba(198,168,104,.22);
+  background:
+    radial-gradient(ellipse 70% 34% at 50% 0%,rgba(198,168,104,.075),transparent 76%),
+    linear-gradient(180deg,rgba(18,29,25,.94),rgba(14,23,21,.98));
+}
+.sq-klasifikasi-page .sq-museum-atlas-heading {
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;
+  gap:8px 24px;
+  max-width:none!important;
+  margin:0 0 28px;
+  padding:0 0 22px;
+  border-bottom:1px solid rgba(198,168,104,.27);
+}
+.sq-klasifikasi-page .sq-museum-atlas-heading::before {
+  content:"";
+  position:absolute;
+  bottom:-1px;
+  left:0;
+  width:90px;
+  height:1px;
+  background:#c6a868;
+}
+.sq-klasifikasi-page .sq-museum-atlas-heading .sq-klasifikasi-eyebrow {
+  grid-column:1 / -1;
+  margin:0;
+  color:#c6a868!important;
+  font:700 .56rem/1.5 "JetBrains Mono",monospace;
+  letter-spacing:.2em;
+}
+.sq-klasifikasi-page .sq-museum-atlas-heading h2 {
+  margin:0;
+  color:var(--museum-ivory)!important;
+  font:700 clamp(2.25rem,4.2vw,4.3rem)/1.05 "Playfair Display",Georgia,serif!important;
+  letter-spacing:-.035em;
+}
+.sq-klasifikasi-page .sq-museum-atlas-heading p {
+  grid-column:1;
+  max-width:760px;
+  margin:4px 0 0;
+  color:rgba(244,241,234,.65)!important;
+  font-size:.84rem;
+  line-height:1.75;
+}
+.sq-klasifikasi-page .sq-museum-atlas-total {
+  grid-column:2;
+  grid-row:2 / span 2;
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  min-width:112px;
+  padding:12px 16px;
+  border:1px solid rgba(198,168,104,.35);
+  background:rgba(198,168,104,.06);
+}
+.sq-klasifikasi-page .sq-museum-atlas-total strong {
+  color:#e0ca96;
+  font:600 2rem/1 "Playfair Display",Georgia,serif;
+}
+.sq-klasifikasi-page .sq-museum-atlas-total small {
+  color:rgba(198,168,104,.74);
+  font:600 .4rem/1.5 "JetBrains Mono",monospace;
+  letter-spacing:.14em;
+}
+
+/* Museum filter plaques — original category IDs/events remain untouched. */
+.sq-klasifikasi-page .sq-museum-filter-container { margin-top:25px; }
+.sq-klasifikasi-page .sq-klasifikasi-filter {
+  padding:clamp(15px,2vw,22px)!important;
+  border:1px solid rgba(198,168,104,.32)!important;
+  border-radius:5px!important;
+  color:var(--museum-ivory)!important;
+  background:linear-gradient(145deg,rgba(30,45,38,.9),rgba(17,29,24,.92))!important;
+  box-shadow:0 15px 36px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 4px rgba(198,168,104,.025)!important;
+  backdrop-filter:blur(16px)!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-heading {
+  margin-bottom:15px!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-eyebrow {
+  color:#c6a868!important;
+  font:600 .49rem/1.5 "JetBrains Mono",monospace!important;
+  letter-spacing:.18em!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-heading h3 {
+  color:var(--museum-ivory)!important;
+  font:600 1.28rem/1.15 "Playfair Display",Georgia,serif!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-total strong { color:#d8c18b!important; }
+.sq-klasifikasi-page .sq-klasifikasi-filter-total span {
+  color:rgba(198,168,104,.7)!important;
+  font:600 .43rem "JetBrains Mono",monospace!important;
+  letter-spacing:.15em;
+}
+.sq-klasifikasi-page .sq-klasifikasi-search {
+  min-height:44px;
+  border:1px solid rgba(198,168,104,.25)!important;
+  border-radius:3px!important;
+  background:rgba(5,13,10,.45)!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-search-icon { color:#c6a868!important; }
+.sq-klasifikasi-page .sq-klasifikasi-search-input {
+  color:var(--museum-ivory)!important;
+  font:500 .72rem "Plus Jakarta Sans",sans-serif!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-search-input::placeholder { color:rgba(244,241,234,.38)!important; }
+.sq-klasifikasi-page .sq-klasifikasi-search-clear {
+  color:#e8d9b1!important;
+  background:rgba(198,168,104,.16)!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-list {
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px!important;
+  margin-top:13px!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-button {
+  position:relative;
+  display:flex!important;
+  justify-content:space-between;
+  align-items:center;
+  gap:7px!important;
+  min-width:0;
+  min-height:44px!important;
+  padding:9px 11px!important;
+  border:1px solid rgba(198,168,104,.23)!important;
+  border-radius:3px!important;
+  color:rgba(244,241,234,.7)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.06))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important;
+  font:650 .59rem/1.35 "Plus Jakarta Sans",sans-serif!important;
+  text-align:left;
+  transition:background .25s ease,border-color .25s ease,color .25s ease,box-shadow .25s ease!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-button:hover,
+.sq-klasifikasi-page .sq-klasifikasi-filter-button.is-active {
+  transform:none!important;
+  border-color:rgba(211,187,127,.72)!important;
+  color:#f4e7c5!important;
+  background:linear-gradient(145deg,rgba(138,111,61,.29),rgba(67,77,58,.34))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 0 0 1px rgba(198,168,104,.08),0 5px 16px rgba(0,0,0,.13)!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-icon {
+  display:none!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-label {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-count {
+  display:grid;
+  flex:0 0 auto;
+  min-width:21px;
+  height:21px;
+  place-items:center;
+  border:1px solid rgba(198,168,104,.23);
+  border-radius:2px;
+  color:#d9c28c!important;
+  background:rgba(0,0,0,.18);
+  font:600 .52rem "JetBrains Mono",monospace!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-button.is-active .sq-klasifikasi-filter-count {
+  color:#172019!important;
+  background:#cfb77e;
+  border-color:#e0cfaa;
+}
+.sq-klasifikasi-page .sq-klasifikasi-filter-result {
+  margin-top:12px!important;
+  color:rgba(244,241,234,.48)!important;
+  font:500 .5rem/1.5 "JetBrains Mono",monospace!important;
+  letter-spacing:.1em;
+}
+
+/* The catalogue grid behaves like a row of museum display cases. */
+.sq-klasifikasi-page .sq-klasifikasi-organism-container { margin-top:17px!important; }
+.sq-klasifikasi-page .sq-organism-card-grid {
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  align-items:stretch;
+  gap:clamp(12px,1.2vw,20px)!important;
+}
+.sq-klasifikasi-page .sq-organism-card {
+  position:relative;
+  display:flex!important;
+  flex-direction:column;
+  min-width:0!important;
+  min-height:0!important;
+  padding:12px!important;
+  overflow:hidden;
+  border:1px solid rgba(198,168,104,.34)!important;
+  border-radius:5px!important;
+  color:var(--museum-ivory)!important;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.045),transparent 36%),
+    rgba(22,35,31,.88)!important;
+  box-shadow:0 13px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.075),inset 0 0 0 4px rgba(198,168,104,.025)!important;
+  text-align:left;
+  cursor:pointer;
+  isolation:isolate;
+  animation:sqMuseumCardReveal .65s cubic-bezier(.2,.65,.25,1) both!important;
+  animation-delay:calc(var(--specimen-index,0)*48ms)!important;
+  transition:border-color .28s ease,box-shadow .28s ease,background .28s ease!important;
+}
+.sq-klasifikasi-page .sq-organism-card::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:5px;
+  border:1px solid rgba(198,168,104,.12);
+  border-radius:2px;
+  pointer-events:none;
+}
+.sq-klasifikasi-page .sq-organism-card::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  opacity:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse 72% 38% at 50% 0%,rgba(235,210,151,.16),transparent 75%);
+  transition:opacity .32s ease;
+}
+.sq-klasifikasi-page .sq-organism-card:hover,
+.sq-klasifikasi-page .sq-organism-card:focus-visible,
+.sq-klasifikasi-page .sq-organism-card.is-active {
+  transform:none!important;
+  border-color:rgba(218,190,126,.8)!important;
+  background:linear-gradient(145deg,rgba(43,57,46,.95),rgba(19,32,27,.96))!important;
+  box-shadow:0 18px 38px rgba(0,0,0,.32),0 0 0 1px rgba(198,168,104,.1),0 0 26px rgba(198,168,104,.075),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.sq-klasifikasi-page .sq-organism-card:hover::after,
+.sq-klasifikasi-page .sq-organism-card:focus-visible::after { opacity:1; }
+.sq-klasifikasi-page .sq-organism-card-stamp {
+  top:22px!important;
+  left:22px!important;
+  z-index:6!important;
+  gap:3px!important;
+  padding:7px 9px!important;
+  border:1px solid rgba(218,190,126,.6)!important;
+  border-radius:2px!important;
+  background:rgba(18,28,23,.82)!important;
+  box-shadow:0 5px 15px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.1)!important;
+  backdrop-filter:blur(12px)!important;
+}
+.sq-klasifikasi-page .sq-organism-card-stamp span {
+  color:rgba(232,216,177,.8)!important;
+  font:600 .42rem "JetBrains Mono",monospace!important;
+  letter-spacing:.17em!important;
+}
+.sq-klasifikasi-page .sq-organism-card-stamp strong {
+  color:#e4ce98!important;
+  font:600 .67rem "JetBrains Mono",monospace!important;
+  letter-spacing:.08em;
+}
+.sq-klasifikasi-page .sq-organism-card-art {
+  position:relative;
+  z-index:1;
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  width:100%;
+  height:clamp(170px,15.5vw,224px)!important;
+  min-height:0!important;
+  margin:0;
+  overflow:hidden!important;
+  border:1px solid rgba(198,168,104,.32);
+  border-radius:115px 115px 3px 3px!important;
+  background:
+    radial-gradient(ellipse at 50% 17%,rgba(214,192,145,.2),transparent 64%),
+    linear-gradient(145deg,#304137,#18251f 72%)!important;
+  box-shadow:inset 0 0 0 5px rgba(198,168,104,.04),inset 0 1px 0 rgba(255,255,255,.09)!important;
+  isolation:isolate;
+}
+.sq-klasifikasi-page .sq-organism-card-art::before { display:none!important; }
+.sq-klasifikasi-page .sq-organism-art-frame {
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  padding:0!important;
+  border-radius:inherit!important;
+  transition:none!important;
+}
+.sq-klasifikasi-page .sq-organism-photo-frame,
+.sq-klasifikasi-page .sq-organism-photo {
+  border-radius:inherit!important;
+}
+.sq-klasifikasi-page .sq-organism-photo-overlay {
+  background:linear-gradient(180deg,rgba(12,20,16,.06),transparent 48%,rgba(12,20,16,.25))!important;
+}
+.sq-klasifikasi-page .sq-organism-card-art-label,
+.sq-klasifikasi-page .sq-organism-art-label {
+  top:auto!important;
+  right:9px!important;
+  bottom:9px!important;
+  left:auto!important;
+  z-index:5!important;
+  max-width:calc(100% - 18px)!important;
+  padding:5px 7px!important;
+  border:1px solid rgba(198,168,104,.28)!important;
+  border-radius:2px!important;
+  color:#eee3c7!important;
+  background:rgba(15,24,19,.76)!important;
+  font:600 .4rem/1.3 "JetBrains Mono",monospace!important;
+  letter-spacing:.12em!important;
+}
+.sq-klasifikasi-page .sq-organism-art-decoration { display:none!important; }
+.sq-klasifikasi-page .sq-organism-card:hover .sq-organism-photo,
+.sq-klasifikasi-page .sq-organism-card:focus-visible .sq-organism-photo {
+  transform:scale(1.055)!important;
+  filter:saturate(1.08) contrast(1.05)!important;
+}
+.sq-klasifikasi-page .sq-organism-card-content {
+  display:flex!important;
+  flex:1 1 auto;
+  flex-direction:column;
+  min-width:0;
+  padding:15px 5px 8px!important;
+}
+.sq-klasifikasi-page .sq-organism-card-category {
+  margin:0 0 7px!important;
+  color:#c6a868!important;
+  font:700 .47rem/1.4 "JetBrains Mono",monospace!important;
+  letter-spacing:.16em!important;
+  text-transform:uppercase;
+}
+.sq-klasifikasi-page .sq-organism-card-name {
+  display:block;
+  color:var(--museum-ivory)!important;
+  font:600 clamp(1.08rem,1.35vw,1.32rem)/1.18 "Playfair Display",Georgia,serif!important;
+  letter-spacing:-.018em;
+  overflow-wrap:anywhere;
+}
+.sq-klasifikasi-page .sq-organism-card-scientific {
+  display:block;
+  margin-top:5px!important;
+  color:#a6b9ac!important;
+  font:italic 500 .74rem/1.45 "Playfair Display",Georgia,serif!important;
+}
+.sq-klasifikasi-page .sq-organism-card-description {
+  display:-webkit-box;
+  margin-top:9px!important;
+  overflow:hidden;
+  color:rgba(244,241,234,.59)!important;
+  font:400 .69rem/1.65 "Plus Jakarta Sans",sans-serif!important;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+}
+.sq-klasifikasi-page .sq-organism-card-meta {
+  display:grid!important;
+  grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);
+  gap:8px!important;
+  margin-top:12px!important;
+  padding-top:10px!important;
+  border-top:1px solid rgba(198,168,104,.18)!important;
+}
+.sq-klasifikasi-page .sq-organism-card-meta > span {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+.sq-klasifikasi-page .sq-organism-meta-label {
+  color:rgba(198,168,104,.78)!important;
+  font:600 .42rem/1.4 "JetBrains Mono",monospace!important;
+  letter-spacing:.14em!important;
+  text-transform:uppercase;
+}
+.sq-klasifikasi-page .sq-organism-card-meta strong {
+  color:rgba(244,241,234,.78)!important;
+  font:600 .61rem/1.45 "Plus Jakarta Sans",sans-serif!important;
+  overflow-wrap:anywhere;
+}
+.sq-klasifikasi-page .sq-organism-card-footer {
+  position:relative;
+  z-index:2;
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:auto!important;
+  padding:10px 5px 3px!important;
+  border-top:1px solid rgba(198,168,104,.15);
+}
+.sq-klasifikasi-page .sq-organism-card-action {
+  color:#d9c28b!important;
+  font:700 .58rem/1.4 "Plus Jakarta Sans",sans-serif!important;
+  letter-spacing:.02em;
+}
+.sq-klasifikasi-page .sq-organism-card-action::after { content:"  →"; }
+.sq-klasifikasi-page .sq-organism-card-arrow {
+  color:#d5bd83!important;
+  font-size:.9rem!important;
+  animation:none!important;
+  transform:none!important;
+}
+.sq-klasifikasi-page .sq-organism-card:focus-visible {
+  outline:2px solid #d8c18b!important;
+  outline-offset:3px;
+}
+.sq-klasifikasi-page .sq-organism-empty {
+  border:1px solid rgba(198,168,104,.3)!important;
+  border-radius:4px!important;
+  color:var(--museum-ivory)!important;
+  background:var(--museum-surface)!important;
+}
+
+/* Photo credits remain visible, now treated like provenance records. */
+.sq-klasifikasi-page .sq-specimen-photo-credits {
+  margin-top:18px!important;
+  border:1px solid rgba(198,168,104,.2)!important;
+  border-radius:3px!important;
+  color:rgba(244,241,234,.65)!important;
+  background:rgba(22,35,31,.55)!important;
+}
+.sq-klasifikasi-page .sq-specimen-photo-credits summary {
+  padding:12px 14px;
+  color:#d4bf8b!important;
+  font:600 .53rem "JetBrains Mono",monospace!important;
+  letter-spacing:.13em;
+}
+.sq-klasifikasi-page .sq-specimen-photo-credits ol { padding:0 17px 12px 38px; }
+.sq-klasifikasi-page .sq-specimen-photo-credits li {
+  display:grid;
+  grid-template-columns:42px minmax(0,1fr) minmax(110px,.5fr);
+  gap:10px;
+  padding:8px 0;
+  border-top:1px solid rgba(198,168,104,.12);
+  color:rgba(244,241,234,.68);
+  font-size:.63rem;
+}
+.sq-klasifikasi-page .sq-specimen-credit-number {
+  color:#cfb982;
+  font:600 .56rem "JetBrains Mono",monospace;
+}
+.sq-klasifikasi-page .sq-specimen-credit-species { display:grid;gap:2px; }
+.sq-klasifikasi-page .sq-specimen-credit-species strong { color:#f1eadb; }
+.sq-klasifikasi-page .sq-specimen-credit-species em { color:#a9b9ac; }
+.sq-klasifikasi-page .sq-specimen-credit-source { display:grid;gap:3px; }
+.sq-klasifikasi-page .sq-specimen-credit-source a { color:#d1bd8b; }
+
+/* Native specimen detail dialog — a brass-framed glass exhibition sheet. */
+.sq-klasifikasi-page .sq-organism-detail-dialog {
+  width:min(1120px,calc(100vw - 34px));
+  max-width:none;
+  max-height:min(90svh,900px);
+  margin:auto;
+  padding:0;
+  overflow:hidden;
+  border:1px solid rgba(213,186,124,.7);
+  border-radius:6px;
+  color:var(--museum-ivory);
+  background:rgba(15,25,20,.97);
+  box-shadow:0 34px 90px rgba(0,0,0,.55),inset 0 0 0 5px rgba(198,168,104,.06);
+}
+.sq-klasifikasi-page .sq-organism-detail-dialog::backdrop,
+.sq-klasifikasi-page .sq-specimen-dialog::backdrop {
+  background:rgba(4,9,7,.78);
+  backdrop-filter:blur(7px);
+}
+.sq-klasifikasi-page .sq-organism-detail-dialog-shell {
+  display:flex;
+  flex-direction:column;
+  max-height:min(90svh,900px);
+  min-width:0;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(198,168,104,.11),transparent 68%),
+    linear-gradient(145deg,#172720,#0f1915);
+}
+.sq-klasifikasi-page .sq-organism-detail-dialog-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:17px clamp(16px,2.5vw,28px);
+  border-bottom:1px solid rgba(198,168,104,.28);
+  background:rgba(8,15,11,.38);
+}
+.sq-klasifikasi-page .sq-organism-detail-dialog-header span {
+  color:#c6a868;
+  font:600 .48rem "JetBrains Mono",monospace;
+  letter-spacing:.17em;
+}
+.sq-klasifikasi-page .sq-organism-detail-dialog-header h2 {
+  margin:5px 0 0;
+  color:var(--museum-ivory);
+  font:600 1.3rem "Playfair Display",Georgia,serif;
+}
+.sq-klasifikasi-page .sq-organism-detail-dialog-close {
+  display:grid;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  place-items:center;
+  border:1px solid rgba(198,168,104,.4);
+  border-radius:3px;
+  color:#dec88f;
+  background:rgba(198,168,104,.08);
+  font-size:1.2rem;
+}
+.sq-klasifikasi-page .sq-organism-detail-dialog-body {
+  min-height:0;
+  overflow:auto;
+  padding:clamp(13px,2.2vw,25px);
+  scrollbar-color:rgba(198,168,104,.45) transparent;
+}
+.sq-klasifikasi-page .sq-organism-detail-container { width:100%;max-width:none; }
+.sq-klasifikasi-page .sq-organism-detail-panel {
+  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;
+  gap:clamp(15px,2.2vw,28px)!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  color:var(--museum-ivory)!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.sq-klasifikasi-page .sq-organism-detail-visual {
+  min-width:0;
+  min-height:390px!important;
+  border:1px solid rgba(198,168,104,.32)!important;
+  border-radius:4px!important;
+  color:var(--museum-ivory)!important;
+  background:
+    radial-gradient(ellipse at 50% 20%,rgba(198,168,104,.16),transparent 60%),
+    linear-gradient(145deg,#283a30,#101b16)!important;
+  box-shadow:inset 0 0 0 5px rgba(198,168,104,.04)!important;
+}
+.sq-klasifikasi-page .sq-organism-detail-visual::before { border-color:rgba(198,168,104,.25)!important; }
+.sq-klasifikasi-page .sq-organism-detail-visual-header,
+.sq-klasifikasi-page .sq-organism-detail-visual-footer {
+  color:#c6b17d!important;
+  font:600 .48rem "JetBrains Mono",monospace!important;
+  letter-spacing:.12em!important;
+}
+.sq-klasifikasi-page .sq-organism-detail-visual-header strong { color:#e1ce9c!important; }
+.sq-klasifikasi-page .sq-organism-detail-content { min-width:0; }
+.sq-klasifikasi-page .sq-organism-detail-category {
+  color:#c6a868!important;
+  font:700 .52rem "JetBrains Mono",monospace!important;
+  letter-spacing:.15em!important;
+  text-transform:uppercase;
+}
+.sq-klasifikasi-page .sq-organism-detail-heading h3 {
+  color:var(--museum-ivory)!important;
+  font:600 clamp(1.7rem,3.5vw,2.6rem)/1.08 "Playfair Display",Georgia,serif!important;
+  letter-spacing:-.025em;
+}
+.sq-klasifikasi-page .sq-organism-detail-scientific {
+  color:#a7bcad!important;
+  font:italic 500 .9rem "Playfair Display",Georgia,serif!important;
+}
+.sq-klasifikasi-page .sq-organism-detail-description,
+.sq-klasifikasi-page .sq-organism-detail-section-inner p,
+.sq-klasifikasi-page .sq-organism-detail-section-inner li {
+  color:rgba(244,241,234,.7)!important;
+  font:400 .75rem/1.75 "Plus Jakarta Sans",sans-serif!important;
+}
+.sq-klasifikasi-page .sq-organism-detail-meta {
+  gap:8px!important;
+}
+.sq-klasifikasi-page .sq-organism-meta-item {
+  border:1px solid rgba(198,168,104,.23)!important;
+  border-radius:3px!important;
+  color:var(--museum-ivory)!important;
+  background:rgba(198,168,104,.055)!important;
+}
+.sq-klasifikasi-page .sq-organism-meta-item span,
+.sq-klasifikasi-page .sq-organism-detail-section-number {
+  color:#c6a868!important;
+  font:600 .48rem "JetBrains Mono",monospace!important;
+  letter-spacing:.12em;
+}
+.sq-klasifikasi-page .sq-organism-meta-item strong,
+.sq-klasifikasi-page .sq-organism-detail-section-heading h4 {
+  color:#f0eadc!important;
+  font-family:"Playfair Display",Georgia,serif!important;
+}
+.sq-klasifikasi-page .sq-organism-detail-section-inner {
+  border-color:rgba(198,168,104,.2)!important;
+}
+.sq-klasifikasi-page .sq-organism-taxonomy,
+.sq-klasifikasi-page .sq-organism-detail-taxonomy,
+.sq-klasifikasi-page .sq-organism-taxonomy-item {
+  border-color:rgba(198,168,104,.18)!important;
+  color:rgba(244,241,234,.72)!important;
+  background:rgba(255,255,255,.025)!important;
+}
+.sq-klasifikasi-page .sq-organism-detail-dialog [class*="taxonomy"] strong { color:#e2d0a0!important; }
+
+/* Curator note, visual index, habitat record and final invitation. */
+.sq-klasifikasi-page .sq-klasifikasi-field-notes,
+.sq-klasifikasi-page .sq-klasifikasi-gallery,
+.sq-klasifikasi-page .sq-klasifikasi-habitat,
+.sq-klasifikasi-page .sq-klasifikasi-method {
+  color:var(--museum-ivory)!important;
+  background:linear-gradient(180deg,#121e19,#172720)!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-field-notes {
+  padding:clamp(54px,6vw,88px) 0!important;
+  border-bottom:1px solid rgba(198,168,104,.18);
+}
+.sq-klasifikasi-page .sq-field-notes-layout { min-width:0; }
+.sq-klasifikasi-page .sq-field-notes-copy h2,
+.sq-klasifikasi-page .sq-klasifikasi-section-heading h2,
+.sq-klasifikasi-page .sq-habitat-note h2 {
+  color:var(--museum-ivory)!important;
+  font:600 clamp(1.8rem,3.5vw,3.2rem)/1.08 "Playfair Display",Georgia,serif!important;
+  letter-spacing:-.03em;
+}
+.sq-klasifikasi-page .sq-field-notes-copy p,
+.sq-klasifikasi-page .sq-klasifikasi-section-heading p,
+.sq-klasifikasi-page .sq-habitat-note p {
+  color:rgba(244,241,234,.66)!important;
+  font:400 .81rem/1.8 "Plus Jakarta Sans",sans-serif!important;
+}
+.sq-klasifikasi-page .sq-field-notes-hand { color:#c8b37f!important; }
+.sq-klasifikasi-page .sq-field-note-photo {
+  padding:8px!important;
+  border:1px solid rgba(198,168,104,.34)!important;
+  border-radius:4px!important;
+  background:rgba(22,35,31,.9)!important;
+  box-shadow:0 16px 35px rgba(0,0,0,.23),inset 0 0 0 4px rgba(198,168,104,.035)!important;
+}
+.sq-klasifikasi-page .sq-field-note-photo img { border-radius:2px!important;filter:saturate(.78) sepia(.12); }
+.sq-klasifikasi-page .sq-field-note-photo figcaption {
+  color:#d6c496!important;
+  font:600 .51rem "JetBrains Mono",monospace!important;
+  letter-spacing:.1em;
+}
+.sq-klasifikasi-page .sq-field-note-stamp {
+  border-color:rgba(198,168,104,.6)!important;
+  color:#d9c48f!important;
+  background:rgba(15,25,20,.92)!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-gallery {
+  padding:clamp(52px,6vw,86px) 0!important;
+  border-bottom:1px solid rgba(198,168,104,.18);
+}
+.sq-klasifikasi-page .sq-specimen-gallery { gap:12px!important; }
+.sq-klasifikasi-page .sq-specimen-tile {
+  border:1px solid rgba(198,168,104,.3)!important;
+  border-radius:4px!important;
+  background:rgba(22,35,31,.9)!important;
+  box-shadow:0 12px 26px rgba(0,0,0,.2)!important;
+}
+.sq-klasifikasi-page .sq-specimen-tile img { filter:saturate(.8) sepia(.1); }
+.sq-klasifikasi-page .sq-specimen-tile figcaption {
+  color:#f1eadc!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.85);
+}
+.sq-klasifikasi-page .sq-specimen-tile figcaption span {
+  color:#d4bd86!important;
+  font:600 .45rem "JetBrains Mono",monospace!important;
+  letter-spacing:.12em;
+}
+.sq-klasifikasi-page .sq-specimen-dialog {
+  width:min(1000px,calc(100vw - 32px));
+  max-height:90svh;
+  padding:42px 12px 12px;
+  border:1px solid rgba(198,168,104,.6);
+  border-radius:4px;
+  background:#14221e;
+  box-shadow:0 30px 80px rgba(0,0,0,.55);
+}
+.sq-klasifikasi-page .sq-specimen-dialog img { max-height:calc(90svh - 78px); }
+.sq-klasifikasi-page .sq-specimen-dialog [data-sq-specimen-close] {
+  color:#dec98f;
+  border:1px solid rgba(198,168,104,.4);
+  background:rgba(198,168,104,.1);
+}
+.sq-klasifikasi-page .sq-klasifikasi-habitat {
+  min-height:530px!important;
+  border-block:1px solid rgba(198,168,104,.19);
+}
+.sq-klasifikasi-page .sq-habitat-image {
+  filter:saturate(.65) sepia(.12) brightness(.72);
+}
+.sq-klasifikasi-page .sq-habitat-note {
+  border:1px solid rgba(198,168,104,.42)!important;
+  border-radius:4px!important;
+  color:var(--museum-ivory)!important;
+  background:rgba(17,29,24,.91)!important;
+  box-shadow:0 20px 48px rgba(0,0,0,.28),inset 0 0 0 4px rgba(198,168,104,.035)!important;
+  backdrop-filter:blur(16px);
+}
+.sq-klasifikasi-page .sq-habitat-note a { color:#d9c18a!important; }
+.sq-klasifikasi-page .sq-habitat-index {
+  color:#dfc991!important;
+  font:600 .5rem/1.6 "JetBrains Mono",monospace!important;
+}
+.sq-klasifikasi-page .sq-klasifikasi-closing.sq-museum-closing {
+  position:relative;
+  padding:clamp(56px,7vw,96px) 0!important;
+  overflow:hidden;
+  border-top:1px solid rgba(198,168,104,.36);
+  color:var(--museum-ivory)!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(198,168,104,.14),transparent 62%),
+    linear-gradient(145deg,#172720,#0e1715)!important;
+  text-align:center;
+}
+.sq-klasifikasi-page .sq-museum-closing .sq-container {
+  position:relative;
+  z-index:1;
+}
+.sq-klasifikasi-page .sq-museum-closing .sq-container > span {
+  color:#c6a868!important;
+  font:600 .52rem "JetBrains Mono",monospace;
+  letter-spacing:.19em;
+}
+.sq-klasifikasi-page .sq-museum-closing h2 {
+  max-width:900px;
+  margin:16px auto;
+  color:var(--museum-ivory)!important;
+  font:600 clamp(2rem,4.8vw,4.2rem)/1.05 "Playfair Display",Georgia,serif!important;
+}
+.sq-klasifikasi-page .sq-museum-closing p {
+  max-width:650px;
+  margin:0 auto 22px;
+  color:rgba(244,241,234,.65)!important;
+  font-size:.83rem;
+  line-height:1.8;
+}
+.sq-klasifikasi-page .sq-museum-closing a {
+  display:inline-flex;
+  align-items:center;
+  gap:13px;
+  padding:12px 18px;
+  border:1px solid rgba(198,168,104,.62);
+  border-radius:3px;
+  color:#18211a!important;
+  background:linear-gradient(145deg,#e0cf9f,#ad915a)!important;
+  font-size:.72rem;
+  font-weight:800;
+  text-decoration:none;
+}
+.sq-klasifikasi-page .sq-klasifikasi-method .sq-method-notes article {
+  border-color:rgba(198,168,104,.22)!important;
+  color:var(--museum-ivory)!important;
+  background:rgba(22,35,31,.72)!important;
+}
+.sq-klasifikasi-page .sq-method-notes h3 { color:#e7d5a7!important; }
+.sq-klasifikasi-page .sq-method-notes p { color:rgba(244,241,234,.62)!important; }
+
+/* Lumi remains the page companion; its light becomes a warm gallery lamp. */
+.sq-klasifikasi-page .sq-forest-lumi-bubble {
+  border-color:rgba(198,168,104,.45)!important;
+  color:#f1e7d0!important;
+  background:rgba(18,29,24,.96)!important;
+  box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.sq-klasifikasi-page .sq-forest-lumi-toggle {
+  border-color:rgba(198,168,104,.65)!important;
+  background:radial-gradient(circle at 50% 38%,#f1d99d,#ae8e4c 62%,#55472d 100%)!important;
+  box-shadow:0 0 0 6px rgba(198,168,104,.09),0 0 30px rgba(198,168,104,.3)!important;
+}
+.sq-klasifikasi-page .sq-forest-lumi-aura { background:rgba(213,186,126,.18)!important; }
+.sq-klasifikasi-page .sq-forest-lumi-caption {
+  color:#d6c18f!important;
+  font:700 .43rem "JetBrains Mono",monospace!important;
+  letter-spacing:.13em;
+}
+
+/* Breakpoints: generous gallery on desktop, legible plaques on tablets and phones. */
+@media (min-width:1500px) {
+  .sq-klasifikasi-page .sq-organism-card-grid { grid-template-columns:repeat(4,minmax(0,1fr))!important; }
+}
+@media (max-width:1240px) {
+  .sq-klasifikasi-page .sq-museum-hero-layout { grid-template-columns:minmax(0,1fr) minmax(320px,.9fr); }
+  .sq-klasifikasi-page .sq-organism-card-grid { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+  .sq-klasifikasi-page .sq-klasifikasi-filter-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:900px) {
+  .sq-klasifikasi-page .sq-museum-hero-layout { grid-template-columns:minmax(0,1fr);gap:28px; }
+  .sq-klasifikasi-page .sq-museum-hero-copy { max-width:760px; }
+  .sq-klasifikasi-page .sq-museum-hero-display { width:min(100%,720px);margin-inline:auto; }
+  .sq-klasifikasi-page .sq-organism-card-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .sq-klasifikasi-page .sq-organism-card-art { height:clamp(170px,25vw,230px)!important; }
+  .sq-klasifikasi-page .sq-organism-detail-panel { grid-template-columns:minmax(0,1fr)!important; }
+  .sq-klasifikasi-page .sq-organism-detail-visual { min-height:300px!important; }
+}
+@media (max-width:620px) {
+  .sq-klasifikasi-page .sq-container { width:calc(100% - 26px)!important; }
+  .sq-klasifikasi-page .sq-forest-hud-wrap { padding:9px 10px 0; }
+  .sq-klasifikasi-page .sq-forest-game-hud { gap:8px;padding:8px;border-radius:5px; }
+  .sq-klasifikasi-page .sq-forest-hud-xp { display:none; }
+  .sq-klasifikasi-page .sq-forest-hud-identity { max-width:120px; }
+  .sq-klasifikasi-page .sq-forest-hud-quest { max-width:155px;gap:6px; }
+  .sq-klasifikasi-page .sq-museum-hero { padding-top:15px; }
+  .sq-klasifikasi-page .sq-museum-breadcrumb { margin-bottom:24px;font-size:.48rem; }
+  .sq-klasifikasi-page .sq-museum-hero-kicker { margin-top:21px;font-size:.48rem; }
+  .sq-klasifikasi-page .sq-museum-hero-copy h1 { font-size:clamp(2.45rem,11vw,4rem)!important; }
+  .sq-klasifikasi-page .sq-museum-hero-copy .sq-klasifikasi-hero-subtitle { margin-top:14px;font-size:1rem!important; }
+  .sq-klasifikasi-page .sq-museum-hero-copy .sq-klasifikasi-hero-description { font-size:.75rem!important; }
+  .sq-klasifikasi-page .sq-museum-display-scene { min-height:300px;padding:10px;gap:8px; }
+  .sq-klasifikasi-page .sq-museum-hero-main-specimen { border-radius:68px 68px 3px 3px; }
+  .sq-klasifikasi-page .sq-museum-hero-side-specimen figcaption { font-size:.34rem;letter-spacing:.06em; }
+  .sq-klasifikasi-page .sq-museum-atlas-heading { grid-template-columns:minmax(0,1fr); }
+  .sq-klasifikasi-page .sq-museum-atlas-total { grid-column:1;grid-row:auto;justify-self:start;display:flex;align-items:center;gap:9px;min-width:0;padding:7px 10px; }
+  .sq-klasifikasi-page .sq-museum-atlas-total strong { font-size:1.35rem; }
+  .sq-klasifikasi-page .sq-klasifikasi-filter-list { grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important; }
+  .sq-klasifikasi-page .sq-klasifikasi-filter-button { min-height:42px!important;padding:8px!important;font-size:.53rem!important; }
+  .sq-klasifikasi-page .sq-organism-card { padding:8px!important; }
+  .sq-klasifikasi-page .sq-organism-card-art { height:clamp(145px,42vw,190px)!important; }
+  .sq-klasifikasi-page .sq-organism-card-stamp { top:15px!important;left:15px!important;padding:5px 6px!important; }
+  .sq-klasifikasi-page .sq-organism-card-stamp span { font-size:.36rem!important; }
+  .sq-klasifikasi-page .sq-organism-card-stamp strong { font-size:.56rem!important; }
+  .sq-klasifikasi-page .sq-organism-card-content { padding:11px 3px 7px!important; }
+  .sq-klasifikasi-page .sq-organism-card-name { font-size:1rem!important; }
+  .sq-klasifikasi-page .sq-organism-card-scientific { font-size:.65rem!important; }
+  .sq-klasifikasi-page .sq-organism-card-description { font-size:.6rem!important;-webkit-line-clamp:2; }
+  .sq-klasifikasi-page .sq-organism-card-meta { grid-template-columns:1fr;gap:6px!important; }
+  .sq-klasifikasi-page .sq-organism-card-meta strong { font-size:.56rem!important; }
+  .sq-klasifikasi-page .sq-specimen-credit-source { grid-column:2; }
+  .sq-klasifikasi-page .sq-specimen-photo-credits li { grid-template-columns:34px minmax(0,1fr); }
+  .sq-klasifikasi-page .sq-specimen-credit-source { display:flex;flex-wrap:wrap; }
+  .sq-klasifikasi-page .sq-organism-detail-dialog { width:calc(100vw - 16px);max-height:94svh; }
+  .sq-klasifikasi-page .sq-organism-detail-dialog-shell { max-height:94svh; }
+  .sq-klasifikasi-page .sq-organism-detail-dialog-body { padding:10px; }
+  .sq-klasifikasi-page .sq-organism-detail-visual { min-height:230px!important; }
+  .sq-klasifikasi-page .sq-field-notes-layout { grid-template-columns:minmax(0,1fr)!important; }
+}
+@media (max-width:390px) {
+  .sq-klasifikasi-page .sq-organism-card-grid { grid-template-columns:minmax(0,1fr)!important; }
+  .sq-klasifikasi-page .sq-organism-card-art { height:210px!important; }
+  .sq-klasifikasi-page .sq-klasifikasi-filter-list { grid-template-columns:minmax(0,1fr); }
+  .sq-klasifikasi-page .sq-forest-hud-quest strong { max-width:100px; }
+}
+@keyframes sqMuseumCardReveal {
+  from { opacity:0;transform:translate3d(0,9px,0); }
+  to { opacity:1;transform:translate3d(0,0,0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .sq-klasifikasi-page[data-sq-museum-world] *,
+  .sq-klasifikasi-page[data-sq-museum-world] *::before,
+  .sq-klasifikasi-page[data-sq-museum-world] *::after {
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:.01ms!important;
+  }
+  .sq-klasifikasi-page .sq-organism-card { animation:none!important; }
+}
