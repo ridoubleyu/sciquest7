@@ -7059,3 +7059,17 @@ html body #app:has(.sq-klasifikasi-page) .sq-klasifikasi-page {
     transition:none!important;
   }
 }
+
+
+/* Specimen cards and details stay anchored; only photo artwork may zoom. */
+.sq-app .sq-organism-card:hover,
+.sq-app .sq-organism-card:active {
+  transform:none!important;
+}
+.sq-organism-detail-dialog[open] {
+  animation:sq-organism-dialog-fade .26s ease both!important;
+}
+@keyframes sq-organism-dialog-fade {
+  from {opacity:0}
+  to {opacity:1}
+}
