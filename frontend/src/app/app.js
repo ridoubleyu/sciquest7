@@ -407,6 +407,8 @@ function createNotifier(
 }
 
 
+import { mountMascotDecorations } from '../features/mascot/mascot-system.js';
+
 /* =========================================================
    PAGE TRANSITION HELPER
 ========================================================= */
@@ -419,6 +421,7 @@ function attachOutletMotion(pageOutlet) {
     'sq-page-enter--progress','sq-page-enter--profile'
   ];
   let activeAnimation = null;
+  let activeMascotCleanup = null;
 
   const resolveMotionTarget = () =>
     contentContainer.querySelector('.sq-route-motion-target') ||
@@ -434,6 +437,8 @@ function attachOutletMotion(pageOutlet) {
 
     activeAnimation?.cancel?.();
     activeAnimation = null;
+    activeMascotCleanup?.();
+    activeMascotCleanup = mountMascotDecorations(contentContainer);
     target.classList.remove(...legacyEntranceClasses);
 
     const reducedMotion = document.documentElement.dataset.sqMotion === 'off' ||
@@ -475,6 +480,8 @@ function attachOutletMotion(pageOutlet) {
     window.removeEventListener('sciquest:page-rendered', handlePageRendered);
     activeAnimation?.cancel?.();
     activeAnimation = null;
+    activeMascotCleanup?.();
+    activeMascotCleanup = null;
   };
 }
 

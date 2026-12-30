@@ -607,10 +607,11 @@ export function renderPage({ state, navigate }) {
                 ${profileState.status === 'error' ? `<p class="sq-student-profile-alert" role="status">Detail profil belum dapat dimuat. Nama berasal dari sesi terverifikasi. <button type="button" data-dashboard-retry="profile">Coba lagi</button></p>` : ''}
                 <a class="sq-student-button" href="/materi" data-dashboard-route data-sq-welcome-step="4">Mulai eksplorasi <span aria-hidden="true">↗</span></a>
               </div>
-              <div class="sq-student-hero-art">
+              <div class="sq-student-hero-art" data-sq-mascot-stage="primary">
+                <span class="sq-mascot-nameplate" aria-label="Lumi, maskot utama SciQuest 7">LUMI · MASKOT UTAMA</span>
                 <span class="sq-student-orbit sq-student-orbit--one" aria-hidden="true"></span>
                 <span class="sq-student-orbit sq-student-orbit--two" aria-hidden="true"></span>
-                <img class="sq-student-mascot" src="${mascotImage}" alt="Maskot sains SciQuest7 menyambut ${escapeAttribute(name)} untuk belajar hari ini">
+                <img class="sq-student-mascot sq-mascot-motion--float" src="${mascotImage}" alt="Lumi, maskot utama SciQuest 7, menyambut ${escapeAttribute(name)} untuk belajar hari ini" data-sq-mascot-motion="float">
                 <span class="sq-student-bubble sq-student-bubble--one" aria-hidden="true"></span>
                 <span class="sq-student-bubble sq-student-bubble--two" aria-hidden="true"></span>
                 <span class="sq-student-bubble sq-student-bubble--three" aria-hidden="true"></span>
@@ -641,7 +642,7 @@ export function renderPage({ state, navigate }) {
                 <a href="/tantangan" data-dashboard-route class="sq-student-text-link">Buka peta ekspedisi <span aria-hidden="true">↗</span></a>
               </div>
               <article class="sq-student-expedition-card">
-                <div class="sq-student-expedition-art" aria-hidden="true"><span>SCIQUEST 7</span><img src="${mascotImage}" alt=""></div>
+                <div class="sq-student-expedition-art" aria-hidden="true"><span>SCIQUEST 7</span><img class="sq-mascot-motion--walk" src="${mascotImage}" alt="" data-sq-mascot-motion="walk"></div>
                 <div class="sq-student-expedition-copy">
                   <p class="sq-student-eyebrow">3 DUNIA SAINS · MISI INTERAKTIF · KUIS PENJAGA ZONA</p>
                   <h3>Jelajahi dunia, selesaikan misi, buka perjalanan berikutnya.</h3>
