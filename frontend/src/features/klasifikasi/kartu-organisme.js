@@ -151,8 +151,8 @@ const SPECIMEN_PHOTOS = Object.freeze({
     file: 'Lime butterfly (Papilio demoleus) resting on a leaf.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lime_butterfly_(Papilio_demoleus)_resting_on_a_leaf.jpg',
     credit: 'AntanO',
-    license: 'CC BY-SA 3.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
     alt: 'Papilio demoleus resting on a green leaf'
   },
   padi: {
