@@ -239,15 +239,12 @@ function ensureModalStyles() {
         0 4px 16px rgba(17, 24, 39, 0.08);
       overflow: hidden;
       outline: none;
-      transform: translateY(14px) scale(0.97);
       opacity: 0;
       transition:
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
         opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sq-modal-backdrop.is-open .sq-modal-dialog {
-      transform: translateY(0) scale(1);
       opacity: 1;
     }
 
@@ -1212,3 +1209,8 @@ export const modal = {
 };
 
 export default modal;
+
+/* Modal copy fades in place instead of sliding into position. */
+.sq-modal-dialog {
+  transform:none!important;
+}
