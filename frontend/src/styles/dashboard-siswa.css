@@ -2245,3 +2245,61 @@ html body:has(.sq-student-layout) .sq-student-footer {
     padding-bottom:14px!important;
   }
 }
+
+
+/* =========================================================
+   DASHBOARD TRUE END-OF-CONTENT FIX
+   The authenticated shell/workspace owns the viewport height.
+   Nested dashboard wrappers must NOT each add another 100svh
+   beneath the sticky topbar; doing so creates a blank scroll tail.
+========================================================= */
+html body:has(.sq-student-layout) .sq-app.is-authenticated {
+  min-height:100svh!important;
+  height:auto!important;
+}
+html body:has(.sq-student-layout) .sq-workspace {
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-height:100svh!important;
+  height:auto!important;
+}
+html body:has(.sq-student-layout) .sq-workspace > .sq-main,
+html body:has(.sq-student-layout) .sq-workspace > .sq-main > .sq-page-content,
+html body:has(.sq-student-layout) .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+  min-height:0!important;
+  height:auto!important;
+}
+html body:has(.sq-student-layout) .sq-student-layout,
+html body:has(.sq-student-layout) .sq-student-layout > .sq-student-main {
+  min-height:0!important;
+  height:auto!important;
+}
+html body:has(.sq-student-layout) .sq-student-main {
+  min-height:0!important;
+  height:auto!important;
+}
+html body:has(.sq-student-layout) .sq-student-content {
+  min-height:0!important;
+  height:auto!important;
+  padding-bottom:0!important;
+}
+html body:has(.sq-student-layout) .sq-student-footer {
+  margin-top:1.35rem!important;
+  margin-bottom:0!important;
+}
+@media(max-width:900px) {
+  html body:has(.sq-student-layout) .sq-workspace {
+    min-height:100svh!important;
+    height:auto!important;
+  }
+  html body:has(.sq-student-layout) .sq-student-layout,
+  html body:has(.sq-student-layout) .sq-student-main,
+  html body:has(.sq-student-layout) .sq-student-content {
+    min-height:0!important;
+    height:auto!important;
+  }
+  html body:has(.sq-student-layout) .sq-student-content {
+    padding-bottom:0!important;
+  }
+}
