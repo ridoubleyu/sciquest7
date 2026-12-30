@@ -1,3 +1,4 @@
+import '../../styles/full-width-layout.css';
 import { createSectionHeading } from '../../components/section-heading.js';
 
 import {
