@@ -56,59 +56,67 @@
 
 
 /* =========================================================
-02. PAGE TRANSITIONS
+02. LIGHTWEIGHT PAGE TRANSITIONS
 ========================================================= */
 
 @keyframes sq-page-enter {
-  from { opacity: 0; filter: blur(2px); }
-  to { opacity: 1; filter: blur(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-
-@keyframes sq-page-exit {
-  from { opacity: 1; }
-  to { opacity: 0; }
+@keyframes sq-page-enter-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-
-@keyframes sq-page-soft-enter {
-  from { opacity: 0; filter: blur(5px); }
-  to { opacity: 1; filter: blur(0); }
+@keyframes sq-page-enter-soft {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-
-@keyframes sq-page-depth-enter {
-  from { opacity: 0; filter: blur(3px); }
-  to { opacity: 1; filter: blur(0); }
+@keyframes sq-page-enter-clear {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-
+/* A short fade is the only shared page-motion effect: no blur, scale,
+   translation, filter, shadows or persistent compositing layer. */
 .sq-page-enter {
-  animation:
-    sq-page-enter
-    var(--sq-duration-normal)
-    var(--sq-ease-smooth)
-    both;
+  animation: sq-page-enter 200ms ease-out both;
+  will-change: opacity;
 }
 
-
-.sq-page-enter-soft {
-  animation:
-    sq-page-soft-enter
-    var(--sq-duration-slow)
-    var(--sq-ease-smooth)
-    both;
+.sq-page-enter--dashboard {
+  animation: sq-page-enter-fade 200ms ease-out both;
 }
 
-
-.sq-page-enter-depth {
-  animation:
-    sq-page-depth-enter
-    var(--sq-duration-slow)
-    var(--sq-ease-decel)
-    both;
+.sq-page-enter--materials {
+  animation: sq-page-enter-soft 200ms ease-in-out both;
 }
 
+.sq-page-enter--expedition {
+  animation: sq-page-enter-clear 200ms linear both;
+}
+
+.sq-page-enter--progress {
+  animation: sq-page-enter 200ms ease-in both;
+}
+
+.sq-page-enter--profile {
+  animation: sq-page-enter-fade 200ms ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-page-enter,
+  .sq-page-enter--dashboard,
+  .sq-page-enter--materials,
+  .sq-page-enter--expedition,
+  .sq-page-enter--progress,
+  .sq-page-enter--profile {
+    animation: none !important;
+    will-change: auto !important;
+  }
+}
 
 /* =========================================================
 03. ENTRANCE ANIMATIONS
