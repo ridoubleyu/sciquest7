@@ -147,6 +147,7 @@ const VISUAL_THEMES = {
 ========================================================= */
 const SPECIMEN_PHOTOS = Object.freeze({
   'kupu-kupu-jeruk': {
+    specimenNumber: '001',
     file: 'Lime butterfly (Papilio demoleus) resting on a leaf.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lime_butterfly_(Papilio_demoleus)_resting_on_a_leaf.jpg',
     credit: 'AntanO',
@@ -155,6 +156,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Papilio demoleus resting on a green leaf'
   },
   padi: {
+    specimenNumber: '002',
     file: 'Oryza sativa L.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Oryza_sativa_L.jpg',
     credit: 'Syariful Msth',
@@ -163,6 +165,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Oryza sativa growing in a rice paddy in Central Java'
   },
   'jamur-tiram': {
+    specimenNumber: '003',
     file: 'Pleurotus ostreatus, (26156491568).jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Pleurotus_ostreatus,_(26156491568).jpg',
     credit: 'Bernard Spragg. NZ',
@@ -171,6 +174,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Pleurotus ostreatus growing in layered clusters on wood'
   },
   'escherichia-coli': {
+    specimenNumber: '004',
     file: 'Escherichia coli (SEM).jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Escherichia_coli_(SEM).jpg',
     credit: 'CDC / Evangeline Sowers, Janice Carr',
@@ -179,6 +183,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Scanning electron micrograph of Escherichia coli bacteria'
   },
   'ikan-mas': {
+    specimenNumber: '005',
     file: 'Cyprinus carpio, Sunshine Aquarium.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Cyprinus_carpio,_Sunshine_Aquarium.jpg',
     credit: 'Motokoka',
@@ -187,6 +192,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Common carp swimming in an aquarium'
   },
   'pohon-mangga': {
+    specimenNumber: '006',
     file: 'Mango tree with mangoes.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mango_tree_with_mangoes.jpg',
     credit: 'Muralikrishna m',
@@ -195,6 +201,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Mangifera indica tree with mango fruits and green leaves'
   },
   'jamur-kancing': {
+    specimenNumber: '007',
     file: 'Button mushroom.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Button_mushroom.jpg',
     credit: 'Pavimps',
@@ -203,6 +210,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Fresh white Agaricus bisporus button mushrooms'
   },
   'bacillus-subtilis': {
+    specimenNumber: '008',
     src: 'https://media.springernature.com/lw1200/springer-static/image/art%3A10.1186%2F1475-2859-7-10/MediaObjects/12934_2007_Article_292_Fig1_HTML.jpg',
     sourceUrl: 'https://link.springer.com/article/10.1186/1475-2859-7-10',
     credit: 'Zweers et al. (2008), Figure 1',
@@ -211,6 +219,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Scanning electron micrograph of rod-shaped Bacillus subtilis 168'
   },
   kucing: {
+    specimenNumber: '009',
     file: 'Felis catus.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Felis_catus.jpg',
     credit: 'Elucidate',
@@ -219,6 +228,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Domestic cat Felis catus'
   },
   'bunga-matahari': {
+    specimenNumber: '010',
     file: 'Common sunflower Helianthus annuus.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Common_sunflower_Helianthus_annuus.jpg',
     credit: 'Dcrjsr',
@@ -227,6 +237,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Sunlit Helianthus annuus flower'
   },
   'burung-merpati': {
+    specimenNumber: '011',
     file: 'Feral pigeon (Columba livia domestica) perched on a tree stump.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Feral_pigeon_(Columba_livia_domestica)_perched_on_a_tree_stump.jpg',
     credit: 'Godwin Borg',
@@ -235,6 +246,7 @@ const SPECIMEN_PHOTOS = Object.freeze({
     alt: 'Columba livia perched naturally on a tree stump'
   },
   suplir: {
+    specimenNumber: '012',
     file: 'Adiantum capillus-veneris.jpg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Adiantum_capillus-veneris.jpg',
     credit: 'Júlio Reis',
@@ -275,7 +287,7 @@ function renderSpecimenPhotoCredits(organisms) {
 
   const items = credits.map(({ organism, photo, index }) => {
     return '<li>' +
-      '<span class="sq-specimen-credit-number">' + String(index + 1).padStart(3, '0') + '</span>' +
+      '<span class="sq-specimen-credit-number">' + photo.specimenNumber + '</span>' +
       '<span class="sq-specimen-credit-species"><strong>' + escapeHTML(organism.name) + '</strong><em>' + escapeHTML(organism.scientificName) + '</em></span>' +
       '<span class="sq-specimen-credit-source">' +
         '<a href="' + escapeHTML(photo.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(photo.credit) + '</a>' +
@@ -1238,6 +1250,7 @@ function renderOrganismCard(
 ) {
 
   const isActive = organism.id === selectedId;
+  const specimenNumber = SPECIMEN_PHOTOS[organism.id]?.specimenNumber || String(index + 1).padStart(3, '0');
 
 
   const id = escapeHTML(organism.id);
@@ -1275,6 +1288,8 @@ function renderOrganismCard(
 
         sq-organism-card
 
+        group
+
         sq-3d-card
 
         sq-surface-3d
@@ -1304,7 +1319,7 @@ function renderOrganismCard(
 
         <strong>
 
-          ${String(index + 1).padStart(3, '0')}
+          ${specimenNumber}
 
         </strong>
 
