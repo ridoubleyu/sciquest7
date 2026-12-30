@@ -148,6 +148,26 @@ body #app > .sq-app:not(.is-authenticated) > .sq-workspace {
     width: 0 !important;
     min-width: 0 !important;
   }
+  /* Higher-specificity normalization for older route CSS that still declares
+     display:block on the app shell for these two layouts. */
+  html:root body:has(.sq-student-layout) #app > .sq-app.is-authenticated.is-authenticated {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+  }
+  html:root body:has(.sq-materials-layout) #app > .sq-app.is-authenticated.is-authenticated {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+  }
+  html:root body:has(.sq-materials-layout) #app > .sq-app.is-authenticated.is-authenticated > .sq-workspace {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
   /* The material catalog uses the same persistent app rail, not a second
      full-viewport layout layered beneath it. */
   html body:has(.sq-materials-layout) #app > .sq-app.is-authenticated {
