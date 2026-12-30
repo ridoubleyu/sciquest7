@@ -1308,7 +1308,7 @@ function renderOrganismCard(
 
       aria-pressed="${isActive}"
 
-      aria-label="Lihat detail ${name}"
+      aria-label="Amati spesimen ${name}"
 
     >
 
@@ -1317,7 +1317,7 @@ function renderOrganismCard(
 
       <span class="sq-organism-card-stamp sq-3d-depth-1">
 
-        <span>SPECIMEN</span>
+        <span>CAT. NO.</span>
 
         <strong>
 
@@ -1434,7 +1434,7 @@ function renderOrganismCard(
 
         <span class="sq-organism-card-action">
 
-          Lihat spesimen
+          Amati Spesimen
 
         </span>
 
