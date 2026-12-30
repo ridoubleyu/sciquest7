@@ -118,9 +118,9 @@ function pageEffectList(routeId = '') {
 
 function getSectionEffect(section, index, effects) {
   const signature = (section.className || '').toString().toLowerCase();
-  if (/simulasi|simulator|laboratorium|lab-stage|glass-stage/.test(signature)) return 'zoom';
+  if (/simulasi|simulation|simulator|laboratorium|laboratory|lab-stage|glass-stage/.test(signature)) return 'zoom';
   if (/proses|journey|mission|timeline|sequence|chapter-flow/.test(signature)) return 'stack';
-  if (/fakta|did-you-know|field-notes|achievement|badge|insight/.test(signature)) return 'stamp';
+  if (/fakta|fact|did-you-know|field-notes|achievement|badge|insight/.test(signature)) return 'stamp';
   if (/landscape|ecosystem-map|parallax/.test(signature)) return 'parallax';
   return effects[index % effects.length] || 'depth';
 }
@@ -155,6 +155,9 @@ function createMotionSystem({ root, outlet }) {
       : path.startsWith('/progres') ? 'progres'
       : path.startsWith('/profil') ? 'profil'
       : 'home';
+    const adminRoute = path.startsWith('/admin') || route.id === 'dashboard-admin';
+    const publicRoute = ['home', 'login', 'register', 'tentang'].includes(route.id);
+    mobileNav.hidden = adminRoute || publicRoute || route.id === 'not-found';
     mobileNav.querySelectorAll('[data-sq-motion-nav]').forEach((link) => {
       const active = link.dataset.sqMotionNav === activeKey;
       link.classList.toggle('is-active', active);
@@ -192,6 +195,8 @@ function createMotionSystem({ root, outlet }) {
     const panel = lumiSheet.querySelector('.sq-motion-sheet-panel');
     if (prefersReducedMotion()) {
       lumiSheet.hidden = true;
+      lenis?.start?.();
+      document.querySelector('[data-sq-lumi-help]')?.setAttribute('aria-expanded', 'false');
       return;
     }
     const exit = animate(panel, { y: [0, 36], opacity: [1, 0] }, {
@@ -199,12 +204,18 @@ function createMotionSystem({ root, outlet }) {
       ease: 'easeIn'
     });
     animate(lumiSheet, { opacity: [1, 0] }, { duration: 0.2, ease: 'easeIn' });
-    exit.finished.finally(() => { lumiSheet.hidden = true; });
+    exit.finished.finally(() => {
+      lumiSheet.hidden = true;
+      lenis?.start?.();
+      document.querySelector('[data-sq-lumi-help]')?.setAttribute('aria-expanded', 'false');
+    });
   }
 
   function openLumiSheet() {
     if (!lumiSheet) return;
     lumiSheet.hidden = false;
+    lenis?.stop?.();
+    document.querySelector('[data-sq-lumi-help]')?.setAttribute('aria-expanded', 'true');
     if (!prefersReducedMotion()) {
       animate(lumiSheet, { opacity: [0, 1] }, { duration: 0.22, ease: 'easeOut' });
       animate(lumiSheet.querySelector('.sq-motion-sheet-panel'), {
@@ -317,10 +328,24 @@ function createMotionSystem({ root, outlet }) {
         const copy = hero.querySelector('[class*="copy"], [class*="content"]');
         const visual = hero.querySelector('[class*="visual"], [class*="art"], [class*="landscape"], img');
         if (heading) {
-          gsap.fromTo(heading,
-            { autoAlpha: 0, y: 34, scale: 0.9, filter: 'blur(11px)' },
-            { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.92, delay: 0.06, ease: 'power4.out', clearProps: 'filter' }
-          );
+          const titleLines = Array.from(heading.children)
+            .filter((part) => part.tagName !== 'BR' && part.getClientRects().length > 0);
+          if (titleLines.length > 1) {
+            gsap.fromTo(titleLines,
+              { autoAlpha: 0, y: 34, scale: 0.94, filter: 'blur(9px)' },
+              {
+                autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)',
+                duration: 0.84, delay: 0.06,
+                stagger: { each: 0.085, from: 'start' },
+                ease: 'power4.out', clearProps: 'filter'
+              }
+            );
+          } else {
+            gsap.fromTo(heading,
+              { autoAlpha: 0, y: 34, scale: 0.9, filter: 'blur(11px)' },
+              { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.92, delay: 0.06, ease: 'power4.out', clearProps: 'filter' }
+            );
+          }
         }
         if (copy && copy !== heading) {
           gsap.fromTo(copy,
