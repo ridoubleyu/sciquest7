@@ -1,5 +1,6 @@
 import '../styles/materi-journal.css';
 import '../styles/dashboard-siswa.css';
+import '../styles/full-width-layout.css';
 import heroArt from '../assets/images/brand/sciquest7-hero-art.webp';
 import matterCover from '../assets/images/materials/zat-perubahan/cover-zat-perubahannya.jpg';
 import biologyCover from '../assets/images/backgrounds/bg-biology-archive.webp';
