@@ -55,7 +55,7 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'semua',
 
-    label: 'Semua Organisme',
+    label: 'Semua Koleksi',
 
     shortLabel: 'Semua',
 
@@ -70,7 +70,7 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'hewan',
 
-    label: 'Animalia',
+    label: 'Sayap Animalia',
 
     shortLabel: 'Animalia',
 
@@ -86,7 +86,7 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'tumbuhan',
 
-    label: 'Plantae',
+    label: 'Sayap Plantae',
 
     shortLabel: 'Plantae',
 
@@ -102,7 +102,7 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'jamur',
 
-    label: 'Fungi',
+    label: 'Sayap Fungi',
 
     shortLabel: 'Fungi',
 
@@ -118,7 +118,7 @@ const CATEGORY_DEFINITIONS = {
 
     id: 'mikroorganisme',
 
-    label: 'Bacteria',
+    label: 'Sayap Bacteria',
 
     shortLabel: 'Bacteria',
 
