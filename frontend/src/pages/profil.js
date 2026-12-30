@@ -1,3 +1,5 @@
+import '../styles/full-width-layout.css';
+
 /* =========================================================
    SCIQUEST 7
    PROFILE PAGE
