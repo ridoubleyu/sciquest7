@@ -968,3 +968,520 @@ html body:has([data-sq-progress]) .sq-progress-app .sq-progress-content {
   .sq-progress-details-toggle,
   .sq-progress-summary-track span { transition: none !important; }
 }
+
+
+/* =========================================================
+   PROGRESS — QUEST HUD VISUAL SKIN
+   UI-only refresh. No layout geometry, sizing, spacing, grid,
+   breakpoint, routing, data model or interaction is changed.
+========================================================= */
+.sq-progress-app {
+  --sq-quest-ink: #102e2a;
+  --sq-quest-forest: #123f35;
+  --sq-quest-emerald: #0e7656;
+  --sq-quest-mint: #a8edc2;
+  --sq-quest-gold: #f2c86e;
+  --sq-quest-gold-ink: #79531e;
+  --sq-quest-sky: #85c9dc;
+  --sq-quest-muted: #91a49a;
+  --sq-quest-line: rgba(91, 130, 112, .22);
+  --sq-quest-glow: rgba(47, 194, 133, .24);
+  background:
+    radial-gradient(ellipse at 11% 12%, rgba(119, 188, 145, .14), transparent 28%),
+    radial-gradient(ellipse at 92% 39%, rgba(111, 179, 172, .13), transparent 28%),
+    linear-gradient(145deg, #f1f5ec 0%, #f7f5eb 52%, #eaf2e8 100%);
+}
+
+/* Primary command header */
+.sq-progress-hero {
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(178, 220, 194, .3);
+  border-radius: 19px 29px 19px 29px;
+  background:
+    radial-gradient(ellipse at 82% 18%, rgba(91, 195, 145, .34), transparent 32%),
+    radial-gradient(ellipse at 55% 112%, rgba(19, 124, 91, .38), transparent 45%),
+    linear-gradient(112deg, #0a2928 0%, #10483c 52%, #155d47 100%);
+  box-shadow:
+    0 17px 34px rgba(9, 47, 39, .16),
+    inset 0 1px 0 rgba(234, 255, 239, .16);
+}
+.sq-progress-hero::after {
+  color: rgba(242, 200, 110, .12);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(223, 246, 224, .16) 1px, transparent 1.5px);
+  background-size: 17px 17px;
+}
+.sq-progress-hero h1 {
+  color: #f5f7e9;
+  text-shadow: 0 5px 22px rgba(0, 0, 0, .2);
+}
+.sq-progress-eyebrow {
+  color: var(--sq-quest-gold) !important;
+  text-shadow: 0 0 16px rgba(242, 200, 110, .2);
+}
+.sq-progress-hero p:not(.sq-progress-eyebrow) {
+  color: rgba(231, 245, 231, .82);
+}
+.sq-progress-hero-art {
+  color: rgba(176, 239, 202, .5);
+  opacity: .58;
+  filter: drop-shadow(0 7px 18px rgba(0, 0, 0, .16));
+}
+.sq-progress-hero-art i {
+  color: var(--sq-quest-gold);
+  text-shadow: 0 0 17px rgba(242, 200, 110, .65);
+}
+.sq-progress-hero-art b {
+  color: var(--sq-quest-mint);
+}
+
+/* XP and completion: reward-console treatment */
+.sq-progress-summary-banner {
+  border-color: rgba(179, 204, 169, .68);
+  background:
+    radial-gradient(ellipse at 98% 0%, rgba(242, 200, 110, .2), transparent 35%),
+    linear-gradient(112deg, #e4f0e3 0%, #f4f4e8 54%, #f7eed7 100%);
+  box-shadow:
+    0 11px 26px rgba(35, 76, 52, .075),
+    inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+.sq-progress-summary-ring {
+  background: conic-gradient(var(--sq-quest-gold) var(--progress-value), #cbdccf 0);
+  box-shadow:
+    0 0 0 5px rgba(242, 200, 110, .14),
+    0 8px 19px rgba(65, 101, 70, .17);
+}
+.sq-progress-summary-ring > div {
+  border-color: rgba(255, 255, 255, .94);
+  background: linear-gradient(145deg, #fffef8, #edf5e9);
+}
+.sq-progress-summary-ring strong {
+  color: var(--sq-quest-forest);
+  text-shadow: 0 2px 12px rgba(72, 133, 90, .12);
+}
+.sq-progress-summary-kicker {
+  color: #66866d;
+}
+.sq-progress-summary-copy h2 {
+  color: var(--sq-quest-ink);
+}
+.sq-progress-summary-copy p {
+  color: #647c6b;
+}
+.sq-progress-summary-track {
+  background: #cbded0;
+  box-shadow: inset 0 1px 2px rgba(15, 54, 40, .1);
+}
+.sq-progress-summary-track span {
+  background: linear-gradient(90deg, #168b62 0%, #46b984 62%, #f2c86e 100%);
+  box-shadow: 0 0 12px rgba(39, 174, 117, .32);
+}
+.sq-progress-summary-xp {
+  border-left-color: rgba(153, 174, 145, .45);
+}
+.sq-progress-summary-xp > span {
+  background: linear-gradient(145deg, #ffe8a7, #edc46a);
+  color: #74501d;
+  box-shadow: 0 4px 11px rgba(153, 115, 48, .17);
+}
+.sq-progress-summary-xp small {
+  color: #8c774b;
+}
+.sq-progress-summary-xp strong {
+  color: #77531f;
+  text-shadow: 0 2px 12px rgba(242, 200, 110, .25);
+}
+
+/* The journey becomes the main game board. Keep its exact geometry. */
+.sq-progress-journey-section {
+  border-color: rgba(30, 92, 69, .46);
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(39, 111, 82, .28), transparent 48%),
+    radial-gradient(ellipse at 5% 0%, rgba(63, 150, 111, .2), transparent 35%),
+    linear-gradient(145deg, #0d302c 0%, #123e34 58%, #164a39 100%);
+  box-shadow:
+    0 16px 34px rgba(12, 48, 39, .14),
+    inset 0 1px 0 rgba(214, 247, 220, .1);
+}
+.sq-progress-journey-heading > div > small,
+.sq-progress-section-head > div > small {
+  color: var(--sq-quest-gold);
+}
+.sq-progress-journey-heading h2 {
+  color: #f1f5e8;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, .2);
+}
+.sq-progress-journey-heading p {
+  color: rgba(218, 237, 222, .72);
+}
+.sq-progress-journey-count {
+  border-color: rgba(242, 200, 110, .48);
+  background: linear-gradient(135deg, rgba(242, 200, 110, .2), rgba(242, 200, 110, .08));
+  color: #ffdf91;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 208, .13);
+}
+.sq-progress-journey-orbit,
+.sq-progress-journey-orbit-inner {
+  border-color: rgba(191, 232, 198, .28);
+}
+.sq-progress-journey-orbit {
+  box-shadow:
+    0 0 0 12px rgba(170, 222, 184, .055),
+    inset 0 0 0 10px rgba(183, 235, 195, .06),
+    0 0 28px rgba(91, 190, 139, .08);
+}
+.sq-progress-journey-orbit-inner {
+  border-color: rgba(242, 200, 110, .2);
+}
+.sq-progress-journey-node {
+  border-color: rgba(190, 225, 194, .42);
+  background: linear-gradient(145deg, #e8f4e8, #c7e1d0);
+  color: #1e5743;
+  box-shadow:
+    0 8px 17px rgba(0, 0, 0, .2),
+    inset 0 2px 2px rgba(255, 255, 255, .76);
+}
+.sq-progress-journey-node-mark {
+  color: #789b80;
+}
+.sq-progress-journey-node.is-complete {
+  border-color: #a8edc2;
+  background: linear-gradient(145deg, #42bd82, #117653);
+  color: #fffef4;
+  box-shadow:
+    0 0 0 4px rgba(91, 211, 148, .12),
+    0 9px 21px rgba(0, 0, 0, .22),
+    0 0 18px rgba(72, 216, 143, .2);
+}
+.sq-progress-journey-node.is-complete .sq-progress-journey-node-mark {
+  color: #ffe5a0;
+}
+.sq-progress-journey-node.is-current {
+  border-color: #ffe09a;
+  background: linear-gradient(145deg, #fff0bd, #edc56e);
+  color: #593f19;
+  box-shadow:
+    0 0 0 6px rgba(242, 200, 110, .16),
+    0 0 0 12px rgba(242, 200, 110, .07),
+    0 10px 24px rgba(0, 0, 0, .25),
+    0 0 24px rgba(242, 200, 110, .28);
+  animation: sqProgressCurrentQuestPulse 2.2s ease-in-out infinite;
+}
+.sq-progress-journey-node.is-current .sq-progress-journey-node-mark {
+  color: #966c24;
+}
+.sq-progress-journey-node.is-upcoming {
+  border-style: dashed;
+  border-color: rgba(210, 235, 212, .28);
+  background: linear-gradient(145deg, rgba(226, 241, 227, .16), rgba(183, 215, 192, .08));
+  color: rgba(230, 244, 231, .84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.sq-progress-journey-node.is-upcoming .sq-progress-journey-node-mark {
+  color: rgba(218, 239, 222, .54);
+}
+.sq-progress-journey-center {
+  border-color: rgba(242, 200, 110, .35);
+  background:
+    radial-gradient(circle at 38% 25%, rgba(41, 105, 75, .88), rgba(9, 39, 35, .98) 76%);
+  box-shadow:
+    0 16px 33px rgba(0, 0, 0, .25),
+    inset 0 0 0 8px rgba(184, 226, 190, .07),
+    inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.sq-progress-journey-center > small:first-child {
+  color: rgba(226, 241, 220, .72);
+}
+.sq-progress-journey-center > strong {
+  color: #ffe09a;
+  text-shadow: 0 0 22px rgba(242, 200, 110, .25);
+}
+.sq-progress-journey-center > span {
+  color: rgba(225, 242, 225, .82);
+}
+.sq-progress-journey-center-line {
+  background: rgba(210, 234, 213, .19);
+}
+.sq-progress-journey-center-line i {
+  background: linear-gradient(90deg, #38bd83, #a8edc2, #f2c86e);
+  box-shadow: 0 0 12px rgba(98, 222, 158, .38);
+}
+.sq-progress-journey-center-note {
+  color: #f6d88e;
+}
+
+/* Next quest — a clear, high-contrast call to action. */
+.sq-progress-current-lesson {
+  border-color: rgba(45, 117, 81, .3);
+  background:
+    radial-gradient(ellipse at 0% 50%, rgba(115, 205, 145, .19), transparent 45%),
+    linear-gradient(105deg, #e0f0e4 0%, #f2f5e9 62%, #f7efd9 100%);
+  box-shadow:
+    0 9px 20px rgba(36, 91, 57, .08),
+    inset 0 1px 0 rgba(255, 255, 255, .78);
+}
+.sq-progress-current-icon {
+  border-color: rgba(73, 145, 96, .32);
+  background: linear-gradient(145deg, #bce9c8, #71c58e);
+  color: #14583e;
+  box-shadow: 0 6px 14px rgba(38, 112, 66, .16);
+}
+.sq-progress-current-copy small {
+  color: #a17a32;
+}
+.sq-progress-current-copy h3 {
+  color: #173f32;
+}
+.sq-progress-current-copy p {
+  color: #67816d;
+}
+.sq-progress-action {
+  border-color: #e0b858;
+  background: linear-gradient(135deg, #ffdf91, #edbd59);
+  color: #563e1b;
+  box-shadow: 0 7px 15px rgba(151, 111, 42, .2), inset 0 1px 0 rgba(255, 248, 219, .75);
+}
+.sq-progress-action:hover {
+  background: linear-gradient(135deg, #ffe7a9, #f0c96e);
+  color: #493416;
+  box-shadow: 0 10px 19px rgba(151, 111, 42, .25);
+}
+
+/* Achievement cards feel like collectible reward tiles. */
+.sq-progress-achievements .sq-progress-section-head h2 {
+  color: #153d32;
+}
+.sq-progress-achievement {
+  border-color: rgba(142, 174, 140, .43);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(203, 230, 191, .34), transparent 52%),
+    linear-gradient(145deg, #fffef8, #edf4e9);
+  box-shadow:
+    0 8px 18px rgba(45, 78, 49, .075),
+    inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+.sq-progress-achievement:nth-child(2) {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(242, 200, 110, .25), transparent 52%),
+    linear-gradient(145deg, #fffdf5, #f6f0df);
+}
+.sq-progress-achievement:nth-child(3) {
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(119, 196, 185, .25), transparent 52%),
+    linear-gradient(145deg, #fbfffb, #e7f2ee);
+}
+.sq-progress-achievement > span {
+  background: linear-gradient(145deg, #c7edcf, #6fc38b);
+  color: #155c41;
+  box-shadow: 0 5px 12px rgba(39, 125, 75, .15);
+}
+.sq-progress-achievement:nth-child(2) > span {
+  background: linear-gradient(145deg, #ffe8a8, #e9bd60);
+  color: #76511e;
+  box-shadow: 0 5px 12px rgba(151, 111, 42, .15);
+}
+.sq-progress-achievement:nth-child(3) > span {
+  background: linear-gradient(145deg, #c7ebe4, #70bbaa);
+  color: #14584e;
+}
+.sq-progress-achievement small {
+  color: #70866f;
+}
+.sq-progress-achievement strong {
+  color: #173f32;
+  text-shadow: 0 2px 9px rgba(68, 131, 83, .1);
+}
+.sq-progress-achievement p {
+  color: #849486;
+}
+
+/* Secondary panels: a more deliberate game-log hierarchy. */
+.sq-progress-details {
+  border-color: rgba(113, 151, 119, .34);
+  background: linear-gradient(135deg, rgba(246, 250, 241, .96), rgba(235, 243, 232, .9));
+  box-shadow: 0 8px 18px rgba(39, 79, 50, .055);
+}
+.sq-progress-details > summary strong {
+  color: #214b39;
+}
+.sq-progress-details-toggle {
+  border-color: rgba(100, 148, 108, .34);
+  background: linear-gradient(145deg, #e3f2e3, #c7e3cd);
+  color: #23664a;
+}
+.sq-progress-details-grid > .sq-progress-section {
+  border-color: rgba(135, 164, 130, .28);
+  background: linear-gradient(145deg, #fffef9, #f3f7ef);
+}
+
+/* Material missions and their completion bars. */
+.sq-progress-material {
+  border-color: rgba(133, 164, 128, .32);
+  background: linear-gradient(135deg, #fffef9, #f4f8ef);
+  box-shadow: inset 3px 0 0 rgba(83, 156, 105, .24);
+}
+.sq-progress-material-mark {
+  background: linear-gradient(145deg, #d8f0db, #a7d8b3);
+  color: #1b6448;
+}
+.sq-progress-state.is-active {
+  background: linear-gradient(135deg, #fff0c7, #f4d88d);
+  color: #75541c;
+}
+.sq-progress-state.is-done {
+  background: linear-gradient(135deg, #d8f3df, #a8e1bb);
+  color: #17613f;
+}
+.sq-progress-track {
+  background: #dce9dc;
+  box-shadow: inset 0 1px 2px rgba(18, 65, 44, .1);
+}
+.sq-progress-track span {
+  background: linear-gradient(90deg, #16875f, #57c58b 72%, #f0c56a);
+  box-shadow: 0 0 10px rgba(44, 170, 109, .25);
+}
+.sq-progress-material-foot b {
+  color: #167451;
+}
+.sq-progress-material > a {
+  color: #167451;
+}
+
+/* XP ledger, activity timeline, quiz and challenge rewards. */
+.sq-progress-xp-summary {
+  border-color: rgba(214, 178, 100, .42);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(246, 215, 145, .24), transparent 48%),
+    linear-gradient(135deg, #fff8e5, #f6f0df);
+}
+.sq-progress-xp-summary > div:first-child > small,
+.sq-progress-challenge-total small {
+  color: #927034;
+}
+.sq-progress-xp-summary > div:first-child > b {
+  color: #855d20;
+  text-shadow: 0 2px 10px rgba(229, 183, 91, .15);
+}
+.sq-progress-xp-breakdown b {
+  color: #286b4d;
+}
+.sq-progress-xp-list li > strong {
+  color: #a57724;
+  text-shadow: 0 1px 8px rgba(230, 187, 101, .18);
+}
+.sq-progress-activity-icon.is-quiz {
+  background: linear-gradient(145deg, #dcecf5, #b6d7e7);
+  color: #2d6b89;
+}
+.sq-progress-activity-icon.is-challenge {
+  background: linear-gradient(145deg, #ffedbd, #f1d184);
+  color: #8b6123;
+}
+.sq-progress-activity-icon.is-material {
+  background: linear-gradient(145deg, #d9f1dd, #acdcb6);
+  color: #1b6949;
+}
+.sq-progress-timeline::before {
+  background: linear-gradient(180deg, #e9c66e, #73bd8a 52%, #b4d7bc);
+}
+.sq-progress-timeline li > .sq-progress-activity-icon {
+  box-shadow: 0 0 0 2px rgba(113, 173, 119, .12);
+}
+.sq-progress-activity-status.is-positive {
+  background: linear-gradient(135deg, #d9f3de, #b9e6c3);
+  color: #17613f;
+}
+.sq-progress-performance-metrics > div {
+  background: linear-gradient(145deg, #edf6ed, #e2efe5);
+}
+.sq-progress-performance-metrics > div:nth-child(2) {
+  background: linear-gradient(145deg, #fff5de, #f5ebd2);
+}
+.sq-progress-performance-metrics b {
+  color: #176349;
+}
+.sq-progress-chart polyline {
+  stroke: #1d9c70;
+  filter: drop-shadow(0 2px 2px rgba(29, 156, 112, .2));
+}
+.sq-progress-chart circle {
+  fill: #e6b74f;
+  stroke: #fff9e9;
+}
+.sq-progress-latest-results li > strong {
+  color: #15744f;
+}
+.sq-progress-challenge-total {
+  border-color: rgba(215, 179, 104, .42);
+  background: linear-gradient(135deg, #fff5dc, #f7eed9);
+}
+.sq-progress-challenge-total > span {
+  background: linear-gradient(145deg, #ffe6a1, #edc56b);
+  color: #805b22;
+  box-shadow: 0 5px 12px rgba(161, 120, 45, .14);
+}
+.sq-progress-challenge-total b {
+  color: #79551f;
+}
+.sq-progress-challenge li > strong.is-positive {
+  color: #14734f;
+}
+.sq-progress-link-button,
+.sq-progress-pagination button {
+  border-color: #167451;
+  background: linear-gradient(135deg, #167451, #0c5b43);
+  color: #f3fff3;
+  box-shadow: 0 5px 12px rgba(18, 103, 72, .17);
+}
+.sq-progress-link-button:hover,
+.sq-progress-pagination button:hover {
+  background: linear-gradient(135deg, #1b8b64, #116647);
+  box-shadow: 0 8px 16px rgba(18, 103, 72, .22);
+}
+.sq-progress-empty {
+  border-color: rgba(112, 160, 118, .45);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(188, 226, 190, .26), transparent 58%),
+    #f5faf1;
+}
+.sq-progress-empty > span {
+  color: #19845c;
+  filter: drop-shadow(0 3px 8px rgba(36, 136, 85, .16));
+}
+.sq-progress-empty h3 {
+  color: #214b39;
+}
+.sq-progress-empty p {
+  color: #718778;
+}
+.sq-progress-error {
+  border-color: rgba(196, 115, 84, .3);
+  background: linear-gradient(135deg, #fff4ec, #fae9df);
+}
+.sq-progress-footer {
+  color: #718b78;
+}
+
+/* Subtle movement stays inside existing boxes and never changes layout. */
+@keyframes sqProgressCurrentQuestPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 6px rgba(242, 200, 110, .14),
+      0 0 0 12px rgba(242, 200, 110, .055),
+      0 10px 24px rgba(0, 0, 0, .22),
+      0 0 19px rgba(242, 200, 110, .2);
+  }
+  50% {
+    box-shadow:
+      0 0 0 7px rgba(242, 200, 110, .2),
+      0 0 0 15px rgba(242, 200, 110, .075),
+      0 12px 27px rgba(0, 0, 0, .25),
+      0 0 27px rgba(242, 200, 110, .32);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sq-progress-journey-node.is-current {
+    animation: none !important;
+  }
+}
