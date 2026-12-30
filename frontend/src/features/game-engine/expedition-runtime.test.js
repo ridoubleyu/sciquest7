@@ -140,3 +140,27 @@ test('resume clears transient overlays and running equipment but keeps scientifi
   assert.equal(resumed.experiment.temperature, 5);
   assert.deepEqual(resumed.discovered, ['fern', 'mushroom']);
 });
+
+
+test('legacy 2D save coordinates map to a reversible 3D X-Z world without changing stored coordinates', async () => {
+  const { expeditionMapToWorld, expeditionWorldToMap } = await import('./expedition-three.js');
+  const source = { x: 500, y: 1240 };
+  const world = expeditionMapToWorld(source.x, source.y);
+  assert.equal(world.x, 20);
+  assert.equal(world.z, -49.6);
+  assert.deepEqual(expeditionWorldToMap(world.x, world.z), source);
+});
+
+test('third-person camera-relative movement keeps forward and strafe directions intuitive', async () => {
+  const { expeditionCameraRelativeInput } = await import('./expedition-three.js');
+  assert.deepEqual(expeditionCameraRelativeInput(0, -1, 0), { dx: 0, dy: -1 });
+  assert.deepEqual(expeditionCameraRelativeInput(1, 0, 0), { dx: 1, dy: 0 });
+  const turned = expeditionCameraRelativeInput(0, -1, Math.PI / 2);
+  assert.ok(Math.abs(turned.dx - 1) < 1e-10);
+  assert.ok(Math.abs(turned.dy) < 1e-10);
+});
+
+test('the 3D renderer safely declines unsupported or headless environments', async () => {
+  const { createExpeditionThreeScene } = await import('./expedition-three.js');
+  assert.equal(createExpeditionThreeScene(null, null, 'boy'), null);
+});

@@ -1,3 +1,5 @@
+import { createExpeditionThreeScene, expeditionCameraRelativeInput } from './expedition-three.js';
+
 const WORLD = Object.freeze({ width: 3800, height: 2600, regions: [
   { id: 'base', name: 'Explorer Base Camp', x: 520, y: 1290, color: '#d9b779' },
   { id: 'living', name: 'Living Kingdom', x: 1470, y: 1120, color: '#4e8d59' },
@@ -125,6 +127,9 @@ export function nearestExpeditionObject(x,y,range=94) {
 /** A dependency-free top-down world runtime shared by all expedition regions. */
 export function mountExpedition(canvas, { character, characterAssets, backgrounds, initialState, save, onUpdate, onComplete }) {
   const ctx = canvas.getContext('2d');
+  let threeScene = null;
+  try { threeScene = createExpeditionThreeScene(canvas.parentElement, canvas, character); }
+  catch (error) { console.warn('[SciQuest7 Expedition] Three.js renderer unavailable; using the 2D fallback.', error); }
   const state = {
     worldVersion: 2, player: { x: 500, y: 1240, direction: 'down', pose: 'idle' },
     inventory: ['Research notebook'], journal: [], discovered: [],
@@ -178,10 +183,12 @@ export function mountExpedition(canvas, { character, characterAssets, background
   const poseImages = Object.fromEntries(Object.entries(characterAssets).map(([pose, url]) => { const image = new Image(); image.src = url; return [pose, image]; }));
   let frame = 0, lastRenderAt = 0, raf = 0, joystick = null, saveTimer = 0, lastSave = 0, disposed = false, lastRegion = '';
   let viewW = 800, viewH = 500, dpr = 1, cameraX = 0, cameraY = 0, cameraReady = false;
+  let cameraYaw = ({ up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 })[state.player.direction] ?? Math.PI;
+  let cameraDrag = null;
   let poseUntil = 0;
   let ecoTransitionAt = 0;
   const restorationProgress = () => state.ecoComplete ? (ecoTransitionAt ? clamp((performance.now()-ecoTransitionAt)/1900,0,1) : 1) : 0;
-  const resize = () => { const rect = canvas.getBoundingClientRect(); viewW = Math.max(1, rect.width); viewH = Math.max(1, rect.height); dpr = Math.min(1.5, window.devicePixelRatio || 1); canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const resize = () => { const rect = canvas.getBoundingClientRect(); viewW = Math.max(1, rect.width); viewH = Math.max(1, rect.height); dpr = Math.min(1.5, window.devicePixelRatio || 1); canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); threeScene?.resize(); };
   const regionAt = (x,y) => WORLD.regions.find((region) => region.id === expeditionRegionAt(x,y)) || WORLD.regions[1];
   lastRegion = regionAt(state.player.x,state.player.y).id;
   const closestObject = () => nearestExpeditionObject(state.player.x,state.player.y);
@@ -541,7 +548,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
     completeMatterIfReady();
   }
 
-  const FRAME_INTERVAL_MS = 1000 / 30;
+  const FRAME_INTERVAL_MS = window.matchMedia?.('(max-width: 780px)').matches ? 1000 / 30 : 1000 / 60;
   function render(time = 0) {
     if (disposed) return;
     if (lastRenderAt && time - lastRenderAt < FRAME_INTERVAL_MS) {
@@ -560,9 +567,20 @@ export function mountExpedition(canvas, { character, characterAssets, background
     if (time - lastSave > 1800) { save?.({ ...state, player: { ...state.player } }); lastSave = time; }
     if (!cameraReady) { cameraX=state.player.x-viewW/2;cameraY=state.player.y-viewH/2;cameraReady=true; }
     ({x:cameraX,y:cameraY}=expeditionCameraFollow(cameraX,cameraY,state.player.x,state.player.y,viewW,viewH,dt));
-    ctx.clearRect(0, 0, viewW, viewH); ctx.save(); ctx.translate(-cameraX, -cameraY); drawWorld(cameraX, cameraY, time); ctx.restore();
     const near = closestObject();
-    if (near && !state.paused && !state.panel) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); roundRect(viewW / 2 - 128, viewH - 55, 256, 38, 12, '#fff4d9ee'); ctx.fillStyle = '#23493e'; ctx.font = '700 15px Baloo 2, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`[E / SPASI] ${near.label}`, viewW / 2, viewH - 30); ctx.textAlign = 'left'; }
+    if (threeScene) {
+      threeScene.update(state, cameraYaw, dt, time);
+      ctx.clearRect(0, 0, viewW, viewH);
+    } else {
+      ctx.clearRect(0, 0, viewW, viewH);
+      ctx.save(); ctx.translate(-cameraX, -cameraY); drawWorld(cameraX, cameraY, time); ctx.restore();
+      if (near && !state.paused && !state.panel) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        roundRect(viewW / 2 - 128, viewH - 55, 256, 38, 12, '#fff4d9ee');
+        ctx.fillStyle = '#23493e'; ctx.font = '700 15px Baloo 2, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('[E / SPASI] ' + near.label, viewW / 2, viewH - 30); ctx.textAlign = 'left';
+      }
+    }
     frame = requestAnimationFrame(render);
   }
   let oldWidth = 0, oldHeight = 0;
@@ -571,9 +589,11 @@ export function mountExpedition(canvas, { character, characterAssets, background
     if (poseUntil && performance.now() >= poseUntil && ['interacting', 'celebrating'].includes(state.player.pose)) {
       state.player.pose = 'idle'; poseUntil = 0;
     }
-    let dx = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
-    let dy = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
+    const horizontal = Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft'));
+    const vertical = Number(keys.has('s') || keys.has('arrowdown')) - Number(keys.has('w') || keys.has('arrowup'));
+    let dx = horizontal, dy = vertical;
     if (joystick) { dx = joystick.x; dy = joystick.y; }
+    if (threeScene) ({ dx, dy } = expeditionCameraRelativeInput(dx, dy, cameraYaw));
     if (!dx && !dy) { if (state.player.pose === 'walking') state.player.pose = 'idle'; return; }
     const length = Math.hypot(dx, dy) || 1; dx /= length; dy /= length;
     state.player.direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
@@ -631,6 +651,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
     keys.clear();
     joystick = null;
     resetJoystickVisual();
+    cameraDrag = null;
   }
   function keyDown(event) {
     const key = String(event.key || '').toLowerCase();
@@ -681,23 +702,32 @@ export function mountExpedition(canvas, { character, characterAssets, background
     const rect = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - rect.left) / Math.max(1, rect.width);
     const y = (event.clientY - rect.top) / Math.max(1, rect.height);
-    if (x < .34 && y > .62) {
+    if (x < .34 && y > .62 && event.pointerType !== 'mouse') {
       joystick = { x: 0, y: 0, startX: event.clientX, startY: event.clientY, pointerId: event.pointerId };
       joystickRoot?.classList.add('is-active');
       event.preventDefault?.();
       event.currentTarget.setPointerCapture?.(event.pointerId);
+    } else if (threeScene) {
+      cameraDrag = { pointerId: event.pointerId, lastX: event.clientX };
+      event.currentTarget.setPointerCapture?.(event.pointerId);
     }
   }
   function touchMove(event) {
-    if (!joystick || joystick.pointerId !== event.pointerId) return;
-    joystick.x = clamp((event.clientX - joystick.startX) / 48, -1, 1);
-    joystick.y = clamp((event.clientY - joystick.startY) / 48, -1, 1);
-    if (joystickThumb) joystickThumb.style.transform = `translate(${joystick.x * 27}px, ${joystick.y * 27}px)`;
+    if (joystick?.pointerId === event.pointerId) {
+      joystick.x = clamp((event.clientX - joystick.startX) / 48, -1, 1);
+      joystick.y = clamp((event.clientY - joystick.startY) / 48, -1, 1);
+      if (joystickThumb) joystickThumb.style.transform = 'translate(' + (joystick.x * 27) + 'px, ' + (joystick.y * 27) + 'px)';
+      return;
+    }
+    if (cameraDrag?.pointerId === event.pointerId) {
+      cameraYaw -= (event.clientX - cameraDrag.lastX) * (event.pointerType === 'mouse' ? .006 : .008);
+      cameraDrag.lastX = event.clientX;
+      event.preventDefault?.();
+    }
   }
   function touchEnd(event) {
-    if (joystick?.pointerId !== event.pointerId) return;
-    joystick = null;
-    resetJoystickVisual();
+    if (joystick?.pointerId === event.pointerId) { joystick = null; resetJoystickVisual(); }
+    if (cameraDrag?.pointerId === event.pointerId) cameraDrag = null;
   }
   const onWindowBlur = () => clearMovementInput();
   const onVisibilityChange = () => {
@@ -782,6 +812,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
       cancelAnimationFrame(raf);
       window.clearTimeout(saveTimer);
       observer?.disconnect();
+      threeScene?.dispose();
       if (!observer) window.removeEventListener('resize', resize);
       window.removeEventListener('blur', onWindowBlur);
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibilityChange);
