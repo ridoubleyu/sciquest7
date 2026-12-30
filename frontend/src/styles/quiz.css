@@ -4605,3 +4605,17 @@
 @media (prefers-reduced-motion: reduce) {
   .sq-quiz-card-skeleton span, .sq-quiz-card-skeleton i, .sq-quiz-card-skeleton b { animation: none; }
 }
+
+
+/* Text stays fixed in quiz cards and answer controls. */
+.sq-app :is(.sq-quiz-instruction-card,.sq-quiz-material-card,.sq-quiz-result-stat-card):hover,
+.sq-app :is(.sq-quiz-instruction-card,.sq-quiz-material-card,.sq-quiz-result-stat-card):active {
+  transform:none!important;
+}
+.sq-app :is(.sq-quiz-material-start,.sq-quiz-answer-option,.sq-quiz-primary-button,.sq-quiz-secondary-button,.sq-quiz-result-retry-button,.sq-quiz-result-back-button):hover,
+.sq-app :is(.sq-quiz-material-start,.sq-quiz-answer-option,.sq-quiz-primary-button,.sq-quiz-secondary-button,.sq-quiz-result-retry-button,.sq-quiz-result-back-button):active {
+  transform:none!important;
+}
+.sq-app .sq-quiz-material-start:hover .sq-quiz-material-start-arrow {
+  transform:none!important;
+}
