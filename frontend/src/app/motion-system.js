@@ -363,7 +363,7 @@ function createMotionSystem({ root, outlet }) {
       const hero = outlet.querySelector(HERO_SELECTOR) || outlet.querySelector('[class*="hero"]');
       if (hero) {
         const visual = hero.querySelector('[class*="visual"], [class*="art"], [class*="landscape"], img');
-        if (visual) {
+        if (visual && !visual.querySelector('h1,h2,h3,h4,h5,p,li,label,button,a')) {
           gsap.to(visual, {
             yPercent: -8,
             rotate: 1.1,
@@ -390,7 +390,7 @@ function createMotionSystem({ root, outlet }) {
 
         if (!cards.length) {
           const visual = section.querySelector('[class*="visual"], [class*="stage"], [class*="simulation"], [class*="map"]');
-          if (visual && effect === 'zoom') {
+          if (visual && effect === 'zoom' && !visual.querySelector('h1,h2,h3,h4,h5,p,li,label,button,a')) {
             gsap.fromTo(visual,
               { autoAlpha: 0, scale: 0.84, y: 36, filter: 'blur(12px)' },
               {
