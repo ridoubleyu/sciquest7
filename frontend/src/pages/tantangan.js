@@ -1,4 +1,5 @@
 import '../styles/tantangan-map.css';
+import '../styles/full-width-layout.css';
 import { getAllChapters, getChapterWithSubchapters } from '../services/materi-service.js';
 import { getChallengeBySubchapterId, getChallengeQuestions, getChallengeAttempts, submitChallengeAttempt, checkChallengeAnswer, startChallenge as authorizeChallengeStart, abandonChallengeSession } from '../services/tantangan-service.js';
 import { getMyProfile } from '../services/profil-service.js';
