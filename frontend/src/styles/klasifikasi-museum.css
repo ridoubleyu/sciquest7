@@ -161,6 +161,7 @@ html body:has(.sq-klasifikasi-page) .sq-global-back-arrow {
 
 /* Hero — quiet curator typography, warm spotlight and a glass display case. */
 .sq-klasifikasi-page .sq-museum-hero {
+  min-height:0!important;
   position:relative;
   isolation:isolate;
   width:100%;
@@ -856,6 +857,7 @@ html body:has(.sq-klasifikasi-page) .sq-global-back-arrow {
 }
 .sq-klasifikasi-page .sq-organism-card-action::after { content:"  →"; }
 .sq-klasifikasi-page .sq-organism-card-arrow {
+  display:none!important;
   color:#d5bd83!important;
   font-size:.9rem!important;
   animation:none!important;
