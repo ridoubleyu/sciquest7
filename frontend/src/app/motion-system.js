@@ -427,11 +427,10 @@ function createMotionSystem({ root, outlet }) {
         if (effect === 'stack') {
           gsap.fromTo(cards, {
             y: (cardIndex) => 54 + cardIndex * 17,
-            rotation: (cardIndex) => (cardIndex - (cards.length - 1) / 2) * 4,
             scale: (cardIndex) => 0.91 + cardIndex * 0.012,
             autoAlpha: 0.35
           }, {
-            x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1,
+            y: 0, scale: 1, autoAlpha: 1,
             stagger: 0.08, ease: 'power2.out',
             scrollTrigger: {
               trigger: section, start: 'top 78%', end: 'bottom 48%',
@@ -445,6 +444,7 @@ function createMotionSystem({ root, outlet }) {
           }, {
             x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1,
             duration: 0.86, stagger: 0.13, ease: 'elastic.out(1, 0.58)',
+            clearProps: 'transform,filter,opacity,visibility',
             scrollTrigger: {
               trigger: section, start: 'top 84%', once: true,
               id: 'sq-motion-' + pageId + '-stamp-' + index
@@ -456,7 +456,7 @@ function createMotionSystem({ root, outlet }) {
             scale: 0.82, autoAlpha: 0, filter: 'blur(12px)'
           }, {
             x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)',
-            duration: 1.05, stagger: 0.105, ease: 'power4.out', clearProps: 'filter',
+            duration: 1.05, stagger: 0.105, ease: 'power4.out', clearProps: 'transform,filter,opacity,visibility',
             scrollTrigger: {
               trigger: section, start: 'top 82%', once: true,
               id: 'sq-motion-' + pageId + '-zoom-' + index
@@ -471,7 +471,7 @@ function createMotionSystem({ root, outlet }) {
           }, {
             x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)',
             duration: 0.88, stagger: { each: 0.105, from: 'edges' },
-            ease: 'power3.out', clearProps: 'filter',
+            ease: 'power3.out', clearProps: 'transform,filter,opacity,visibility',
             scrollTrigger: {
               trigger: section, start: 'top 86%', once: true,
               id: 'sq-motion-' + pageId + '-scatter-' + index
@@ -483,7 +483,7 @@ function createMotionSystem({ root, outlet }) {
             rotateX: 7, scale: 0.96, autoAlpha: 0, filter: 'blur(6px)'
           }, {
             x: 0, y: 0, rotateX: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)',
-            duration: 0.88, stagger: 0.105, ease: 'power3.out', clearProps: 'filter',
+            duration: 0.88, stagger: 0.105, ease: 'power3.out', clearProps: 'transform,filter,opacity,visibility',
             scrollTrigger: {
               trigger: section, start: 'top 86%', once: true,
               id: 'sq-motion-' + pageId + '-depth-' + index
