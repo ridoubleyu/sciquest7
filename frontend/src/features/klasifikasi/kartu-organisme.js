@@ -1303,6 +1303,8 @@ function renderOrganismCard(
       "
 
       data-sq-organism="${id}"
+      data-sq-kingdom="${kingdom}"
+      style="--specimen-index:${index}"
 
       aria-pressed="${isActive}"
 
