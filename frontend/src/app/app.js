@@ -472,6 +472,8 @@ function attachOutletMotion(pageOutlet) {
     subtree: false
   });
 
+  triggerPageEnter(true);
+
 
 }
 
