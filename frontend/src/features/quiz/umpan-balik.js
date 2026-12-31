@@ -1,625 +1,213 @@
 /* =========================================================
-   SCIQUEST 7
-   QUIZ FEEDBACK
-   File: src/features/quiz/umpan-balik.js
-
-   Features:
-1. Correct and incorrect answer feedback
-2. Selected answer display
-3. Correct answer display
-4. Explanation and learning point
-5. Points earned
-6. Accessible feedback markup
-
-   API:
-   createQuizFeedback()
-   feedback.render(result)
-========================================================= */
-
-
-/* =========================================================
-1. UTILITIES
+   SCIQUEST 7 · SERVER VERIFIED QUIZ FEEDBACK
+   Feedback is only rendered from the backend attempt response.
 ========================================================= */
 
 function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (character) => {
-    const entities = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    };
-
-    return entities[character];
-  });
+  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
 }
-
 
 function toArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
-
-function extractOptionEntries(options) {
-  return toArray(options)
-    .map((option) => {
-      if (
-        typeof option === 'string' ||
-        typeof option === 'number'
-      ) {
-        const text = String(option);
-        return { value: text, label: text };
-      }
-
-      const label = String(
-        option?.label ||
-        option?.text ||
-        option?.value ||
-        ''
-      );
-
-      const value = String(
-        option?.value ??
-        option?.id ??
-        label
-      );
-
-      return label ? { value, label } : null;
-    })
-    .filter(Boolean);
+function answerLabels(options) {
+  return toArray(options).map((option) => {
+    if (typeof option === 'string' || typeof option === 'number') {
+      return String(option);
+    }
+    return String(option?.label ?? option?.text ?? option?.value ?? '');
+  }).filter(Boolean);
 }
-
 
 function formatPoints(value) {
   const number = Number(value);
-
-  if (!Number.isFinite(number)) {
-    return '0';
-  }
-
-  return new Intl.NumberFormat('id-ID').format(number);
+  return Number.isFinite(number) ? new Intl.NumberFormat('id-ID').format(number) : '—';
 }
-
-
-/* =========================================================
-2. FEEDBACK STATUS
-========================================================= */
 
 function getFeedbackStatus(result) {
   if (result?.isCorrect === true) {
     return {
       type: 'correct',
-      stamp: 'CONCEPT VERIFIED',
-      title: 'Jawaban Kamu Benar!',
-      subtitle:
-        'Bagus! Kamu berhasil memahami konsep pada pertanyaan ini.',
+      stamp: 'SERVER VERIFIED',
+      title: 'BENAR!',
+      subtitle: 'Jawabanmu sesuai dengan kunci penilaian server.',
       icon: '✓',
       className: 'sq-quiz-feedback--correct'
     };
   }
-
+  if (result?.isCorrect === false) {
+    return {
+      type: 'incorrect',
+      stamp: 'CONCEPT REVIEW',
+      title: 'BELUM TEPAT',
+      subtitle: 'Pelajari penjelasannya. Setiap soal adalah kesempatan memahami konsep.',
+      icon: '↻',
+      className: 'sq-quiz-feedback--incorrect'
+    };
+  }
   return {
-    type: 'incorrect',
-    stamp: 'CONCEPT REVIEW',
-    title: 'Belum Tepat, Yuk Pelajari Lagi!',
-    subtitle:
-      'Tidak apa-apa. Setiap jawaban adalah kesempatan untuk belajar.',
-    icon: '×',
-    className: 'sq-quiz-feedback--incorrect'
+    type: 'pending',
+    stamp: 'ANSWER RECEIVED',
+    title: 'JAWABAN TERSIMPAN',
+    subtitle: 'Server belum menyediakan rincian benar atau salah untuk soal ini.',
+    icon: '✓',
+    className: 'sq-quiz-feedback--pending'
   };
 }
 
-
-/* =========================================================
-3. ANSWER DISPLAY
-========================================================= */
-
-function createAnswerChips(options, emptyMessage, optionsConfig = {}) {
-  const {
-    mode = 'neutral',
-    correctValues = []
-  } = optionsConfig;
-
-  const entries = extractOptionEntries(options);
-
-  if (!entries.length) {
-    return `
-      <span class="sq-quiz-feedback-empty-answer">
-        ${escapeHTML(emptyMessage)}
-      </span>
-    `;
-  }
-
+function createAnswerChip(label, kind) {
   return `
-    <div class="sq-quiz-feedback-answer-list">
-      ${entries.map((entry) => {
-        let stateClass = '';
-
-        if (mode === 'selected') {
-          stateClass = correctValues.includes(entry.value)
-            ? 'is-match'
-            : 'is-mismatch';
-        } else if (mode === 'correct') {
-          stateClass = 'is-solution';
-        }
-
-        return `
-          <span class="sq-quiz-feedback-answer-chip ${stateClass}">
-            <span class="sq-quiz-feedback-chip-mark" aria-hidden="true">
-              ${
-                stateClass === 'is-match' || stateClass === 'is-solution'
-                  ? '✦'
-                  : stateClass === 'is-mismatch'
-                    ? '·'
-                    : '◈'
-              }
-            </span>
-            <span>${escapeHTML(entry.label)}</span>
-          </span>
-        `;
-      }).join('')}
-    </div>
-  `;
-}
-
-
-/* =========================================================
-4. SELECTED ANSWER SECTION
-========================================================= */
-
-function createSelectedAnswerSection(result) {
-  const selectedOptions = toArray(result?.selectedOptions);
-  const correctValues = toArray(result?.correctValues).map(String);
-
-  return `
-    <section class="sq-quiz-feedback-answer-section">
-
-      <div class="sq-quiz-feedback-section-heading">
-
-        <span class="sq-quiz-feedback-section-number">
-          01
-        </span>
-
-        <span>
-          Jawaban Kamu
-        </span>
-
-      </div>
-
-      ${createAnswerChips(
-        selectedOptions,
-        'Tidak ada jawaban yang tercatat.',
-        {
-          mode: 'selected',
-          correctValues
-        }
-      )}
-
-    </section>
-  `;
-}
-
-
-/* =========================================================
-5. CORRECT ANSWER SECTION
-========================================================= */
-
-function createCorrectAnswerSection(result) {
-  const correctOptions = toArray(result?.correctOptions);
-
-  return `
-    <section class="sq-quiz-feedback-answer-section sq-quiz-feedback-answer-section--correct">
-
-      <div class="sq-quiz-feedback-section-heading">
-
-        <span class="sq-quiz-feedback-section-number">
-          02
-        </span>
-
-        <span>
-          Jawaban yang Tepat
-        </span>
-
-      </div>
-
-      ${createAnswerChips(
-        correctOptions,
-        'Kunci jawaban belum tersedia.',
-        {
-          mode: 'correct'
-        }
-      )}
-
-    </section>
-  `;
-}
-
-
-/* =========================================================
-6. EXPLANATION SECTION
-========================================================= */
-
-function createExplanationSection(result) {
-  const explanation =
-    result?.explanation ||
-    'Belum ada pembahasan untuk pertanyaan ini.';
-
-  const typeLabel =
-    result?.type === 'multi_select'
-      ? 'PILIHAN GANDA KOMPLEKS'
-      : 'PILIHAN GANDA';
-
-  return `
-    <section class="sq-quiz-feedback-explanation">
-
-      <div class="sq-quiz-feedback-explanation-heading">
-
-        <span class="sq-quiz-feedback-explanation-icon" aria-hidden="true">
-          ✧
-        </span>
-
-        <div class="sq-quiz-feedback-explanation-title-group">
-          <span class="sq-quiz-feedback-explanation-eyebrow">
-            LET'S UNDERSTAND · ${typeLabel}
-          </span>
-
-          <h4>Pembahasan</h4>
-        </div>
-
-      </div>
-
-      <p>
-        ${escapeHTML(explanation)}
-      </p>
-
-    </section>
-  `;
-}
-
-
-/* =========================================================
-7. OPTION-SPECIFIC FEEDBACK
-   Ditampilkan apabila bank soal menyediakan feedback
-   khusus untuk masing-masing pilihan.
-========================================================= */
-
-function createOptionFeedbackSection(result) {
-  const feedbackItems = toArray(result?.optionFeedback)
-    .filter((item) => item?.feedback);
-
-  if (!feedbackItems.length) {
-    return '';
-  }
-
-  return `
-    <section class="sq-quiz-feedback-option-explanations">
-
-      <span class="sq-quiz-feedback-section-label">
-        DETAIL PILIHAN
-      </span>
-
-      <div class="sq-quiz-feedback-option-list">
-
-        ${feedbackItems.map((item) => `
-          <article class="sq-quiz-feedback-option-item">
-
-            <strong>
-              ${escapeHTML(item.label)}
-            </strong>
-
-            <p>
-              ${escapeHTML(item.feedback)}
-            </p>
-
-          </article>
-        `).join('')}
-
-      </div>
-
-    </section>
-  `;
-}
-
-
-/* =========================================================
-8. HINT SECTION
-========================================================= */
-
-function createHintSection(result) {
-  if (!result?.hint) {
-    return '';
-  }
-
-  return `
-    <details class="sq-quiz-feedback-hint">
-
-      <summary>
-        <span class="sq-quiz-feedback-hint-icon" aria-hidden="true">
-          ✦
-        </span>
-
-        Lihat petunjuk belajar
-      </summary>
-
-      <p>
-        ${escapeHTML(result.hint)}
-      </p>
-
-    </details>
-  `;
-}
-
-
-/* =========================================================
-9. POINTS DISPLAY
-========================================================= */
-
-function createPointsDisplay(result) {
-  const pointsAwarded = Number(
-    result?.pointsAwarded || 0
-  );
-
-  const maxPoints = Number(
-    result?.maxPoints || 0
-  );
-
-  const earned = Number.isFinite(pointsAwarded)
-    ? pointsAwarded
-    : 0;
-
-  const maximum = Number.isFinite(maxPoints)
-    ? maxPoints
-    : 0;
-
-  const hasCurrentScore =
-    typeof result?.currentScore === 'number' &&
-    Number.isFinite(result.currentScore);
-
-  return `
-    <div class="sq-quiz-feedback-points">
-
-      <div class="sq-quiz-feedback-points-icon" aria-hidden="true">
-        ${earned > 0 ? '✧' : '◇'}
-      </div>
-
-      <div class="sq-quiz-feedback-points-description">
-
-        <span>
-          POIN PERTANYAAN
-        </span>
-
-        <strong>
-          ${earned > 0 ? `+${formatPoints(earned)}` : formatPoints(earned)}
-          <small>
-            / ${formatPoints(maximum)} poin
-          </small>
-        </strong>
-
-      </div>
-
-      <div class="sq-quiz-feedback-points-meta">
-        <span class="sq-quiz-feedback-points-status">
-          ${earned > 0 ? 'Diperoleh' : 'Belum diperoleh'}
-        </span>
-
-        ${hasCurrentScore ? `
-          <span class="sq-quiz-feedback-running-score">
-            Skor: <strong>${formatPoints(result.currentScore)}</strong>
-          </span>
-        ` : ''}
-      </div>
-
-    </div>
-  `;
-}
-
-
-/* =========================================================
-10. QUESTION NUMBER
-========================================================= */
-
-function createQuestionReference(result) {
-  const questionNumber = Number(
-    result?.questionNumber || 1
-  );
-
-  const totalQuestions = Number(
-    result?.currentProgress?.total || 0
-  );
-
-  const suffix = totalQuestions > 0
-    ? ` / ${String(totalQuestions).padStart(2, '0')}`
-    : '';
-
-  return `
-    <span class="sq-quiz-feedback-reference">
-      PEMBAHASAN PERTANYAAN
-      ${String(questionNumber).padStart(2, '0')}${suffix}
+    <span class="sq-quiz-feedback-answer-chip sq-quiz-feedback-answer-chip--${kind}">
+      <i aria-hidden="true">${kind === 'correct' ? '✓' : kind === 'selected' ? '•' : '—'}</i>
+      <span>${escapeHTML(label)}</span>
     </span>
   `;
 }
 
+function createAnswerComparison(result) {
+  const selected = answerLabels(result?.selectedOptions);
+  const correct = answerLabels(result?.correctOptions);
 
-/* =========================================================
-11. COMPLETE FEEDBACK HTML
-========================================================= */
+  return `
+    <div class="sq-quiz-feedback-answer-comparison">
+      <div class="sq-quiz-feedback-answer-column">
+        <span>JAWABANMU</span>
+        <div>${selected.length ? selected.map((item) => createAnswerChip(item, result?.isCorrect === true ? 'correct' : 'selected')).join('') : '<small>Tidak dijawab</small>'}</div>
+      </div>
+      <div class="sq-quiz-feedback-answer-column sq-quiz-feedback-answer-column--correct">
+        <span>JAWABAN TEPAT</span>
+        <div>${correct.length ? correct.map((item) => createAnswerChip(item, 'correct')).join('') : '<small>Detail kunci tidak dikirim</small>'}</div>
+      </div>
+    </div>
+  `;
+}
+
+function createPoints(result) {
+  const xp = result?.xpEarned ?? result?.xp_earned;
+  const points = result?.pointsAwarded ?? result?.points_awarded;
+  const value = xp ?? points;
+  const label = xp != null ? 'XP SOAL' : 'POIN SOAL';
+  return `
+    <div class="sq-quiz-feedback-points">
+      <span class="sq-quiz-feedback-points-icon" aria-hidden="true">${value != null && Number(value) > 0 ? '✦' : '◇'}</span>
+      <span><small>${label}</small><strong>${value == null ? '—' : (Number(value) > 0 ? '+' : '') + formatPoints(value)}<em>${xp != null ? ' XP' : points != null ? ' poin' : ' menunggu rincian'}</em></strong></span>
+    </div>
+  `;
+}
+
+function createExplanationTab(result) {
+  const explanation = String(result?.explanation || '');
+  return `
+    <div class="sq-quiz-feedback-tab-content" data-quiz-feedback-panel="explanation">
+      ${explanation
+        ? `<span class="sq-quiz-feedback-panel-kicker">PEMBAHASAN</span><p>${escapeHTML(explanation)}</p>`
+        : '<p class="sq-quiz-feedback-no-detail">Pembahasan untuk soal ini tidak dikirim oleh server.</p>'}
+    </div>
+  `;
+}
+
+function createOptionTab(result) {
+  const options = toArray(result?.optionFeedback).filter((item) => item?.feedback);
+  return `
+    <div class="sq-quiz-feedback-tab-content" data-quiz-feedback-panel="options" hidden>
+      <span class="sq-quiz-feedback-panel-kicker">PER PILIHAN</span>
+      ${options.length
+        ? `<div class="sq-quiz-feedback-option-list">${options.map((item) => `
+            <article><strong>${escapeHTML(item.label || item.option || 'Pilihan')}</strong><p>${escapeHTML(item.feedback)}</p></article>
+          `).join('')}</div>`
+        : '<p class="sq-quiz-feedback-no-detail">Ulasan per pilihan tidak tersedia untuk soal ini.</p>'}
+    </div>
+  `;
+}
+
+function createHintTab(result) {
+  const hint = String(result?.hint || '');
+  return `
+    <div class="sq-quiz-feedback-tab-content" data-quiz-feedback-panel="hint" hidden>
+      <span class="sq-quiz-feedback-panel-kicker">PETUNJUK BELAJAR</span>
+      ${hint ? `<p>${escapeHTML(hint)}</p>` : '<p class="sq-quiz-feedback-no-detail">Tidak ada petunjuk tambahan untuk soal ini.</p>'}
+    </div>
+  `;
+}
 
 function createFeedbackHTML(result) {
   if (!result || typeof result !== 'object') {
-    return `
-      <div class="sq-quiz-feedback-empty">
-        Feedback belum tersedia.
-      </div>
-    `;
+    return '<div class="sq-quiz-feedback-empty">Feedback belum tersedia.</div>';
   }
 
   const status = getFeedbackStatus(result);
+  const questionNumber = Number(result.questionNumber || 1);
+  const total = Number(result?.currentProgress?.total || result.totalQuestions || 0);
+  const combo = Number(result.comboCount || 0);
+  const currentScore = result.currentScore == null ? null : Number(result.currentScore);
+  const progressText = total > 0
+    ? String(questionNumber).padStart(2, '0') + ' / ' + String(total).padStart(2, '0')
+    : String(questionNumber).padStart(2, '0');
+  const nextText = result.isFinalReview ? 'LIHAT HASIL AKHIR' : 'LANJUT →';
 
   return `
-    <section
-      class="
-        sq-quiz-feedback
-        ${status.className}
-      "
-      aria-live="polite"
-      aria-atomic="true"
-    >
-
-      <!-- STATUS -->
-
+    <section class="sq-quiz-feedback ${status.className}" aria-live="polite" aria-atomic="true">
       <header class="sq-quiz-feedback-header">
-
-        <div class="sq-quiz-feedback-status-icon" aria-hidden="true">
-          ${status.icon}
+        <span class="sq-quiz-feedback-stamp">${status.stamp} · ${progressText}</span>
+        <div class="sq-quiz-feedback-status-row">
+          <span class="sq-quiz-feedback-status-icon" aria-hidden="true">${status.icon}</span>
+          <div><h3>${status.title}</h3><p>${status.subtitle}</p></div>
+          <div class="sq-quiz-feedback-points-wrap">${createPoints(result)}</div>
         </div>
-
-        <div class="sq-quiz-feedback-status-content">
-
-          <div class="sq-quiz-feedback-topline">
-            ${createQuestionReference(result)}
-            <span class="sq-quiz-feedback-stamp">${status.stamp}</span>
-          </div>
-
-          <h3>
-            ${status.title}
-          </h3>
-
-          <p>
-            ${status.subtitle}
-          </p>
-
-        </div>
-
+        ${combo > 0 ? `<span class="sq-quiz-feedback-combo">COMBO +${combo}</span>` : ''}
       </header>
 
+      ${createAnswerComparison(result)}
 
-      <!-- POINTS -->
+      <nav class="sq-quiz-feedback-tabs" role="tablist" aria-label="Detail feedback">
+        <button type="button" role="tab" aria-selected="true" class="is-active" data-quiz-feedback-tab="explanation">Penjelasan</button>
+        <button type="button" role="tab" aria-selected="false" data-quiz-feedback-tab="options">Per Pilihan</button>
+        <button type="button" role="tab" aria-selected="false" data-quiz-feedback-tab="hint">Petunjuk</button>
+      </nav>
 
-      ${createPointsDisplay(result)}
-
-
-      <!-- SELECTED ANSWER -->
-
-      <div class="sq-quiz-feedback-answer-comparison">
-
-        ${createSelectedAnswerSection(result)}
-
-        ${createCorrectAnswerSection(result)}
-
+      <div class="sq-quiz-feedback-tab-panels">
+        ${createExplanationTab(result)}
+        ${createOptionTab(result)}
+        ${createHintTab(result)}
       </div>
 
-
-      <!-- EXPLANATION -->
-
-      ${createExplanationSection(result)}
-
-
-      <!-- OPTION FEEDBACK -->
-
-      ${createOptionFeedbackSection(result)}
-
-
-      <!-- HINT -->
-
-      ${createHintSection(result)}
-
-
-      <!-- CLOSING MESSAGE -->
-
       <footer class="sq-quiz-feedback-footer">
-
-        <span aria-hidden="true">
-          ✧
-        </span>
-
-        <p>
-          ${result.isCorrect
-            ? 'Pertahankan semangat belajarmu. Lanjutkan ke pertanyaan berikutnya!'
-            : 'Pelajari pembahasannya, pahami konsepnya, dan terus mencoba!'
-          }
-        </p>
-
+        <span class="sq-quiz-feedback-reference">SOAL ${progressText}${currentScore == null ? '' : ' · SKOR BERJALAN ' + formatPoints(currentScore)}</span>
+        <button type="button" class="sq-quiz-feedback-next" data-quiz-feedback-next>${nextText}</button>
       </footer>
-
     </section>
   `;
 }
 
-
-/* =========================================================
-12. MAIN FEEDBACK COMPONENT
-========================================================= */
-
 export function createQuizFeedback() {
-
   let lastResult = null;
-
-
-  /* -------------------------------------------------------
-     RENDER FEEDBACK
-  ------------------------------------------------------- */
 
   function render(result) {
     lastResult = result || null;
-
     return createFeedbackHTML(lastResult);
   }
 
-
-  /* -------------------------------------------------------
-     GET LAST RESULT
-  ------------------------------------------------------- */
-
   function getLastResult() {
-    return lastResult
-      ? { ...lastResult }
-      : null;
+    return lastResult ? { ...lastResult } : null;
   }
-
-
-  /* -------------------------------------------------------
-     CLEAR FEEDBACK
-  ------------------------------------------------------- */
 
   function clear() {
     lastResult = null;
-
     return '';
   }
 
-
-  /* -------------------------------------------------------
-     GET STATUS
-  ------------------------------------------------------- */
-
   function getStatus() {
-    if (!lastResult) {
-      return 'empty';
-    }
-
-    return lastResult.isCorrect
-      ? 'correct'
-      : 'incorrect';
+    if (!lastResult) return 'empty';
+    if (lastResult.isCorrect === true) return 'correct';
+    if (lastResult.isCorrect === false) return 'incorrect';
+    return 'pending';
   }
 
-
-  /* -------------------------------------------------------
-     PUBLIC API
-  ------------------------------------------------------- */
-
-  return {
-    render,
-    clear,
-    getLastResult,
-    getStatus
-  };
+  return { render, clear, getLastResult, getStatus };
 }
-
-
-/* =========================================================
-13. STANDALONE RENDER HELPER
-========================================================= */
 
 export function renderQuizFeedback(result) {
   return createFeedbackHTML(result);
