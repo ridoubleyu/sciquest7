@@ -394,11 +394,15 @@ export function renderPage({ state, navigate }) {
     const mascot = root.querySelector('.sq-student-hero-art .sq-student-mascot');
     const dialog = root.querySelector('.sq-student-hero-dialog');
     const xpFill = root.querySelector('.sq-student-hero-xp-fill');
+    const characterProfile = root.querySelector('.sq-student-hero-card-profile');
+    const characterHexes = root.querySelectorAll('.sq-student-hero-side-hexes a, .sq-student-hero-bottom-hexes a');
     if (prefersReducedMotion()) {
       gsap.set(steps, { clearProps: 'all' });
       if (mascot) gsap.set(mascot, { clearProps: 'all' });
       if (dialog) gsap.set(dialog, { clearProps: 'all' });
       if (xpFill) gsap.set(xpFill, { clearProps: 'all' });
+      if (characterProfile) gsap.set(characterProfile, { clearProps: 'all' });
+      if (characterHexes.length) gsap.set(characterHexes, { clearProps: 'all' });
       return;
     }
 
@@ -414,12 +418,22 @@ export function renderPage({ state, navigate }) {
         clearProps: 'filter,transform'
       }, position);
     });
+    if (characterProfile) {
+      timeline.fromTo(characterProfile, { autoAlpha: 0, y: 12 }, {
+        autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out', clearProps: 'transform'
+      }, 0.1);
+    }
     if (mascot) {
       timeline.fromTo(mascot,
         { autoAlpha: 0, y: 34, scale: 0.78, rotation: 7 },
         { autoAlpha: 1, y: 0, scale: 1, rotation: 0, duration: 1.05, ease: 'elastic.out(1, 0.58)', clearProps: 'filter,transform' },
         0.16
       );
+    }
+    if (characterHexes.length) {
+      timeline.fromTo(characterHexes, { autoAlpha: 0, y: 12, scale: 0.78 }, {
+        autoAlpha: 1, y: 0, scale: 1, duration: 0.45, stagger: 0.075, ease: 'back.out(1.7)', clearProps: 'transform'
+      }, 0.45);
     }
     if (dialog) {
       timeline.fromTo(dialog, { autoAlpha: 0, x: 38, filter: 'blur(9px)' }, {
@@ -497,7 +511,7 @@ export function renderPage({ state, navigate }) {
             '</div>',
             '<div class="sq-student-splash-actions">',
               '<button type="button" class="sq-student-splash-start" data-sq-splash-start><span class="sq-student-splash-start-icon" aria-hidden="true">▶</span><span>MULAI PETUALANGAN</span><b aria-hidden="true">↗</b></button>',
-              '<button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro</button>',
+              '<button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro <span aria-hidden="true">↗</span></button>',
             '</div>',
           '</section>',
           '<section class="sq-student-splash-player" aria-label="Kartu karakter penjelajah">',
@@ -536,7 +550,7 @@ export function renderPage({ state, navigate }) {
             '</nav>',
           '</section>',
         '</main>',
-        '<footer class="sq-student-splash-footer"><span>SCIQUEST 7 · INTERACTIVE SCIENCE WORLD</span><span>STAY CURIOUS. KEEP DISCOVERING.</span><button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro <span aria-hidden="true">↗</span></button></footer>',
+        '<footer class="sq-student-splash-footer"><span>SCIQUEST 7 · INTERACTIVE SCIENCE WORLD</span><span>STAY CURIOUS. KEEP DISCOVERING.</span></footer>',
       '</div>'
     ].join('');
     document.body.append(splash);
@@ -691,7 +705,7 @@ export function renderPage({ state, navigate }) {
               </div>
               <div class="sq-student-hero-copy sq-student-hero-dialog">
                 <p class="sq-student-eyebrow" data-sq-welcome-step="1">PLAYER PROFILE · WELCOME BACK</p>
-                <h1 id="sq-student-title" data-sq-welcome-step="2">Hello, <em>${escapeHTML(name)}</em>!</h1>
+                <div class="sq-rpg-scan-wrap sq-student-hero-title-wrap"><h1 id="sq-student-title" data-sq-welcome-step="2">Hello, <em>${escapeHTML(name)}</em>!</h1></div>
                 <div class="sq-student-hero-chat">
                   <div class="sq-student-hero-chat-line"><span class="sq-student-hero-chat-avatar" aria-hidden="true">✦</span><p>Halo, ${escapeHTML(name)}! Siap menemukan sesuatu yang baru hari ini?</p></div>
                   <div class="sq-student-hero-chat-line sq-student-hero-chat-line--reply" data-sq-welcome-step="3"><p>${progressState.status === 'loading' ? 'Menyinkronkan progres belajarmu…' : progressState.status === 'error' ? 'Progres belajarmu belum dapat dimuat. Kamu tetap bisa menjelajahi katalog.' : completedLessons > 0 ? `Kamu sudah menuntaskan ${completedLessons} subbab. Lanjut ke ${escapeHTML(continueTarget?.lesson?.title || continueTarget?.chapter?.title || 'katalog materi')}?` : continueTarget ? `Belum ada subbab tuntas. Mulai dari ${escapeHTML(continueTarget.lesson?.title || continueTarget.chapter?.title || 'materi pertama')}?` : 'Materi belajarmu sedang disiapkan.'}</p></div>
