@@ -93,7 +93,7 @@ function createPoints(result) {
   return `
     <div class="sq-quiz-feedback-points">
       <span class="sq-quiz-feedback-points-icon" aria-hidden="true">${value != null && Number(value) > 0 ? '✦' : '◇'}</span>
-      <span><small>${label}</small><strong>${value == null ? '—' : (Number(value) > 0 ? '+' : '') + formatPoints(value)}<em>${xp != null ? ' XP' : points != null ? ' poin' : ' menunggu rincian'}</em></strong></span>
+      <span class="sq-quiz-feedback-points-description"><small>${label}</small><strong>${value == null ? '—' : (Number(value) > 0 ? '+' : '') + formatPoints(value)}<em>${xp != null ? ' XP' : points != null ? ' poin' : ' menunggu rincian'}</em></strong></span>
     </div>
   `;
 }
@@ -175,7 +175,7 @@ function createFeedbackHTML(result) {
       </div>
 
       <footer class="sq-quiz-feedback-footer">
-        <span class="sq-quiz-feedback-reference">SOAL ${progressText}${currentScore == null ? '' : ' · SKOR BERJALAN ' + formatPoints(currentScore)}</span>
+        <span class="sq-quiz-feedback-reference">SOAL ${progressText}${result.reference ? ' · ' + escapeHTML(result.reference) : ''}${currentScore == null ? '' : ' · SKOR BERJALAN ' + formatPoints(currentScore)}</span>
         <button type="button" class="sq-quiz-feedback-next" data-quiz-feedback-next>${nextText}</button>
       </footer>
     </section>
