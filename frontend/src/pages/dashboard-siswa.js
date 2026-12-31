@@ -585,7 +585,7 @@ export function renderPage({ state, navigate }) {
             '</header>',
             '<div class="sq-student-splash-chat-thread">',
               '<div class="sq-student-splash-message sq-student-splash-message--lumi"><span class="sq-student-splash-message-avatar" aria-hidden="true">✦</span><p data-sq-splash-greeting>Halo, Explorer! Siap menemukan sesuatu yang baru hari ini?</p></div>',
-              '<div class="sq-student-splash-message sq-student-splash-message--reply"><p data-sq-splash-progress-message>Kamu sudah menuntaskan 0 subbab. Mari mulai petualangan pertamamu.</p></div>',
+              '<div class="sq-student-splash-message sq-student-splash-message--reply"><p data-sq-splash-progress-message>Sedang menyinkronkan progres belajarmu…</p></div>',
               '<div class="sq-student-splash-preview">',
                 '<span class="sq-student-splash-preview-art" aria-hidden="true">◈</span>',
                 '<span class="sq-student-splash-preview-copy"><small data-sq-splash-preview-status>MENYIAPKAN KOLEKSI</small><strong data-sq-splash-preview-title>Menyinkronkan materi…</strong><em data-sq-splash-preview-copy>Mencari perjalanan terakhirmu</em></span>',
@@ -637,17 +637,19 @@ export function renderPage({ state, navigate }) {
         return;
       }
       if (event.key === 'Tab') {
-        const focusable = Array.from(splash.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'));
-        if (!focusable.length) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
+        const focusOrder = [
+          startButton,
+          ...Array.from(splash.querySelectorAll('.sq-student-splash-hex-menu a[href]')),
+          ...Array.from(splash.querySelectorAll('.sq-student-splash-quick-replies a[href]')),
+          skipButton
+        ].filter((item) => item && !item.disabled);
+        if (!focusOrder.length) return;
+        const currentIndex = focusOrder.indexOf(document.activeElement);
+        const nextIndex = event.shiftKey
+          ? (currentIndex <= 0 ? focusOrder.length - 1 : currentIndex - 1)
+          : (currentIndex < 0 || currentIndex === focusOrder.length - 1 ? 0 : currentIndex + 1);
+        event.preventDefault();
+        focusOrder[nextIndex].focus();
       }
     });
     syncDashboardSplash();
