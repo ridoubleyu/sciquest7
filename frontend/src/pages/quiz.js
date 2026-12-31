@@ -33,6 +33,7 @@ import { createQuizFeedback } from '../features/quiz/umpan-balik.js';
 import { getQuizAttempts, startQuizAttempt } from '../services/kuis-service.js';
 import { isAuthenticated } from '../services/auth-service.js';
 import '../styles/quiz-knowledge-lab.css';
+import { gsap } from 'gsap';
 
 
 /* =========================================================
@@ -1055,6 +1056,7 @@ export function renderPage({ state, navigate } = {}) {
 
     syncMaterialHeader();
     syncNavigationControls();
+    requestAnimationFrame(() => questionContainer.querySelector('#sq-quiz-current-question')?.focus({ preventScroll: true }));
   }
 
 
@@ -1363,7 +1365,43 @@ export function renderPage({ state, navigate } = {}) {
     }
 
     showView(QUIZ_VIEW_NAMES.RESULTS);
-    requestAnimationFrame(() => root.querySelector('[data-quiz-review-open]')?.focus({ preventScroll: true }));
+
+    const scoreValue = Number(summary.percentage ?? summary.score ?? 0);
+    const scoreCount = root.querySelector('[data-quiz-score-count]');
+    const scoreRing = root.querySelector('.sq-quiz-result-score-meter');
+    const drawerButton = root.querySelector('[data-quiz-review-open]');
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+
+    if (scoreCount) {
+      const end = Math.max(0, Math.min(100, scoreValue));
+      if (reducedMotion) {
+        scoreCount.innerHTML = Math.round(end) + '<small>%</small>';
+        scoreCount.setAttribute('aria-label', Math.round(end) + ' persen');
+      } else {
+        const counter = { value: 0 };
+        gsap.to(counter, {
+          value: end,
+          duration: 0.85,
+          ease: 'power2.out',
+          onUpdate: () => {
+            const current = Math.round(counter.value);
+            scoreCount.innerHTML = current + '<small>%</small>';
+            scoreCount.setAttribute('aria-label', current + ' persen');
+          }
+        });
+      }
+    }
+
+    if (scoreRing && !reducedMotion) {
+      const dashArray = Number(scoreRing.getAttribute('stroke-dasharray') || 0);
+      const finalOffset = Number(scoreRing.getAttribute('stroke-dashoffset') || 0);
+      gsap.fromTo(scoreRing, { strokeDashoffset: dashArray }, {
+        strokeDashoffset: finalOffset,
+        duration: 0.85,
+        ease: 'power2.out'
+      });
+    }
+    requestAnimationFrame(() => drawerButton?.focus({ preventScroll: true }));
   }
 
   async function finishAndSubmitQuiz() {
@@ -1588,6 +1626,21 @@ export function renderPage({ state, navigate } = {}) {
   function handlePageClick(event) {
     if (!root) return;
 
+    const feedbackTab = event.target.closest('[data-quiz-feedback-tab]');
+    if (feedbackTab && root.contains(feedbackTab)) {
+      const tabName = feedbackTab.getAttribute('data-quiz-feedback-tab');
+      root.querySelectorAll('[data-quiz-feedback-tab]').forEach((tab) => {
+        const active = tab === feedbackTab;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+        tab.setAttribute('tabindex', active ? '0' : '-1');
+      });
+      root.querySelectorAll('[data-quiz-feedback-panel]').forEach((panel) => {
+        panel.hidden = panel.getAttribute('data-quiz-feedback-panel') !== tabName;
+      });
+      return;
+    }
+
     const feedbackNext = event.target.closest('[data-quiz-feedback-next]');
     if (feedbackNext && root.contains(feedbackNext)) {
       feedbackReviewIndex += 1;
@@ -1711,6 +1764,32 @@ export function renderPage({ state, navigate } = {}) {
 
   function handleKeydown(event) {
     if (!root) return;
+
+    const reviewDrawer = root.querySelector('[data-quiz-review-drawer]');
+    if (reviewDrawer && !reviewDrawer.hidden) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        reviewDrawer.hidden = true;
+        reviewDrawer.setAttribute('aria-hidden', 'true');
+        root.querySelector('[data-quiz-review-open]')?.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key === 'Tab') {
+        const items = Array.from(reviewDrawer.querySelectorAll('button:not([disabled]),a[href],summary,[tabindex]:not([tabindex="-1"])'));
+        if (items.length) {
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      }
+      return;
+    }
 
     const playView = root.querySelector('[data-quiz-play-view]');
     const isPlayActive = playView && !playView.hidden;
