@@ -319,6 +319,10 @@ function normalizeEngineQuestion(question, index, total) {
     description: question.description ? String(question.description) : '',
     options,
     hint: question.hint ? String(question.hint) : '',
+    imageUrl: question.imageUrl ? String(question.imageUrl) : '',
+    imageCaption: question.imageCaption ? String(question.imageCaption) : '',
+    points: question.points == null ? null : Number(question.points),
+    reference: question.reference ? String(question.reference) : '',
     questionOrder: Number(question.questionOrder ?? index + 1),
     questionNumber: index + 1,
     totalQuestions: total
@@ -1206,7 +1210,21 @@ export function createQuizEngine({
         isAnswered: selectedValues.length > 0,
         explanation: serverItem?.explanation
           ? String(serverItem.explanation)
-          : ''
+          : '',
+        hint: String(serverItem?.hint ?? question.hint ?? ''),
+        pointsAwarded: serverItem?.pointsAwarded != null || serverItem?.points_awarded != null
+          ? Number(serverItem.pointsAwarded ?? serverItem.points_awarded)
+          : null,
+        maxPoints: serverItem?.maxPoints != null || serverItem?.max_points != null
+          ? Number(serverItem.maxPoints ?? serverItem.max_points)
+          : (question.points != null ? Number(question.points) : null),
+        currentScore: serverItem?.currentScore != null || serverItem?.current_score != null
+          ? Number(serverItem.currentScore ?? serverItem.current_score)
+          : null,
+        optionFeedback: Array.isArray(serverItem?.optionFeedback)
+          ? serverItem.optionFeedback
+          : Array.isArray(serverItem?.option_feedback) ? serverItem.option_feedback : [],
+        reference: String(serverItem?.reference ?? serverItem?.questionReference ?? serverItem?.question_reference ?? question.reference ?? '')
       };
     });
 
