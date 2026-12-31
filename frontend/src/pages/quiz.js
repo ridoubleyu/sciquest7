@@ -1348,6 +1348,7 @@ export function renderPage({ state, navigate } = {}) {
       getArray(item?.correctValues).length ||
       getArray(item?.correctOptions).length ||
       item?.pointsAwarded != null ||
+      item?.xpEarned != null ||
       getArray(item?.optionFeedback).length
     );
 
