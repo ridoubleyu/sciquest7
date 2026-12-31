@@ -273,6 +273,7 @@ function normalizeQuiz(rawQuiz, index) {
     passingScore: quiz.passingScore ?? quiz.passing_score ?? null,
     xpReward: quiz.xpReward ?? quiz.xp_reward ?? null,
     lastAttempt: quiz.lastAttempt || null,
+    bestAttempt: quiz.bestAttempt || quiz.lastAttempt || null,
     icon: quiz.icon || visual.icon,
     theme: quiz.theme || visual.theme,
     eyebrow: quiz.eyebrow || visual.eyebrow,
@@ -432,73 +433,42 @@ function createDifficultyBadge(quiz) {
    QUIZ CARD
 ========================================================= */
 
+
 function createQuizCard(quiz, isSelected = false) {
-  const disabled =
-    !quiz.isAvailable ||
-    quiz.questionCount <= 0;
+  const disabled = !quiz.isAvailable || quiz.questionCount <= 0;
+  const bestScoreRaw = quiz.bestAttempt?.score;
+  const bestScore = bestScoreRaw == null ? null : Number(bestScoreRaw);
+  const hasBestScore = Number.isFinite(bestScore);
+  const stars = hasBestScore
+    ? Math.max(0, Math.min(3, Math.round(bestScore / 100 * 3)))
+    : 0;
 
   return `
-    <article
-      class="
-        sq-quiz-material-card
-        sq-quiz-material-card--${escapeHTML(quiz.theme)}
-        ${isSelected ? 'is-selected' : ''}
-        ${disabled ? 'is-unavailable' : ''}
-      "
-      data-quiz-card="${escapeHTML(quiz.id)}"
-    >
-
-      ${createQuizCardArtwork(quiz)}
-
-
-      <div class="sq-quiz-material-card-content">
-
-        <div class="sq-quiz-material-card-top">
-
-          <span class="sq-quiz-card-eyebrow">
-            ${escapeHTML(quiz.eyebrow)}
-          </span>
-
+    <article class="sq-quiz-material-card sq-quiz-level-card sq-quiz-material-card--${escapeHTML(quiz.theme)} ${isSelected ? 'is-selected' : ''} ${disabled ? 'is-unavailable' : ''}" data-quiz-card="${escapeHTML(quiz.id)}">
+      <div class="sq-quiz-level-card-top">
+        <span class="sq-quiz-level-card-icon" aria-hidden="true">${escapeHTML(quiz.icon)}</span>
+        <span class="sq-quiz-card-eyebrow">${escapeHTML(quiz.eyebrow)}</span>
+        <div class="sq-quiz-level-card-badges">
+          ${!quiz.lastAttempt ? '<span class="sq-quiz-level-new">NEW</span>' : ''}
           ${quiz.difficultyLabel ? createDifficultyBadge(quiz) : ''}
-
         </div>
-
-
-        <h4 class="sq-quiz-material-card-title">
-          ${escapeHTML(quiz.title)}
-        </h4>
-
-        <p class="sq-quiz-material-card-subject">Materi: ${escapeHTML(quiz.materialName)}</p>
-
-
-        ${quiz.description ? `<p class="sq-quiz-material-card-description">${escapeHTML(quiz.description)}</p>` : ''}
-
-        ${quiz.lastAttempt ? `<p class="sq-quiz-last-attempt" role="status">Percobaan terakhir: nilai ${escapeHTML(quiz.lastAttempt.score)} · ${quiz.lastAttempt.passed ? 'lulus' : 'belum lulus'}</p>` : ''}
-
-
-        ${createQuizCardMeta(quiz)}
-
-
-        <button
-          type="button"
-          class="sq-quiz-material-start"
-          data-quiz-select="${escapeHTML(quiz.id)}"
-          ${disabled ? 'disabled' : ''}
-          aria-label="Mulai quiz ${escapeHTML(quiz.materialName)}"
-        >
-
-          <span>
-            ${disabled ? 'Belum Tersedia' : 'Mulai Quiz'}
-          </span>
-
-          <span class="sq-quiz-material-start-arrow" aria-hidden="true">
-            ${disabled ? '◷' : '→'}
-          </span>
-
-        </button>
-
       </div>
-
+      <h3 class="sq-quiz-level-card-title">${escapeHTML(quiz.title)}</h3>
+      <p class="sq-quiz-level-card-subject">${escapeHTML(quiz.materialName)}</p>
+      <div class="sq-quiz-level-card-meta">
+        <span>${quiz.questionCount} soal</span>
+        ${quiz.duration ? `<span>${escapeHTML(quiz.duration)}</span>` : ''}
+        ${quiz.xpReward != null ? `<span>${escapeHTML(quiz.xpReward)} XP</span>` : ''}
+      </div>
+      <div class="sq-quiz-level-card-bottom">
+        <span class="sq-quiz-level-card-best" aria-label="${hasBestScore ? 'Nilai terbaik ' + Math.round(bestScore) + ' persen' : 'Belum ada nilai'}">
+          <span class="sq-quiz-level-stars" aria-hidden="true">${Array.from({ length: 3 }, (_, index) => `<i class="${index < stars ? 'is-earned' : ''}">★</i>`).join('')}</span>
+          <small>${hasBestScore ? 'Terbaik ' + Math.round(bestScore) + '%' : 'Belum dicoba'}</small>
+        </span>
+        <button type="button" class="sq-quiz-material-start" data-quiz-select="${escapeHTML(quiz.id)}" ${disabled ? 'disabled' : ''} aria-label="Main kuis ${escapeHTML(quiz.materialName)}">
+          <span>${disabled ? 'Belum tersedia' : 'Main'}</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
     </article>
   `;
 }
@@ -541,6 +511,7 @@ function createEmptyState(filterMode = 'all', hasSearch = false) {
    QUIZ PICKER HTML
 ========================================================= */
 
+
 function createPickerHTML(quizzes, options = {}) {
   const {
     selectedQuizId = null,
@@ -549,14 +520,8 @@ function createPickerHTML(quizzes, options = {}) {
     categoryId = 'all'
   } = options;
 
-  const availableQuizzes = quizzes.filter(
-    (quiz) =>
-      quiz.isAvailable &&
-      quiz.questionCount > 0
-  );
-
+  const availableQuizzes = quizzes.filter((quiz) => quiz.isAvailable && quiz.questionCount > 0);
   const availableCount = availableQuizzes.length;
-
   const normalizedSearch = normalizeText(searchQuery);
   const sourceQuizzes = filterMode === 'available' ? availableQuizzes : quizzes;
   const visibleQuizzes = sourceQuizzes.filter((quiz) =>
@@ -566,100 +531,35 @@ function createPickerHTML(quizzes, options = {}) {
 
   return `
     <section class="sq-quiz-picker-widget">
-
       <header class="sq-quiz-picker-widget-header">
-
         <div class="sq-quiz-picker-widget-title">
-
-          <span class="sq-quiz-picker-widget-kicker">
-            SELECT YOUR CHALLENGE
-          </span>
-
-          <h3>Jelajahi Semua Materi</h3>
-
-          <p>
-            Setiap dunia pembelajaran memiliki tantangannya sendiri.
-            Pilih salah satu dan mulai uji pemahamanmu.
-          </p>
-
+          <span class="sq-quiz-picker-widget-kicker">SELECT YOUR CHALLENGE</span>
+          <h3>Daftar Level</h3>
         </div>
-
-
-        <div class="sq-quiz-picker-availability">
-
-          <strong>
-            ${availableCount}
-          </strong>
-
-          <span>
-            QUIZ<br />TERSEDIA
-          </span>
-
-        </div>
-
+        <div class="sq-quiz-picker-availability"><strong>${availableCount}</strong><span>QUIZ TERSEDIA</span></div>
       </header>
 
-
       ${quizzes.length ? `
-        <label class="sq-quiz-picker-search-label" for="sq-quiz-search">Cari berdasarkan nama quiz atau materi</label>
-        <input id="sq-quiz-search" class="sq-quiz-picker-search" type="search" value="${escapeHTML(searchQuery)}" placeholder="Contoh: ekologi" autocomplete="off" data-quiz-search />
-        <label class="sq-quiz-picker-search-label" for="sq-quiz-category">Filter berdasarkan materi</label>
-        <select id="sq-quiz-category" class="sq-quiz-picker-category" data-quiz-category>
-          <option value="all" ${categoryId === 'all' ? 'selected' : ''}>Semua materi</option>
-          ${Array.from(new Map(quizzes.filter((quiz) => quiz.chapterId).map((quiz) => [String(quiz.chapterId), quiz.materialName])).entries()).map(([id, name]) => `<option value="${escapeHTML(id)}" ${categoryId === id ? 'selected' : ''}>${escapeHTML(name)}</option>`).join('')}
-        </select>
-        <div class="sq-quiz-picker-toolbar" role="group" aria-label="Filter materi quiz">
-
-          <button
-            type="button"
-            class="sq-quiz-picker-filter ${filterMode === 'all' ? 'is-active' : ''}"
-            data-quiz-filter="all"
-            aria-pressed="${filterMode === 'all'}"
-          >
-            <span>Semua Materi</span>
-            <small>${quizzes.length}</small>
-          </button>
-
-          <button
-            type="button"
-            class="sq-quiz-picker-filter ${filterMode === 'available' ? 'is-active' : ''}"
-            data-quiz-filter="available"
-            aria-pressed="${filterMode === 'available'}"
-          >
-            <span>Siap Dikerjakan</span>
-            <small>${availableCount}</small>
-          </button>
-
+        <div class="sq-quiz-picker-controls">
+          <label class="sq-quiz-visually-hidden" for="sq-quiz-search">Cari kuis atau materi</label>
+          <input id="sq-quiz-search" class="sq-quiz-picker-search" type="search" value="${escapeHTML(searchQuery)}" placeholder="Cari materi atau kuis…" autocomplete="off" data-quiz-search />
+          <label class="sq-quiz-visually-hidden" for="sq-quiz-category">Filter berdasarkan materi</label>
+          <select id="sq-quiz-category" class="sq-quiz-picker-category" data-quiz-category>
+            <option value="all" ${categoryId === 'all' ? 'selected' : ''}>Semua materi</option>
+            ${Array.from(new Map(quizzes.filter((quiz) => quiz.chapterId).map((quiz) => [String(quiz.chapterId), quiz.materialName])).entries()).map(([id, name]) => `<option value="${escapeHTML(id)}" ${categoryId === id ? 'selected' : ''}>${escapeHTML(name)}</option>`).join('')}
+          </select>
+          <div class="sq-quiz-picker-toolbar" role="group" aria-label="Filter kuis">
+            <button type="button" class="sq-quiz-picker-filter ${filterMode === 'all' ? 'is-active' : ''}" data-quiz-filter="all" aria-pressed="${filterMode === 'all'}"><span>Semua</span><small>${quizzes.length}</small></button>
+            <button type="button" class="sq-quiz-picker-filter ${filterMode === 'available' ? 'is-active' : ''}" data-quiz-filter="available" aria-pressed="${filterMode === 'available'}"><span>Siap dimainkan</span><small>${availableCount}</small></button>
+          </div>
         </div>
       ` : ''}
 
-
-      <div class="sq-quiz-material-grid">
-
-        ${
-          visibleQuizzes.length
-            ? visibleQuizzes
-                .map((quiz) => createQuizCard(quiz, quiz.id === selectedQuizId))
-                .join('')
-            : createEmptyState(filterMode, Boolean(searchQuery || categoryId !== 'all'))
-        }
-
+      <div class="sq-quiz-material-grid" aria-label="Daftar level kuis">
+        ${visibleQuizzes.length
+          ? visibleQuizzes.map((quiz) => createQuizCard(quiz, quiz.id === selectedQuizId)).join('')
+          : createEmptyState(filterMode, Boolean(searchQuery || categoryId !== 'all'))}
       </div>
-
-
-      <footer class="sq-quiz-picker-footer">
-
-        <span class="sq-quiz-picker-footer-symbol" aria-hidden="true">
-          ✧
-        </span>
-
-        <p>
-          Belajar bukan tentang seberapa cepat kamu menjawab,
-          tetapi seberapa baik kamu memahami setiap konsep.
-        </p>
-
-      </footer>
-
     </section>
   `;
 }
