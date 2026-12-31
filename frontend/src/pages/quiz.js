@@ -1359,6 +1359,34 @@ export function renderPage({ state, navigate } = {}) {
     renderServerFeedbackReview();
   }
 
+  function recordServerAttemptInJourney(summary) {
+    if (!isUserAuthenticated(state) || !summary) return;
+    const quizId = Number(summary.quizId ?? activeQuizId);
+    const score = Number(summary.score);
+    if (!Number.isInteger(quizId) || quizId <= 0 || !Number.isFinite(score)) return;
+
+    const attemptRecord = {
+      id: summary.attemptId ?? null,
+      score,
+      passed: Boolean(summary.passed),
+      attemptNumber: Number(summary.attemptNumber ?? 1)
+    };
+    quizAttemptHistory.push({ quizId, attempt: attemptRecord });
+    quizList = quizList.map((quiz) => {
+      if (Number(quiz.id) !== quizId) return quiz;
+      const previousBest = quiz.bestAttempt;
+      const previousScore = previousBest?.score == null ? -Infinity : Number(previousBest.score);
+      return {
+        ...quiz,
+        lastAttempt: attemptRecord,
+        bestAttempt: score >= previousScore ? attemptRecord : previousBest,
+        attemptHistoryKnown: true
+      };
+    });
+    picker?.setQuizzes?.(quizList);
+    updateQuizJourney();
+  }
+
   function showFinalResults(summary) {
     if (!root || !summary) return;
 
@@ -1366,6 +1394,7 @@ export function renderPage({ state, navigate } = {}) {
     if (!resultsContainer) return;
 
     syncUserXpFromBackend(summary);
+    recordServerAttemptInJourney(summary);
     renderBackendXpSummary(summary);
 
     if (typeof results.render === 'function') {
