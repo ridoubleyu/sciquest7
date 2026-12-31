@@ -1288,6 +1288,8 @@ function renderOrganismCard(
 
         sq-organism-card
 
+        museum-placard placard--label
+
         group
 
         sq-3d-card
@@ -1315,7 +1317,7 @@ function renderOrganismCard(
 
       <!-- Specimen Number -->
 
-      <span class="sq-organism-card-stamp sq-3d-depth-1">
+      <span class="sq-organism-card-stamp museum-placard-header sq-3d-depth-1">
 
         <span>CAT. NO.</span>
 
@@ -1361,7 +1363,7 @@ function renderOrganismCard(
       <span class="sq-organism-card-content sq-3d-depth-1">
 
 
-        <span class="sq-organism-card-category">
+        <span class="sq-organism-card-category museum-placard-category">
 
           ${category}
 
