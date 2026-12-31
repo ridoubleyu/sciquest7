@@ -152,6 +152,7 @@ function createFeedbackHTML(result) {
     <section class="sq-quiz-feedback ${status.className}" aria-live="polite" aria-atomic="true">
       <header class="sq-quiz-feedback-header">
         <span class="sq-quiz-feedback-stamp">${status.stamp} · ${progressText}</span>
+        ${result.question?.question ? `<p class="sq-quiz-feedback-question">${escapeHTML(result.question.question)}</p>` : ''}
         <div class="sq-quiz-feedback-status-row">
           <span class="sq-quiz-feedback-status-icon" aria-hidden="true">${status.icon}</span>
           <div><h3>${status.title}</h3><p>${status.subtitle}</p></div>
