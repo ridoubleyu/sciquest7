@@ -620,6 +620,8 @@ function renderAnswerFeedback({
 
         sq-classification-feedback
 
+        museum-placard placard--quote
+
         sq-surface-3d
 
         sq-stage-transition
@@ -736,7 +738,7 @@ function renderQuestion({
 
     <div
 
-      class="sq-classification-challenge sq-3d-scene sq-stage-transition"
+      class="sq-classification-challenge museum-placard placard--panel sq-3d-scene sq-stage-transition"
 
       data-sq-challenge-state="question"
 
@@ -825,7 +827,7 @@ function renderQuestion({
 
       <!-- Specimen Question -->
 
-      <div class="sq-classification-question-card sq-3d-card sq-surface-3d">
+      <div class="sq-classification-question-card museum-placard placard--label sq-3d-card sq-surface-3d">
 
 
         <span class="sq-classification-question-eyebrow">
@@ -981,7 +983,7 @@ function renderEmptyChallenge() {
 
   return `
 
-    <div class="sq-classification-empty-challenge sq-surface-3d">
+    <div class="sq-classification-empty-challenge museum-placard placard--note sq-surface-3d">
 
 
       <span class="sq-star-sparkle" aria-hidden="true">✧</span>
@@ -1075,7 +1077,7 @@ function renderChallengeResult({
 
     <div
 
-      class="sq-classification-result sq-3d-scene sq-surface-3d sq-stage-transition"
+      class="sq-classification-result museum-placard placard--panel sq-3d-scene sq-surface-3d sq-stage-transition"
 
       data-sq-challenge-state="result"
 
