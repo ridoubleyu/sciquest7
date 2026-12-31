@@ -2,14 +2,17 @@
    SCIQUEST 7
    MATERI: KLASIFIKASI MAKHLUK HIDUP
 
-1. Impor data dan fitur pembelajaran
-2. Hero museum
-3. Koleksi atlas organisme
-4. Catatan kurator
-5. Galeri fragmen
-6. Habitat
-7. Cara belajar dan tantangan
-8. Renderer dan pemasangan fitur
+01. Impor data dan fitur pembelajaran
+02. Status penjelajah dan panduan Lumi
+03. Hero museum
+04. Koleksi atlas organisme
+05. Catatan kurator
+06. Galeri fragmen
+07. Habitat
+08. Metode belajar
+09. Materi dan tantangan
+10. Penutup pameran
+11. Renderer dan pemasangan fitur
 
    Visual direction:
    Arsip Spesimen Sejarah Alam
