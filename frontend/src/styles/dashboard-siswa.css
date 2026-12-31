@@ -2367,6 +2367,7 @@ html.sq-student-splash-open body{
   padding:2px 8px 5px;
 }
 .sq-student-splash-hex{
+  position:relative;
   display:grid;
   width:clamp(66px,6vw,88px);
   height:clamp(72px,6.6vw,96px);
