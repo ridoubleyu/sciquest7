@@ -185,6 +185,27 @@ function renderExplorationArtwork() {
   </svg>`;
 }
 
+function renderCharacterForest(className = '') {
+  return '<div class="sq-rpg-forest ' + className + '" aria-hidden="true">' +
+    '<svg class="sq-rpg-forest-layer sq-rpg-forest-layer--back" viewBox="0 0 480 640" preserveAspectRatio="xMidYMid slice">' +
+      '<path fill="#477B8B" opacity=".34" d="M0 250 74 184 145 238 220 145 288 221 364 164 480 238V640H0Z"/><path fill="#6B9BA0" opacity=".28" d="M0 330Q90 270 165 326T320 308T480 310V640H0Z"/>' +
+      '<g fill="#37677A" opacity=".74"><path d="M12 410 56 185 100 410Z M31 314 56 100 81 314Z M115 410 155 206 195 410Z M139 310 155 125 171 310Z M300 415 344 190 388 415Z M321 316 344 92 367 316Z M390 430 438 205 486 430Z M412 322 438 102 464 322Z"/></g>' +
+    '</svg>' +
+    '<svg class="sq-rpg-forest-layer sq-rpg-forest-layer--mid" viewBox="0 0 480 640" preserveAspectRatio="xMidYMid slice">' +
+      '<path fill="#214D62" opacity=".64" d="M0 380Q84 315 162 365T320 352T480 330V640H0Z"/><g fill="#193D53" opacity=".92"><path d="M-25 640V290L45 640Z M23 640 92 215 161 640Z M122 640 178 300 234 640Z M270 640 330 270 390 640Z M350 640 414 210 478 640Z M420 640 472 320 524 640Z"/></g>' +
+      '<g fill="#477B78" opacity=".66"><path d="M55 350Q10 298 48 250Q95 282 55 350Z M80 355Q74 290 128 272Q140 329 80 355Z M360 355Q326 295 370 250Q412 296 360 355Z M385 365Q388 300 438 286Q442 346 385 365Z"/></g>' +
+    '</svg>' +
+    '<svg class="sq-rpg-forest-layer sq-rpg-forest-layer--front" viewBox="0 0 480 640" preserveAspectRatio="xMidYMid slice">' +
+      '<path fill="#102A40" d="M0 500Q100 435 190 492T360 480T480 465V640H0Z"/><g fill="#0B2034"><path d="M-18 640V430L42 640Z M15 640 90 355 165 640Z M110 640 160 470 210 640Z M280 640 340 410 400 640Z M360 640 430 340 500 640Z"/></g><path fill="#234C57" opacity=".9" d="M0 590Q64 540 128 586T260 582T390 573T480 565V640H0Z"/>' +
+    '</svg>' +
+    '<span class="sq-rpg-forest-fog"></span>' +
+    '<span class="sq-rpg-forest-firefly sq-rpg-forest-firefly--one"></span>' +
+    '<span class="sq-rpg-forest-firefly sq-rpg-forest-firefly--two"></span>' +
+    '<span class="sq-rpg-forest-firefly sq-rpg-forest-firefly--three"></span>' +
+    '<span class="sq-rpg-forest-firefly sq-rpg-forest-firefly--four"></span>' +
+    '<span class="sq-rpg-forest-firefly sq-rpg-forest-firefly--five"></span>' +
+  '</div>';
+}
 const formatDate = (value) => {
   if (!value) return '';
   const date = new Date(value);
@@ -329,10 +350,8 @@ export function renderPage({ state, navigate }) {
     const stateUser = authUser();
     const profile = parts.profile.value?.user || parts.profile.value || {};
     const name = profile.name || stateUser.name || 'Explorer';
-    const rewards = parts.rewards.value;
-    const summary = rewards?.summary;
+    const summary = parts.rewards.value?.summary;
     const progress = parts.progress.value;
-    const chapters = parts.materials.value || [];
     const hasRewards = parts.rewards.status === 'success';
     const level = hasRewards ? (safeNumber(summary?.level) || 1) : null;
     const totalXP = safeNumber(summary?.totalXP);
@@ -341,101 +360,31 @@ export function renderPage({ state, navigate }) {
     const xpPercent = Math.min(100, (currentLevelXP / nextLevelXP) * 100);
     const completed = safeNumber(progress?.completedLessons);
     const total = safeNumber(progress?.totalLessons);
-    const continueTarget = getContinueTarget(chapters, progress);
-    const targetChapter = continueTarget?.chapter?.title || '';
-    const targetLesson = continueTarget?.lesson?.title || targetChapter;
-    const targetPath = targetChapter ? materialPath(targetChapter) : '/materi';
-    const targetLabel = targetLesson || 'Katalog materi';
 
     const nameNode = dashboardSplash.querySelector('[data-sq-splash-name]');
+    const playerNameNode = dashboardSplash.querySelector('[data-sq-splash-player-name]');
     const levelNode = dashboardSplash.querySelector('[data-sq-splash-level]');
     const xpNode = dashboardSplash.querySelector('[data-sq-splash-xp]');
     const xpCaption = dashboardSplash.querySelector('[data-sq-splash-xp-caption]');
-    const ring = dashboardSplash.querySelector('[data-sq-splash-ring]');
+    const xpFill = dashboardSplash.querySelector('[data-sq-splash-ring]');
     const lessonsNode = dashboardSplash.querySelector('[data-sq-splash-lessons]');
     const statusNode = dashboardSplash.querySelector('[data-sq-splash-status]');
-    const greeting = dashboardSplash.querySelector('[data-sq-splash-greeting]');
-    const progressMessage = dashboardSplash.querySelector('[data-sq-splash-progress-message]');
     const badgeNode = dashboardSplash.querySelector('[data-sq-splash-badges]');
-    const previewTitle = dashboardSplash.querySelector('[data-sq-splash-preview-title]');
-    const previewCopy = dashboardSplash.querySelector('[data-sq-splash-preview-copy]');
-    const previewStatus = dashboardSplash.querySelector('[data-sq-splash-preview-status]');
-    const continueLinks = dashboardSplash.querySelectorAll('[data-sq-splash-continue]');
 
     if (nameNode) nameNode.textContent = name;
+    if (playerNameNode) playerNameNode.textContent = name;
     if (levelNode) levelNode.textContent = hasRewards ? 'LEVEL ' + String(level).padStart(2, '0') : parts.rewards.status === 'error' ? 'LEVEL —' : 'LEVEL …';
-    if (xpNode) {
-      xpNode.textContent = parts.rewards.status === 'success'
-        ? totalXP.toLocaleString('id-ID') + ' XP'
-        : parts.rewards.status === 'error' ? 'XP belum tersedia' : 'Menyinkronkan…';
-    }
-    if (xpCaption) {
-      xpCaption.textContent = parts.rewards.status === 'success'
-        ? currentLevelXP.toLocaleString('id-ID') + ' / ' + nextLevelXP.toLocaleString('id-ID') + ' XP menuju level berikutnya'
-        : parts.rewards.status === 'error' ? 'Data reward belum dapat dimuat' : 'Menyiapkan data perjalananmu';
-    }
-    if (ring) ring.style.setProperty('--sq-splash-xp-fill', (parts.rewards.status === 'success' ? xpProgressPercent : 0) + '%');
-    if (lessonsNode) {
-      lessonsNode.textContent = parts.progress.status === 'success'
-        ? completed + ' / ' + total + ' subbab'
-        : parts.progress.status === 'error' ? 'Belum tersedia' : 'Sinkronisasi…';
-    }
-    if (statusNode) {
-      statusNode.textContent = parts.rewards.status === 'success'
-        ? 'PLAYER PROFILE · TERSINKRON'
-        : parts.rewards.status === 'error' ? 'PLAYER PROFILE · XP OFFLINE' : 'MENYIAPKAN PLAYER PROFILE';
-    }
-    if (greeting) greeting.textContent = 'Halo, ' + name + '! Siap menemukan sesuatu yang baru hari ini?';
-
-    if (progressMessage) {
-      if (parts.progress.status === 'loading') {
-        progressMessage.textContent = 'Sedang menyinkronkan progres belajarmu…';
-      } else if (parts.progress.status === 'error') {
-        progressMessage.textContent = 'Progres belajarmu belum dapat dimuat. Kamu tetap bisa menjelajahi katalog materi.';
-      } else if (parts.materials.status === 'loading') {
-        progressMessage.textContent = 'Kamu sudah menuntaskan ' + completed + ' subbab. Sedang mencari materi terakhir untuk dilanjutkan…';
-      } else if (parts.materials.status === 'error') {
-        progressMessage.textContent = 'Kamu sudah menuntaskan ' + completed + ' subbab. Katalog materi belum dapat dimuat saat ini.';
-      } else if (continueTarget) {
-        progressMessage.textContent = completed > 0
-          ? 'Kamu sudah menuntaskan ' + completed + ' subbab. Lanjut ke ' + targetLabel + '?'
-          : 'Belum ada subbab yang tuntas. Mulai perjalananmu dari ' + targetLabel + '?';
-      } else {
-        progressMessage.textContent = completed > 0
-          ? 'Kamu sudah menuntaskan ' + completed + ' subbab. Jelajahi katalog untuk menemukan materi berikutnya.'
-          : 'Materi belajarmu sedang disiapkan. Kamu bisa mulai dengan menjelajahi katalog.';
-      }
-    }
-
+    if (xpNode) xpNode.textContent = parts.rewards.status === 'success' ? totalXP.toLocaleString('id-ID') + ' XP' : parts.rewards.status === 'error' ? 'XP belum tersedia' : 'Menyinkronkan…';
+    if (xpCaption) xpCaption.textContent = parts.rewards.status === 'success' ? currentLevelXP.toLocaleString('id-ID') + ' / ' + nextLevelXP.toLocaleString('id-ID') + ' XP' : parts.rewards.status === 'error' ? 'Data XP belum tersedia' : 'Menghitung pengalaman…';
+    if (xpFill) xpFill.style.setProperty('--sq-splash-xp-fill', (parts.rewards.status === 'success' ? xpPercent : 0) + '%');
+    if (lessonsNode) lessonsNode.textContent = parts.progress.status === 'success' ? completed + ' / ' + total + ' subbab tuntas' : parts.progress.status === 'error' ? 'Progres belum tersedia' : 'Menyinkronkan…';
     if (badgeNode) {
-      if (parts.progress.status === 'loading') {
-        badgeNode.innerHTML = '<span class="sq-student-splash-badge-empty">Memuat lencana pencapaian…</span>';
-      } else if (parts.progress.status === 'error') {
-        badgeNode.innerHTML = '<span class="sq-student-splash-badge-empty">Lencana belum tersedia</span>';
-      } else if (completed > 0) {
-        const marks = Array.from({ length: Math.min(5, completed) }, () => '<span class="sq-student-splash-badge-star" aria-hidden="true">★</span>').join('');
-        badgeNode.innerHTML = marks + '<span class="sq-student-splash-badge-count">' + completed + ' subbab tuntas</span>';
-      } else {
-        badgeNode.innerHTML = '<span class="sq-student-splash-badge-empty">Mulai kumpulkan lencana subbab</span>';
-      }
+      const filled = parts.progress.status === 'success' ? Math.min(5, completed) : 0;
+      const stars = Array.from({ length: 5 }, (_, index) => '<span class="sq-student-splash-heart ' + (index < filled ? 'is-active' : 'is-muted') + '" aria-hidden="true">★</span>').join('');
+      const caption = parts.progress.status === 'loading' ? 'Menyinkronkan subbab…' : parts.progress.status === 'error' ? 'Lencana belum tersedia' : completed + ' subbab tuntas';
+      badgeNode.innerHTML = stars + '<small class="sq-student-splash-heart-count">' + caption + '</small>';
     }
-
-    if (previewTitle) {
-      previewTitle.textContent = parts.materials.status === 'loading'
-        ? 'Menyinkronkan materi…'
-        : parts.materials.status === 'error' ? 'Materi belum tersedia' : targetLabel;
-    }
-    if (previewCopy) {
-      previewCopy.textContent = parts.materials.status === 'loading'
-        ? 'Mencari perjalanan terakhirmu'
-        : parts.materials.status === 'error' ? 'Coba buka kembali katalog materi' : targetChapter || 'Pilih materi dari katalog SciQuest 7';
-    }
-    if (previewStatus) {
-      previewStatus.textContent = parts.materials.status === 'loading'
-        ? 'MENYIAPKAN KOLEKSI'
-        : parts.materials.status === 'error' ? 'KATALOG OFFLINE' : continueTarget ? 'MATERI TERAKHIR' : 'KATALOG MATERI';
-    }
-    continueLinks.forEach((link) => link.setAttribute('href', targetPath));
+    if (statusNode) statusNode.textContent = parts.rewards.status === 'success' ? 'PLAYER PROFILE · TERSINKRON' : parts.rewards.status === 'error' ? 'PLAYER PROFILE · XP OFFLINE' : 'MENYIAPKAN PLAYER PROFILE';
   };
 
   const playWelcomeEntrance = () => {
