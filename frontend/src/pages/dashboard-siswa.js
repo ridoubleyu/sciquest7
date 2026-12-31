@@ -658,23 +658,35 @@ export function renderPage({ state, navigate }) {
           <div class="sq-student-content">
             <section class="sq-student-hero sq-student-hero--welcome" aria-labelledby="sq-student-title" data-sq-dashboard-welcome>
               <div class="sq-student-hero-art" data-sq-mascot-stage="primary">
+                ${renderCharacterForest('sq-student-hero-scene')}
+                <div class="sq-student-hero-card-vignette" aria-hidden="true"></div>
                 <span class="sq-mascot-nameplate" aria-label="Lumi, maskot utama SciQuest 7">LUMI · PLAYER GUIDE</span>
-                <span class="sq-student-orbit sq-student-orbit--one" aria-hidden="true"></span>
-                <span class="sq-student-orbit sq-student-orbit--two" aria-hidden="true"></span>
+                <div class="sq-student-hero-card-profile">
+                  <div class="sq-student-hero-card-stars" aria-label="Bintang dari subbab tuntas">
+                    ${Array.from({ length: 5 }, (_, index) => '<span class="' + (progressState.status === 'success' && index < Math.min(5, completedLessons) ? 'is-active' : 'is-muted') + '" aria-hidden="true">★</span>').join('')}
+                  </div>
+                  <strong>${escapeHTML(name)}</strong>
+                  <small>${rewardsState.status === 'success' ? 'LEVEL ' + (safeNumber(xp?.level) || 1) : rewardsState.status === 'error' ? 'LEVEL —' : 'LEVEL …'}</small>
+                </div>
                 <div class="sq-student-hero-xp-rail" aria-label="Progres XP menuju level berikutnya">
                   <span class="sq-student-hero-xp-star" aria-hidden="true">★</span>
-                  <span class="sq-student-hero-xp-track"><i class="sq-student-hero-xp-fill" style="height:${rewardsState.status === 'success' ? xpPercent : 0}%"></i></span>
+                  <span class="sq-student-hero-xp-track"><i class="sq-student-hero-xp-fill" style="height:${rewardsState.status === 'success' ? xpProgressPercent : 0}%"></i></span>
                   <small>XP</small>
                 </div>
                 <img class="sq-student-mascot sq-mascot-motion--float" src="${mascotImage}" alt="Lumi, maskot utama SciQuest 7, menyambut ${escapeAttribute(name)} untuk belajar hari ini" data-sq-mascot-motion="float">
                 <span class="sq-student-bubble sq-student-bubble--one" aria-hidden="true"></span>
                 <span class="sq-student-bubble sq-student-bubble--two" aria-hidden="true"></span>
                 <span class="sq-student-bubble sq-student-bubble--three" aria-hidden="true"></span>
-                <span class="sq-student-star" aria-hidden="true">✦</span>
-                <div class="sq-student-hero-character-meta">
-                  <strong>${rewardsState.status === 'success' ? `LEVEL ${safeNumber(xp?.level) || 1}` : rewardsState.status === 'error' ? 'LEVEL —' : 'LEVEL …'}</strong>
-                  <span>${rewardsState.status === 'success' ? `${safeNumber(xp?.totalXP).toLocaleString('id-ID')} XP` : rewardsState.status === 'error' ? 'XP tidak tersedia' : 'Menyinkronkan XP…'}</span>
-                </div>
+                <nav class="sq-student-hero-side-hexes" aria-label="Shortcut dunia sains">
+                  <a href="/materi" data-dashboard-route aria-label="Buka Materi"><span aria-hidden="true">▤</span><small>Materi</small></a>
+                  <a href="/tantangan" data-dashboard-route aria-label="Buka Tantangan"><span aria-hidden="true">✦</span><small>Tantangan</small></a>
+                  <a href="/expedition" data-dashboard-route aria-label="Buka Ekspedisi"><span aria-hidden="true">⌖</span><small>Ekspedisi</small></a>
+                </nav>
+                <nav class="sq-student-hero-bottom-hexes" aria-label="Menu karakter">
+                  <a href="/profil" data-dashboard-route aria-label="Buka Profil"><span aria-hidden="true">◎</span></a>
+                  <a href="/materi" data-dashboard-route aria-label="Buka Koleksi Materi"><span aria-hidden="true">◈</span></a>
+                  <a href="/progres" data-dashboard-route aria-label="Buka Progres"><span aria-hidden="true">▤</span></a>
+                </nav>
                 <span class="sq-student-hero-tag">SCIENCE EXPLORER · ${escapeHTML(String(profile?.role || stateUser.role || 'STUDENT').toUpperCase())}</span>
               </div>
               <div class="sq-student-hero-copy sq-student-hero-dialog">
