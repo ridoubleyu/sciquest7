@@ -274,6 +274,7 @@ function normalizeQuiz(rawQuiz, index) {
     xpReward: quiz.xpReward ?? quiz.xp_reward ?? null,
     lastAttempt: quiz.lastAttempt || null,
     bestAttempt: quiz.bestAttempt || quiz.lastAttempt || null,
+    attemptHistoryKnown: quiz.attemptHistoryKnown !== false,
     icon: quiz.icon || visual.icon,
     theme: quiz.theme || visual.theme,
     eyebrow: quiz.eyebrow || visual.eyebrow,
@@ -449,7 +450,7 @@ function createQuizCard(quiz, isSelected = false) {
         <span class="sq-quiz-level-card-icon" aria-hidden="true">${escapeHTML(quiz.icon)}</span>
         <span class="sq-quiz-card-eyebrow">${escapeHTML(quiz.eyebrow)}</span>
         <div class="sq-quiz-level-card-badges">
-          ${!quiz.lastAttempt ? '<span class="sq-quiz-level-new">NEW</span>' : ''}
+          ${quiz.attemptHistoryKnown && !quiz.lastAttempt ? '<span class="sq-quiz-level-new">NEW</span>' : ''}
           ${quiz.difficultyLabel ? createDifficultyBadge(quiz) : ''}
         </div>
       </div>
