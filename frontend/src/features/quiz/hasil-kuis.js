@@ -570,7 +570,7 @@ function createReviewOptions(review) {
         let optionClass = '';
         let statusLabel = '';
 
-        if (isSelected && isCorrectOption) {
+        if (isSelected && (isCorrectOption || review.isCorrect === true)) {
           optionClass = 'is-selected-correct';
           statusLabel = 'Jawaban kamu · Benar';
         } else if (isSelected && review.isCorrect === false) {
