@@ -1343,7 +1343,11 @@ export function renderPage({ state, navigate } = {}) {
     const hasFeedback = feedbackReviewQueue.some((item) =>
       typeof item?.isCorrect === 'boolean' ||
       item?.explanation ||
-      Number(item?.pointsAwarded) > 0 ||
+      item?.hint ||
+      item?.reference ||
+      getArray(item?.correctValues).length ||
+      getArray(item?.correctOptions).length ||
+      item?.pointsAwarded != null ||
       getArray(item?.optionFeedback).length
     );
 
@@ -1767,6 +1771,43 @@ export function renderPage({ state, navigate } = {}) {
 
   function handleKeydown(event) {
     if (!root) return;
+
+    const briefing = root.querySelector('[data-quiz-instructions-view]');
+    if (briefing && !briefing.hidden) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        pendingQuizMeta = null;
+        showView(QUIZ_VIEW_NAMES.PICKER);
+        root.querySelector('[data-quiz-picker-view] [data-quiz-search]')?.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key === 'Tab') {
+        const items = Array.from(briefing.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'));
+        if (items.length) {
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      }
+      return;
+    }
+
+    const feedbackTab = event.target.closest('[data-quiz-feedback-tab]');
+    if (feedbackTab && (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Home' || event.key === 'End')) {
+      const tabs = Array.from(root.querySelectorAll('[data-quiz-feedback-tab]'));
+      const currentIndex = tabs.indexOf(feedbackTab);
+      const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      event.preventDefault();
+      tabs[nextIndex]?.focus();
+      tabs[nextIndex]?.click();
+      return;
+    }
 
     const reviewDrawer = root.querySelector('[data-quiz-review-drawer]');
     if (reviewDrawer && !reviewDrawer.hidden) {
