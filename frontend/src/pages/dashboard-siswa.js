@@ -360,7 +360,6 @@ export function renderPage({ state, navigate }) {
     const previewTitle = dashboardSplash.querySelector('[data-sq-splash-preview-title]');
     const previewCopy = dashboardSplash.querySelector('[data-sq-splash-preview-copy]');
     const previewStatus = dashboardSplash.querySelector('[data-sq-splash-preview-status]');
-    const previewLink = dashboardSplash.querySelector('[data-sq-splash-preview-link]');
     const continueLinks = dashboardSplash.querySelectorAll('[data-sq-splash-continue]');
 
     if (nameNode) nameNode.textContent = name;
@@ -375,7 +374,7 @@ export function renderPage({ state, navigate }) {
         ? currentLevelXP.toLocaleString('id-ID') + ' / ' + nextLevelXP.toLocaleString('id-ID') + ' XP menuju level berikutnya'
         : parts.rewards.status === 'error' ? 'Data reward belum dapat dimuat' : 'Menyiapkan data perjalananmu';
     }
-    if (ring) ring.style.setProperty('--sq-splash-xp-fill', (parts.rewards.status === 'success' ? xpPercent : 0) + '%');
+    if (ring) ring.style.setProperty('--sq-splash-xp-fill', (parts.rewards.status === 'success' ? xpProgressPercent : 0) + '%');
     if (lessonsNode) {
       lessonsNode.textContent = parts.progress.status === 'success'
         ? completed + ' / ' + total + ' subbab'
@@ -436,7 +435,6 @@ export function renderPage({ state, navigate }) {
         ? 'MENYIAPKAN KOLEKSI'
         : parts.materials.status === 'error' ? 'KATALOG OFFLINE' : continueTarget ? 'MATERI TERAKHIR' : 'KATALOG MATERI';
     }
-    if (previewLink) previewLink.setAttribute('href', targetPath);
     continueLinks.forEach((link) => link.setAttribute('href', targetPath));
   };
 
@@ -473,7 +471,6 @@ export function renderPage({ state, navigate }) {
         { autoAlpha: 1, y: 0, scale: 1, rotation: 0, duration: 1.05, ease: 'elastic.out(1, 0.58)', clearProps: 'filter,transform' },
         0.16
       );
-      timeline.to(mascot, { y: -7, duration: 3.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }, '>-0.05');
     }
     if (dialog) {
       timeline.fromTo(dialog, { autoAlpha: 0, x: 38, filter: 'blur(9px)' }, {
@@ -483,6 +480,7 @@ export function renderPage({ state, navigate }) {
     if (xpFill) timeline.fromTo(xpFill, { scaleY: 0, transformOrigin: 'bottom center' }, {
       scaleY: 1, duration: 0.9, ease: 'power2.out', clearProps: 'transform'
     }, 0.48);
+    if (mascot) gsap.to(mascot, { y: -7, duration: 3.1, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.1 });
   };
 
   const dismissDashboardSplash = ({ skip = false } = {}) => {
@@ -706,6 +704,7 @@ export function renderPage({ state, navigate }) {
     const rewardsState = parts.rewards;
     const rewards = rewardsState.value;
     const xp = rewards?.summary;
+    const xpProgressPercent = Math.min(100, (safeNumber(xp?.currentLevelXP) / Math.max(1, safeNumber(xp?.nextLevelXP) || 100)) * 100);
     const transactions = rewards?.transactions || [];
     const activity = renderActivity(parts.activities.value?.activities);
     const completedLessons = safeNumber(progress?.completedLessons);
