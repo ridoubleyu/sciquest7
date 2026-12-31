@@ -12,12 +12,12 @@
 8. Renderer dan pemasangan fitur
 
    Visual direction:
-   Natural History Specimen Archive
+   Arsip Spesimen Sejarah Alam
 ========================================================= */
 
 
 /* =========================================================
-1. IMPORT LEARNING FEATURES
+01. IMPOR DATA DAN FITUR PEMBELAJARAN
 ========================================================= */
 
 import {
@@ -61,9 +61,7 @@ import { getXPTransactions } from '../../services/progres-service.js';
 
 
 /* =========================================================
-   WORLD 02 — LIVING FOREST ATMOSPHERE + GAME HUD
-   Ambient foliage, rays, spores and fireflies are built
-   directly from inline SVG and CSS. No background images.
+   02. STATUS PENJELAJAH DAN PANDUAN LUMI
 ========================================================= */
 function renderForestGameHUD() {
   return '<div class="sq-forest-hud-wrap"><header class="sq-forest-game-hud" aria-label="Status penjelajah">' +
@@ -77,16 +75,16 @@ function renderForestGameHUD() {
 
 function renderForestLumi() {
   return '<aside class="sq-forest-lumi" aria-label="Asisten Lumi">' +
-    '<div class="sq-forest-lumi-bubble" data-sq-forest-lumi-tip aria-live="polite">Halo, Penjelajah! Selamat datang di Natural History Archive.</div>' +
+    '<div class="sq-forest-lumi-bubble" data-sq-forest-lumi-tip aria-live="polite">Halo, Penjelajah! Selamat datang di Arsip Sejarah Alam.</div>' +
     '<button class="sq-forest-lumi-toggle" type="button" data-sq-forest-lumi-toggle aria-expanded="false" aria-label="Buka panduan Lumi">' +
     '<span class="sq-forest-lumi-aura" aria-hidden="true"></span><span class="sq-forest-lumi-wing sq-forest-lumi-wing--left" aria-hidden="true"></span>' +
     '<span class="sq-forest-lumi-wing sq-forest-lumi-wing--right" aria-hidden="true"></span><span class="sq-forest-lumi-core" aria-hidden="true"><i></i><i></i></span>' +
-    '<span class="sq-forest-lumi-spark" aria-hidden="true">✦</span></button><span class="sq-forest-lumi-caption">LUMI · ARCHIVE GUIDE</span></aside>';
+    '<span class="sq-forest-lumi-spark" aria-hidden="true">✦</span></button><span class="sq-forest-lumi-caption">LUMI · PANDUAN MUSEUM</span></aside>';
 }
 
 
 /* =========================================================
-02. HERO SECTION
+03. HERO MUSEUM
 ========================================================= */
 
 function renderClassificationHero() {
@@ -103,8 +101,8 @@ function renderClassificationHero() {
 
         <div class="sq-museum-hero-layout">
           <div class="sq-museum-hero-copy">
-            <span class="sq-museum-exhibit-label"><i aria-hidden="true"></i> EXHIBIT 02 · BIOLOGY ARCHIVE</span>
-            <span class="sq-museum-hero-kicker">NATURAL HISTORY MUSEUM · SCIENCE COLLECTION</span>
+            <span class="sq-museum-exhibit-label"><i aria-hidden="true"></i> EXHIBIT 02 · KOLEKSI BIOLOGI</span>
+            <span class="sq-museum-hero-kicker">MUSEUM SEJARAH ALAM · KOLEKSI SAINS</span>
             <h1 id="sq-museum-title" class="sq-klasifikasi-hero-title">Klasifikasi Makhluk Hidup<span>.</span></h1>
             <p class="sq-klasifikasi-hero-subtitle">Sebuah arsip kehidupan, dirawat melalui pengamatan dan pengetahuan.</p>
             <article class="museum-placard placard--panel sq-museum-hero-description">
@@ -125,13 +123,13 @@ function renderClassificationHero() {
             </div>
           </div>
 
-          <div class="sq-museum-hero-display" aria-label="Etalase utama Biology Archive">
-            <div class="sq-museum-display-topline"><span>THE NATURAL HISTORY ARCHIVE</span><span>ROOM 02 / 04</span></div>
+          <div class="sq-museum-hero-display" aria-label="Etalase utama museum biologi">
+            <div class="sq-museum-display-topline"><span>ARSIP SEJARAH ALAM</span><span>ROOM 02 / 04</span></div>
             <div class="sq-museum-display-scene">
               <div class="sq-museum-display-halo" aria-hidden="true"></div>
               <figure class="sq-museum-hero-main-specimen">
                 <img src="${biologyArchive}" alt="Ruang koleksi sejarah alam dengan suasana galeri museum" fetchpriority="high">
-                <figcaption><span>COLLECTION ROOM</span><strong>Life, observed.</strong></figcaption>
+                <figcaption><span>RUANG KOLEKSI</span><strong>Kehidupan, diamati.</strong></figcaption>
               </figure>
               <figure class="sq-museum-hero-side-specimen sq-museum-hero-side-specimen--plant">
                 <img src="${plantSpecimen}" alt="Spesimen tumbuhan dari koleksi herbarium" loading="eager">
@@ -139,11 +137,11 @@ function renderClassificationHero() {
               </figure>
               <figure class="sq-museum-hero-side-specimen sq-museum-hero-side-specimen--animal">
                 <img src="${animalSpecimen}" alt="Spesimen kupu-kupu dalam koleksi zoologi" loading="eager">
-                <figcaption>ZOOLOGY · 001</figcaption>
+                <figcaption>ZOOLOGI · 001</figcaption>
               </figure>
-              <span class="sq-museum-display-serial">BIO / 02 — CURATED COLLECTION</span>
+              <span class="sq-museum-display-serial">BIO / 02 — KOLEKSI TERKURASI</span>
             </div>
-            <div class="sq-museum-display-bottomline"><span>OBSERVE WITH CURIOSITY</span><span>EST. SCIQUEST 7</span></div>
+            <div class="sq-museum-display-bottomline"><span>AMATI DENGAN RASA INGIN TAHU</span><span>SCIQUEST 7 · MUSEUM BIOLOGI</span></div>
           </div>
         </div>
       </div>
@@ -152,7 +150,7 @@ function renderClassificationHero() {
 }
 
 /* =========================================================
-03. KOLEKSI ATLAS ORGANISME
+04. KOLEKSI ATLAS ORGANISME
 ========================================================= */
 
 function renderOrganismAtlas(classificationFilter, organismCards) {
@@ -179,7 +177,7 @@ function renderOrganismAtlas(classificationFilter, organismCards) {
 }
 
 /* =========================================================
-04. CATATAN KURATOR
+05. CATATAN KURATOR
 ========================================================= */
 
 function renderFieldNotes() {
@@ -187,7 +185,7 @@ function renderFieldNotes() {
     <section class="sq-klasifikasi-field-notes sq-museum-curator-note" aria-labelledby="sq-field-notes-title">
       <div class="sq-container sq-field-notes-layout">
         <article class="sq-field-notes-copy museum-placard placard--quote">
-          <header class="museum-placard-header"><span class="museum-placard-catalog">CAT. 02 — 014</span><span class="museum-placard-category">CATATAN KURATOR</span></header>
+          <header class="museum-placard-header"><span class="museum-placard-catalog">CAT. 02 — 014</span><span class="museum-placard-category">02 — CATATAN KURATOR</span></header>
           <h2 id="sq-field-notes-title">Setiap spesimen menyimpan petunjuk kehidupan.</h2>
           <p>Amati bentuk, struktur, dan kebiasaan organisme. Detail tersebut membantu kita memahami hubungan antara makhluk hidup dan lingkungannya.</p>
           <span class="sq-field-notes-hand">Amati dengan saksama, pahami dengan mendalam.</span>
@@ -207,11 +205,15 @@ function renderFieldNotes() {
   `;
 }
 
+/* =========================================================
+ 06. GALERI FRAGMEN
+========================================================= */
+
 function renderSpecimenGallery() {
   const specimens = [
-    { number: 'ARCHIVE 001', title: 'Koleksi herbarium', src: plantSpecimen, alt: 'Spesimen daun suplir pada kertas herbarium', className: 'plant' },
-    { number: 'ARCHIVE 002', title: 'Koleksi sayap', src: animalSpecimen, alt: 'Kupu-kupu dalam koleksi spesimen zoologi', className: 'insect' },
-    { number: 'ARCHIVE 003', title: 'Kajian jamur', src: fungiSpecimen, alt: 'Spesimen jamur dan mikroorganisme', className: 'fungi' },
+    { number: 'KATALOG 001', title: 'Koleksi herbarium', src: plantSpecimen, alt: 'Spesimen daun suplir pada kertas herbarium', className: 'plant' },
+    { number: 'KATALOG 002', title: 'Koleksi sayap', src: animalSpecimen, alt: 'Kupu-kupu dalam koleksi spesimen zoologi', className: 'insect' },
+    { number: 'KATALOG 003', title: 'Kajian jamur', src: fungiSpecimen, alt: 'Spesimen jamur dan mikroorganisme', className: 'fungi' },
     { number: 'HABITAT 004', title: 'Spesimen hutan hujan', src: rainforestHabitat, alt: 'Habitat hutan hujan tropis', className: 'forest' },
     { number: 'HABITAT 005', title: 'Kehidupan perairan', src: aquaticHabitat, alt: 'Habitat terumbu karang dan kehidupan perairan', className: 'water' },
   ];
@@ -232,6 +234,10 @@ function renderSpecimenGallery() {
   `;
 }
 
+/* =========================================================
+ 07. HABITAT
+========================================================= */
+
 function renderHabitatStory() {
   return `
     <section class="sq-klasifikasi-habitat sq-museum-habitat" aria-labelledby="sq-habitat-title">
@@ -247,6 +253,10 @@ function renderHabitatStory() {
     </section>
   `;
 }
+
+/* =========================================================
+ 08. METODE BELAJAR
+========================================================= */
 
 function renderLearningMethod() {
   const activities = [
@@ -277,6 +287,10 @@ function renderLearningMethod() {
   `;
 }
 
+/* =========================================================
+ 09. MATERI DAN TANTANGAN
+========================================================= */
+
 function renderChapterLearning() {
   return `
     <section class="sq-klasifikasi-chapter" aria-labelledby="sq-chapter-heading">
@@ -292,6 +306,10 @@ function renderChapterLearning() {
   `;
 }
 
+/* =========================================================
+ 10. PENUTUP PAMERAN
+========================================================= */
+
 function renderFinalCTA() {
   return `
     <section class="sq-klasifikasi-closing sq-museum-closing" data-sq-klasifikasi-closing aria-labelledby="sq-closing-title">
@@ -301,7 +319,7 @@ function renderFinalCTA() {
           <h2 id="sq-closing-title">Terus mengamati. Terus menemukan.</h2>
           <p>Setiap pengamatan membuka pertanyaan baru. Lanjutkan perjalanan sainsmu melalui materi berikutnya.</p>
           <a href="/login" data-api-continue-learning>Masuk dan Lanjutkan Belajar <span aria-hidden="true">→</span></a>
-          <footer class="museum-placard-footer">Natural History Museum · SciQuest 7</footer>
+          <footer class="museum-placard-footer">Museum Sejarah Alam · SciQuest 7</footer>
         </article>
       </div>
     </section>
@@ -310,7 +328,7 @@ function renderFinalCTA() {
 
 
 /* =========================================================
-08. RENDERER HALAMAN
+11. RENDERER HALAMAN
 ========================================================= */
 
 export function renderPage({ state, navigate }) {
