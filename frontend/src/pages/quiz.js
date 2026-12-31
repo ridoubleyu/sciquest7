@@ -1146,6 +1146,9 @@ export function renderPage({ state, navigate } = {}) {
 
         quizAttemptHistory = [];
         quizAttemptHistoryAvailable = !isUserAuthenticated(state);
+        if (!isUserAuthenticated(state)) {
+          fetchedQuizzes = fetchedQuizzes.map((quiz) => ({ ...quiz, attemptHistoryKnown: false }));
+        }
         if (isUserAuthenticated(state)) {
           let historyComplete = true;
           fetchedQuizzes = await Promise.all(fetchedQuizzes.map(async (quiz) => {
@@ -1154,10 +1157,10 @@ export function renderPage({ state, navigate } = {}) {
               quizAttemptHistory.push(...attempts.map((attempt) => ({ quizId: quiz.id, attempt })));
               const bestAttempt = attempts.reduce((best, attempt) =>
                 !best || Number(attempt?.score ?? -1) > Number(best?.score ?? -1) ? attempt : best, null);
-              return { ...quiz, lastAttempt: attempts[0] || null, bestAttempt };
+              return { ...quiz, lastAttempt: attempts[0] || null, bestAttempt, attemptHistoryKnown: true };
             } catch {
               historyComplete = false;
-              return quiz;
+              return { ...quiz, attemptHistoryKnown: false };
             }
           }));
           quizAttemptHistoryAvailable = historyComplete;
