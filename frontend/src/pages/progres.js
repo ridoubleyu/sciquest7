@@ -53,16 +53,27 @@ export function renderPage({ state, navigate }) {
     const total = progress?.totalLessons;
     const percentage = progress?.completionPercentage;
     const stats = model.profile.value?.statistics ?? {};
+    const icons = {
+      book: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 11.5c6.1-2.2 11.5-1.2 16 2.2v25c-4.5-3.4-9.9-4.4-16-2.2z"/><path d="M40 11.5c-6.1-2.2-11.5-1.2-16 2.2v25c4.5-3.4 9.9-4.4 16-2.2z"/><path d="M13 18c3.2-.8 6.1-.3 8.8 1.2M13 24c3.2-.8 6.1-.3 8.8 1.2M35 18c-3.2-.8-6.1-.3-8.8 1.2M35 24c-3.2-.8-6.1-.3-8.8 1.2"/></svg>',
+      compass: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="11"/><path d="m30.5 17.5-4.2 9.3-8.8 4 4-8.8z"/><circle cx="24" cy="24" r="2"/></svg>',
+      star: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m24 5 5.5 11.2L42 18l-9 8.8 2.1 12.5L24 33.4l-11.1 5.9L15 26.8 6 18l12.5-1.8z"/><path d="m24 13 3.2 6.5 7.2 1-5.2 5.1 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5.1 7.2-1z"/></svg>',
+      shield: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 39 11v11c0 9.2-6 16.1-15 21-9-4.9-15-11.8-15-21V11z"/><path d="m16.5 23.5 5 5 10-11"/></svg>'
+    };
     const cards = [
-      { icon: '◈', label: 'MATERI SELESAI', value: completed == null || total == null ? '—' : `${num(completed)}/${num(total)}`, note: 'subbab dituntaskan' },
-      { icon: '◌', label: 'PROGRES BELAJAR', value: percentage == null ? '—' : `${num(percentage)}%`, note: 'dari seluruh materi' },
-      { icon: '✦', label: 'TOTAL XP', value: totalXP == null ? '—' : `${num(totalXP)} XP`, note: 'poin terkumpul' },
-      { icon: '⌖', label: 'TANTANGAN LULUS', value: challengeCompleted == null ? '—' : num(challengeCompleted), note: `${num(stats.challengeAttempts)} percobaan` }
+      { icon: icons.book, label: 'MATERI SELESAI', value: completed == null || total == null ? '—' : num(completed) + '/' + num(total), note: 'subbab dituntaskan' },
+      { icon: icons.compass, label: 'PROGRES BELAJAR', value: percentage == null ? '—' : num(percentage) + '%', note: 'dari seluruh materi' },
+      { icon: icons.star, label: 'TOTAL XP', value: totalXP == null ? '—' : num(totalXP) + ' XP', note: 'poin terkumpul', reward: true },
+      { icon: icons.shield, label: 'TANTANGAN LULUS', value: challengeCompleted == null ? '—' : num(challengeCompleted), note: num(stats.challengeAttempts) + ' percobaan' }
     ];
-    return `<div class="sq-progress-overview">${cards.map((card) => `<article class="sq-progress-stat"><span class="sq-progress-stat-icon" aria-hidden="true">${card.icon}</span><small>${card.label}</small><b>${esc(card.value)}</b><p>${esc(card.note)}</p></article>`).join('')}</div>`;
+    return '<div class="sq-progress-overview">' + cards.map((card) =>
+      '<article class="sq-progress-stat' + (card.reward ? ' is-reward' : '') + '">' +
+        '<span class="sq-progress-stat-icon" aria-hidden="true">' + card.icon + '</span>' +
+        '<small>' + card.label + '</small><b>' + esc(card.value) + '</b><p>' + esc(card.note) + '</p>' +
+      '</article>'
+    ).join('') + '</div>';
   };
 
-  const renderMaterialProgress = () => {
+    const renderMaterialProgress = () => {
     if (model.progress.status === 'loading') return renderLoading(220);
     if (model.progress.status === 'error') return retry('progress', model.progress.error);
     const progress = model.progress.value;
@@ -148,27 +159,38 @@ export function renderPage({ state, navigate }) {
     const total = num(progress.totalLessons);
     const remaining = Math.max(0, total - completed);
     const totalXP = model.xp.value?.summary?.totalXP ?? model.profile.value?.totalXP;
-    return `<section class="sq-progress-summary-banner" aria-label="Ringkasan progres">
-      <div class="sq-progress-summary-ring" style="--progress-value:${percentage}%" role="img" aria-label="Progres keseluruhan ${percentage} persen">
-        <div><strong>${percentage}%</strong><small>PROGRES</small></div>
-      </div>
-      <div class="sq-progress-summary-copy">
-        <small class="sq-progress-summary-kicker">PERJALANAN BELAJAR</small>
-        <h2>${completed}<span> / ${total} subbab</span></h2>
-        <p>${remaining ? `${remaining} subbab lagi menuju target berikutnya.` : 'Semua subbab berhasil diselesaikan. Hebat!'}</p>
-        <div class="sq-progress-summary-track" role="progressbar" aria-label="Persentase penyelesaian materi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}">
-          <span style="width:${percentage}%"></span>
-        </div>
-      </div>
-      <div class="sq-progress-summary-xp">
-        <span aria-hidden="true">✦</span>
-        <small>TOTAL XP</small>
-        <strong>${totalXP == null ? '—' : `${num(totalXP)} XP`}</strong>
-      </div>
-    </section>`;
+    const compassOffset = 226 - (226 * percentage / 100);
+    return '<section class="sq-progress-summary-banner" aria-label="Ringkasan progres">' +
+      '<span class="sq-progress-scroll-rod is-left" aria-hidden="true"></span>' +
+      '<div class="sq-progress-scroll-paper">' +
+        '<div class="sq-progress-compass" role="img" aria-label="Kompas progres keseluruhan ' + percentage + ' persen">' +
+          '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+            '<circle class="sq-progress-compass-track" cx="60" cy="60" r="44"/>' +
+            '<circle class="sq-progress-compass-value" cx="60" cy="60" r="44" stroke-dasharray="226" stroke-dashoffset="' + compassOffset.toFixed(2) + '"/>' +
+            '<circle class="sq-progress-compass-inner" cx="60" cy="60" r="34"/>' +
+            '<path class="sq-progress-compass-ticks" d="M60 7v8M60 105v8M7 60h8M105 60h8M22.5 22.5l5.7 5.7M91.8 91.8l5.7 5.7M97.5 22.5l-5.7 5.7M28.2 91.8l-5.7-5.7"/>' +
+            '<path class="sq-progress-compass-needle" d="m60 23 8 39-8 7-8-7z"/><path class="sq-progress-compass-needle-back" d="m60 69 8-7-8 35-8-35z"/><circle class="sq-progress-compass-hub" cx="60" cy="60" r="4"/>' +
+          '</svg>' +
+          '<div><strong>' + percentage + '%</strong><small>PROGRES</small></div>' +
+        '</div>' +
+        '<div class="sq-progress-summary-copy">' +
+          '<small class="sq-progress-summary-kicker">ATLAS PENJELAJAH · CATATAN LAPANGAN</small>' +
+          '<h2>' + completed + '<span> / ' + total + ' subbab</span></h2>' +
+          '<p>' + (remaining ? remaining + ' subbab lagi menuju penemuan berikutnya.' : 'Seluruh subbab telah berhasil diselesaikan.') + '</p>' +
+          '<div class="sq-progress-summary-track" role="progressbar" aria-label="Persentase penyelesaian materi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + percentage + '">' +
+            '<span style="width:' + percentage + '%"></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sq-progress-summary-xp">' +
+          '<div class="sq-progress-xp-flask" aria-hidden="true"><span></span><i></i></div>' +
+          '<div><small>XP TERKUMPUL</small><strong>' + (totalXP == null ? '—' : num(totalXP).toLocaleString('id-ID') + ' XP') + '</strong></div>' +
+        '</div>' +
+      '</div>' +
+      '<span class="sq-progress-scroll-rod is-right" aria-hidden="true"></span>' +
+    '</section>';
   };
 
-  const renderJourneyPath = () => {
+    const renderJourneyPath = () => {
     if (model.progress.status === 'loading') return renderLoading(430);
     if (model.progress.status === 'error') return retry('progress', model.progress.error);
     const progress = model.progress.value ?? {};
@@ -258,12 +280,21 @@ export function renderPage({ state, navigate }) {
   const render = () => {
     if (!root || !active) return;
     root.innerHTML = `<div class="sq-progress-main">
+      <svg class="sq-progress-landscape" viewBox="0 0 1600 280" preserveAspectRatio="none" aria-hidden="true">
+        <path class="landscape-mountain-back" d="M0 170 150 102 260 158 420 54 570 160 730 84 900 166 1050 72 1220 164 1390 92 1600 172V280H0Z"/>
+        <path class="landscape-mountain-mid" d="M0 196 180 139 330 190 510 113 680 190 850 126 1030 194 1210 118 1390 194 1510 144 1600 176V280H0Z"/>
+        <path class="landscape-forest-front" d="M0 213 65 168 93 213 132 150 170 217 222 178 256 224 300 162 340 225 388 180 430 229 485 164 526 226 575 181 622 232 680 173 722 229 780 182 830 235 884 168 934 232 980 183 1032 233 1084 164 1128 230 1180 180 1234 234 1280 164 1325 227 1370 185 1420 235 1475 168 1520 220 1560 175 1600 218V280H0Z"/>
+      </svg>
       <main class="sq-progress-content" aria-label="Ringkasan progres belajar">
         <header class="sq-progress-hero">
-          <div><p class="sq-progress-eyebrow">SCIQUEST7 · RUANG BELAJAR</p><h1>Progres Belajar</h1><p>Pantau perjalanan dan lanjutkan pelajaran berikutnya.</p></div>
-          <div class="sq-progress-hero-art" aria-hidden="true"><span>◌</span><i>✦</i><b>◈</b></div>
+          <div><p class="sq-progress-eyebrow">SCIQUEST7 · FIELD JOURNAL</p><h1>Atlas Penjelajah</h1><p>Jejak penemuanmu, tercatat dalam perjalanan sains.</p></div>
+          <div class="sq-progress-hero-art" aria-hidden="true"><svg viewBox="0 0 160 140"><circle cx="80" cy="70" r="49"/><circle cx="80" cy="70" r="38"/><path d="m80 24 12 46-12 46-12-46z"/><path d="M80 12v12M80 116v12M22 70h12M126 70h12M39 29l9 9M112 102l9 9M121 29l-9 9M48 102l-9 9"/></svg></div>
         </header>
         ${renderJourneySummary()}
+        <section class="sq-progress-overview-section" aria-labelledby="sq-progress-overview-title">
+          <div class="sq-progress-section-head"><div><small>CATATAN PERJALANAN</small><h2 id="sq-progress-overview-title">Ringkasan Petualangan</h2></div></div>
+          ${renderOverview()}
+        </section>
         <section class="sq-progress-journey-section" aria-labelledby="sq-progress-journey-title">
           <div class="sq-progress-journey-heading">
             <div><small>LEARNING PATH</small><h2 id="sq-progress-journey-title">Perjalanan Belajar</h2><p>Pilih lingkaran untuk membuka subbab yang ingin dipelajari.</p></div>
