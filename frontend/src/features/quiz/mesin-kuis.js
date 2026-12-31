@@ -1213,6 +1213,9 @@ export function createQuizEngine({
         pointsAwarded: serverItem?.pointsAwarded != null || serverItem?.points_awarded != null
           ? Number(serverItem.pointsAwarded ?? serverItem.points_awarded)
           : null,
+        xpEarned: serverItem?.xpEarned != null || serverItem?.xp_earned != null
+          ? Number(serverItem.xpEarned ?? serverItem.xp_earned)
+          : null,
         maxPoints: serverItem?.maxPoints != null || serverItem?.max_points != null
           ? Number(serverItem.maxPoints ?? serverItem.max_points)
           : (question.points != null ? Number(question.points) : null),
