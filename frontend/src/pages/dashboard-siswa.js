@@ -332,6 +332,7 @@ export function renderPage({ state, navigate }) {
     const rewards = parts.rewards.value;
     const summary = rewards?.summary;
     const progress = parts.progress.value;
+    const chapters = parts.materials.value || [];
     const hasRewards = parts.rewards.status === 'success';
     const level = hasRewards ? (safeNumber(summary?.level) || 1) : null;
     const totalXP = safeNumber(summary?.totalXP);
@@ -340,6 +341,11 @@ export function renderPage({ state, navigate }) {
     const xpPercent = Math.min(100, (currentLevelXP / nextLevelXP) * 100);
     const completed = safeNumber(progress?.completedLessons);
     const total = safeNumber(progress?.totalLessons);
+    const continueTarget = getContinueTarget(chapters, progress);
+    const targetChapter = continueTarget?.chapter?.title || '';
+    const targetLesson = continueTarget?.lesson?.title || targetChapter;
+    const targetPath = targetChapter ? materialPath(targetChapter) : '/materi';
+    const targetLabel = targetLesson || 'Katalog materi';
 
     const nameNode = dashboardSplash.querySelector('[data-sq-splash-name]');
     const levelNode = dashboardSplash.querySelector('[data-sq-splash-level]');
@@ -348,9 +354,17 @@ export function renderPage({ state, navigate }) {
     const ring = dashboardSplash.querySelector('[data-sq-splash-ring]');
     const lessonsNode = dashboardSplash.querySelector('[data-sq-splash-lessons]');
     const statusNode = dashboardSplash.querySelector('[data-sq-splash-status]');
+    const greeting = dashboardSplash.querySelector('[data-sq-splash-greeting]');
+    const progressMessage = dashboardSplash.querySelector('[data-sq-splash-progress-message]');
+    const badgeNode = dashboardSplash.querySelector('[data-sq-splash-badges]');
+    const previewTitle = dashboardSplash.querySelector('[data-sq-splash-preview-title]');
+    const previewCopy = dashboardSplash.querySelector('[data-sq-splash-preview-copy]');
+    const previewStatus = dashboardSplash.querySelector('[data-sq-splash-preview-status]');
+    const previewLink = dashboardSplash.querySelector('[data-sq-splash-preview-link]');
+    const continueLinks = dashboardSplash.querySelectorAll('[data-sq-splash-continue]');
 
     if (nameNode) nameNode.textContent = name;
-    if (levelNode) levelNode.textContent = hasRewards ? 'LEVEL ' + String(level).padStart(2, '0') : 'LEVEL --';
+    if (levelNode) levelNode.textContent = hasRewards ? 'LEVEL ' + String(level).padStart(2, '0') : parts.rewards.status === 'error' ? 'LEVEL —' : 'LEVEL …';
     if (xpNode) {
       xpNode.textContent = parts.rewards.status === 'success'
         ? totalXP.toLocaleString('id-ID') + ' XP'
@@ -361,7 +375,7 @@ export function renderPage({ state, navigate }) {
         ? currentLevelXP.toLocaleString('id-ID') + ' / ' + nextLevelXP.toLocaleString('id-ID') + ' XP menuju level berikutnya'
         : parts.rewards.status === 'error' ? 'Data reward belum dapat dimuat' : 'Menyiapkan data perjalananmu';
     }
-    if (ring) ring.style.setProperty('--sq-splash-xp-fill', xpPercent + '%');
+    if (ring) ring.style.setProperty('--sq-splash-xp-fill', (parts.rewards.status === 'success' ? xpPercent : 0) + '%');
     if (lessonsNode) {
       lessonsNode.textContent = parts.progress.status === 'success'
         ? completed + ' / ' + total + ' subbab'
@@ -372,6 +386,58 @@ export function renderPage({ state, navigate }) {
         ? 'PLAYER PROFILE · TERSINKRON'
         : parts.rewards.status === 'error' ? 'PLAYER PROFILE · XP OFFLINE' : 'MENYIAPKAN PLAYER PROFILE';
     }
+    if (greeting) greeting.textContent = 'Halo, ' + name + '! Siap menemukan sesuatu yang baru hari ini?';
+
+    if (progressMessage) {
+      if (parts.progress.status === 'loading') {
+        progressMessage.textContent = 'Sedang menyinkronkan progres belajarmu…';
+      } else if (parts.progress.status === 'error') {
+        progressMessage.textContent = 'Progres belajarmu belum dapat dimuat. Kamu tetap bisa menjelajahi katalog materi.';
+      } else if (parts.materials.status === 'loading') {
+        progressMessage.textContent = 'Kamu sudah menuntaskan ' + completed + ' subbab. Sedang mencari materi terakhir untuk dilanjutkan…';
+      } else if (parts.materials.status === 'error') {
+        progressMessage.textContent = 'Kamu sudah menuntaskan ' + completed + ' subbab. Katalog materi belum dapat dimuat saat ini.';
+      } else if (continueTarget) {
+        progressMessage.textContent = completed > 0
+          ? 'Kamu sudah menuntaskan ' + completed + ' subbab. Lanjut ke ' + targetLabel + '?'
+          : 'Belum ada subbab yang tuntas. Mulai perjalananmu dari ' + targetLabel + '?';
+      } else {
+        progressMessage.textContent = completed > 0
+          ? 'Kamu sudah menuntaskan ' + completed + ' subbab. Jelajahi katalog untuk menemukan materi berikutnya.'
+          : 'Materi belajarmu sedang disiapkan. Kamu bisa mulai dengan menjelajahi katalog.';
+      }
+    }
+
+    if (badgeNode) {
+      if (parts.progress.status === 'loading') {
+        badgeNode.innerHTML = '<span class="sq-student-splash-badge-empty">Memuat lencana pencapaian…</span>';
+      } else if (parts.progress.status === 'error') {
+        badgeNode.innerHTML = '<span class="sq-student-splash-badge-empty">Lencana belum tersedia</span>';
+      } else if (completed > 0) {
+        const marks = Array.from({ length: Math.min(5, completed) }, () => '<span class="sq-student-splash-badge-star" aria-hidden="true">★</span>').join('');
+        badgeNode.innerHTML = marks + '<span class="sq-student-splash-badge-count">' + completed + ' subbab tuntas</span>';
+      } else {
+        badgeNode.innerHTML = '<span class="sq-student-splash-badge-empty">Mulai kumpulkan lencana subbab</span>';
+      }
+    }
+
+    if (previewTitle) {
+      previewTitle.textContent = parts.materials.status === 'loading'
+        ? 'Menyinkronkan materi…'
+        : parts.materials.status === 'error' ? 'Materi belum tersedia' : targetLabel;
+    }
+    if (previewCopy) {
+      previewCopy.textContent = parts.materials.status === 'loading'
+        ? 'Mencari perjalanan terakhirmu'
+        : parts.materials.status === 'error' ? 'Coba buka kembali katalog materi' : targetChapter || 'Pilih materi dari katalog SciQuest 7';
+    }
+    if (previewStatus) {
+      previewStatus.textContent = parts.materials.status === 'loading'
+        ? 'MENYIAPKAN KOLEKSI'
+        : parts.materials.status === 'error' ? 'KATALOG OFFLINE' : continueTarget ? 'MATERI TERAKHIR' : 'KATALOG MATERI';
+    }
+    if (previewLink) previewLink.setAttribute('href', targetPath);
+    continueLinks.forEach((link) => link.setAttribute('href', targetPath));
   };
 
   const playWelcomeEntrance = () => {
@@ -379,9 +445,13 @@ export function renderPage({ state, navigate }) {
     welcomeIntroPlayed = true;
     const steps = Array.from(root.querySelectorAll('[data-sq-welcome-step]'));
     const mascot = root.querySelector('.sq-student-hero-art .sq-student-mascot');
+    const dialog = root.querySelector('.sq-student-hero-dialog');
+    const xpFill = root.querySelector('.sq-student-hero-xp-fill');
     if (prefersReducedMotion()) {
       gsap.set(steps, { clearProps: 'all' });
       if (mascot) gsap.set(mascot, { clearProps: 'all' });
+      if (dialog) gsap.set(dialog, { clearProps: 'all' });
+      if (xpFill) gsap.set(xpFill, { clearProps: 'all' });
       return;
     }
 
@@ -391,10 +461,7 @@ export function renderPage({ state, navigate }) {
     steps.forEach((step, index) => {
       const position = index === 0 ? 0 : '-=' + (index === 1 ? 0.3 : 0.32);
       timeline.to(step, {
-        autoAlpha: 1,
-        y: 0,
-        scale: 1,
-        filter: 'blur(0px)',
+        autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)',
         duration: index === 1 ? 0.82 : 0.62,
         ease: index === 1 ? 'elastic.out(1, 0.62)' : 'back.out(1.75)',
         clearProps: 'filter,transform'
@@ -403,22 +470,19 @@ export function renderPage({ state, navigate }) {
     if (mascot) {
       timeline.fromTo(mascot,
         { autoAlpha: 0, y: 34, scale: 0.78, rotation: 7 },
-        {
-          autoAlpha: 1, y: 0, scale: 1, rotation: 0,
-          duration: 1.05, ease: 'elastic.out(1, 0.58)',
-          clearProps: 'filter,transform'
-        },
+        { autoAlpha: 1, y: 0, scale: 1, rotation: 0, duration: 1.05, ease: 'elastic.out(1, 0.58)', clearProps: 'filter,transform' },
         0.16
       );
+      timeline.to(mascot, { y: -7, duration: 3.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }, '>-0.05');
     }
-    const decorations = root.querySelectorAll('.sq-student-orbit, .sq-student-hero-orbit-glow, .sq-student-hero-tag');
-    if (decorations.length) {
-      timeline.fromTo(decorations,
-        { autoAlpha: 0, scale: 0.7 },
-        { autoAlpha: 1, scale: 1, duration: 0.72, stagger: 0.1, ease: 'back.out(1.8)' },
-        0.24
-      );
+    if (dialog) {
+      timeline.fromTo(dialog, { autoAlpha: 0, x: 38, filter: 'blur(9px)' }, {
+        autoAlpha: 1, x: 0, filter: 'blur(0px)', duration: 0.72, ease: 'power3.out', clearProps: 'filter,transform'
+      }, 0.2);
     }
+    if (xpFill) timeline.fromTo(xpFill, { scaleY: 0, transformOrigin: 'bottom center' }, {
+      scaleY: 1, duration: 0.9, ease: 'power2.out', clearProps: 'transform'
+    }, 0.48);
   };
 
   const dismissDashboardSplash = ({ skip = false } = {}) => {
@@ -467,40 +531,88 @@ export function renderPage({ state, navigate }) {
     splash.setAttribute('aria-modal', 'true');
     splash.setAttribute('aria-labelledby', 'sq-student-splash-title');
     splash.innerHTML = [
-      '<div class="sq-student-splash-aurora" aria-hidden="true"></div>',
-      '<div class="sq-student-splash-stars" aria-hidden="true"></div>',
+      '<div class="sq-student-splash-forest" aria-hidden="true">',
+        '<div class="sq-student-splash-forest-light"></div>',
+        '<svg class="sq-student-splash-forest-layer sq-student-splash-forest-layer--back" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice">',
+          '<path fill="#2F6F7E" opacity=".44" d="M0 360 90 290 180 348 285 235 395 340 510 248 625 338 760 220 880 324 1010 230 1120 330 1245 242 1370 340 1490 252 1600 332V700H0Z"/>',
+          '<g fill="#17384C" opacity=".58"><path d="M40 420 105 165 170 420Z M77 315 105 95 133 315Z M280 425 355 130 430 425Z M322 300 355 55 388 300Z M1180 430 1255 130 1330 430Z M1220 300 1255 42 1290 300Z M1430 430 1505 150 1580 430Z"/></g>',
+          '<path fill="#557F87" opacity=".38" d="M0 455Q240 365 450 430T850 410T1250 425T1600 390V700H0Z"/>',
+        '</svg>',
+        '<svg class="sq-student-splash-forest-layer sq-student-splash-forest-layer--mid" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice">',
+          '<path fill="#173D4B" opacity=".76" d="M0 505Q180 400 365 470T740 455T1120 468T1600 425V700H0Z"/>',
+          '<g fill="#102B3D" opacity=".9"><path d="M0 700V430L76 700Z M62 700 150 360 238 700Z M188 700 260 445 332 700Z M360 700 450 375 540 700Z M1010 700 1094 395 1178 700Z M1180 700 1270 342 1360 700Z M1360 700 1450 420 1540 700Z M1500 700 1570 475 1640 700Z"/></g>',
+          '<path fill="#2F6F7E" opacity=".34" d="M0 560Q260 500 490 555T950 538T1330 540T1600 520V700H0Z"/>',
+        '</svg>',
+        '<svg class="sq-student-splash-forest-layer sq-student-splash-forest-layer--front" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice">',
+          '<path fill="#0D1B2A" d="M0 610Q180 550 360 605T760 590T1180 605T1600 565V700H0Z"/>',
+          '<g fill="#0B1827"><path d="M0 700V530L90 700Z M70 700 180 440 290 700Z M240 700 320 535 400 700Z M1190 700 1285 475 1380 700Z M1350 700 1460 440 1570 700Z M1510 700 1585 535 1660 700Z"/></g>',
+          '<path fill="#7FB77E" opacity=".35" d="M0 660Q200 620 400 655T800 648T1200 650T1600 630V700H0Z"/>',
+        '</svg>',
+        '<span class="sq-student-splash-firefly sq-student-splash-firefly--one"></span>',
+        '<span class="sq-student-splash-firefly sq-student-splash-firefly--two"></span>',
+        '<span class="sq-student-splash-firefly sq-student-splash-firefly--three"></span>',
+        '<span class="sq-student-splash-firefly sq-student-splash-firefly--four"></span>',
+        '<span class="sq-student-splash-firefly sq-student-splash-firefly--five"></span>',
+        '<span class="sq-student-splash-firefly sq-student-splash-firefly--six"></span>',
+      '</div>',
       '<div class="sq-student-splash-card">',
         '<header class="sq-student-splash-topbar">',
-          '<span class="sq-student-splash-brand"><b>S7</b><span>SCIQUEST <strong>7</strong></span></span>',
+          '<span class="sq-student-splash-brand"><b>S7</b><span>SCIQUEST <strong>7</strong><small>SCIENCE ADVENTURE</small></span></span>',
           '<span class="sq-student-splash-status"><i></i><span data-sq-splash-status>MENYIAPKAN PLAYER PROFILE</span></span>',
         '</header>',
-        '<div class="sq-student-splash-main">',
-          '<div class="sq-student-splash-copy">',
-            '<p class="sq-student-splash-kicker"><span>✦</span> YOUR NEXT DISCOVERY STARTS HERE</p>',
-            '<p class="sq-student-splash-overline">MISSION CONTROL · PLAYER ENTRY</p>',
-            '<h2 id="sq-student-splash-title">Welcome back,<br><em data-sq-splash-name>Explorer</em>!</h2>',
-            '<p class="sq-student-splash-description">Setiap rasa ingin tahu membuka dunia baru. Siapkan dirimu untuk menemukan, mencoba, dan mengumpulkan pengalaman sains.</p>',
-            '<div class="sq-student-splash-mission-tags" aria-label="Area petualangan">',
-              '<span><i>01</i> DISCOVER</span><span><i>02</i> EXPERIMENT</span><span><i>03</i> LEVEL UP</span>',
+        '<main class="sq-student-splash-main">',
+          '<section class="sq-student-splash-character" aria-label="Profil karakter Lumi dan status penjelajah">',
+            '<div class="sq-student-splash-profile">',
+              '<p class="sq-student-splash-kicker"><span>✦</span> PLAYER PROFILE · SCIENCE EXPLORER</p>',
+              '<h2 id="sq-student-splash-title">Halo,<br><em data-sq-splash-name>Explorer</em>!</h2>',
+              '<div class="sq-student-splash-level-row"><strong data-sq-splash-level>LEVEL …</strong><span data-sq-splash-xp>XP Menyinkronkan…</span></div>',
+              '<div class="sq-student-splash-badges" data-sq-splash-badges aria-label="Lencana dari subbab yang tuntas"><span class="sq-student-splash-badge-empty">Memuat lencana pencapaian…</span></div>',
             '</div>',
-            '<div class="sq-student-splash-actions">',
-              '<button type="button" class="sq-student-splash-start" data-sq-splash-start><span class="sq-student-splash-start-icon" aria-hidden="true">▶</span><span>MULAI PETUALANGAN</span><b aria-hidden="true">↗</b></button>',
-              '<button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro</button>',
+            '<div class="sq-student-splash-xp-rail" aria-label="Progres XP menuju level berikutnya">',
+              '<span class="sq-student-splash-xp-star" aria-hidden="true">★</span>',
+              '<span class="sq-student-splash-xp-track"><i data-sq-splash-ring data-sq-splash-xp-bar style="--sq-splash-xp-fill:0%"></i></span>',
+              '<small>XP</small>',
             '</div>',
-          '</div>',
-          '<div class="sq-student-splash-player" aria-label="Status level dan pengalaman">',
-            '<div class="sq-student-splash-player-orbit sq-student-splash-player-orbit--one" aria-hidden="true"></div>',
-            '<div class="sq-student-splash-player-orbit sq-student-splash-player-orbit--two" aria-hidden="true"></div>',
-            '<div class="sq-student-splash-level-ring" data-sq-splash-ring style="--sq-splash-xp-fill:0%">',
-              '<div class="sq-student-splash-level-core"><span>YOUR LEVEL</span><strong data-sq-splash-level>LEVEL --</strong><small>SCIENCE EXPLORER</small></div>',
+            '<div class="sq-student-splash-character-stage" data-sq-mascot-stage="splash">',
+              '<span class="sq-student-splash-stage-halo" aria-hidden="true"></span>',
+              '<img class="sq-student-splash-mascot sq-mascot-motion--float" src="' + escapeAttribute(mascotImage) + '" alt="Lumi, maskot SciQuest 7, siap menemanimu menjelajah dunia sains" data-sq-mascot-motion="float">',
+              '<span class="sq-student-splash-character-caption">LUMI · YOUR GUIDE</span>',
             '</div>',
-            '<div class="sq-student-splash-stat sq-student-splash-stat--xp"><span class="sq-student-splash-stat-icon" aria-hidden="true">✦</span><div><small>TOTAL EXPERIENCE</small><strong data-sq-splash-xp>Menyinkronkan…</strong><p data-sq-splash-xp-caption>Menyiapkan data perjalananmu</p></div></div>',
-            '<div class="sq-student-splash-stat sq-student-splash-stat--lessons"><span class="sq-student-splash-stat-icon" aria-hidden="true">◈</span><div><small>SUBBAB TUNTAS</small><strong data-sq-splash-lessons>Sinkronisasi…</strong><p>Perjalanan belajarmu</p></div></div>',
-            '<span class="sq-student-splash-player-spark sq-student-splash-player-spark--one" aria-hidden="true">✧</span>',
-            '<span class="sq-student-splash-player-spark sq-student-splash-player-spark--two" aria-hidden="true">✦</span>',
-          '</div>',
-        '</div>',
-        '<footer class="sq-student-splash-footer"><span>SCIQUEST 7 · INTERACTIVE SCIENCE WORLD</span><span>STAY CURIOUS. KEEP DISCOVERING.</span></footer>',
+          '</section>',
+          '<section class="sq-student-splash-chat" aria-label="Percakapan dengan Lumi">',
+            '<header class="sq-student-splash-chat-header">',
+              '<span class="sq-student-splash-chat-avatar"><img src="' + escapeAttribute(mascotImage) + '" alt=""></span>',
+              '<span><strong>Lumi</strong><small>Teman perjalanan sainsmu <i aria-hidden="true"></i> ONLINE</small></span>',
+              '<span class="sq-student-splash-chat-dots" aria-hidden="true">•••</span>',
+            '</header>',
+            '<div class="sq-student-splash-chat-thread">',
+              '<div class="sq-student-splash-message sq-student-splash-message--lumi"><span class="sq-student-splash-message-avatar" aria-hidden="true">✦</span><p data-sq-splash-greeting>Halo, Explorer! Siap menemukan sesuatu yang baru hari ini?</p></div>',
+              '<div class="sq-student-splash-message sq-student-splash-message--reply"><p data-sq-splash-progress-message>Kamu sudah menuntaskan 0 subbab. Mari mulai petualangan pertamamu.</p></div>',
+              '<div class="sq-student-splash-preview">',
+                '<span class="sq-student-splash-preview-art" aria-hidden="true">◈</span>',
+                '<span class="sq-student-splash-preview-copy"><small data-sq-splash-preview-status>MENYIAPKAN KOLEKSI</small><strong data-sq-splash-preview-title>Menyinkronkan materi…</strong><em data-sq-splash-preview-copy>Mencari perjalanan terakhirmu</em></span>',
+                '<span class="sq-student-splash-preview-arrow" aria-hidden="true">↗</span>',
+              '</div>',
+            '</div>',
+            '<div class="sq-student-splash-chat-actions">',
+              '<button type="button" class="sq-student-splash-start" data-sq-splash-start><span aria-hidden="true">▶</span><span>MULAI PETUALANGAN</span><b aria-hidden="true">↗</b></button>',
+              '<div class="sq-student-splash-input" aria-label="Aksi cepat">',
+                '<span class="sq-student-splash-input-hint">Tulis pesan atau pilih aksi…</span>',
+                '<div class="sq-student-splash-quick-replies">',
+                  '<a href="/materi" data-dashboard-route data-sq-splash-continue>Lanjutkan belajar <span aria-hidden="true">↗</span></a>',
+                  '<a href="/expedition" data-dashboard-route>Mulai ekspedisi <span aria-hidden="true">↗</span></a>',
+                '</div>',
+              '</div>',
+            '</div>',
+          '</section>',
+          '<nav class="sq-student-splash-hex-menu" aria-label="Menu cepat SciQuest 7">',
+            '<a class="sq-student-splash-hex" href="/materi" data-dashboard-route aria-label="Buka Materi"><span aria-hidden="true">◈</span><small>Materi</small></a>',
+            '<a class="sq-student-splash-hex sq-student-splash-hex--feature" href="/tantangan" data-dashboard-route aria-label="Buka Tantangan"><span aria-hidden="true">✦</span><small>Tantangan</small></a>',
+            '<a class="sq-student-splash-hex" href="/expedition" data-dashboard-route aria-label="Buka Ekspedisi"><span aria-hidden="true">⌖</span><small>Ekspedisi</small></a>',
+            '<a class="sq-student-splash-hex" href="/progres" data-dashboard-route aria-label="Buka Progres"><span aria-hidden="true">▤</span><small>Progres</small></a>',
+          '</nav>',
+        '</main>',
+        '<footer class="sq-student-splash-footer"><span>STAY CURIOUS · KEEP DISCOVERING</span><button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro <span aria-hidden="true">↗</span></button></footer>',
       '</div>'
     ].join('');
     document.body.append(splash);
@@ -512,6 +624,14 @@ export function renderPage({ state, navigate }) {
     const skipButton = splash.querySelector('[data-sq-splash-skip]');
     startButton?.addEventListener('click', () => dismissDashboardSplash());
     skipButton?.addEventListener('click', () => dismissDashboardSplash({ skip: true }));
+    splash.addEventListener('click', (event) => {
+      const route = event.target.closest('[data-dashboard-route]');
+      if (!route) return;
+      event.preventDefault();
+      const destination = route.getAttribute('href');
+      dismissDashboardSplash({ skip: true });
+      if (typeof navigate === 'function') navigate(destination);
+    });
     splash.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -538,22 +658,34 @@ export function renderPage({ state, navigate }) {
       splash.classList.add('is-static');
     } else {
       const card = splash.querySelector('.sq-student-splash-card');
-      const items = splash.querySelectorAll('.sq-student-splash-topbar, .sq-student-splash-kicker, .sq-student-splash-overline, .sq-student-splash-copy h2, .sq-student-splash-description, .sq-student-splash-mission-tags, .sq-student-splash-actions, .sq-student-splash-player');
-      gsap.fromTo(card, { autoAlpha: 0, scale: 0.92, y: 34, filter: 'blur(12px)' }, {
-        autoAlpha: 1, scale: 1, y: 0, filter: 'blur(0px)',
-        duration: 0.95, ease: 'expo.out', clearProps: 'filter'
+      const character = splash.querySelector('.sq-student-splash-character');
+      const chat = splash.querySelector('.sq-student-splash-chat');
+      const bubbles = splash.querySelectorAll('.sq-student-splash-message, .sq-student-splash-preview');
+      const menuItems = splash.querySelectorAll('.sq-student-splash-hex');
+      const mascot = splash.querySelector('.sq-student-splash-mascot');
+      const xpFill = splash.querySelector('.sq-student-splash-xp-track i');
+      const timeline = gsap.timeline({ defaults: { overwrite: 'auto' } });
+      timeline.fromTo(card, { autoAlpha: 0, filter: 'blur(12px)', scale: 0.985 }, {
+        autoAlpha: 1, filter: 'blur(0px)', scale: 1, duration: 0.8, ease: 'power3.out', clearProps: 'filter,transform'
       });
-      gsap.fromTo(items, { autoAlpha: 0, y: 26 }, {
-        autoAlpha: 1, y: 0, duration: 0.66,
-        stagger: 0.095, delay: 0.16, ease: 'back.out(1.55)',
-        clearProps: 'transform'
-      });
-      gsap.fromTo(splash.querySelectorAll('.sq-student-splash-player-orbit'), {
-        rotation: -18, scale: 0.8
-      }, {
-        rotation: 0, scale: 1, duration: 1.2,
-        stagger: 0.12, delay: 0.26, ease: 'elastic.out(1, 0.75)'
-      });
+      timeline.fromTo(character, { autoAlpha: 0, y: 34 }, {
+        autoAlpha: 1, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.62)', clearProps: 'transform'
+      }, 0.12);
+      timeline.fromTo(chat, { autoAlpha: 0, x: 42, filter: 'blur(8px)' }, {
+        autoAlpha: 1, x: 0, filter: 'blur(0px)', duration: 0.75, ease: 'power3.out', clearProps: 'filter,transform'
+      }, 0.24);
+      timeline.fromTo(bubbles, { autoAlpha: 0, y: 14 }, {
+        autoAlpha: 1, y: 0, duration: 0.46, stagger: 0.14, ease: 'power2.out', clearProps: 'transform'
+      }, 0.5);
+      timeline.fromTo(xpFill, { scaleY: 0, transformOrigin: 'bottom center' }, {
+        scaleY: 1, duration: 0.9, ease: 'power2.out', clearProps: 'transform'
+      }, 0.58);
+      timeline.fromTo(menuItems, { autoAlpha: 0, y: 13, scale: 0.78 }, {
+        autoAlpha: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.09, ease: 'back.out(1.7)', clearProps: 'transform'
+      }, 0.88);
+      if (mascot) {
+        timeline.to(mascot, { y: -8, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 }, '>-0.04');
+      }
     }
     startButton?.focus({ preventScroll: true });
   };
@@ -600,23 +732,48 @@ export function renderPage({ state, navigate }) {
           <header class="sq-student-topbar"><button class="sq-student-menu-toggle" type="button" data-dashboard-toggle aria-expanded="${drawerOpen}" aria-label="${drawerOpen ? 'Tutup' : 'Buka'} menu siswa"><span></span><span></span><span></span></button><div class="sq-student-breadcrumb"><span>MY LEARNING SPACE</span><b>/</b><strong>Dashboard</strong></div><label class="sq-student-search"><span aria-hidden="true">⌕</span><input type="search" data-dashboard-search placeholder="Cari materi atau ekspedisi…" value="${escapeAttribute(query)}" aria-label="Cari materi atau kuis"></label><div class="sq-student-top-user"><span class="sq-student-xp-pill">✦ <strong>${rewardsState.status === 'success' ? `${safeNumber(xp?.totalXP)} XP` : rewardsState.status === 'error' ? 'XP —' : 'XP …'}</strong></span><span class="sq-student-avatar">${escapeHTML(initial)}</span><div><strong>${escapeHTML(name)}</strong><small>Siswa</small></div><a href="/profil" data-dashboard-route class="sq-student-profile-chevron" aria-label="Buka profil">⌄</a></div></header>
           <div class="sq-student-content">
             <section class="sq-student-hero sq-student-hero--welcome" aria-labelledby="sq-student-title" data-sq-dashboard-welcome>
-              <div class="sq-student-hero-copy">
-                <p class="sq-student-eyebrow" data-sq-welcome-step="1">YOUR PERSONAL EXPLORATION HUB</p>
-                <h1 id="sq-student-title" data-sq-welcome-step="2">Hello, <em>${escapeHTML(name)}</em>!</h1>
-                <p data-sq-welcome-step="3">Siap menemukan sesuatu yang baru hari ini? Pilih satu rasa ingin tahu dan mulai jelajahimu.</p>
-                ${profileState.status === 'error' ? `<p class="sq-student-profile-alert" role="status">Detail profil belum dapat dimuat. Nama berasal dari sesi terverifikasi. <button type="button" data-dashboard-retry="profile">Coba lagi</button></p>` : ''}
-                <a class="sq-student-button" href="/materi" data-dashboard-route data-sq-welcome-step="4">Mulai eksplorasi <span aria-hidden="true">↗</span></a>
-              </div>
               <div class="sq-student-hero-art" data-sq-mascot-stage="primary">
-                <span class="sq-mascot-nameplate" aria-label="Lumi, maskot utama SciQuest 7">LUMI · MASKOT UTAMA</span>
+                <span class="sq-mascot-nameplate" aria-label="Lumi, maskot utama SciQuest 7">LUMI · PLAYER GUIDE</span>
                 <span class="sq-student-orbit sq-student-orbit--one" aria-hidden="true"></span>
                 <span class="sq-student-orbit sq-student-orbit--two" aria-hidden="true"></span>
+                <div class="sq-student-hero-xp-rail" aria-label="Progres XP menuju level berikutnya">
+                  <span class="sq-student-hero-xp-star" aria-hidden="true">★</span>
+                  <span class="sq-student-hero-xp-track"><i class="sq-student-hero-xp-fill" style="height:${rewardsState.status === 'success' ? xpPercent : 0}%"></i></span>
+                  <small>XP</small>
+                </div>
                 <img class="sq-student-mascot sq-mascot-motion--float" src="${mascotImage}" alt="Lumi, maskot utama SciQuest 7, menyambut ${escapeAttribute(name)} untuk belajar hari ini" data-sq-mascot-motion="float">
                 <span class="sq-student-bubble sq-student-bubble--one" aria-hidden="true"></span>
                 <span class="sq-student-bubble sq-student-bubble--two" aria-hidden="true"></span>
                 <span class="sq-student-bubble sq-student-bubble--three" aria-hidden="true"></span>
                 <span class="sq-student-star" aria-hidden="true">✦</span>
-                <span class="sq-student-hero-tag">FIELD NOTE · ${escapeHTML(String(profile?.role || stateUser.role || 'STUDENT').toUpperCase())}</span>
+                <div class="sq-student-hero-character-meta">
+                  <strong>${rewardsState.status === 'success' ? `LEVEL ${safeNumber(xp?.level) || 1}` : rewardsState.status === 'error' ? 'LEVEL —' : 'LEVEL …'}</strong>
+                  <span>${rewardsState.status === 'success' ? `${safeNumber(xp?.totalXP).toLocaleString('id-ID')} XP` : rewardsState.status === 'error' ? 'XP tidak tersedia' : 'Menyinkronkan XP…'}</span>
+                </div>
+                <span class="sq-student-hero-tag">SCIENCE EXPLORER · ${escapeHTML(String(profile?.role || stateUser.role || 'STUDENT').toUpperCase())}</span>
+              </div>
+              <div class="sq-student-hero-copy sq-student-hero-dialog">
+                <p class="sq-student-eyebrow" data-sq-welcome-step="1">PLAYER PROFILE · WELCOME BACK</p>
+                <h1 id="sq-student-title" data-sq-welcome-step="2">Hello, <em>${escapeHTML(name)}</em>!</h1>
+                <div class="sq-student-hero-chat">
+                  <div class="sq-student-hero-chat-line"><span class="sq-student-hero-chat-avatar" aria-hidden="true">✦</span><p>Halo, ${escapeHTML(name)}! Siap menemukan sesuatu yang baru hari ini?</p></div>
+                  <div class="sq-student-hero-chat-line sq-student-hero-chat-line--reply" data-sq-welcome-step="3"><p>${progressState.status === 'loading' ? 'Menyinkronkan progres belajarmu…' : progressState.status === 'error' ? 'Progres belajarmu belum dapat dimuat. Kamu tetap bisa menjelajahi katalog.' : completedLessons > 0 ? `Kamu sudah menuntaskan ${completedLessons} subbab. Lanjut ke ${escapeHTML(continueTarget?.lesson?.title || continueTarget?.chapter?.title || 'katalog materi')}?` : continueTarget ? `Belum ada subbab tuntas. Mulai dari ${escapeHTML(continueTarget.lesson?.title || continueTarget.chapter?.title || 'materi pertama')}?` : 'Materi belajarmu sedang disiapkan.'}</p></div>
+                </div>
+                <div class="sq-student-hero-progress-row">
+                  <div class="sq-student-hero-achievements" aria-label="Lencana dari subbab yang selesai">
+                    ${progressState.status === 'loading' ? '<span class="sq-student-hero-achievement-empty">Memuat lencana…</span>' : progressState.status === 'error' ? '<span class="sq-student-hero-achievement-empty">Lencana belum tersedia</span>' : completedLessons > 0 ? Array.from({ length: Math.min(5, completedLessons) }, () => '<span aria-hidden="true">★</span>').join('') + `<small>${completedLessons} subbab tuntas</small>` : '<span class="sq-student-hero-achievement-empty">Belum ada subbab tuntas</span>'}
+                  </div>
+                  <span class="sq-student-hero-xp-caption">${rewardsState.status === 'success' ? `${safeNumber(xp?.currentLevelXP).toLocaleString('id-ID')} / ${Math.max(1, safeNumber(xp?.nextLevelXP) || 100).toLocaleString('id-ID')} XP` : rewardsState.status === 'error' ? 'XP offline' : 'Menyinkronkan XP…'}</span>
+                </div>
+                <div class="sq-student-hero-preview">
+                  <span class="sq-student-hero-preview-icon" aria-hidden="true">◈</span>
+                  <span><small>${continueTarget ? 'LANJUTKAN PERJALANAN' : 'MATERI BERIKUTNYA'}</small><strong>${escapeHTML(continueTarget?.lesson?.title || continueTarget?.chapter?.title || (materialsState.status === 'loading' ? 'Menyinkronkan materi…' : 'Pilih materi dari katalog'))}</strong><em>${escapeHTML(continueTarget?.chapter?.title || (materialsState.status === 'error' ? 'Katalog belum dapat dimuat' : 'Koleksi belajar SciQuest 7'))}</em></span>
+                </div>
+                ${profileState.status === 'error' ? `<p class="sq-student-profile-alert" role="status">Detail profil belum dapat dimuat. Nama berasal dari sesi terverifikasi. <button type="button" data-dashboard-retry="profile">Coba lagi</button></p>` : ''}
+                <div class="sq-student-hero-actions">
+                  <a class="sq-student-button" href="${continueTarget?.chapter?.title ? materialPath(continueTarget.chapter.title) : '/materi'}" data-dashboard-route data-sq-welcome-step="4">Lanjutkan belajar <span aria-hidden="true">↗</span></a>
+                  <a class="sq-student-hero-quick-link" href="/expedition" data-dashboard-route>Mulai ekspedisi <span aria-hidden="true">⌖</span></a>
+                </div>
               </div>
               <span class="sq-student-hero-tape" aria-hidden="true"></span>
               <span class="sq-student-hero-orbit-glow" aria-hidden="true"></span>
