@@ -2,14 +2,14 @@
    SCIQUEST 7
    MATERI: KLASIFIKASI MAKHLUK HIDUP
 
-1. Import Learning Features
-2. Hero Section
-3. Organism Atlas
-4. Classification Exploration
-5. Organism Detail Section
-6. Classification Challenge
-7. Page Renderer
-8. Feature Mounting
+1. Impor data dan fitur pembelajaran
+2. Hero museum
+3. Koleksi atlas organisme
+4. Catatan kurator
+5. Galeri fragmen
+6. Habitat
+7. Cara belajar dan tantangan
+8. Renderer dan pemasangan fitur
 
    Visual direction:
    Natural History Specimen Archive
@@ -65,48 +65,13 @@ import { getXPTransactions } from '../../services/progres-service.js';
    Ambient foliage, rays, spores and fireflies are built
    directly from inline SVG and CSS. No background images.
 ========================================================= */
-function renderForestAtmosphere() {
-  const fireflyPositions = [[7,18],[13,42],[18,77],[25,24],[31,63],[38,13],[44,48],[52,79],[58,29],[64,60],[70,16],[76,45],[82,72],[88,26],[93,54],[22,89],[48,92],[97,84]];
-  const fireflies = fireflyPositions.map(([x,y], index) =>
-    '<span class="sq-forest-firefly" style="--firefly-x:' + x + '%;--firefly-y:' + y + '%;--firefly-delay:' + (index * -.73).toFixed(2) + 's;--firefly-duration:' + (5.8 + (index % 5) * .8).toFixed(1) + 's"></span>'
-  ).join('');
-  const spores = Array.from({ length: 12 }, (_, index) =>
-    '<span class="sq-forest-spore" style="--spore-x:' + (5 + ((index * 17) % 91)) + '%;--spore-delay:' + (index * -.91).toFixed(2) + 's;--spore-duration:' + (12 + (index % 4) * 2.1).toFixed(1) + 's"></span>'
-  ).join('');
-
-  const landscape = [
-    '<svg class="sq-forest-landscape" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">',
-    '<defs><linearGradient id="sqForestFarCanopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#164B38"/><stop offset="1" stop-color="#061D17"/></linearGradient>',
-    '<linearGradient id="sqForestNearCanopy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D3B2A"/><stop offset="1" stop-color="#03130F"/></linearGradient>',
-    '<linearGradient id="sqForestFern" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4E9A62"/><stop offset="1" stop-color="#0A3B29"/></linearGradient>',
-    '<radialGradient id="sqForestMistGlow"><stop offset="0" stop-color="#A7F3D0" stop-opacity=".28"/><stop offset="1" stop-color="#A7F3D0" stop-opacity="0"/></radialGradient>',
-    '<filter id="sqForestSoftGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter></defs>',
-    '<g data-sq-forest-parallax="-0.035"><ellipse cx="840" cy="660" rx="780" ry="250" fill="url(#sqForestMistGlow)" filter="url(#sqForestSoftGlow)"/><path d="M0 600Q170 430 360 560T760 525T1170 535T1600 490V1000H0Z" fill="#174A36" opacity=".38"/><path d="M0 700Q240 510 460 655T920 640T1320 610T1600 660V1000H0Z" fill="#0C3928" opacity=".48"/></g>',
-    '<g data-sq-forest-parallax="-0.075" fill="url(#sqForestFarCanopy)" opacity=".82"><path d="M40 790V265Q5 266 0 208Q48 150 93 205Q84 126 145 94Q209 133 191 219Q248 176 284 224Q274 285 231 298V790Z"/><path d="M310 790V210Q280 210 277 156Q329 101 373 148Q377 62 438 38Q499 76 479 165Q540 122 571 180Q559 235 516 251V790Z"/><path d="M1040 790V240Q1000 234 1002 180Q1053 120 1098 165Q1110 78 1167 54Q1226 87 1211 177Q1262 130 1305 184Q1295 243 1250 263V790Z"/><path d="M1320 790V260Q1288 253 1291 203Q1342 148 1380 185Q1393 94 1450 72Q1510 104 1492 195Q1544 155 1580 211Q1574 268 1534 284V790Z"/></g>',
-    '<g data-sq-forest-parallax="-0.12" fill="url(#sqForestNearCanopy)" opacity=".92"><path d="M0 1000V430Q34 407 65 355Q82 305 116 282Q150 305 163 362Q197 388 224 444V1000Z"/><path d="M190 1000V520Q225 485 252 430Q282 390 315 380Q354 403 366 470Q396 495 425 546V1000Z"/><path d="M1225 1000V505Q1260 467 1291 405Q1320 357 1353 350Q1391 379 1403 443Q1440 480 1475 532V1000Z"/><path d="M1450 1000V445Q1480 416 1510 360Q1540 317 1570 310Q1602 347 1600 399V1000Z"/><path d="M95 0Q104 120 85 205T115 392M1460 0Q1418 124 1450 223T1410 395" fill="none" stroke="#061A12" stroke-width="30" stroke-linecap="round"/></g>',
-    '<g data-sq-forest-parallax="-0.17" fill="none" stroke="#276B48" stroke-linecap="round" opacity=".8"><path d="M60 0Q95 105 55 175T92 330T38 475" stroke-width="8"/><path d="M1525 0Q1480 85 1530 160T1490 315T1565 455" stroke-width="7"/><path d="M150 0Q185 85 164 150T206 268" stroke-width="4"/><path d="M1385 0Q1354 90 1385 153T1350 292" stroke-width="4"/></g>',
-    '<g data-sq-forest-parallax="-0.2" fill="url(#sqForestFern)" opacity=".9"><path d="M0 1000Q22 900 108 850Q70 933 104 968Q122 874 205 824Q160 917 173 954Q216 858 295 838Q244 920 254 1000Z"/><path d="M1600 1000Q1572 899 1491 847Q1526 932 1492 968Q1472 873 1390 820Q1437 916 1421 956Q1380 858 1302 835Q1354 922 1343 1000Z"/></g></svg>'
-  ].join('');
-
-  const leftFern = '<svg class="sq-forest-edge-art sq-forest-edge-art--left" viewBox="0 0 180 330" xmlns="http://www.w3.org/2000/svg"><path d="M18 330Q65 250 47 164T70 0" fill="none" stroke="#174B31" stroke-width="7" stroke-linecap="round"/><g fill="#2C7046" stroke="#6CB477" stroke-opacity=".28"><path d="M54 198Q5 163 8 122Q53 130 64 169Z"/><path d="M57 166Q93 116 139 121Q122 166 57 177Z"/><path d="M49 121Q7 83 26 45Q67 66 61 112Z"/><path d="M59 101Q90 54 132 63Q112 104 59 111Z"/><path d="M39 270Q2 237 10 204Q48 211 54 252Z"/><path d="M54 249Q100 205 142 219Q111 256 54 258Z"/></g><path d="M126 318Q140 288 131 266Q166 262 175 288Q157 321 126 318Z" fill="#8EAF70"/></svg>';
-  const rightFern = '<svg class="sq-forest-edge-art sq-forest-edge-art--right" viewBox="0 0 180 330" xmlns="http://www.w3.org/2000/svg"><path d="M160 330Q116 249 136 164T111 0" fill="none" stroke="#174B31" stroke-width="7" stroke-linecap="round"/><g fill="#2C7046" stroke="#6CB477" stroke-opacity=".28"><path d="M126 198Q174 163 172 122Q127 130 116 169Z"/><path d="M123 166Q87 116 41 121Q58 166 123 177Z"/><path d="M131 121Q173 83 154 45Q113 66 119 112Z"/><path d="M121 101Q90 54 48 63Q68 104 121 111Z"/><path d="M141 270Q178 237 170 204Q132 211 126 252Z"/><path d="M126 249Q80 205 38 219Q69 256 126 258Z"/></g><path d="M54 318Q40 288 49 266Q14 262 5 288Q23 321 54 318Z" fill="#8EAF70"/></svg>';
-  const butterflyOne = '<svg class="sq-forest-butterfly sq-forest-butterfly--one" viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg"><path d="M50 39C22 0 0 17 15 45C26 65 41 55 50 39Z" fill="#D9F99D" fill-opacity=".72"/><path d="M50 39C78 0 100 17 85 45C74 65 59 55 50 39Z" fill="#FACC15" fill-opacity=".68"/><path d="M50 34V64M50 35Q38 13 30 10M50 35Q62 13 70 10" fill="none" stroke="#E8F8C0" stroke-width="2" stroke-linecap="round"/></svg>';
-  const butterflyTwo = '<svg class="sq-forest-butterfly sq-forest-butterfly--two" viewBox="0 0 100 76" xmlns="http://www.w3.org/2000/svg"><path d="M50 39C22 0 0 17 15 45C26 65 41 55 50 39Z" fill="#A7F3D0" fill-opacity=".72"/><path d="M50 39C78 0 100 17 85 45C74 65 59 55 50 39Z" fill="#10B981" fill-opacity=".68"/><path d="M50 34V64" stroke="#D1FAE5" stroke-width="2" stroke-linecap="round"/></svg>';
-
-  return '<div class="sq-forest-atmosphere" aria-hidden="true">' +
-    '<div class="sq-forest-sky-mist"></div><div class="sq-forest-god-rays"></div>' +
-    landscape + leftFern + rightFern + butterflyOne + butterflyTwo +
-    '<div class="sq-forest-firefly-field">' + fireflies + '</div>' +
-    '<div class="sq-forest-spore-field">' + spores + '</div><div class="sq-forest-vignette"></div></div>';
-}
-
 function renderForestGameHUD() {
   return '<div class="sq-forest-hud-wrap"><header class="sq-forest-game-hud" aria-label="Status penjelajah">' +
     '<div class="sq-forest-hud-player"><span class="sq-forest-hud-avatar" aria-hidden="true">A</span>' +
-    '<span class="sq-forest-hud-identity"><strong>Alyssa Sheezan</strong><small><span data-sq-forest-level>LVL --</span><i aria-hidden="true">·</i> FOREST EXPLORER</small></span>' +
+    '<span class="sq-forest-hud-identity"><strong>Penjelajah</strong><small><span data-sq-forest-level>LVL --</span><i aria-hidden="true">·</i> PENJELAJAH BIOLOGI</small></span>' +
     '<span class="sq-forest-hud-xp"><span class="sq-forest-hud-xp-track"><i data-sq-forest-xp-fill></i></span><small data-sq-forest-xp-copy>XP sedang disinkronkan…</small></span></div>' +
     '<a class="sq-forest-hud-quest" href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas"><span class="sq-forest-quest-pulse" aria-hidden="true"></span>' +
-    '<span><small>ACTIVE QUEST</small><strong>Amati 12 Spesimen</strong><em>+100 XP</em></span><span class="sq-forest-quest-badge" aria-label="Badge quest">✦</span></a>' +
+    '<span><small>MISI AKTIF</small><strong>Amati 12 Spesimen</strong><em>+100 XP</em></span><span class="sq-forest-quest-badge" aria-label="Badge quest">✦</span></a>' +
     '</header></div>';
 }
 
@@ -142,11 +107,11 @@ function renderClassificationHero() {
             <span class="sq-museum-hero-kicker">NATURAL HISTORY MUSEUM · SCIENCE COLLECTION</span>
             <h1 id="sq-museum-title" class="sq-klasifikasi-hero-title">Klasifikasi Makhluk Hidup<span>.</span></h1>
             <p class="sq-klasifikasi-hero-subtitle">Sebuah arsip kehidupan, dirawat melalui pengamatan dan pengetahuan.</p>
-            <p class="sq-klasifikasi-hero-description">
-              Selamat datang di galeri sejarah alam. Amati karakteristik organisme,
-              telusuri persamaan dan perbedaannya, lalu temukan alasan setiap spesimen
-              ditempatkan dalam kingdom yang tepat.
-            </p>
+            <article class="museum-placard placard--panel sq-museum-hero-description">
+              <header class="museum-placard-header"><span class="museum-placard-catalog">CAT. 02 — 001</span><span class="museum-placard-category">DESKRIPSI PAMERAN</span></header>
+              <p class="sq-klasifikasi-hero-description">Amati ciri setiap organisme, bandingkan persamaannya, lalu telusuri alasan pengelompokannya ke dalam kingdom.</p>
+              <footer class="museum-placard-footer">Catatan Kurator · Ruang Biologi</footer>
+            </article>
             <div class="sq-museum-hero-meta" aria-label="Informasi pameran">
               <span>12 SPESIMEN TERKURASI</span><i aria-hidden="true"></i><span>4 KINGDOM</span><i aria-hidden="true"></i><span>IPA · KELAS VII</span>
             </div>
@@ -187,7 +152,7 @@ function renderClassificationHero() {
 }
 
 /* =========================================================
-03. LEARNING OBJECTIVES
+03. KOLEKSI ATLAS ORGANISME
 ========================================================= */
 
 function renderOrganismAtlas(classificationFilter, organismCards) {
@@ -195,10 +160,10 @@ function renderOrganismAtlas(classificationFilter, organismCards) {
     <section class="sq-klasifikasi-atlas sq-museum-atlas" id="sq-klasifikasi-atlas" aria-labelledby="sq-museum-atlas-title">
       <div class="sq-container">
         <header class="sq-klasifikasi-section-heading sq-museum-atlas-heading">
-          <span class="sq-klasifikasi-eyebrow">01 — THE SPECIMEN GALLERY</span>
+          <span class="sq-klasifikasi-eyebrow">01 — GALERI SPESIMEN</span>
           <h2 id="sq-museum-atlas-title">Koleksi kehidupan.</h2>
-          <p>Setiap etalase menyimpan kisah organisme. Pilih sayap pameran untuk menelusuri ciri, kingdom, dan habitatnya.</p>
-          <span class="sq-museum-atlas-total"><strong>12</strong><small>CATALOGUED SPECIMENS</small></span>
+          <p>Setiap etalase menyimpan kisah organisme. Pilih kelompok untuk menelusuri ciri, kingdom, dan habitatnya.</p>
+          <span class="sq-museum-atlas-total"><strong>12</strong><small>SPESIMEN TERKATALOG</small></span>
         </header>
 
         <div class="sq-klasifikasi-filter-container sq-museum-filter-container" data-sq-klasifikasi-filter>
@@ -214,19 +179,20 @@ function renderOrganismAtlas(classificationFilter, organismCards) {
 }
 
 /* =========================================================
-05. ORGANISM DETAIL SECTION
+04. CATATAN KURATOR
 ========================================================= */
 
 function renderFieldNotes() {
   return `
     <section class="sq-klasifikasi-field-notes sq-museum-curator-note" aria-labelledby="sq-field-notes-title">
       <div class="sq-container sq-field-notes-layout">
-        <div class="sq-field-notes-copy">
-          <span class="sq-klasifikasi-eyebrow">CURATOR’S NOTE · 01</span>
+        <article class="sq-field-notes-copy museum-placard placard--quote">
+          <header class="museum-placard-header"><span class="museum-placard-catalog">CAT. 02 — 014</span><span class="museum-placard-category">CATATAN KURATOR</span></header>
           <h2 id="sq-field-notes-title">Setiap spesimen menyimpan petunjuk kehidupan.</h2>
-          <p>Perhatikan bentuk, struktur, dan kebiasaan organisme. Dari detail yang tampak, kita dapat membaca hubungan antara makhluk hidup dan lingkungan tempatnya bertahan.</p>
-          <span class="sq-field-notes-hand">Observe carefully. Understand deeply.</span>
-        </div>
+          <p>Amati bentuk, struktur, dan kebiasaan organisme. Detail tersebut membantu kita memahami hubungan antara makhluk hidup dan lingkungannya.</p>
+          <span class="sq-field-notes-hand">Amati dengan saksama, pahami dengan mendalam.</span>
+          <footer class="museum-placard-footer">Catatan Kurator · Pengamatan morfologi</footer>
+        </article>
         <figure class="sq-field-note-photo sq-field-note-photo--large">
           <img src="${biologyArchive}" alt="Ruang pamer koleksi sejarah alam" loading="lazy">
           <figcaption><span>FIG. 01</span> Ruang koleksi sejarah alam</figcaption>
@@ -243,22 +209,22 @@ function renderFieldNotes() {
 
 function renderSpecimenGallery() {
   const specimens = [
-    { number: 'ARCHIVE 001', title: 'Herbarium studies', src: plantSpecimen, alt: 'Spesimen daun suplir pada kertas herbarium', className: 'plant' },
-    { number: 'ARCHIVE 002', title: 'The wing collection', src: animalSpecimen, alt: 'Kupu-kupu dalam koleksi spesimen zoologi', className: 'insect' },
-    { number: 'ARCHIVE 003', title: 'Mycology studies', src: fungiSpecimen, alt: 'Spesimen jamur dan mikroorganisme', className: 'fungi' },
-    { number: 'HABITAT 004', title: 'Rainforest specimens', src: rainforestHabitat, alt: 'Habitat hutan hujan tropis', className: 'forest' },
-    { number: 'HABITAT 005', title: 'Aquatic life', src: aquaticHabitat, alt: 'Habitat terumbu karang dan kehidupan perairan', className: 'water' },
+    { number: 'ARCHIVE 001', title: 'Koleksi herbarium', src: plantSpecimen, alt: 'Spesimen daun suplir pada kertas herbarium', className: 'plant' },
+    { number: 'ARCHIVE 002', title: 'Koleksi sayap', src: animalSpecimen, alt: 'Kupu-kupu dalam koleksi spesimen zoologi', className: 'insect' },
+    { number: 'ARCHIVE 003', title: 'Kajian jamur', src: fungiSpecimen, alt: 'Spesimen jamur dan mikroorganisme', className: 'fungi' },
+    { number: 'HABITAT 004', title: 'Spesimen hutan hujan', src: rainforestHabitat, alt: 'Habitat hutan hujan tropis', className: 'forest' },
+    { number: 'HABITAT 005', title: 'Kehidupan perairan', src: aquaticHabitat, alt: 'Habitat terumbu karang dan kehidupan perairan', className: 'water' },
   ];
   return `
     <section class="sq-klasifikasi-gallery sq-museum-visual-index" aria-labelledby="sq-gallery-title">
       <div class="sq-container">
         <header class="sq-klasifikasi-section-heading">
-          <span class="sq-klasifikasi-eyebrow">02 — VISUAL INDEX · 05 RECORDS</span>
+          <span class="sq-klasifikasi-eyebrow">03 — GALERI FRAGMEN · 05 CATATAN</span>
           <h2 id="sq-gallery-title">Fragmen dari koleksi.</h2>
           <p>Catatan visual yang memperlihatkan keragaman bentuk dan habitat dari dunia kehidupan.</p>
         </header>
         <div class="sq-specimen-gallery">
-          ${specimens.map((item) => `<figure class="sq-specimen-tile sq-specimen-tile--${item.className}"><button type="button" data-sq-specimen-open data-image="${item.src}" data-alt="${item.alt}" aria-label="Perbesar: ${item.title}"><img src="${item.src}" alt="${item.alt}" loading="lazy"><span class="sq-specimen-zoom" aria-hidden="true">↗</span></button><figcaption><span>${item.number}</span><strong>${item.title}</strong></figcaption></figure>`).join('')}
+          ${specimens.map((item) => `<figure class="sq-specimen-tile museum-placard placard--label sq-specimen-tile--${item.className}"><button class="museum-specimen-mount" type="button" data-sq-specimen-open data-image="${item.src}" data-alt="${item.alt}" aria-label="Perbesar: ${item.title}"><img src="${item.src}" alt="${item.alt}" loading="lazy"><span class="sq-specimen-zoom" aria-hidden="true">↗</span></button><figcaption class="museum-placard-caption"><span>${item.number}</span><strong>${item.title}</strong></figcaption></figure>`).join('')}
         </div>
       </div>
       <dialog class="sq-specimen-dialog" data-sq-specimen-dialog aria-label="Tampilan spesimen"><button type="button" data-sq-specimen-close aria-label="Tutup gambar">×</button><img alt=""></dialog>
@@ -267,25 +233,84 @@ function renderSpecimenGallery() {
 }
 
 function renderHabitatStory() {
-  return `<section class="sq-klasifikasi-habitat sq-museum-habitat" aria-labelledby="sq-habitat-title"><div class="sq-habitat-image" style="--habitat-image:url('${rainforestHabitat}')" role="img" aria-label="Habitat hutan hujan tropis yang menjadi ruang hidup beragam organisme"></div><div class="sq-habitat-note"><span class="sq-klasifikasi-eyebrow">03 — HABITAT RECORD</span><h2 id="sq-habitat-title">Kehidupan selalu terhubung dengan tempatnya.</h2><p>Habitat memberi konteks bagi setiap spesimen. Suhu, air, cahaya, dan ketersediaan makanan membentuk cara organisme hidup dan beradaptasi.</p><a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Kembali ke katalog <span aria-hidden="true">→</span></a></div><span class="sq-habitat-index" aria-hidden="true">ARCHIVE<br>02 / 04</span></section>`;
+  return `
+    <section class="sq-klasifikasi-habitat sq-museum-habitat" aria-labelledby="sq-habitat-title">
+      <div class="sq-habitat-image" style="--habitat-image:url('${rainforestHabitat}')" role="img" aria-label="Habitat hutan hujan tropis yang menjadi ruang hidup beragam organisme"></div>
+      <article class="sq-habitat-note museum-placard placard--panel placard--blue">
+        <header class="museum-placard-header"><span class="museum-placard-catalog">CAT. 02 — 021</span><span class="museum-placard-category">04 — CATATAN HABITAT</span></header>
+        <h2 id="sq-habitat-title">Kehidupan selalu terhubung dengan tempatnya.</h2>
+        <p>Habitat menyediakan air, cahaya, suhu, dan makanan. Faktor-faktor ini memengaruhi cara organisme bertahan dan beradaptasi.</p>
+        <a href="#sq-klasifikasi-atlas" data-sq-klasifikasi-scroll="sq-klasifikasi-atlas">Kembali ke katalog <span aria-hidden="true">→</span></a>
+        <footer class="museum-placard-footer">Catatan Kurator · Organisme dan habitat</footer>
+      </article>
+      <span class="sq-habitat-index" aria-hidden="true">ROOM 02<br>04 / HABITAT</span>
+    </section>
+  `;
 }
 
 function renderLearningMethod() {
   const activities = [
-    ['01', 'Materi interaktif', 'Pelajari catatan bab dan submateri yang tersedia dari server.'],
-    ['02', 'Koleksi visual', 'Amati detail organisme pada atlas spesimen halaman ini.'],
-    ['03', 'Catatan spesimen', 'Baca kembali ciri-ciri organisme dan dasar pengelompokannya.'],
+    ['01', 'Amati spesimen', 'Perhatikan bentuk dan bagian tubuh organisme.'],
+    ['02', 'Bandingkan ciri', 'Temukan persamaan dan perbedaan antarkelompok.'],
+    ['03', 'Tarik kesimpulan', 'Gunakan bukti pengamatan untuk menentukan kingdom.'],
   ];
-  return `<section class="sq-klasifikasi-method"><div class="sq-container"><header class="sq-klasifikasi-section-heading"><span class="sq-klasifikasi-eyebrow">CATATAN KEGIATAN</span><h2>Learn through exploration</h2><p>Belajar dengan mengamati, membaca, dan mencoba.</p></header><div class="sq-method-notes">${activities.map(([number,title,copy]) => `<article><span>${number}</span><div><h3>${title}</h3><p>${copy}</p></div><b aria-hidden="true">✳</b></article>`).join('')}</div></div></section>`;
+  return `
+    <section class="sq-klasifikasi-method" aria-labelledby="sq-method-title">
+      <div class="sq-container">
+        <header class="sq-klasifikasi-section-heading">
+          <span class="sq-klasifikasi-eyebrow">05 — METODE PENGAMATAN</span>
+          <h2 id="sq-method-title">Belajar melalui penjelajahan.</h2>
+          <p>Ikuti langkah sederhana untuk membaca setiap spesimen.</p>
+        </header>
+        <div class="sq-method-notes">
+          ${activities.map(([number,title,copy]) => `
+            <article class="museum-placard placard--note">
+              <header class="museum-placard-header"><span class="museum-placard-catalog">LANGKAH ${number}</span><span class="museum-placard-category">METODE ILMIAH</span></header>
+              <span class="sq-method-step-number">${number}</span>
+              <div><h3>${title}</h3><p>${copy}</p></div>
+              <footer class="museum-placard-footer">Catatan Lapangan · Pengamatan</footer>
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderChapterLearning() {
+  return `
+    <section class="sq-klasifikasi-chapter" aria-labelledby="sq-chapter-heading">
+      <div class="sq-container">
+        <header class="sq-klasifikasi-section-heading">
+          <span class="sq-klasifikasi-eyebrow">06 — MATERI DAN TANTANGAN</span>
+          <h2 id="sq-chapter-heading">Uji hasil pengamatanmu.</h2>
+          <p>Baca materi yang tersedia, lalu kerjakan tantangan untuk memeriksa pemahamanmu.</p>
+        </header>
+      </div>
+      ${renderChapterContainer()}
+    </section>
+  `;
 }
 
 function renderFinalCTA() {
-  return `<section class="sq-klasifikasi-closing sq-museum-closing" data-sq-klasifikasi-closing aria-labelledby="sq-closing-title"><div class="sq-closing-leaf sq-closing-leaf--one" aria-hidden="true">✧</div><div class="sq-closing-leaf sq-closing-leaf--two" aria-hidden="true">✧</div><div class="sq-container"><span>THE NATURAL HISTORY ARCHIVE · EXHIBIT 02</span><h2 id="sq-closing-title">Keep observing. Keep discovering.</h2><p>Perjalanan memahami kehidupan berlanjut melalui pengamatan, pertanyaan, dan penemuan baru.</p><a href="/login" data-api-continue-learning>Masuk dan Lanjutkan Belajar <span aria-hidden="true">→</span></a></div></section>`;
+  return `
+    <section class="sq-klasifikasi-closing sq-museum-closing" data-sq-klasifikasi-closing aria-labelledby="sq-closing-title">
+      <div class="sq-container">
+        <article class="museum-placard placard--panel placard--dark">
+          <header class="museum-placard-header"><span class="museum-placard-catalog">EXHIBIT 02 · 07</span><span class="museum-placard-category">PENUTUP PAMERAN</span></header>
+          <h2 id="sq-closing-title">Terus mengamati. Terus menemukan.</h2>
+          <p>Setiap pengamatan membuka pertanyaan baru. Lanjutkan perjalanan sainsmu melalui materi berikutnya.</p>
+          <a href="/login" data-api-continue-learning>Masuk dan Lanjutkan Belajar <span aria-hidden="true">→</span></a>
+          <footer class="museum-placard-footer">Natural History Museum · SciQuest 7</footer>
+        </article>
+      </div>
+    </section>
+  `;
 }
 
 
 /* =========================================================
-07. PAGE RENDERER
+08. RENDERER HALAMAN
 ========================================================= */
 
 export function renderPage({ state, navigate }) {
@@ -360,8 +385,6 @@ export function renderPage({ state, navigate }) {
       ${renderForestGameHUD()}
       ${renderClassificationHero()}
 
-      ${renderChapterContainer()}
-
       ${renderOrganismAtlas(
         classificationFilter,
         organismCards
@@ -374,6 +397,10 @@ export function renderPage({ state, navigate }) {
       ${renderSpecimenGallery()}
 
       ${renderHabitatStory()}
+
+      ${renderLearningMethod()}
+
+      ${renderChapterLearning()}
 
       ${renderFinalCTA()}
       ${renderForestLumi()}
@@ -432,40 +459,29 @@ export function renderPage({ state, navigate }) {
         if (forestXpCopy) forestXpCopy.textContent = 'Masuk untuk menyinkronkan XP';
       }
 
-      /* Parallax uses one passive scroll listener + one RAF write per frame. */
-      const forestRoot = outlet.querySelector('[data-sq-forest-world]');
-      const forestLayers = Array.from(outlet.querySelectorAll('[data-sq-forest-parallax]'));
+      /* Lumi memberi panduan sesuai ruang pamer yang sedang dibaca. */
       const forestLumi = outlet.querySelector('.sq-forest-lumi');
       const forestLumiToggle = outlet.querySelector('[data-sq-forest-lumi-toggle]');
       const forestLumiTip = outlet.querySelector('[data-sq-forest-lumi-tip]');
-      const forestReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-      const forestMessages = [
-        { selector: '.sq-klasifikasi-hero', text: 'Selamat datang di Natural History Archive. Mari mulai dari satu spesimen.' },
-        { selector: '#sq-chapter-learning', text: 'Buka jurnal materi untuk memahami ciri dan pengelompokan kehidupan.' },
-        { selector: '#sq-klasifikasi-atlas', text: 'Pilih sayap pameran untuk menyaring 12 spesimen dan membuka catatan kurator.' },
-        { selector: '.sq-klasifikasi-field-notes', text: 'Amati detail spesimen; setiap ciri menyimpan petunjuk klasifikasi.' },
-        { selector: '.sq-klasifikasi-habitat', text: 'Telusuri hubungan spesimen dengan habitat dan cara hidupnya.' }
+      const museumMessages = [
+        { selector: '.sq-klasifikasi-hero', text: 'Selamat datang. Mulailah dengan membaca pengantar pameran.' },
+        { selector: '#sq-klasifikasi-atlas', text: 'Pilih kategori untuk menyaring koleksi spesimen.' },
+        { selector: '.sq-klasifikasi-field-notes', text: 'Baca catatan kurator dan amati ciri yang paling menonjol.' },
+        { selector: '.sq-klasifikasi-habitat', text: 'Hubungkan karakteristik organisme dengan habitatnya.' },
+        { selector: '#sq-chapter-learning', text: 'Gunakan materi dan tantangan untuk menguji pemahaman.' }
       ];
-      let forestScrollFrame = 0;
-      const updateForestOnScroll = () => {
-        if (forestScrollFrame || !forestPageActive) return;
-        forestScrollFrame = window.requestAnimationFrame(() => {
-          forestScrollFrame = 0;
-          if (!forestReducedMotion) {
-            const scrollDistance = Math.min(window.scrollY || 0, 1800);
-            forestLayers.forEach((layer) => {
-              const speed = Number(layer.dataset.sqForestParallax) || 0;
-              layer.style.transform = 'translate3d(0,' + (scrollDistance * speed).toFixed(1) + 'px,0)';
-            });
-          }
-          if (forestLumiTip) {
-            let message = forestMessages[0].text;
-            forestMessages.forEach((item) => {
-              const target = outlet.querySelector(item.selector);
-              if (target && target.getBoundingClientRect().top < window.innerHeight * .64) message = item.text;
-            });
-            forestLumiTip.textContent = message;
-          }
+      let museumScrollFrame = 0;
+      const updateLumiOnScroll = () => {
+        if (museumScrollFrame || !forestPageActive) return;
+        museumScrollFrame = window.requestAnimationFrame(() => {
+          museumScrollFrame = 0;
+          if (!forestLumiTip) return;
+          let message = museumMessages[0].text;
+          museumMessages.forEach((item) => {
+            const target = outlet.querySelector(item.selector);
+            if (target && target.getBoundingClientRect().top < window.innerHeight * .64) message = item.text;
+          });
+          forestLumiTip.textContent = message;
         });
       };
       const toggleForestLumi = () => {
@@ -473,13 +489,13 @@ export function renderPage({ state, navigate }) {
         forestLumiToggle?.setAttribute('aria-expanded', String(isOpen));
       };
       forestLumiToggle?.addEventListener('click', toggleForestLumi);
-      window.addEventListener('scroll', updateForestOnScroll, { passive: true });
-      updateForestOnScroll();
+      window.addEventListener('scroll', updateLumiOnScroll, { passive: true });
+      updateLumiOnScroll();
       cleanupFunctions.push(() => {
         forestPageActive = false;
         forestLumiToggle?.removeEventListener('click', toggleForestLumi);
-        window.removeEventListener('scroll', updateForestOnScroll);
-        if (forestScrollFrame) window.cancelAnimationFrame(forestScrollFrame);
+        window.removeEventListener('scroll', updateLumiOnScroll);
+        if (museumScrollFrame) window.cancelAnimationFrame(museumScrollFrame);
       });
 
       const closingCTA = outlet.querySelector('[data-sq-klasifikasi-closing]');
