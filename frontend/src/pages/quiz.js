@@ -1291,12 +1291,20 @@ export function renderPage({ state, navigate } = {}) {
         ? 'XP untuk kuis ini sudah diklaim sebelumnya'
         : 'Raih nilai minimal KKM untuk mendapatkan XP';
 
-    xpContainer.innerHTML = `
-      <div class="sq-quiz-question-card-header">
-        <span class="sq-quiz-question-label">${escapeHTML(statusText)}</span>
-        <span class="sq-quiz-question-type">${escapeHTML(xpText)}</span>
-      </div>
-    `;
+    xpContainer.innerHTML = xpEarned > 0
+      ? `
+        <div class="sq-quiz-results-xp-banner">
+          <span>REWARD DITERIMA</span>
+          <strong data-quiz-xp-count="${xpEarned}">+0 XP</strong>
+          <small>${escapeHTML(statusText)}</small>
+        </div>
+      `
+      : `
+        <div class="sq-quiz-question-card-header">
+          <span class="sq-quiz-question-label">${escapeHTML(statusText)}</span>
+          <span class="sq-quiz-question-type">${escapeHTML(xpText)}</span>
+        </div>
+      `;
   }
 
 
@@ -1437,6 +1445,22 @@ export function renderPage({ state, navigate } = {}) {
         duration: 0.85,
         ease: 'power2.out'
       });
+    }
+
+    const xpCount = root.querySelector('[data-quiz-xp-count]');
+    if (xpCount) {
+      const finalXP = Number(xpCount.getAttribute('data-quiz-xp-count') || 0);
+      if (reducedMotion) {
+        xpCount.textContent = '+' + Math.round(finalXP) + ' XP';
+      } else {
+        const xpCounter = { value: 0 };
+        gsap.to(xpCounter, {
+          value: finalXP,
+          duration: 0.75,
+          ease: 'power2.out',
+          onUpdate: () => { xpCount.textContent = '+' + Math.round(xpCounter.value) + ' XP'; }
+        });
+      }
     }
     requestAnimationFrame(() => drawerButton?.focus({ preventScroll: true }));
   }
