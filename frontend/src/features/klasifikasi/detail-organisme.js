@@ -1501,7 +1501,7 @@ function renderOrganismDetails(
 
   return `
 
-    <article class="sq-organism-detail-panel sq-3d-scene sq-stage-transition">
+    <article class="sq-organism-detail-panel sq-3d-scene sq-stage-transition museum-placard placard--panel">
 
 
       <!-- SPECIMEN VISUAL -->
@@ -1564,7 +1564,10 @@ function renderOrganismDetails(
       <!-- SPECIMEN INFORMATION -->
 
       <div class="sq-organism-detail-content">
-
+        <header class="museum-placard-header">
+          <span class="museum-placard-catalog">CAT. NO. ${String(specimenIndex + 1).padStart(3, '0')}</span>
+          <span class="museum-placard-category">${category}</span>
+        </header>
 
         <div class="sq-organism-detail-heading">
 
