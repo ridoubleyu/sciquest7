@@ -1132,9 +1132,10 @@ export function createQuizEngine({
       backendResult.correctCount ?? 0
     );
 
+    const answeredQuestions = getAnsweredCount();
     const wrongAnswers = Math.max(
       0,
-      totalQuestions - correctAnswers
+      Number(backendResult.wrongCount ?? backendResult.wrong_count ?? (answeredQuestions - correctAnswers))
     );
 
     const score = Number(backendResult.score ?? 0);
@@ -1188,13 +1189,10 @@ export function createQuizEngine({
           )
         : [];
 
-      const isCorrect = serverItem
-        ? Boolean(
-            serverItem.isCorrect ??
-            serverItem.is_correct ??
-            false
-          )
-        : null;
+      const rawJudgement = serverItem?.isCorrect ?? serverItem?.is_correct;
+      const isCorrect = typeof rawJudgement === 'boolean'
+        ? rawJudgement
+        : rawJudgement == null ? null : Boolean(rawJudgement);
 
       return {
         questionNumber: index + 1,
@@ -1239,7 +1237,7 @@ export function createQuizEngine({
       theme: activeQuiz.theme || 'general',
       difficulty: activeQuiz.difficulty ?? null,
       totalQuestions,
-      answeredQuestions: getAnsweredCount(),
+      answeredQuestions,
       unansweredQuestions: Math.max(0, totalQuestions - getAnsweredCount()),
       correctAnswers,
       wrongAnswers,
