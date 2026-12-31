@@ -469,6 +469,7 @@ export function renderPage({ state, navigate }) {
     });
   };
 
+
   const mountDashboardSplash = () => {
     if (dashboardSplash || !document.body) return;
     const splash = document.createElement('section');
@@ -478,88 +479,64 @@ export function renderPage({ state, navigate }) {
     splash.setAttribute('aria-modal', 'true');
     splash.setAttribute('aria-labelledby', 'sq-student-splash-title');
     splash.innerHTML = [
-      '<div class="sq-student-splash-forest" aria-hidden="true">',
-        '<div class="sq-student-splash-forest-light"></div>',
-        '<svg class="sq-student-splash-forest-layer sq-student-splash-forest-layer--back" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice">',
-          '<path fill="#2F6F7E" opacity=".44" d="M0 360 90 290 180 348 285 235 395 340 510 248 625 338 760 220 880 324 1010 230 1120 330 1245 242 1370 340 1490 252 1600 332V700H0Z"/>',
-          '<g fill="#17384C" opacity=".58"><path d="M40 420 105 165 170 420Z M77 315 105 95 133 315Z M280 425 355 130 430 425Z M322 300 355 55 388 300Z M1180 430 1255 130 1330 430Z M1220 300 1255 42 1290 300Z M1430 430 1505 150 1580 430Z"/></g>',
-          '<path fill="#557F87" opacity=".38" d="M0 455Q240 365 450 430T850 410T1250 425T1600 390V700H0Z"/>',
-        '</svg>',
-        '<svg class="sq-student-splash-forest-layer sq-student-splash-forest-layer--mid" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice">',
-          '<path fill="#173D4B" opacity=".76" d="M0 505Q180 400 365 470T740 455T1120 468T1600 425V700H0Z"/>',
-          '<g fill="#102B3D" opacity=".9"><path d="M0 700V430L76 700Z M62 700 150 360 238 700Z M188 700 260 445 332 700Z M360 700 450 375 540 700Z M1010 700 1094 395 1178 700Z M1180 700 1270 342 1360 700Z M1360 700 1450 420 1540 700Z M1500 700 1570 475 1640 700Z"/></g>',
-          '<path fill="#2F6F7E" opacity=".34" d="M0 560Q260 500 490 555T950 538T1330 540T1600 520V700H0Z"/>',
-        '</svg>',
-        '<svg class="sq-student-splash-forest-layer sq-student-splash-forest-layer--front" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice">',
-          '<path fill="#0D1B2A" d="M0 610Q180 550 360 605T760 590T1180 605T1600 565V700H0Z"/>',
-          '<g fill="#0B1827"><path d="M0 700V530L90 700Z M70 700 180 440 290 700Z M240 700 320 535 400 700Z M1190 700 1285 475 1380 700Z M1350 700 1460 440 1570 700Z M1510 700 1585 535 1660 700Z"/></g>',
-          '<path fill="#7FB77E" opacity=".35" d="M0 660Q200 620 400 655T800 648T1200 650T1600 630V700H0Z"/>',
-        '</svg>',
-        '<span class="sq-student-splash-firefly sq-student-splash-firefly--one"></span>',
-        '<span class="sq-student-splash-firefly sq-student-splash-firefly--two"></span>',
-        '<span class="sq-student-splash-firefly sq-student-splash-firefly--three"></span>',
-        '<span class="sq-student-splash-firefly sq-student-splash-firefly--four"></span>',
-        '<span class="sq-student-splash-firefly sq-student-splash-firefly--five"></span>',
-        '<span class="sq-student-splash-firefly sq-student-splash-firefly--six"></span>',
-      '</div>',
+      '<div class="sq-student-splash-aurora" aria-hidden="true"></div>',
+      '<div class="sq-student-splash-stars" aria-hidden="true"></div>',
       '<div class="sq-student-splash-card">',
         '<header class="sq-student-splash-topbar">',
           '<span class="sq-student-splash-brand"><b>S7</b><span>SCIQUEST <strong>7</strong><small>SCIENCE ADVENTURE</small></span></span>',
           '<span class="sq-student-splash-status"><i></i><span data-sq-splash-status>MENYIAPKAN PLAYER PROFILE</span></span>',
         '</header>',
         '<main class="sq-student-splash-main">',
-          '<section class="sq-student-splash-character" aria-label="Profil karakter Lumi dan status penjelajah">',
-            '<div class="sq-student-splash-profile">',
-              '<p class="sq-student-splash-kicker"><span>✦</span> PLAYER PROFILE · SCIENCE EXPLORER</p>',
-              '<h2 id="sq-student-splash-title">Halo,<br><em data-sq-splash-name>Explorer</em>!</h2>',
-              '<div class="sq-student-splash-level-row"><strong data-sq-splash-level>LEVEL …</strong><span data-sq-splash-xp>XP Menyinkronkan…</span></div>',
-              '<div class="sq-student-splash-badges" data-sq-splash-badges aria-label="Lencana dari subbab yang tuntas"><span class="sq-student-splash-badge-empty">Memuat lencana pencapaian…</span></div>',
+          '<section class="sq-student-splash-copy" aria-label="Selamat datang kembali">',
+            '<p class="sq-student-splash-kicker"><span>✦</span> YOUR NEXT DISCOVERY STARTS HERE</p>',
+            '<p class="sq-student-splash-overline">MISSION CONTROL · PLAYER ENTRY</p>',
+            '<div class="sq-rpg-scan-wrap sq-student-splash-title-wrap"><h2 id="sq-student-splash-title">Welcome back,<br><em data-sq-splash-name>Explorer</em>!</h2></div>',
+            '<p class="sq-student-splash-description">Setiap rasa ingin tahu membuka dunia baru. Siapkan dirimu untuk menemukan, mencoba, dan mengumpulkan pengalaman sains.</p>',
+            '<div class="sq-student-splash-mission-tags" aria-label="Area petualangan">',
+              '<span><i>01</i> DISCOVER</span><span><i>02</i> EXPERIMENT</span><span><i>03</i> LEVEL UP</span>',
             '</div>',
+            '<div class="sq-student-splash-actions">',
+              '<button type="button" class="sq-student-splash-start" data-sq-splash-start><span class="sq-student-splash-start-icon" aria-hidden="true">▶</span><span>MULAI PETUALANGAN</span><b aria-hidden="true">↗</b></button>',
+              '<button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro</button>',
+            '</div>',
+          '</section>',
+          '<section class="sq-student-splash-player" aria-label="Kartu karakter penjelajah">',
+            renderCharacterForest('sq-student-splash-scene'),
+            '<div class="sq-student-splash-player-vignette" aria-hidden="true"></div>',
             '<div class="sq-student-splash-xp-rail" aria-label="Progres XP menuju level berikutnya">',
               '<span class="sq-student-splash-xp-star" aria-hidden="true">★</span>',
-              '<span class="sq-student-splash-xp-track"><i data-sq-splash-ring data-sq-splash-xp-bar style="--sq-splash-xp-fill:0%"></i></span>',
+              '<span class="sq-student-splash-xp-track"><i data-sq-splash-ring class="sq-student-splash-xp-fill" style="--sq-splash-xp-fill:0%"></i></span>',
               '<small>XP</small>',
             '</div>',
+            '<div class="sq-student-splash-player-info">',
+              '<div class="sq-student-splash-heart-row" data-sq-splash-badges aria-label="Bintang dari subbab yang tuntas">',
+                '<span class="sq-student-splash-heart is-muted" aria-hidden="true">★</span><span class="sq-student-splash-heart is-muted" aria-hidden="true">★</span><span class="sq-student-splash-heart is-muted" aria-hidden="true">★</span><span class="sq-student-splash-heart is-muted" aria-hidden="true">★</span><span class="sq-student-splash-heart is-muted" aria-hidden="true">★</span><small class="sq-student-splash-heart-count">Menyinkronkan…</small>',
+              '</div>',
+              '<strong class="sq-student-splash-player-name" data-sq-splash-player-name>Explorer</strong>',
+              '<div class="sq-student-splash-player-level"><span data-sq-splash-level>LEVEL …</span><b data-sq-splash-xp>Menyinkronkan…</b></div>',
+              '<small class="sq-student-splash-xp-caption" data-sq-splash-xp-caption>Menyiapkan pengalaman…</small>',
+              '<small class="sq-student-splash-lessons" data-sq-splash-lessons>Menyinkronkan…</small>',
+            '</div>',
             '<div class="sq-student-splash-character-stage" data-sq-mascot-stage="splash">',
-              '<span class="sq-student-splash-stage-halo" aria-hidden="true"></span>',
+              '<span class="sq-student-splash-stage-platform" aria-hidden="true"></span>',
               '<img class="sq-student-splash-mascot sq-mascot-motion--float" src="' + escapeAttribute(mascotImage) + '" alt="Lumi, maskot SciQuest 7, siap menemanimu menjelajah dunia sains" data-sq-mascot-motion="float">',
               '<span class="sq-student-splash-character-caption">LUMI · YOUR GUIDE</span>',
             '</div>',
+            '<nav class="sq-student-splash-side-hexes" aria-label="Shortcut dunia sains">',
+              '<a class="sq-student-splash-mini-hex" href="/materi" data-dashboard-route data-sq-splash-hex aria-label="Buka Materi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c3.1-.9 5.7-.6 8 1.1 2.3-1.7 4.9-2 8-1.1v13c-3.1-.9-5.7-.6-8 1.1-2.3-1.7-4.9-2-8-1.1zM12 6.6v13"/></svg><small>Materi</small></a>',
+              '<a class="sq-student-splash-mini-hex" href="/tantangan" data-dashboard-route data-sq-splash-hex aria-label="Buka Tantangan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.3 5.1L20 10l-5.7 1.9L12 17l-2.3-5.1L4 10l5.7-1.9zM18.5 16l1 2.1 2.1 1-2.1 1-1 2.1-1-2.1-2.1-1 2.1-1z"/></svg><small>Tantangan</small></a>',
+              '<a class="sq-student-splash-mini-hex" href="/expedition" data-dashboard-route data-sq-splash-hex aria-label="Buka Ekspedisi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.8 8.2-2.4 5.2-5.2 2.4 2.4-5.2z"/></svg><small>Ekspedisi</small></a>',
+            '</nav>',
+            '<nav class="sq-student-splash-bottom-hexes" aria-label="Menu karakter">',
+              '<a class="sq-student-splash-hex" href="/profil" data-dashboard-route data-sq-splash-hex aria-label="Buka Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5 20c.6-3.3 3-5 7-5s6.4 1.7 7 5"/></svg><small>Profil</small></a>',
+              '<a class="sq-student-splash-hex" href="/materi" data-dashboard-route data-sq-splash-hex aria-label="Buka Koleksi Materi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c3-.8 5.7-.5 8 1.2 2.3-1.7 5-2 8-1.2v13c-3-.8-5.7-.5-8 1.2-2.3-1.7-5-2-8-1.2zM12 6.7v13"/></svg><small>Koleksi</small></a>',
+              '<button type="button" class="sq-student-splash-hex sq-student-splash-hex--feature" data-sq-splash-start data-sq-splash-hex aria-label="Mulai petualangan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.8c.7 4.2-2.6 5.2-1.8 8.1.5 1.6 1.8 1.9 2.5 1 .8-1 .5-2.1.3-2.8 3.4 2.3 4.7 5 3.7 8.1-.8 2.6-3.1 4.1-6 4.1-3.5 0-6.1-2.3-6.1-5.6 0-2.1 1.2-4 3.2-5.6-.1 2.3.3 3.5 1.4 3.9-1-4.1.1-7.8 2.8-11.2z"/></svg><small>Mulai</small></button>',
+              '<a class="sq-student-splash-hex" href="/progres" data-dashboard-route data-sq-splash-hex aria-label="Buka Progres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10M12 16V5M17.5 16v-8"/></svg><small>Progres</small></a>',
+              '<a class="sq-student-splash-hex" href="/progres" data-dashboard-route data-sq-splash-hex aria-label="Lihat penghargaan dan XP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.8 2.6.9-5.5-4-3.9 5.5-.8z"/></svg><small>Reward</small></a>',
+            '</nav>',
           '</section>',
-          '<section class="sq-student-splash-chat" aria-label="Percakapan dengan Lumi">',
-            '<header class="sq-student-splash-chat-header">',
-              '<span class="sq-student-splash-chat-avatar"><img src="' + escapeAttribute(mascotImage) + '" alt=""></span>',
-              '<span><strong>Lumi</strong><small>Teman perjalanan sainsmu <i aria-hidden="true"></i> ONLINE</small></span>',
-              '<span class="sq-student-splash-chat-dots" aria-hidden="true">•••</span>',
-            '</header>',
-            '<div class="sq-student-splash-chat-thread">',
-              '<div class="sq-student-splash-message sq-student-splash-message--lumi"><span class="sq-student-splash-message-avatar" aria-hidden="true">✦</span><p data-sq-splash-greeting>Halo, Explorer! Siap menemukan sesuatu yang baru hari ini?</p></div>',
-              '<div class="sq-student-splash-message sq-student-splash-message--reply"><p data-sq-splash-progress-message>Sedang menyinkronkan progres belajarmu…</p></div>',
-              '<div class="sq-student-splash-preview">',
-                '<span class="sq-student-splash-preview-art" aria-hidden="true">◈</span>',
-                '<span class="sq-student-splash-preview-copy"><small data-sq-splash-preview-status>MENYIAPKAN KOLEKSI</small><strong data-sq-splash-preview-title>Menyinkronkan materi…</strong><em data-sq-splash-preview-copy>Mencari perjalanan terakhirmu</em></span>',
-                '<span class="sq-student-splash-preview-arrow" aria-hidden="true">↗</span>',
-              '</div>',
-            '</div>',
-            '<div class="sq-student-splash-chat-actions">',
-              '<button type="button" class="sq-student-splash-start" data-sq-splash-start><span aria-hidden="true">▶</span><span>MULAI PETUALANGAN</span><b aria-hidden="true">↗</b></button>',
-              '<div class="sq-student-splash-input" aria-label="Aksi cepat">',
-                '<span class="sq-student-splash-input-hint">Tulis pesan atau pilih aksi…</span>',
-                '<div class="sq-student-splash-quick-replies">',
-                  '<a href="/materi" data-dashboard-route data-sq-splash-continue>Lanjutkan belajar <span aria-hidden="true">↗</span></a>',
-                  '<a href="/expedition" data-dashboard-route>Mulai ekspedisi <span aria-hidden="true">↗</span></a>',
-                '</div>',
-              '</div>',
-            '</div>',
-          '</section>',
-          '<nav class="sq-student-splash-hex-menu" aria-label="Menu cepat SciQuest 7">',
-            '<a class="sq-student-splash-hex" href="/materi" data-dashboard-route aria-label="Buka Materi"><span aria-hidden="true">◈</span><small>Materi</small></a>',
-            '<a class="sq-student-splash-hex sq-student-splash-hex--feature" href="/tantangan" data-dashboard-route aria-label="Buka Tantangan"><span aria-hidden="true">✦</span><small>Tantangan</small></a>',
-            '<a class="sq-student-splash-hex" href="/expedition" data-dashboard-route aria-label="Buka Ekspedisi"><span aria-hidden="true">⌖</span><small>Ekspedisi</small></a>',
-            '<a class="sq-student-splash-hex" href="/progres" data-dashboard-route aria-label="Buka Progres"><span aria-hidden="true">▤</span><small>Progres</small></a>',
-          '</nav>',
         '</main>',
-        '<footer class="sq-student-splash-footer"><span>STAY CURIOUS · KEEP DISCOVERING</span><button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro <span aria-hidden="true">↗</span></button></footer>',
+        '<footer class="sq-student-splash-footer"><span>SCIQUEST 7 · INTERACTIVE SCIENCE WORLD</span><span>STAY CURIOUS. KEEP DISCOVERING.</span><button type="button" class="sq-student-splash-skip" data-sq-splash-skip>Lewati intro <span aria-hidden="true">↗</span></button></footer>',
       '</div>'
     ].join('');
     document.body.append(splash);
@@ -567,9 +544,10 @@ export function renderPage({ state, navigate }) {
     document.documentElement.classList.add('sq-student-splash-open');
     window.sqLenis?.stop?.();
 
-    const startButton = splash.querySelector('[data-sq-splash-start]');
+    const startButtons = Array.from(splash.querySelectorAll('[data-sq-splash-start]'));
+    const primaryStartButton = startButtons[0];
     const skipButton = splash.querySelector('[data-sq-splash-skip]');
-    startButton?.addEventListener('click', () => dismissDashboardSplash());
+    startButtons.forEach((button) => button.addEventListener('click', () => dismissDashboardSplash()));
     skipButton?.addEventListener('click', () => dismissDashboardSplash({ skip: true }));
     splash.addEventListener('click', (event) => {
       const route = event.target.closest('[data-dashboard-route]');
@@ -586,12 +564,8 @@ export function renderPage({ state, navigate }) {
         return;
       }
       if (event.key === 'Tab') {
-        const focusOrder = [
-          startButton,
-          ...Array.from(splash.querySelectorAll('.sq-student-splash-hex-menu a[href]')),
-          ...Array.from(splash.querySelectorAll('.sq-student-splash-quick-replies a[href]')),
-          skipButton
-        ].filter((item) => item && !item.disabled);
+        const hexControls = Array.from(splash.querySelectorAll('[data-sq-splash-hex]'));
+        const focusOrder = [primaryStartButton, ...hexControls, skipButton].filter((item) => item && !item.disabled);
         if (!focusOrder.length) return;
         const currentIndex = focusOrder.indexOf(document.activeElement);
         const nextIndex = event.shiftKey
@@ -607,36 +581,37 @@ export function renderPage({ state, navigate }) {
       splash.classList.add('is-static');
     } else {
       const card = splash.querySelector('.sq-student-splash-card');
-      const character = splash.querySelector('.sq-student-splash-character');
-      const chat = splash.querySelector('.sq-student-splash-chat');
-      const bubbles = splash.querySelectorAll('.sq-student-splash-message, .sq-student-splash-preview');
-      const menuItems = splash.querySelectorAll('.sq-student-splash-hex');
+      const copy = splash.querySelector('.sq-student-splash-copy');
+      const player = splash.querySelector('.sq-student-splash-player');
       const mascot = splash.querySelector('.sq-student-splash-mascot');
-      const xpFill = splash.querySelector('.sq-student-splash-xp-track i');
+      const xpFill = splash.querySelector('.sq-student-splash-xp-fill');
+      const stars = splash.querySelectorAll('.sq-student-splash-heart');
+      const hexes = splash.querySelectorAll('.sq-student-splash-hex, .sq-student-splash-mini-hex');
       const timeline = gsap.timeline({ defaults: { overwrite: 'auto' } });
-      timeline.fromTo(card, { autoAlpha: 0, filter: 'blur(12px)', scale: 0.985 }, {
-        autoAlpha: 1, filter: 'blur(0px)', scale: 1, duration: 0.8, ease: 'power3.out', clearProps: 'filter,transform'
+      timeline.fromTo(card, { autoAlpha: 0, filter: 'blur(12px)', scale: .985 }, {
+        autoAlpha: 1, filter: 'blur(0px)', scale: 1, duration: .78, ease: 'power3.out', clearProps: 'filter,transform'
       });
-      timeline.fromTo(character, { autoAlpha: 0, y: 34 }, {
-        autoAlpha: 1, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.62)', clearProps: 'transform'
-      }, 0.12);
-      timeline.fromTo(chat, { autoAlpha: 0, x: 42, filter: 'blur(8px)' }, {
-        autoAlpha: 1, x: 0, filter: 'blur(0px)', duration: 0.75, ease: 'power3.out', clearProps: 'filter,transform'
-      }, 0.24);
-      timeline.fromTo(bubbles, { autoAlpha: 0, y: 14 }, {
-        autoAlpha: 1, y: 0, duration: 0.46, stagger: 0.14, ease: 'power2.out', clearProps: 'transform'
-      }, 0.5);
+      timeline.fromTo(copy, { autoAlpha: 0, x: -24, y: 16 }, {
+        autoAlpha: 1, x: 0, y: 0, duration: .68, ease: 'power3.out', clearProps: 'transform'
+      }, .12);
+      timeline.fromTo(player, { autoAlpha: 0, y: 26, scale: .96, filter: 'blur(8px)' }, {
+        autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: .82, ease: 'back.out(1.35)', clearProps: 'filter,transform'
+      }, .18);
       timeline.fromTo(xpFill, { scaleY: 0, transformOrigin: 'bottom center' }, {
-        scaleY: 1, duration: 0.9, ease: 'power2.out', clearProps: 'transform'
-      }, 0.58);
-      timeline.fromTo(menuItems, { autoAlpha: 0, y: 13, scale: 0.78 }, {
-        autoAlpha: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.09, ease: 'back.out(1.7)', clearProps: 'transform'
-      }, 0.88);
-      if (mascot) {
-        timeline.to(mascot, { y: -8, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1 }, '>-0.04');
-      }
+        scaleY: 1, duration: .95, ease: 'power2.out', clearProps: 'transform'
+      }, .52);
+      timeline.fromTo(mascot, { autoAlpha: 0, y: 42, scale: .88 }, {
+        autoAlpha: 1, y: 0, scale: 1, duration: .9, ease: 'elastic.out(1,.58)', clearProps: 'transform'
+      }, .36);
+      timeline.fromTo(stars, { autoAlpha: .25, scale: .6 }, {
+        autoAlpha: 1, scale: 1, duration: .35, stagger: .075, ease: 'back.out(2)', clearProps: 'transform'
+      }, .62);
+      timeline.fromTo(hexes, { autoAlpha: 0, y: 12, scale: .76 }, {
+        autoAlpha: 1, y: 0, scale: 1, duration: .42, stagger: .065, ease: 'back.out(1.7)', clearProps: 'transform'
+      }, .82);
+      if (mascot) gsap.to(mascot, { y: -7, duration: 3.2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.25 });
     }
-    startButton?.focus({ preventScroll: true });
+    primaryStartButton?.focus({ preventScroll: true });
   };
 
   const render = () => {
