@@ -101,7 +101,7 @@ function createPoints(result) {
 function createExplanationTab(result) {
   const explanation = String(result?.explanation || '');
   return `
-    <div class="sq-quiz-feedback-tab-content" data-quiz-feedback-panel="explanation">
+    <div id="sq-quiz-feedback-panel-explanation" class="sq-quiz-feedback-tab-content" role="tabpanel" tabindex="0" aria-labelledby="sq-quiz-feedback-tab-explanation" data-quiz-feedback-panel="explanation">
       ${explanation
         ? `<span class="sq-quiz-feedback-panel-kicker">PEMBAHASAN</span><p>${escapeHTML(explanation)}</p>`
         : '<p class="sq-quiz-feedback-no-detail">Pembahasan untuk soal ini tidak dikirim oleh server.</p>'}
@@ -112,7 +112,7 @@ function createExplanationTab(result) {
 function createOptionTab(result) {
   const options = toArray(result?.optionFeedback).filter((item) => item?.feedback);
   return `
-    <div class="sq-quiz-feedback-tab-content" data-quiz-feedback-panel="options" hidden>
+    <div id="sq-quiz-feedback-panel-options" class="sq-quiz-feedback-tab-content" role="tabpanel" tabindex="0" aria-labelledby="sq-quiz-feedback-tab-options" data-quiz-feedback-panel="options" hidden>
       <span class="sq-quiz-feedback-panel-kicker">PER PILIHAN</span>
       ${options.length
         ? `<div class="sq-quiz-feedback-option-list">${options.map((item) => `
@@ -126,7 +126,7 @@ function createOptionTab(result) {
 function createHintTab(result) {
   const hint = String(result?.hint || '');
   return `
-    <div class="sq-quiz-feedback-tab-content" data-quiz-feedback-panel="hint" hidden>
+    <div id="sq-quiz-feedback-panel-hint" class="sq-quiz-feedback-tab-content" role="tabpanel" tabindex="0" aria-labelledby="sq-quiz-feedback-tab-hint" data-quiz-feedback-panel="hint" hidden>
       <span class="sq-quiz-feedback-panel-kicker">PETUNJUK BELAJAR</span>
       ${hint ? `<p>${escapeHTML(hint)}</p>` : '<p class="sq-quiz-feedback-no-detail">Tidak ada petunjuk tambahan untuk soal ini.</p>'}
     </div>
@@ -164,9 +164,9 @@ function createFeedbackHTML(result) {
       ${createAnswerComparison(result)}
 
       <nav class="sq-quiz-feedback-tabs" role="tablist" aria-label="Detail feedback">
-        <button type="button" role="tab" aria-selected="true" class="is-active" data-quiz-feedback-tab="explanation">Penjelasan</button>
-        <button type="button" role="tab" aria-selected="false" data-quiz-feedback-tab="options">Per Pilihan</button>
-        <button type="button" role="tab" aria-selected="false" data-quiz-feedback-tab="hint">Petunjuk</button>
+        <button type="button" id="sq-quiz-feedback-tab-explanation" role="tab" aria-controls="sq-quiz-feedback-panel-explanation" aria-selected="true" tabindex="0" class="is-active" data-quiz-feedback-tab="explanation">Penjelasan</button>
+        <button type="button" id="sq-quiz-feedback-tab-options" role="tab" aria-controls="sq-quiz-feedback-panel-options" aria-selected="false" tabindex="-1" data-quiz-feedback-tab="options">Per Pilihan</button>
+        <button type="button" id="sq-quiz-feedback-tab-hint" role="tab" aria-controls="sq-quiz-feedback-panel-hint" aria-selected="false" tabindex="-1" data-quiz-feedback-tab="hint">Petunjuk</button>
       </nav>
 
       <div class="sq-quiz-feedback-tab-panels">
