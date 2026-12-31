@@ -506,7 +506,7 @@ function renderCategoryButton(
 
         ${isActive ? 'is-active' : ''}
 
-      "
+       museum-placard placard--note"
 
       data-sq-filter-category="${category.id}"
 
