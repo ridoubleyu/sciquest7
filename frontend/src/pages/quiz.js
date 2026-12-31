@@ -29,6 +29,7 @@ import {
 import {
   createQuizResults
 } from '../features/quiz/hasil-kuis.js';
+import { createQuizFeedback } from '../features/quiz/umpan-balik.js';
 import { getQuizAttempts, startQuizAttempt } from '../services/kuis-service.js';
 import { isAuthenticated } from '../services/auth-service.js';
 import '../styles/quiz-knowledge-lab.css';
@@ -321,17 +322,20 @@ function createQuizHero() {
 function createQuizInstructionsView() {
   return `
     <section class="sq-quiz-instructions-view sq-quiz-view" data-quiz-instructions-view hidden aria-labelledby="sq-quiz-instructions-title">
-      <button type="button" class="sq-quiz-back-button" data-quiz-instructions-back>← Kembali ke daftar quiz</button>
-      <p class="sq-quiz-section-eyebrow">INFORMASI QUIZ</p>
-      <h2 id="sq-quiz-instructions-title" data-quiz-instructions-title></h2>
-      <p data-quiz-instructions-material></p>
-      <p data-quiz-instructions-description></p>
-      <dl class="sq-quiz-instruction-facts" data-quiz-instructions-facts></dl>
-      <div class="sq-quiz-instructions-rules">
-        <h3>Sebelum mulai</h3>
-        <ul><li>Pilih jawaban sesuai tipe soal. Jawaban tetap tersimpan saat berpindah soal.</li><li>Jawaban dinilai oleh server setelah dikirim.</li><li>Quiz ini tidak memiliki timer atau batas percobaan pada data yang tersedia.</li></ul>
+      <div class="sq-quiz-briefing-card" role="dialog" aria-modal="true" aria-labelledby="sq-quiz-instructions-title">
+        <button type="button" class="sq-quiz-briefing-back" data-quiz-instructions-back aria-label="Kembali ke daftar kuis">×</button>
+        <span class="sq-quiz-briefing-kicker">MISSION BRIEFING · KNOWLEDGE LAB</span>
+        <h2 id="sq-quiz-instructions-title" data-quiz-instructions-title></h2>
+        <p class="sq-quiz-briefing-material" data-quiz-instructions-material></p>
+        <p class="sq-quiz-briefing-description" data-quiz-instructions-description hidden></p>
+        <dl class="sq-quiz-instruction-facts" data-quiz-instructions-facts></dl>
+        <div class="sq-quiz-instructions-rules">
+          <div><span aria-hidden="true">01</span><p>Pilih jawaban sesuai instruksi soal. Jawaban tersimpan saat kamu berpindah.</p></div>
+          <div><span aria-hidden="true">02</span><p>Gunakan pip soal untuk meninjau nomor yang sudah dijawab atau masih kosong.</p></div>
+          <div><span aria-hidden="true">03</span><p>Kirim jawaban untuk dinilai server dan melihat XP serta pembahasan.</p></div>
+        </div>
+        <button type="button" class="sq-quiz-primary-button sq-quiz-briefing-start" data-quiz-confirm-start>MULAI MISI <span aria-hidden="true">→</span></button>
       </div>
-      <button type="button" class="sq-quiz-primary-button" data-quiz-confirm-start>Mulai Mengerjakan →</button>
     </section>
   `;
 }
@@ -384,13 +388,25 @@ function createCatalogLoadingHTML() {
 
 function createQuizProgressOverview() {
   return `
-    <section class="sq-quiz-journey" data-quiz-journey hidden aria-labelledby="sq-quiz-journey-title">
-      <div class="sq-quiz-journey-heading">
-        <span class="sq-quiz-section-eyebrow">RINGKASAN BELAJAR</span>
-        <h2 id="sq-quiz-journey-title">Your Knowledge Progress</h2>
+    <aside class="sq-quiz-journey sq-quiz-player-card" data-quiz-journey hidden aria-labelledby="sq-quiz-journey-title">
+      <div class="sq-quiz-player-head">
+        <span class="sq-quiz-player-avatar" aria-hidden="true">QL</span>
+        <div><span class="sq-quiz-player-kicker">PLAYER PROFILE</span><h2 id="sq-quiz-journey-title" data-quiz-player-name>Explorer</h2></div>
       </div>
-      <div class="sq-quiz-journey-content" data-quiz-journey-content></div>
-    </section>
+      <div class="sq-quiz-player-level-row">
+        <strong data-quiz-player-level>LEVEL —</strong>
+        <span data-quiz-player-xp>XP —</span>
+      </div>
+      <div class="sq-quiz-player-xp-track" aria-label="Progres XP">
+        <span data-quiz-player-xp-fill style="width:0%"></span>
+      </div>
+      <div class="sq-quiz-player-xp-caption" data-quiz-player-xp-caption>Progres level belum tersedia</div>
+      <div class="sq-quiz-journey-content" data-quiz-journey-content>
+        <div class="sq-quiz-journey-stat"><span>Kuis selesai</span><strong>—</strong></div>
+        <div class="sq-quiz-journey-stat"><span>Rata-rata skor</span><strong>—</strong></div>
+      </div>
+      <a class="sq-quiz-player-progress-link" href="/progres" data-sq-link="/progres">Lihat progres lengkap <span aria-hidden="true">↗</span></a>
+    </aside>
   `;
 }
 
@@ -401,42 +417,18 @@ function createQuizProgressOverview() {
 
 function createPickerView() {
   return `
-    <section
-      id="quiz-topik"
-      class="sq-quiz-picker-view sq-quiz-view is-active"
-      data-quiz-picker-view
-    >
-
+    <section id="quiz-topik" class="sq-quiz-picker-view sq-quiz-view is-active" data-quiz-picker-view>
       <div class="sq-quiz-picker-heading">
-
         <div>
-          <span class="sq-quiz-subsection-eyebrow">
-            EXPLORE YOUR SUBJECT
-          </span>
-
-          <h3>Pilih Materi Quiz</h3>
-
-          <p>
-            Mulai tantangan dari materi yang paling
-            ingin kamu pelajari.
-          </p>
+          <span class="sq-quiz-subsection-eyebrow">LEVEL SELECT · KNOWLEDGE LAB</span>
+          <h2>Pilih tantanganmu</h2>
+          <p>Pilih materi, cek level tantangannya, lalu mulai misi.</p>
         </div>
-
-        <div class="sq-quiz-picker-badge" aria-hidden="true">
-          <span class="sq-quiz-picker-decoration">✳</span>
-          <small>CURATED BANK</small>
-        </div>
-
+        <span class="sq-quiz-picker-heading-count" data-quiz-picker-count>Daftar kuis</span>
       </div>
-
-
-      <div
-        class="sq-quiz-picker-container"
-        data-quiz-picker
-      >
+      <div class="sq-quiz-picker-container" data-quiz-picker>
         ${createCatalogLoadingHTML()}
       </div>
-
     </section>
   `;
 }
@@ -616,18 +608,8 @@ function createQuestionCard(
       <div class="sq-quiz-question-empty">
         <span class="sq-quiz-empty-glyph" aria-hidden="true">✳</span>
         <h3>Pertanyaan belum tersedia</h3>
-
-        <p>
-          Silakan kembali dan pilih materi quiz lainnya.
-        </p>
-
-        <button
-          type="button"
-          class="sq-quiz-secondary-button"
-          data-quiz-back
-        >
-          Kembali ke pilihan materi
-        </button>
+        <p>Silakan kembali dan pilih kuis lainnya.</p>
+        <button type="button" class="sq-quiz-secondary-button" data-quiz-back>Kembali ke pilihan materi</button>
       </div>
     `;
   }
@@ -636,72 +618,31 @@ function createQuestionCard(
   const isMultiple = type === 'multi_select';
   const isSubmitting = Boolean(progress?.isSubmitting);
   const currentNumber = String(progress?.current || 1).padStart(2, '0');
-
+  const totalNumber = String(progress?.total || 1).padStart(2, '0');
   const instruction = isMultiple
-    ? 'Pilih semua jawaban yang tepat. Kamu dapat meninjau ulang sebelum mengirim.'
-    : 'Pilih satu jawaban yang paling tepat (atau tekan huruf A–D).';
+    ? 'Pilih semua jawaban yang tepat'
+    : 'Pilih satu jawaban yang paling tepat';
 
   return `
-    <article class="sq-quiz-question-card">
-
-      <div class="sq-quiz-question-card-header">
-
-        <span class="sq-quiz-question-label">
-          SCIQUEST CHALLENGE · NO. ${currentNumber}
-        </span>
-
-        <span class="sq-quiz-question-type">
-          ${type === 'true_false' ? 'BENAR / SALAH' : isMultiple ? 'PILIHAN GANDA KOMPLEKS' : 'PILIHAN GANDA'}
-        </span>
-
-      </div>
-
+    <article class="sq-quiz-question-card" aria-labelledby="sq-quiz-current-question">
+      <header class="sq-quiz-question-card-header">
+        <span class="sq-quiz-question-label">KNOWLEDGE LAB <b>·</b> ${currentNumber}/${totalNumber}</span>
+        <span class="sq-quiz-question-type">${isMultiple ? 'MULTI SELECT' : type === 'true_false' ? 'TRUE / FALSE' : 'SINGLE SELECT'}</span>
+      </header>
 
       ${createQuizProgress(progress, questionListStatus)}
 
-
-      <div class="sq-quiz-question-content">
-
-        <span class="sq-quiz-question-number">
-          QUESTION ${currentNumber}
-        </span>
-
-        <h2>
-          ${escapeHTML(getQuestionText(question))}
-        </h2>
-
+      <div class="sq-quiz-question-content" data-quiz-question-scroll>
+        <span class="sq-quiz-question-number">SOAL ${currentNumber} / ${totalNumber}</span>
+        <h2 id="sq-quiz-current-question" tabindex="-1">${escapeHTML(getQuestionText(question))}</h2>
         ${question.imageUrl ? `<figure class="sq-quiz-question-image"><img src="${escapeHTML(question.imageUrl)}" alt="${escapeHTML(question.imageCaption || 'Gambar pendukung soal')}">${question.imageCaption ? `<figcaption>${escapeHTML(question.imageCaption)}</figcaption>` : ''}</figure>` : ''}
-
-        ${question.description
-          ? `
-            <p class="sq-quiz-question-description">
-              ${escapeHTML(question.description)}
-            </p>
-          `
-          : ''
-        }
-
-        <p class="sq-quiz-question-instruction">
-          <span class="sq-quiz-instruction-dot" aria-hidden="true"></span>
-          ${instruction}
-        </p>
-
+        ${question.description ? `<p class="sq-quiz-question-description">${escapeHTML(question.description)}</p>` : ''}
+        <span class="sq-quiz-question-instruction"><i aria-hidden="true"></i>${instruction}</span>
       </div>
-
 
       ${createQuestionOptions(question, selectedValues, isSubmitting)}
 
-
-      ${isMultiple ? `
-        <div class="sq-quiz-submit-container">
-
-          <span class="sq-quiz-select-counter" data-quiz-select-counter>
-            ${selectedValues.length} jawaban dipilih
-          </span>
-
-        </div>
-      ` : ''}
-
+      ${isMultiple ? `<div class="sq-quiz-submit-container"><span class="sq-quiz-select-counter" data-quiz-select-counter>${selectedValues.length} dipilih</span></div>` : ''}
     </article>
   `;
 }
@@ -713,89 +654,28 @@ function createQuestionCard(
 
 function createPlayView() {
   return `
-    <section
-      class="sq-quiz-play-view sq-quiz-view"
-      data-quiz-play-view
-      hidden
-    >
-
-      <div class="sq-quiz-play-header">
-
-        <button
-          type="button"
-          class="sq-quiz-back-button"
-          data-quiz-back
-        >
-          <span aria-hidden="true">←</span>
-          Keluar dari Quiz
-        </button>
-
-        <div class="sq-quiz-play-meta-group">
-          <span
-            class="sq-quiz-play-category"
-            data-quiz-material-category
-          >
-            KURIKULUM IPA KELAS VII
-          </span>
-
-          <div class="sq-quiz-play-material">
-            <span class="sq-quiz-play-material-dot" aria-hidden="true"></span>
-            <span data-quiz-material-name>Materi IPA</span>
+    <section class="sq-quiz-play-view sq-quiz-view" data-quiz-play-view hidden aria-label="Sesi pengerjaan kuis">
+      <div class="sq-quiz-session-shell">
+        <header class="sq-quiz-session-hud">
+          <button type="button" class="sq-quiz-session-exit" data-quiz-back aria-label="Keluar dari kuis">×</button>
+          <div class="sq-quiz-session-title">
+            <span class="sq-quiz-session-kicker" data-quiz-material-category>KNOWLEDGE LAB</span>
+            <strong data-quiz-material-name>Materi IPA</strong>
           </div>
-          <span class="sq-quiz-play-timer" data-quiz-timer hidden aria-live="polite"></span>
-        </div>
-
+          <div class="sq-quiz-session-chips">
+            <span class="sq-quiz-session-chip sq-quiz-session-chip--xp" data-quiz-session-xp>XP —</span>
+            <span class="sq-quiz-session-chip sq-quiz-session-chip--combo" data-quiz-session-combo>COMBO —</span>
+            <span class="sq-quiz-play-timer" data-quiz-timer hidden aria-live="polite"></span>
+          </div>
+        </header>
+        <div class="sq-quiz-question-container" data-quiz-question></div>
+        <div class="sq-quiz-feedback-container" data-quiz-play-alert aria-live="polite" aria-atomic="true"></div>
+        <nav class="sq-quiz-question-navigation" data-quiz-question-navigation hidden aria-label="Navigasi soal">
+          <button type="button" class="sq-quiz-secondary-button" data-quiz-prev><span aria-hidden="true">←</span> Sebelumnya</button>
+          <button type="button" class="sq-quiz-secondary-button" data-quiz-next>Berikutnya <span aria-hidden="true">→</span></button>
+          <button type="button" class="sq-quiz-primary-button" data-quiz-finish>Selesai &amp; Kirim <span aria-hidden="true">→</span></button>
+        </nav>
       </div>
-
-
-      <div
-        class="sq-quiz-question-container"
-        data-quiz-question
-      ></div>
-
-
-      <div
-        class="sq-quiz-feedback-container"
-        data-quiz-play-alert
-        aria-live="polite"
-      ></div>
-
-
-      <div
-        class="sq-quiz-question-navigation"
-        data-quiz-question-navigation
-        hidden
-      >
-
-        <button
-          type="button"
-          class="sq-quiz-secondary-button"
-          data-quiz-prev
-        >
-          <span aria-hidden="true">←</span>
-          Sebelumnya
-        </button>
-
-        <button
-          type="button"
-          class="sq-quiz-secondary-button"
-          data-quiz-next
-        >
-          Pertanyaan Berikutnya
-          <span aria-hidden="true">→</span>
-        </button>
-
-        <button
-          type="button"
-          class="sq-quiz-primary-button"
-          data-quiz-finish
-        >
-          Selesai &amp; Kirim Jawaban
-          <span aria-hidden="true">→</span>
-        </button>
-
-      </div>
-
     </section>
   `;
 }
@@ -839,34 +719,29 @@ function createResultsView() {
 
 function createQuizPageHTML() {
   return `
-    <main class="sq-quiz-page sq-route-motion-target">
-
-      ${createQuizHero()}
-
-
-      <div class="sq-quiz-main-content">
-
-        ${createQuizIntroduction()}
-
-        ${createQuizProgressOverview()}
-
-        ${createPickerView()}
-
-
-        ${createQuizInstructionsView()}
-
-
-        ${createPlayView()}
-
-
-        ${createResultsView()}
-
-
+    <main class="sq-quiz-page sq-route-motion-target" data-quiz-view="picker">
+      <div class="sq-quiz-hub-shell">
+        <header class="sq-quiz-hub-hud">
+          <div class="sq-quiz-hub-brand">
+            <span class="sq-quiz-hub-mark" aria-hidden="true">Q</span>
+            <div><span>SCIQUEST 7 · PLAYER HUB</span><h1>Knowledge Lab</h1></div>
+          </div>
+          <div class="sq-quiz-hub-actions">
+            <span class="sq-quiz-hub-edition" data-quiz-hero-edition>Memuat kuis…</span>
+            <span class="sq-quiz-hub-xp" data-quiz-player-xp-chip>XP —</span>
+            <a href="/progres" data-sq-link="/progres">Lihat Progres <span aria-hidden="true">↗</span></a>
+          </div>
+        </header>
+        <div class="sq-quiz-main-content">
+          <div class="sq-quiz-hub-grid" data-quiz-hub>
+            ${createQuizProgressOverview()}
+            ${createPickerView()}
+          </div>
+          ${createQuizInstructionsView()}
+          ${createPlayView()}
+          ${createResultsView()}
+        </div>
       </div>
-
-
-
-
     </main>
   `;
 }
@@ -884,6 +759,7 @@ export function renderPage({ state, navigate } = {}) {
 
   const engine = createQuizEngine({ requireAllAnswered: false });
   const results = createQuizResults();
+  const feedback = createQuizFeedback();
 
 
   /* -------------------------------------------------------
@@ -901,6 +777,10 @@ export function renderPage({ state, navigate } = {}) {
   let quizTimerInterval = null;
   let quizAttemptHistory = [];
   let quizAttemptHistoryAvailable = false;
+  let submittedSummary = null;
+  let feedbackReviewIndex = 0;
+  let feedbackReviewQueue = [];
+  let feedbackComboByIndex = [];
 
 
   /* -------------------------------------------------------
@@ -979,8 +859,37 @@ export function renderPage({ state, navigate } = {}) {
     if (!section || !content) return;
     section.hidden = false;
 
+    const user = (() => {
+      try { return state && typeof state.get === 'function' ? (state.get('user') || {}) : {}; }
+      catch { return {}; }
+    })();
+    const name = user.name || user.fullName || user.full_name || 'Explorer';
+    const nameNode = root?.querySelector('[data-quiz-player-name]');
+    const levelNode = root?.querySelector('[data-quiz-player-level]');
+    const xpNode = root?.querySelector('[data-quiz-player-xp]');
+    const xpFill = root?.querySelector('[data-quiz-player-xp-fill]');
+    const xpCaption = root?.querySelector('[data-quiz-player-xp-caption]');
+    const xpChip = root?.querySelector('[data-quiz-player-xp-chip]');
+
+    const rawLevel = user.level ?? user.currentLevel ?? user.current_level;
+    const rawXp = user.xp ?? user.total_xp ?? user.totalXP ?? user.totalXp;
+    const level = rawLevel == null ? null : Number(rawLevel);
+    const totalXp = rawXp == null ? null : Number(rawXp);
+    const levelProgressRaw = user.xpProgressPercent ?? user.xp_progress_percent ?? user.levelProgress ?? user.level_progress;
+    const levelProgress = levelProgressRaw == null ? null : Math.max(0, Math.min(100, Number(levelProgressRaw)));
+
+    if (nameNode) nameNode.textContent = name;
+    if (levelNode) levelNode.textContent = Number.isFinite(level) ? 'LEVEL ' + level : 'LEVEL —';
+    if (xpNode) xpNode.textContent = Number.isFinite(totalXp) ? totalXp.toLocaleString('id-ID') + ' XP' : 'XP belum tersedia';
+    if (xpChip) xpChip.textContent = Number.isFinite(totalXp) ? totalXp.toLocaleString('id-ID') + ' XP' : 'XP —';
+    if (xpFill) xpFill.style.width = (Number.isFinite(levelProgress) ? levelProgress : 0) + '%';
+    if (xpCaption) xpCaption.textContent = Number.isFinite(levelProgress) ? Math.round(levelProgress) + '% menuju level berikutnya' : 'Progres level belum tersedia';
+
     if (!isUserAuthenticated(state)) {
-      content.innerHTML = '<p class="sq-quiz-journey-empty">Masuk untuk melihat riwayat dan progres kuismu.</p>';
+      content.innerHTML = `
+        <div class="sq-quiz-journey-stat"><span>Kuis selesai</span><strong>—</strong></div>
+        <div class="sq-quiz-journey-stat"><span>Rata-rata skor</span><strong>—</strong></div>
+      `;
       return;
     }
     if (!quizAttemptHistoryAvailable) {
@@ -989,19 +898,13 @@ export function renderPage({ state, navigate } = {}) {
     }
 
     const attemptedQuizIds = new Set(quizAttemptHistory.map(({ quizId }) => String(quizId)));
-    const availableQuizCount = picker?.getAvailableQuizzes?.().length ?? quizList.length;
-    const scores = quizAttemptHistory.map(({ attempt }) => Number(attempt?.score)).filter(Number.isFinite);
-    if (attemptedQuizIds.size === 0) {
-      content.innerHTML = '<div class="sq-quiz-journey-empty"><p>Belum ada kuis yang kamu kerjakan. Yuk, mulai petualangan belajarmu!</p><a class="sq-quiz-secondary-button" href="#quiz-topik" data-quiz-scroll-topics>Pilih topik kuis</a></div>';
-      return;
-    }
-
+    const scores = quizAttemptHistory.map(({ attempt }) => Number(attempt?.score)).filter((score) => Number.isFinite(score));
     const average = scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null;
     const best = scores.length ? Math.max(...scores) : null;
     content.innerHTML = `
-      <div class="sq-quiz-journey-stat"><span>Kuis dikerjakan</span><strong>${attemptedQuizIds.size}<small> / ${availableQuizCount}</small></strong></div>
-      <div class="sq-quiz-journey-stat"><span>Rata-rata nilai</span><strong>${average == null ? '?' : `${escapeHTML(average)}%`}</strong></div>
-      <div class="sq-quiz-journey-stat"><span>Nilai terbaik</span><strong>${best == null ? '?' : `${escapeHTML(best)}%`}</strong></div>
+      <div class="sq-quiz-journey-stat"><span>Kuis selesai</span><strong>${attemptedQuizIds.size}</strong></div>
+      <div class="sq-quiz-journey-stat"><span>Rata-rata skor</span><strong>${average == null ? '—' : average + '%'}</strong></div>
+      ${best == null ? '' : `<div class="sq-quiz-journey-best">Skor terbaik <b>${best}%</b></div>`}
     `;
   }
 
@@ -1028,6 +931,12 @@ export function renderPage({ state, navigate } = {}) {
 
     if (categoryBadge) {
       categoryBadge.textContent = getQuizCategory(quiz);
+    }
+
+    const xpChip = root?.querySelector('[data-quiz-session-xp]');
+    if (xpChip) {
+      const reward = Number(quiz?.xpReward);
+      xpChip.textContent = Number.isFinite(reward) && reward > 0 ? 'MAX ' + reward + ' XP' : 'XP dihitung server';
     }
   }
 
@@ -1206,19 +1115,16 @@ export function renderPage({ state, navigate } = {}) {
     }
 
     const items = [
-      quiz.questionCount != null ? ['Jumlah soal', `${Number(quiz.questionCount)} soal`] : null,
-      quiz.passingScore != null ? ['Nilai kelulusan', `${Number(quiz.passingScore)}%`] : null,
-      quiz.xpReward != null ? ['Reward maksimum', `${Number(quiz.xpReward)} XP`] : null,
-      quiz.difficulty ? ['Tingkat kesulitan', String(quiz.difficulty)] : null,
-      quiz.duration != null ? ['Durasi', `${Number(quiz.duration)} menit`] : null,
-      quiz.durationSeconds != null ? ['Durasi', `${Math.ceil(Number(quiz.durationSeconds) / 60)} menit`] : null,
-      quiz.maxAttempts != null ? ['Batas percobaan', `${Number(quiz.maxAttempts)} kali`] : null
+      quiz.questionCount != null ? ['SOAL', `${Number(quiz.questionCount)}`] : null,
+      quiz.difficulty ? ['KESULITAN', String(quiz.difficulty)] : null,
+      quiz.durationSeconds != null ? ['DURASI', `${Math.ceil(Number(quiz.durationSeconds) / 60)} menit`] : quiz.duration != null ? ['DURASI', `${Number(quiz.duration)} menit`] : null,
+      quiz.xpReward != null ? ['XP MAKS.', `${Number(quiz.xpReward)} XP`] : null
     ].filter(Boolean);
     if (facts) facts.innerHTML = items.map(([label, value]) => `<div><dt>${escapeHTML(label)}</dt><dd>${escapeHTML(value)}</dd></div>`).join('');
     if (startButton) startButton.disabled = Number(quiz.id) <= 0 || Number(quiz.questionCount) <= 0;
 
     showView(QUIZ_VIEW_NAMES.INSTRUCTIONS);
-    root?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestAnimationFrame(() => root?.querySelector('[data-quiz-confirm-start]')?.focus({ preventScroll: true }));
   }
 
   async function loadQuizCatalog({ force = false } = {}) {
@@ -1244,7 +1150,9 @@ export function renderPage({ state, navigate } = {}) {
             try {
               const attempts = await getQuizAttempts(quiz.id);
               quizAttemptHistory.push(...attempts.map((attempt) => ({ quizId: quiz.id, attempt })));
-              return { ...quiz, lastAttempt: attempts[0] || null };
+              const bestAttempt = attempts.reduce((best, attempt) =>
+                !best || Number(attempt?.score ?? -1) > Number(best?.score ?? -1) ? attempt : best, null);
+              return { ...quiz, lastAttempt: attempts[0] || null, bestAttempt };
             } catch {
               historyComplete = false;
               return quiz;
@@ -1386,6 +1294,61 @@ export function renderPage({ state, navigate } = {}) {
     `;
   }
 
+
+  function renderServerFeedbackReview() {
+    const questionContainer = getQuestionContainer();
+    if (!questionContainer || !submittedSummary) return;
+    const currentReview = feedbackReviewQueue[feedbackReviewIndex];
+    if (!currentReview) {
+      showFinalResults(submittedSummary);
+      return;
+    }
+
+    const combo = feedbackComboByIndex[feedbackReviewIndex] || 0;
+    const reviewResult = {
+      ...currentReview,
+      questionNumber: currentReview.questionNumber || feedbackReviewIndex + 1,
+      totalQuestions: submittedSummary.totalQuestions,
+      currentProgress: { current: feedbackReviewIndex + 1, total: submittedSummary.totalQuestions },
+      comboCount: combo,
+      isFinalReview: feedbackReviewIndex >= feedbackReviewQueue.length - 1
+    };
+    questionContainer.innerHTML = feedback.render(reviewResult);
+    const comboChip = root?.querySelector('[data-quiz-session-combo]');
+    if (comboChip) comboChip.textContent = combo > 0 ? 'COMBO ' + combo : 'COMBO —';
+
+    const navigation = getNavigationContainer();
+    if (navigation) navigation.hidden = true;
+    requestAnimationFrame(() => questionContainer.querySelector('[data-quiz-feedback-next]')?.focus({ preventScroll: true }));
+  }
+
+  function beginServerFeedbackReview(summary) {
+    submittedSummary = summary;
+    feedbackReviewIndex = 0;
+    feedbackReviewQueue = getArray(summary?.answers);
+    let combo = 0;
+    feedbackComboByIndex = feedbackReviewQueue.map((item) => {
+      if (item?.isCorrect === true) combo += 1;
+      else if (item?.isCorrect === false) combo = 0;
+      else combo = 0;
+      return combo;
+    });
+
+    const hasServerJudgement = feedbackReviewQueue.some((item) => typeof item?.isCorrect === 'boolean');
+    const hasFeedback = feedbackReviewQueue.some((item) =>
+      typeof item?.isCorrect === 'boolean' ||
+      item?.explanation ||
+      Number(item?.pointsAwarded) > 0 ||
+      getArray(item?.optionFeedback).length
+    );
+
+    if (!hasServerJudgement && !hasFeedback) {
+      showFinalResults(summary);
+      return;
+    }
+    renderServerFeedbackReview();
+  }
+
   function showFinalResults(summary) {
     if (!root || !summary) return;
 
@@ -1400,11 +1363,7 @@ export function renderPage({ state, navigate } = {}) {
     }
 
     showView(QUIZ_VIEW_NAMES.RESULTS);
-
-    root.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
+    requestAnimationFrame(() => root.querySelector('[data-quiz-review-open]')?.focus({ preventScroll: true }));
   }
 
   async function finishAndSubmitQuiz() {
@@ -1440,7 +1399,7 @@ export function renderPage({ state, navigate } = {}) {
       const summary = await engine.finishQuiz();
       if (!isMounted) return;
 
-      showFinalResults(summary);
+      beginServerFeedbackReview(summary);
     } catch (error) {
       if (!isMounted) return;
 
@@ -1492,6 +1451,13 @@ export function renderPage({ state, navigate } = {}) {
       null;
 
     clearPlayAlert();
+    feedback.clear();
+    submittedSummary = null;
+    feedbackReviewIndex = 0;
+    feedbackReviewQueue = [];
+    feedbackComboByIndex = [];
+    const comboChip = root?.querySelector('[data-quiz-session-combo]');
+    if (comboChip) comboChip.textContent = 'COMBO —';
     syncMaterialHeader(activeQuizMeta);
 
     const questionContainer = getQuestionContainer();
@@ -1505,11 +1471,7 @@ export function renderPage({ state, navigate } = {}) {
     }
 
     showView(QUIZ_VIEW_NAMES.PLAY);
-
-    root?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
+    requestAnimationFrame(() => root?.querySelector('[data-quiz-current-question]')?.focus({ preventScroll: true }));
 
     try {
       await engine.startQuiz(
@@ -1593,6 +1555,11 @@ export function renderPage({ state, navigate } = {}) {
     if (engine.isSubmitting) return;
 
     clearPlayAlert();
+    feedback.clear();
+    submittedSummary = null;
+    feedbackReviewQueue = [];
+    feedbackReviewIndex = 0;
+    feedbackComboByIndex = [];
     activeQuizId = null;
     activeQuizMeta = null;
     pendingQuizMeta = null;
@@ -1610,10 +1577,7 @@ export function renderPage({ state, navigate } = {}) {
       loadQuizCatalog();
     }
 
-    root?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
+    requestAnimationFrame(() => root?.querySelector('[data-quiz-picker-view] [data-quiz-search]')?.focus({ preventScroll: true }));
   }
 
 
@@ -1624,10 +1588,40 @@ export function renderPage({ state, navigate } = {}) {
   function handlePageClick(event) {
     if (!root) return;
 
+    const feedbackNext = event.target.closest('[data-quiz-feedback-next]');
+    if (feedbackNext && root.contains(feedbackNext)) {
+      feedbackReviewIndex += 1;
+      if (feedbackReviewIndex < feedbackReviewQueue.length) renderServerFeedbackReview();
+      else showFinalResults(submittedSummary);
+      return;
+    }
+
+    const reviewOpen = event.target.closest('[data-quiz-review-open]');
+    if (reviewOpen && root.contains(reviewOpen)) {
+      const drawer = root.querySelector('[data-quiz-review-drawer]');
+      if (drawer) {
+        drawer.hidden = false;
+        drawer.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => drawer.querySelector('[data-quiz-review-close]')?.focus({ preventScroll: true }));
+      }
+      return;
+    }
+
+    const reviewClose = event.target.closest('[data-quiz-review-close]');
+    if (reviewClose && root.contains(reviewClose)) {
+      const drawer = root.querySelector('[data-quiz-review-drawer]');
+      if (drawer) {
+        drawer.hidden = true;
+        drawer.setAttribute('aria-hidden', 'true');
+        root.querySelector('[data-quiz-review-open]')?.focus({ preventScroll: true });
+      }
+      return;
+    }
+
     const topicLink = event.target.closest('[data-quiz-scroll-topics]');
     if (topicLink && root.contains(topicLink)) {
       event.preventDefault();
-      root.querySelector('[data-quiz-picker-view]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      root.querySelector('[data-quiz-picker-view] [data-quiz-search]')?.focus({ preventScroll: true });
       return;
     }
 
@@ -1721,9 +1715,18 @@ export function renderPage({ state, navigate } = {}) {
     const playView = root.querySelector('[data-quiz-play-view]');
     const isPlayActive = playView && !playView.hidden;
 
-    if (!isPlayActive || engine.isSubmitting || engine.status !== 'in_progress') {
+    if (!isPlayActive || engine.isSubmitting) return;
+
+    if (submittedSummary && event.key === 'Enter') {
+      const nextReview = root.querySelector('[data-quiz-feedback-next]');
+      if (nextReview) {
+        event.preventDefault();
+        nextReview.click();
+      }
       return;
     }
+
+    if (engine.status !== 'in_progress') return;
 
     if (
       event.key === 'Enter' &&
@@ -1732,6 +1735,17 @@ export function renderPage({ state, navigate } = {}) {
       event.preventDefault();
       event.target.click();
       return;
+    }
+
+    if (event.key === 'Enter') {
+      if (event.target.closest('input,textarea,select,button')) return;
+      const nextButton = root.querySelector('[data-quiz-next]:not([hidden]):not(:disabled)');
+      const finishButton = root.querySelector('[data-quiz-finish]:not([hidden]):not(:disabled)');
+      if (nextButton || finishButton) {
+        event.preventDefault();
+        (nextButton || finishButton).click();
+        return;
+      }
     }
 
     const key = String(event.key || '').toUpperCase();
@@ -1824,6 +1838,11 @@ export function renderPage({ state, navigate } = {}) {
       activeQuizId = null;
       activeQuizMeta = null;
       activeCatalogPromise = null;
+      submittedSummary = null;
+      feedbackReviewQueue = [];
+      feedbackReviewIndex = 0;
+      feedbackComboByIndex = [];
+      feedback.clear();
     }
 
   };
