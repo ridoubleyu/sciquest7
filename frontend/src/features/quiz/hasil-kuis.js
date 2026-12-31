@@ -544,116 +544,60 @@ function createScoreBreakdown(summary) {
 ========================================================= */
 
 function getReviewStatus(review) {
-  if (!review.isAnswered) {
-    return {
-      label: 'Belum dijawab',
-      className: 'unanswered',
-      icon: '—'
-    };
-  }
-
-  if (review.isCorrect) {
-    return {
-      label: 'Benar',
-      className: 'correct',
-      icon: '✓'
-    };
-  }
-
-  return {
-    label: 'Salah',
-    className: 'incorrect',
-    icon: '×'
-  };
+  if (!review.isAnswered) return { label: 'Belum dijawab', className: 'unanswered', icon: '—' };
+  if (review.isCorrect === true) return { label: 'Benar', className: 'correct', icon: '✓' };
+  if (review.isCorrect === false) return { label: 'Salah', className: 'incorrect', icon: '×' };
+  return { label: 'Status belum dikirim', className: 'pending', icon: '·' };
 }
-
 
 /* =========================================================
 9. REVIEW QUESTION OPTIONS
 ========================================================= */
 
 function createReviewOptions(review) {
-  const options = toArray(
-    review?.question?.options
-  );
-
-  if (!options.length) {
-    return `
-      <p class="sq-quiz-review-empty">
-        Pilihan jawaban tidak tersedia.
-      </p>
-    `;
-  }
-
-  const selectedValues = toArray(
-    review.selectedValues
-  ).map(String);
-
-  const correctValues = toArray(
-    review.correctValues
-  ).map(String);
+  const options = toArray(review?.question?.options);
+  if (!options.length) return '<p class="sq-quiz-review-empty">Pilihan jawaban tidak tersedia.</p>';
+  const selectedValues = toArray(review.selectedValues).map(String);
+  const correctValues = toArray(review.correctValues).map(String);
+  const hasCorrectValues = correctValues.length > 0;
 
   return `
     <div class="sq-quiz-review-options">
-
       ${options.map((option) => {
         const value = String(option.value ?? '');
-
         const isSelected = selectedValues.includes(value);
-        const isCorrect = correctValues.includes(value);
-
+        const isCorrectOption = hasCorrectValues && correctValues.includes(value);
         let optionClass = '';
         let statusLabel = '';
 
-        if (isSelected && isCorrect) {
+        if (isSelected && isCorrectOption) {
           optionClass = 'is-selected-correct';
           statusLabel = 'Jawaban kamu · Benar';
-        } else if (isSelected && !isCorrect) {
+        } else if (isSelected && review.isCorrect === false) {
           optionClass = 'is-selected-wrong';
           statusLabel = 'Jawaban kamu';
-        } else if (isCorrect) {
+        } else if (isSelected) {
+          statusLabel = 'Jawaban kamu';
+        } else if (isCorrectOption) {
           optionClass = 'is-correct-answer';
           statusLabel = 'Jawaban yang tepat';
         }
 
         return `
           <div class="sq-quiz-review-option ${optionClass}">
-
             <div class="sq-quiz-review-option-main">
-
-              <span class="sq-quiz-review-option-label">
-                ${escapeHTML(option.label || option.value || '')}
-              </span>
-
-              ${
-                statusLabel
-                  ? `
-                    <span class="sq-quiz-review-option-status">
-                      ${escapeHTML(statusLabel)}
-                    </span>
-                  `
-                  : ''
-              }
-
+              <span class="sq-quiz-review-option-label">${escapeHTML(option.label || option.value || '')}</span>
+              ${statusLabel ? `<span class="sq-quiz-review-option-status">${escapeHTML(statusLabel)}</span>` : ''}
             </div>
-
             <span class="sq-quiz-review-option-indicator" aria-hidden="true">
-              ${
-                isSelected && isCorrect ? '✓' :
-                isSelected && !isCorrect ? '×' :
-                !isSelected && isCorrect ? '✓' :
-                ''
-              }
+              ${isCorrectOption ? '✓' : isSelected && review.isCorrect === false ? '×' : ''}
             </span>
-
           </div>
         `;
       }).join('')}
-
     </div>
   `;
 }
-
 
 /* =========================================================
 10. REVIEW ANSWER SUMMARY
@@ -662,59 +606,25 @@ function createReviewOptions(review) {
 function createReviewAnswerSummary(review) {
   const selectedLabels = getSelectedLabels(review);
   const correctLabels = getCorrectLabels(review);
-  const pointsEarned = toNumber(review?.pointsAwarded, 0);
+  const rawPoints = review?.pointsAwarded;
 
   return `
     <div class="sq-quiz-review-answer-summary">
-
       <div class="sq-quiz-review-answer-box">
-
-        <span class="sq-quiz-review-answer-label">
-          JAWABAN KAMU
-        </span>
-
-        <p>
-          ${selectedLabels.length
-            ? escapeHTML(selectedLabels.join(', '))
-            : 'Tidak ada jawaban.'
-          }
-        </p>
-
+        <span class="sq-quiz-review-answer-label">JAWABAN KAMU</span>
+        <p>${selectedLabels.length ? escapeHTML(selectedLabels.join(', ')) : 'Tidak ada jawaban.'}</p>
       </div>
-
-
       <div class="sq-quiz-review-answer-box sq-quiz-review-answer-box--correct">
-
-        <span class="sq-quiz-review-answer-label">
-          JAWABAN YANG TEPAT
-        </span>
-
-        <p>
-          ${correctLabels.length
-            ? escapeHTML(correctLabels.join(', '))
-            : 'Belum tersedia.'
-          }
-        </p>
-
+        <span class="sq-quiz-review-answer-label">JAWABAN YANG TEPAT</span>
+        <p>${correctLabels.length ? escapeHTML(correctLabels.join(', ')) : 'Belum tersedia.'}</p>
       </div>
-
-
       <div class="sq-quiz-review-answer-box sq-quiz-review-answer-box--points">
-
-        <span class="sq-quiz-review-answer-label">
-          POIN SOAL
-        </span>
-
-        <p>
-          +${formatNumber(pointsEarned)} poin
-        </p>
-
+        <span class="sq-quiz-review-answer-label">POIN SOAL</span>
+        <p>${rawPoints == null || !Number.isFinite(Number(rawPoints)) ? 'Belum tersedia' : '+' + formatNumber(rawPoints) + ' poin'}</p>
       </div>
-
     </div>
   `;
 }
-
 
 /* =========================================================
 11. REVIEW EXPLANATION
