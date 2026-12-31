@@ -1338,7 +1338,7 @@ html[data-sq-page="tantangan-world"] .sq-header.is-authenticated .sq-nav-link{
   .sq-mission-card--empty,
   .sq-mission-node--empty .sq-mission-card{height:78px;min-height:78px;padding:8px}
 }
-@media(max-width:379px){
+@media(max-width:359px){
   .sq-mission-path{grid-template-columns:minmax(0,1fr);gap:9px}
   .sq-mission-node::after{display:none}
   .sq-mission-card{height:140px;min-height:140px;padding:9px 10px}
