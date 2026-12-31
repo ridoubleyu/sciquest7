@@ -1550,3 +1550,58 @@ html:has(.sq-quiz-page) body .sq-page-enter{
     animation:none!important;
   }
 }
+
+
+
+/* Outrank the global viewport-shell selectors only while /quiz is mounted.
+   The shell module and its tests remain unchanged. */
+html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page){
+  display:flex!important;
+  flex-direction:column!important;
+  height:100svh!important;
+  min-height:100svh!important;
+  max-height:100svh!important;
+  overflow:hidden!important;
+}
+html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page)>.sq-page-toolbar{
+  display:none!important;
+}
+html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page)>.sq-footer,
+html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page)>.sq-main .sq-footer{
+  display:none!important;
+}
+html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page)>.sq-main{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+}
+html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page)>.sq-main>.sq-page-content{
+  display:flex!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+}
+html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page)>.sq-main>.sq-page-content>.sq-page-enter{
+  display:flex!important;
+  flex:1 1 auto!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+}
+html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page) .sq-quiz-page{
+  flex:1 1 auto!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+}
