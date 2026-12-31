@@ -313,9 +313,7 @@ function createScoreCircle(summary, achievement) {
           SKOR AKHIR
         </span>
 
-        <strong>
-          ${percentage}<small>%</small>
-        </strong>
+        <strong data-quiz-score-count="${percentage}" aria-label="0 persen">0<small>%</small></strong>
 
         <span class="sq-quiz-result-score-label">
           ${escapeHTML(gradeText)}
@@ -439,71 +437,25 @@ function createStatisticCard({
 
 function createStatistics(summary) {
   return `
-    <section class="sq-quiz-result-statistics">
-
-      <div class="sq-quiz-result-section-heading">
-
-        <span class="sq-quiz-result-section-eyebrow">
-          YOUR PERFORMANCE
-        </span>
-
-        <h3>Ringkasan Hasil</h3>
-
-        <p>
-          Berikut hasil pengerjaan quiz yang sudah kamu selesaikan.
-        </p>
-
-      </div>
-
-
+    <section class="sq-quiz-result-statistics" aria-label="Statistik hasil kuis">
       <div class="sq-quiz-result-stat-grid">
-
         ${createStatisticCard({
-          icon: '✓',
-          label: 'Jawaban Benar',
-          value: summary.correctAnswers,
-          description: 'Pertanyaan tepat',
-          theme: 'correct'
+          icon: '✓', label: 'Benar', value: summary.correctAnswers,
+          description: 'Jawaban tepat', theme: 'correct'
         })}
-
-
         ${createStatisticCard({
-          icon: '×',
-          label: 'Jawaban Salah',
-          value: summary.wrongAnswers,
-          description: 'Perlu dipelajari lagi',
-          theme: 'incorrect'
+          icon: '×', label: 'Salah', value: summary.wrongAnswers,
+          description: 'Perlu dipelajari', theme: 'incorrect'
         })}
-
-
         ${createStatisticCard({
-          icon: '—',
-          label: 'Belum Dijawab',
-          value: summary.unansweredQuestions,
-          description: 'Pertanyaan terlewat',
-          theme: 'unanswered'
+          icon: '—', label: 'Kosong', value: summary.unansweredQuestions,
+          description: 'Belum dijawab', theme: 'unanswered'
         })}
-
-
         ${createStatisticCard({
-          icon: '◷',
-          label: 'Durasi',
-          value: summary.durationFormatted || formatDuration(summary.durationMs),
-          description: 'Waktu pengerjaan',
-          theme: 'duration'
+          icon: '◷', label: 'Durasi', value: summary.durationFormatted || formatDuration(summary.durationMs),
+          description: 'Waktu pengerjaan', theme: 'duration'
         })}
-
-
-        ${createStatisticCard({
-          icon: '✧',
-          label: 'Total Poin',
-          value: `${formatNumber(summary.score)} / ${formatNumber(summary.maxScore)}`,
-          description: 'Poin yang diperoleh',
-          theme: 'points'
-        })}
-
       </div>
-
     </section>
   `;
 }
@@ -947,33 +899,27 @@ function createResultClosing(summary, achievement) {
 
 function createResultActions() {
   return `
-    <div class="sq-quiz-result-actions">
+    <div class="sq-quiz-result-actions" aria-label="Aksi hasil kuis">
+      <button type="button" class="sq-quiz-result-retry-button" data-quiz-retry><span aria-hidden="true">↻</span>Ulangi</button>
+      <button type="button" class="sq-quiz-result-back-button" data-quiz-back><span aria-hidden="true">⌂</span>Kuis lain</button>
+      <button type="button" class="sq-quiz-result-review-button" data-quiz-review-open><span aria-hidden="true">▤</span>Tinjau jawaban</button>
+    </div>
+  `;
+}
 
-      <button
-        type="button"
-        class="sq-quiz-result-retry-button"
-        data-quiz-retry
-      >
-
-        <span aria-hidden="true">↻</span>
-
-        Ulangi Quiz
-
-      </button>
-
-
-      <button
-        type="button"
-        class="sq-quiz-result-back-button"
-        data-quiz-back
-      >
-
-        <span aria-hidden="true">←</span>
-
-        Pilih Materi Lain
-
-      </button>
-
+function createReviewDrawer(summary) {
+  return `
+    <div class="sq-quiz-review-drawer" data-quiz-review-drawer hidden aria-hidden="true">
+      <button type="button" class="sq-quiz-review-backdrop" data-quiz-review-close aria-label="Tutup tinjauan jawaban"></button>
+      <section class="sq-quiz-review-dialog" role="dialog" aria-modal="true" aria-labelledby="sq-quiz-review-drawer-title">
+        <header class="sq-quiz-review-dialog-header">
+          <div><span>POST-MISSION REVIEW</span><h2 id="sq-quiz-review-drawer-title">Tinjau jawaban</h2></div>
+          <button type="button" data-quiz-review-close aria-label="Tutup tinjauan">×</button>
+        </header>
+        <div class="sq-quiz-review-dialog-scroll">
+          ${createQuestionReviews(summary)}
+        </div>
+      </section>
     </div>
   `;
 }
@@ -987,79 +933,39 @@ function createResultsHTML(rawSummary) {
   if (!rawSummary || typeof rawSummary !== 'object') {
     return `
       <div class="sq-quiz-results-empty">
-
         <span aria-hidden="true">✳</span>
-
-        <h3>Hasil Belum Tersedia</h3>
-
-        <p>
-          Selesaikan quiz terlebih dahulu untuk melihat hasilnya.
-        </p>
-
-        <button
-          type="button"
-          class="sq-quiz-result-back-button"
-          data-quiz-back
-        >
-          Kembali ke Pilihan Materi
-        </button>
-
+        <h3>Hasil belum tersedia</h3>
+        <p>Selesaikan kuis terlebih dahulu untuk melihat hasilnya.</p>
+        <button type="button" class="sq-quiz-result-back-button" data-quiz-back>Kembali ke pilihan materi</button>
       </div>
     `;
   }
 
-
   const summary = normalizeResult(rawSummary);
-
-  const achievement = getAchievement(
-    summary.percentage,
-    summary.gradeLevel
-  );
-
+  const achievement = getAchievement(summary.percentage, summary.gradeLevel);
+  const earnedStars = Math.max(0, Math.min(3, Math.round(summary.percentage / 100 * 3)));
 
   return `
     <section class="sq-quiz-result-page">
-
-
-      <!-- ACHIEVEMENT -->
-
-      ${createAchievementHeader(
-        summary,
-        achievement
-      )}
-
-
-      <!-- SUMMARY -->
-
-      <div class="sq-quiz-result-content">
-
-        ${createStatistics(summary)}
-
-
-        <!-- SCORE BREAKDOWN -->
-
-        ${createScoreBreakdown(summary)}
-
-
-        <!-- QUESTION REVIEWS -->
-
-        ${createQuestionReviews(summary)}
-
-
-        <!-- CLOSING -->
-
-        ${createResultClosing(
-          summary,
-          achievement
-        )}
-
-
-        <!-- ACTIONS -->
-
-        ${createResultActions()}
-
+      <div class="sq-quiz-result-layout">
+        <section class="sq-quiz-result-score-panel" aria-label="Nilai akhir">
+          <span class="sq-quiz-result-section-eyebrow">MISSION COMPLETE</span>
+          <span class="sq-quiz-result-material">${escapeHTML(summary.materialName || summary.quizTitle || 'Materi IPA')}</span>
+          ${createScoreCircle(summary, achievement)}
+          <div class="sq-quiz-result-star-row" aria-label="${earnedStars} dari 3 bintang berdasarkan persentase nilai">
+            ${Array.from({ length: 3 }, (_, index) => `<span class="${index < earnedStars ? 'is-earned' : 'is-muted'}" aria-hidden="true">★</span>`).join('')}
+          </div>
+          <span class="sq-quiz-result-grade-badge">${escapeHTML(summary.grade || achievement.message)}</span>
+          <p>${escapeHTML(summary.gradeMessage || achievement.subtitle)}</p>
+        </section>
+        <section class="sq-quiz-result-performance-panel">
+          <header><span>SESSION REPORT</span><h3>Ringkasan performa</h3></header>
+          ${createStatistics(summary)}
+          ${createScoreBreakdown(summary)}
+        </section>
       </div>
-
+      ${createResultActions()}
+      ${createReviewDrawer(summary)}
     </section>
   `;
 }
