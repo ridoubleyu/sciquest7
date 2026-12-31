@@ -858,7 +858,8 @@ function createResultsHTML(rawSummary) {
   return `
     <section class="sq-quiz-result-page">
       <div class="sq-quiz-result-layout">
-        <section class="sq-quiz-result-score-panel" aria-label="Nilai akhir">
+        <section class="sq-quiz-result-score-panel ${summary.percentage >= 90 ? 'has-high-score' : ''}" aria-label="Nilai akhir">
+          ${summary.percentage >= 90 ? '<div class="sq-quiz-result-confetti" aria-hidden="true">' + Array.from({ length: 10 }, (_, index) => '<i style="--confetti-index:' + index + '"></i>').join('') + '</div>' : ''}
           <span class="sq-quiz-result-section-eyebrow">MISSION COMPLETE</span>
           <span class="sq-quiz-result-material">${escapeHTML(summary.materialName || summary.quizTitle || 'Materi IPA')}</span>
           ${createScoreCircle(summary, achievement)}
