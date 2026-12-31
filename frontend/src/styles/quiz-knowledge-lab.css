@@ -1646,3 +1646,25 @@ html body #app>.sq-app.sq-shell.is-authenticated>.sq-workspace:has(.sq-quiz-page
   .sq-quiz-picker-filter{padding-inline:5px;font-size:5px}
   .sq-quiz-picker-search,.sq-quiz-picker-category{font-size:6px}
 }
+
+
+
+/* XP receipt is a compact reward banner above the final report. */
+.sq-quiz-results-xp-banner{
+  display:flex;
+  min-height:34px;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:6px 14px;
+  border:1px solid rgba(186,142,72,.28);
+  border-radius:999px;
+  color:#765b25;
+  background:linear-gradient(105deg,#fff8e9,#ffefd1);
+  box-shadow:0 4px 12px rgba(186,142,72,.08),inset 0 1px 0 #fff;
+  animation:sq-quiz-xp-arrive .34s ease both;
+}
+.sq-quiz-results-xp-banner>span{font:800 7px var(--sq-quiz-font-mono);letter-spacing:.1em}
+.sq-quiz-results-xp-banner>strong{color:#b87925;font:900 13px var(--sq-quiz-font-mono)}
+.sq-quiz-results-xp-banner>small{color:#8b744b;font-size:7px}
+.sq-quiz-feedback-tab-content[role=tabpanel]:focus-visible{outline-offset:-2px}
