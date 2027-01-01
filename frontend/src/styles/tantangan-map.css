@@ -1119,3 +1119,44 @@ html[data-sq-page="tantangan-world"] .sq-header.is-authenticated .sq-nav-link{
 .sq-expedition-gate-progress>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6b9b77,#9abd77)}
 .sq-expedition-gate>.sq-expedition-primary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:.5rem;padding:.7rem 1.2rem;border-radius:999px 6px 999px 6px;background:#356f59;color:#fff;font-size:.72rem;font-weight:800;text-decoration:none}
 @media(max-width:700px){.sq-expedition-access-card{grid-template-columns:54px minmax(0,1fr);gap:.8rem;padding:.9rem}.sq-expedition-access-emblem{width:50px;font-size:1.3rem}.sq-expedition-access-art{display:none}.sq-expedition-access-progress{align-items:flex-start;flex-direction:column;gap:.35rem}.sq-expedition-access-progress>span{width:100%;flex:auto}.sq-expedition-access-card .sq-quest-button{width:100%}}
+
+
+/* MEMORY MATCH CARD GRID: four columns by two rows on desktop. */
+.sq-game-board--memory{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(8px,1vw,13px);
+  width:min(100%,1120px);
+  max-width:1120px;
+  margin:1rem auto;
+  padding:0;
+}
+.sq-game-board--memory>.sq-game-card{
+  display:grid;
+  width:100%;
+  min-width:0;
+  min-height:96px;
+  aspect-ratio:2.35 / 1;
+  place-items:center;
+  padding:.75rem;
+  border-radius:12px;
+  font-size:clamp(.78rem,.95vw,.94rem);
+  line-height:1.2;
+  text-align:center;
+}
+@media(max-width:620px){
+  .sq-game-board--memory{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  .sq-game-board--memory>.sq-game-card{
+    min-height:84px;
+    aspect-ratio:1.7 / 1;
+    padding:.6rem;
+    font-size:.8rem;
+  }
+}
+@media(max-width:380px){
+  .sq-game-board--memory{gap:7px}
+  .sq-game-board--memory>.sq-game-card{min-height:76px;padding:.45rem;font-size:.72rem}
+}
