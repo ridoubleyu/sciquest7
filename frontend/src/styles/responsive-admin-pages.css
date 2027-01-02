@@ -1,0 +1,243 @@
+/*
+ * SciQuest 7 — responsive Admin workspace.
+ * Stage 7: Dashboard, content, quiz, challenge, monitoring and user management.
+ */
+
+html body:has(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) #app,
+html body:has(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) #app > .sq-app,
+html body:has(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) .sq-workspace,
+html body:has(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) .sq-main,
+html body:has(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) .sq-page-content,
+html body:has(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) .sq-page-enter {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  box-sizing: border-box;
+}
+
+html body:has(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) .sq-main {
+  min-height: 100dvh !important;
+}
+
+html body #app :is(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) :is(
+  .sq-admin-stats,
+  .sq-admin-stats-grid,
+  .sq-material-stats,
+  .sq-quiz-admin-stats,
+  .sq-challenge-stats,
+  .sq-monitor-stats,
+  .sq-user-stats
+) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  min-width: 0;
+}
+
+html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) :is(
+  .sq-admin-panel,
+  .sq-material-list-card,
+  .sq-material-form-card,
+  .sq-material-editor-layout,
+  .sq-quiz-admin-card,
+  .sq-challenge-panel,
+  .sq-monitor-panel,
+  .sq-user-table-card,
+  .sq-user-form-card,
+  .sq-user-detail-card,
+  .sq-user-history-card,
+  .sq-user-profile-card
+) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body #app :is(.sq-quiz-admin-table-wrap, .sq-challenge-table-wrap, .sq-monitor-table-wrap, .sq-user-table-scroll, [class*="table-scroll"], [class*="table-wrap"]) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+html body #app :is(.sq-quiz-admin-table, .sq-challenge-table, .sq-monitor-table, .sq-user-table) {
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+html body #app :is(.sq-quiz-admin-table-wrap, .sq-challenge-table-wrap, .sq-monitor-table-wrap, .sq-user-table-scroll) > table {
+  min-width: 640px;
+}
+
+html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 16px !important;
+  box-sizing: border-box;
+}
+
+html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) :is(button, [role="button"]) {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) :is(a, .sq-user-action, .sq-quiz-admin-actions a) {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) :is(small, label, th, td, .sq-admin-eyebrow, .sq-material-breadcrumb, .sq-quiz-admin-small, .sq-challenge-eyebrow, .sq-monitor-eyebrow, .sq-user-migration-note) {
+  font-size: max(12px, 1em) !important;
+}
+
+html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) :is(img, svg, video, canvas) {
+  max-width: 100%;
+}
+
+/* Tablet: the sidebar remains a drawer; admin workspaces reflow naturally. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  html body #app :is(.sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) {
+    padding-inline: clamp(12px, 2.5vw, 22px);
+  }
+
+  html body #app :is(.sq-challenge-heading, .sq-monitor-head, .sq-users-header, .sq-material-header, .sq-quiz-admin-head) {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  html body #app :is(.sq-material-editor-layout, .sq-quiz-admin-editor-layout, .sq-user-detail-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phone: every Admin form is one column and wide tables scroll inside their own panels. */
+@media (max-width: 599.98px) {
+  html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) {
+    width: 100%;
+    min-width: 0;
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px));
+    padding-block-end: max(24px, env(safe-area-inset-bottom, 0px));
+  }
+
+  html body #app :is(.sq-challenge-heading, .sq-monitor-head, .sq-users-header, .sq-material-header, .sq-quiz-admin-head) {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  html body #app :is(.sq-challenge-heading > a, .sq-monitor-head > a, .sq-users-header > a, .sq-material-header > a, .sq-quiz-admin-head > a) {
+    align-self: flex-start;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  html body #app :is(.sq-material-form-card form, .sq-quiz-admin-form, .sq-quiz-admin-question-form, .sq-user-form-card form, .sq-form-grid, .sq-challenge-form, .sq-monitor-filter, .sq-user-filters) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100%;
+    min-width: 0;
+    gap: 12px;
+  }
+
+  html body #app :is(.sq-material-form-card form, .sq-quiz-admin-form, .sq-quiz-admin-question-form, .sq-user-form-card form, .sq-form-grid, .sq-challenge-form, .sq-monitor-filter, .sq-user-filters) > * {
+    min-width: 0;
+    max-width: 100%;
+    grid-column: 1 / -1 !important;
+  }
+
+  html body #app :is(.sq-quiz-admin-filters, .sq-material-page form[data-material-filter]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body #app :is(.sq-challenge-question, .sq-quiz-admin-option-row, .sq-quiz-admin-question-card, .sq-material-editor-layout, .sq-user-detail-grid, .sq-monitor-charts) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body #app :is(.sq-material-form-card, .sq-quiz-admin-card, .sq-challenge-panel, .sq-monitor-panel, .sq-user-table-card, .sq-user-form-card, .sq-user-detail-card, .sq-user-history-card) {
+    padding-inline: 12px;
+  }
+
+  html body #app :is(.sq-quiz-admin-table-wrap, .sq-challenge-table-wrap, .sq-monitor-table-wrap, .sq-user-table-scroll, [class*="table-scroll"], [class*="table-wrap"]) {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+  }
+
+  html body #app :is(.sq-quiz-admin-table, .sq-challenge-table, .sq-monitor-table, .sq-user-table) {
+    min-width: 640px;
+    white-space: nowrap;
+  }
+
+  html body #app :is(.sq-admin-actions, .sq-user-actions, .sq-quiz-admin-actions, .sq-challenge-actions, .sq-material-form-actions, .sq-quiz-admin-form-actions, .sq-user-form-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  html body #app :is(.sq-admin-actions, .sq-user-actions, .sq-quiz-admin-actions, .sq-challenge-actions, .sq-material-form-actions, .sq-quiz-admin-form-actions, .sq-user-form-actions) > * {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html body #app :is(.sq-admin-content, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) :is(.sq-material-stats, .sq-quiz-admin-stats, .sq-challenge-stats, .sq-monitor-stats, .sq-user-stats) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
+  }
+
+  html body #app .sq-user-pagination,
+  html body #app .sq-monitor-pager {
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: wrap;
+  }
+}
+
+/* Touch and accessibility support across Admin modules. */
+@media (hover: none), (pointer: coarse) {
+  html body #app :is(.sq-quiz-admin-btn, .sq-challenge-btn, .sq-user-btn, .sq-material-btn, .sq-monitor-btn):hover {
+    transform: none;
+  }
+
+  html body #app :is(.sq-quiz-admin-btn, .sq-challenge-btn, .sq-user-btn, .sq-material-btn, .sq-monitor-btn):active {
+    filter: brightness(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #app :is(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) *,
+  html body #app :is(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) *::before,
+  html body #app :is(.sq-admin-shell, .sq-material-page, .sq-quiz-admin-page, .sq-challenge-admin, .sq-monitor, .sq-users-page) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

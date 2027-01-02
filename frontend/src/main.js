@@ -19,6 +19,7 @@ import './styles/responsive-dashboard-pages.css';
 import './styles/responsive-learning-content.css';
 import './styles/responsive-quiz-challenges.css';
 import './styles/responsive-expedition.css';
+import './styles/responsive-admin-pages.css';
 
 
 // 4. Main application
