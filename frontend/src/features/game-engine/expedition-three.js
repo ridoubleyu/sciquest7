@@ -500,6 +500,8 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
   sun.shadow.camera.top = 70; sun.shadow.camera.bottom = -70;
   sun.shadow.bias = -.0003; sun.shadow.normalBias = .035;
   scene.add(sun); sun.target.position.set(65,0,-52); scene.add(sun.target);
+  const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(2.15, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffe1a5' }));
+  sunDisc.position.set(-35, 36, -76); scene.add(sunDisc);
 
   const m = {
     treeTrunk: mat('#755039'), treeLeaf: mat('#39764e'), treeLeafLight: mat('#699958'),
@@ -520,7 +522,7 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
   };
 
   const worldWidth = MAP.width * EXPEDITION_WORLD_SCALE, worldDepth = MAP.height * EXPEDITION_WORLD_SCALE;
-  const geometry = new THREE.PlaneGeometry(worldWidth, worldDepth, 122, 84);
+  const geometry = new THREE.PlaneGeometry(worldWidth, worldDepth, mobile ? 88 : 122, mobile ? 60 : 84);
   geometry.rotateX(-Math.PI / 2);
   const positions = geometry.attributes.position, colors = [];
   const low = new THREE.Color('#77966b'), green = new THREE.Color('#7d9e6f'), tan = new THREE.Color('#b4a57a'), camp = new THREE.Color('#b6a17a');
@@ -567,7 +569,8 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
 
   const occluders=[ground];
   addTrees(scene,m,occluders);
-  addGrass(scene,m,mobile?500:850);
+  const grass = addGrass(scene,m,mobile?420:780);
+  const campDetails = addCampDetails(scene,m,occluders);
   const sign= (x,y,label)=>addSign(scene,x,y,label,m,occluders);
   sign(890,1215,'LIVING KINGDOM');sign(2320,760,'MATTER LAB');sign(2630,1690,'ECO ADVENTURE');
   addTent(scene,360,1065,m,occluders);
