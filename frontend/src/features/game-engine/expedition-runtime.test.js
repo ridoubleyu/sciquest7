@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advanceExpeditionExperiment, normalizeExpeditionResumeState, expeditionCameraFollow, expeditionGateSpawn, expeditionIntersectsCollider, expeditionRegionAt, moveExpeditionPlayer, nearestExpeditionObject, expeditionWorld, mountExpedition } from './expedition-runtime.js';
+import { EXPEDITION_TREE_LAYOUT } from './expedition-three.js';
 
 test('expedition uses a roomy two-dimensional map with connected world areas', () => {
   assert.equal(expeditionWorld.width, 3800);
@@ -12,17 +13,31 @@ test('expedition uses a roomy two-dimensional map with connected world areas', (
   assert.equal(expeditionRegionAt(2900, 1900), 'eco');
 });
 
-test('world collision geometry stays separate from the visible paths and open camp', () => {
-  assert.equal(expeditionIntersectsCollider(970, 380, 23), true);
-  assert.equal(expeditionIntersectsCollider(500, 1240, 23), false);
-  assert.equal(expeditionIntersectsCollider(800, 1300, 23), false);
+test('3D tree meshes and Base Camp props share accurate legacy-coordinate collision data', () => {
+  const tree = EXPEDITION_TREE_LAYOUT[0];
+  assert.ok(tree);
+  assert.equal(expeditionIntersectsCollider(tree.x, tree.y, 23), true);
+  assert.equal(expeditionIntersectsCollider(360, 1065, 23), true, 'tent');
+  assert.equal(expeditionIntersectsCollider(650, 1240, 23), true, 'expedition board');
+  assert.equal(expeditionIntersectsCollider(700, 1430, 23), true, 'equipment bench');
+  assert.equal(expeditionIntersectsCollider(545, 1450, 23), true, 'campfire');
+  assert.equal(expeditionIntersectsCollider(300, 1320, 23), true, 'supply crates');
+  assert.equal(expeditionIntersectsCollider(500, 1240, 23), false, 'player spawn remains clear');
+  assert.equal(expeditionIntersectsCollider(800, 1300, 23), false, 'main camp path remains clear');
+});
+
+test('locked gate colliders disappear only after their matching region unlocks', () => {
+  assert.equal(expeditionIntersectsCollider(2220, 900, 23, ['base', 'living']), true);
+  assert.equal(expeditionIntersectsCollider(2220, 900, 23, ['base', 'living', 'matter']), false);
+  assert.equal(expeditionIntersectsCollider(2800, 1250, 23, ['base', 'living', 'matter']), true);
+  assert.equal(expeditionIntersectsCollider(2800, 1250, 23, ['base', 'living', 'matter', 'eco']), false);
 });
 
 test('player movement stops at locked regions and colliders while keeping free paths walkable', () => {
   const start={x:500,y:1240};
-  assert.deepEqual(moveExpeditionPlayer(start,1,0,.5,['base','living']),{x:625,y:1240});
+  assert.deepEqual(moveExpeditionPlayer({x:500,y:1180},1,0,.5,['base','living']),{x:625,y:1180});
   assert.deepEqual(moveExpeditionPlayer({x:2210,y:900},1,0,.4,['base','living']),{x:2210,y:900});
-  assert.deepEqual(moveExpeditionPlayer({x:900,y:380},1,0,.4,['base','living']),{x:900,y:380});
+  assert.deepEqual(moveExpeditionPlayer({x:2210,y:900},1,0,.4,['base','living']),{x:2210,y:900});
   assert.deepEqual(moveExpeditionPlayer({x:2210,y:900},1,0,.4,['base','living','matter']),{x:2310,y:900});
 });
 

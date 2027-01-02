@@ -31,6 +31,22 @@ function randomSource(seed) {
   };
 }
 
+function buildTreeLayout() {
+  const random = randomSource(20261230);
+  const entries = [];
+  for (let i = 0; i < 76; i += 1) {
+    const x = 60 + random() * 3680;
+    const y = 80 + random() * 2440;
+    const baseDist = Math.hypot(x - 520, y - 1290);
+    const roadCorridor = Math.abs(y - (1280 - (x - 520) * .12)) < 145;
+    if (baseDist < 420 || roadCorridor) continue;
+    entries.push(Object.freeze({ x, y, scale: .68 + random() * .75 }));
+  }
+  return Object.freeze(entries);
+}
+
+export const EXPEDITION_TREE_LAYOUT = buildTreeLayout();
+
 function ribbon(curve, width, material, lift = .1, segments = 140) {
   const vertices = [], indices = [];
   for (let i = 0; i <= segments; i += 1) {
@@ -75,6 +91,13 @@ function cylinder(parent, position, top, bottom, height, material, sides = 8) {
   return mesh;
 }
 
+function registerOccluders(root, occluders) {
+  root.traverse((object) => {
+    const material = object.material;
+    if ((object.isMesh || object.isInstancedMesh) && !material?.transparent) occluders.push(object);
+  });
+}
+
 function textTexture(label, accent) {
   const canvas = document.createElement('canvas');
   canvas.width = 512; canvas.height = 144;
@@ -95,7 +118,7 @@ function addSign(scene, x, y, label, materials, occluders) {
   box(group, [0, 1.75, .06], [2.5, .83, .16], materials.woodDark);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.25, .61), new THREE.MeshBasicMaterial({ map: textTexture(label, '#dfc178'), side: THREE.DoubleSide }));
   plate.position.set(0, 1.75, .15); group.add(plate);
-  scene.add(group); occluders.push(group);
+  scene.add(group); registerOccluders(group, occluders);
 }
 
 function addTent(scene, x, y, materials, occluders) {
@@ -116,10 +139,10 @@ function addTent(scene, x, y, materials, occluders) {
   doorway.position.set(0, .82, 1.56); group.add(doorway);
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(.15, 10, 8), materials.lantern);
   lamp.position.set(1.85, 1.25, .15); group.add(lamp);
-  scene.add(group); occluders.push(front, back, left, right);
+  scene.add(group); registerOccluders(group, occluders);
 }
 
-function addBench(scene, x, y, materials) {
+function addBench(scene, x, y, materials, occluders) {
   const p = point(x, y), group = new THREE.Group();
   group.position.set(p.x, heightAt(p.x, p.z), p.z);
   box(group, [0, .95, 0], [3.2, .22, 1.55], materials.woodTop);
@@ -132,10 +155,10 @@ function addBench(scene, x, y, materials) {
   lens.position.set(.55, 1.2, .1); lens.rotation.x = Math.PI / 2; group.add(lens);
   const handle = cylinder(group, [.83, 1.02, .1], .05, .05, .65, materials.woodDark, 8);
   handle.rotation.z = -.65;
-  scene.add(group);
+  scene.add(group); registerOccluders(group, occluders);
 }
 
-function addNoticeBoard(scene, x, y, materials) {
+function addNoticeBoard(scene, x, y, materials, occluders) {
   const p = point(x, y), group = new THREE.Group();
   group.position.set(p.x, heightAt(p.x, p.z), p.z);
   for (const dx of [-.9, .9]) box(group, [dx, 1.12, 0], [.16, 2.2, .2], materials.wood);
@@ -143,10 +166,10 @@ function addNoticeBoard(scene, x, y, materials) {
   const note = new THREE.Mesh(new THREE.PlaneGeometry(1.95, .82), new THREE.MeshBasicMaterial({ map: textTexture('EXPEDITION BOARD', '#dfc178'), side: THREE.DoubleSide }));
   note.position.set(0, 1.94, .14); group.add(note);
   box(group, [0, .15, .18], [2.55, .16, .4], materials.wood);
-  scene.add(group);
+  scene.add(group); registerOccluders(group, occluders);
 }
 
-function addFire(scene, x, y, materials) {
+function addFire(scene, x, y, materials, occluders) {
   const p = point(x, y), group = new THREE.Group();
   group.position.set(p.x, heightAt(p.x, p.z), p.z);
   cylinder(group, [0, .15, 0], 1.25, 1.4, .28, materials.stone, 12);
@@ -168,7 +191,7 @@ function addFire(scene, x, y, materials) {
     puff.position.set((i % 2 ? .25 : -.2), 2.3 + i * .58, 0);
     group.add(puff); smoke.push(puff);
   }
-  scene.add(group);
+  scene.add(group); registerOccluders(group, occluders);
   return { outer, inner, light, smoke };
 }
 
@@ -211,17 +234,10 @@ function makeAvatar(character, materials, mentor = false) {
 }
 
 function addTrees(scene, materials, occluders) {
-  const random = randomSource(20261230);
-  const entries = [];
-  for (let i = 0; i < 76; i += 1) {
-    const x = 60 + random() * 3680;
-    const y = 80 + random() * 2440;
-    const baseDist = Math.hypot(x - 520, y - 1290);
-    const roadCorridor = Math.abs(y - (1280 - (x - 520) * .12)) < 145;
-    if (baseDist < 420 || roadCorridor) continue;
+  const entries = EXPEDITION_TREE_LAYOUT.map(({ x, y, scale }) => {
     const p = point(x, y);
-    entries.push({ x: p.x, z: p.z, scale: .68 + random() * .75 });
-  }
+    return { x: p.x, z: p.z, scale };
+  });
   const dummy = new THREE.Object3D();
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .28, 3.8, 6), materials.treeTrunk, entries.length);
   const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.5, 1), materials.treeLeaf, entries.length);
@@ -292,7 +308,7 @@ function addGate(scene, x, y, label, materials, occluders) {
   const bar = box(group, [0, 1.2, 0], [3.7, .24, .3], materials.metal);
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(2.8, .52), new THREE.MeshBasicMaterial({ map: textTexture(label, '#e5c875'), side: THREE.DoubleSide }));
   plate.position.set(0, 2.35, .46); group.add(plate);
-  scene.add(group);
+  scene.add(group); occluders.push(bar, plate);
   return bar;
 }
 
@@ -458,10 +474,11 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
   const player=makeAvatar(character,m,false);scene.add(player);
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.72,20),new THREE.MeshBasicMaterial({color:'#12392c',transparent:true,opacity:.2,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.08;player.add(shadow);
-  addNoticeBoard(scene,650,1240,m);addBench(scene,700,1430,m);
-  const fire=addFire(scene,545,1450,m);
-  const crateP=point(295,1320);box(scene,[crateP.x,heightAt(crateP.x,crateP.z)+.44,crateP.z],[1.3,.9,1.1],m.woodTop);
-  const crates=point(320,1320);box(scene,[crates.x,heightAt(crates.x,crates.z)+.38,crates.z],[.95,.74,.88],m.woodDark);
+  addNoticeBoard(scene,650,1240,m,occluders);addBench(scene,700,1430,m,occluders);
+  const fire=addFire(scene,545,1450,m,occluders);
+  const crateP=point(295,1320);const crateOne=box(scene,[crateP.x,heightAt(crateP.x,crateP.z)+.44,crateP.z],[1.3,.9,1.1],m.woodTop);
+  const crates=point(320,1320);const crateTwo=box(scene,[crates.x,heightAt(crates.x,crates.z)+.38,crates.z],[.95,.74,.88],m.woodDark);
+  occluders.push(crateOne,crateTwo);
   const bars=[addGate(scene,2220,900,'MATTER LAB',m,occluders),addGate(scene,2800,1250,'ECO ADVENTURE',m,occluders)];
 
   const beacon=new THREE.Group();

@@ -20,7 +20,7 @@ Database migrations 007–012 add the challenge CMS, mini-game types, progressio
 SciQuest7 has two separate game routes and one reusable mini-game layer:
 
 - **Science Adventure Map** (`/tantangan`) is mission-based. Students select a published world, choose an available challenge, read the mission briefing, play its mini-game adapter, and submit answers. The server grades the attempt and records passing status, stars, challenge XP, and eligible badges/achievements.
-- **The Science Expedition** (`/expedition`) is a free-roam 2D exploration story. Its objectives are to meet Mentor Raka, collect three specimens in Living Kingdom, melt an ice sample in Matter Laboratory, and restore the river habitat in Eco Adventure. The player uses a keyboard or touch joystick, with inventory, journal, map, and pause panels.
+- **The Science Expedition** (`/expedition`) is a free-roam 3D exploration story rendered with Three.js. Gameplay saves and quest coordinates remain in the legacy map coordinate system; a 2D canvas fallback is retained for environments where WebGL cannot initialize. Its objectives are to meet Mentor Raka, collect three specimens in Living Kingdom, melt an ice sample in Matter Laboratory, and restore the river habitat in Eco Adventure. The player uses camera-relative keyboard movement or a touch joystick, can rotate the third-person camera by dragging, and has inventory, journal, map, and pause panels.
 - **Mini-games** are the challenge formats launched from the Adventure Map; they are not a third progression system.
 
 ### Expedition controls

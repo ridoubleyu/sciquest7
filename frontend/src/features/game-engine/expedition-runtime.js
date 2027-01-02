@@ -1,4 +1,4 @@
-import { createExpeditionThreeScene, expeditionCameraRelativeInput } from './expedition-three.js';
+import { createExpeditionThreeScene, expeditionCameraRelativeInput, EXPEDITION_TREE_LAYOUT } from './expedition-three.js';
 
 const WORLD = Object.freeze({ width: 3800, height: 2600, regions: [
   { id: 'base', name: 'Explorer Base Camp', x: 520, y: 1290, color: '#d9b779' },
@@ -24,17 +24,23 @@ const OBJECTS = Object.freeze([
   { id: 'seedling', x: 3130, y: 2110, label: 'Bibit tumbuhan lokal', kind: 'collectible' },
   { id: 'river', x: 3470, y: 1830, label: 'Lokasi pemulihan sungai', kind: 'station', fact: 'Habitat pulih saat sumber gangguan dibersihkan dan vegetasi lokal ditanam.' },
 ]);
-const FOREST_TREES = Object.freeze([
-  [970,380,1.1],[1220,330,.9],[1490,390,1.1],[1850,430,.85],[2050,650,1.1],
-  [930,610,.8],[1050,1030,1],[1970,1000,.9],[970,1390,.95],[1240,1470,.8],
-  [1940,1450,1],[1110,1990,1.1],[1370,2200,.9],[1720,2150,1.05],[2050,1990,.9],
-  [3510,1080,.9],[3650,1310,1.1],[2370,2290,.9],[3540,2220,1.05],
-].map(([x,y,scale]) => Object.freeze({ x, y, scale, w: 88*scale, h: 112*scale })));
+const FOREST_TREES = Object.freeze(EXPEDITION_TREE_LAYOUT.map(({ x, y, scale }) => Object.freeze({
+  x, y, scale, w: 88 * scale, h: 112 * scale,
+})));
 const WORLD_COLLIDERS = Object.freeze([
-  ...FOREST_TREES.map(({x,y,scale}) => { const size=scale*1.7;return { x:x-19*size, y:y-74*size, w:38*size, h:92*size }; }),
-  { x:300,y:1010,w:315,h:110 }, { x:580,y:1290,w:190,h:45 },
-  { x:2800,y:710,w:280,h:120 }, { x:3200,y:400,w:300,h:110 },
-  { x:1320,y:1770,w:32,h:120 }, { x:1608,y:1770,w:32,h:120 }, { x:3410,y:1720,w:170,h:100 },
+  ...FOREST_TREES.map(({ x, y, scale }) => {
+    const radius = 13 * scale;
+    return { x: x - radius, y: y - radius, w: radius * 2, h: radius * 2 };
+  }),
+  // Base Camp meshes: tent, expedition board, equipment bench, fire ring and supply crates.
+  { x: 270, y: 1013, w: 180, h: 104 },
+  { x: 618, y: 1218, w: 64, h: 22 },
+  { x: 660, y: 1410, w: 80, h: 40 },
+  { x: 510, y: 1415, w: 70, h: 70 },
+  { x: 268, y: 1304, w: 66, h: 34 },
+  // Gate bars block the route until the corresponding region is unlocked.
+  { x: 2160, y: 888, w: 120, h: 24, target: 'matter' },
+  { x: 2740, y: 1238, w: 120, h: 24, target: 'eco' },
 ]);
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -97,19 +103,29 @@ export function expeditionRegionAt(x, y) {
   if (((x-2910)/850)**2+((y-1900)/650)**2 <= 1) return 'eco';
   return 'living';
 }
-export function expeditionIntersectsCollider(x, y, radius = 17) {
-  return WORLD_COLLIDERS.some((box) => x + radius > box.x && x - radius < box.x + box.w && y > box.y && y - radius * 2 < box.y + box.h);
+export function expeditionIntersectsCollider(x, y, radius = 17, unlocked = ['base', 'living']) {
+  return WORLD_COLLIDERS.some((box) => {
+    if (box.target && unlocked.includes(box.target)) return false;
+    const nearestX = clamp(x, box.x, box.x + box.w);
+    const nearestY = clamp(y, box.y, box.y + box.h);
+    return Math.hypot(x - nearestX, y - nearestY) < radius;
+  });
 }
 export function moveExpeditionPlayer(player, dx, dy, dt, unlocked = ['base','living']) {
-  const length=Math.hypot(dx,dy);
-  if(!length)return {...player};
-  dx/=length;dy/=length;
-  const previous={...player};
-  const nextX=clamp(player.x+dx*250*dt,40,WORLD.width-40),nextY=clamp(player.y+dy*250*dt,120,WORLD.height-100);
-  let x=expeditionIntersectsCollider(nextX,player.y,23)?player.x:nextX;
-  let y=expeditionIntersectsCollider(x,nextY,23)?player.y:nextY;
-  if(!unlocked.includes(expeditionRegionAt(x,y)))return previous;
-  return {...player,x,y};
+  const length = Math.hypot(dx, dy);
+  if (!length) return { ...player };
+  dx /= length; dy /= length;
+  const distance = Math.max(0, 250 * Math.max(0, Number(dt) || 0));
+  const steps = Math.max(1, Math.ceil(distance / 10));
+  const stepX = dx * distance / steps, stepY = dy * distance / steps;
+  let x = player.x, y = player.y;
+  for (let index = 0; index < steps; index += 1) {
+    const nextX = clamp(x + stepX, 40, WORLD.width - 40);
+    if (!expeditionIntersectsCollider(nextX, y, 23, unlocked) && unlocked.includes(expeditionRegionAt(nextX, y))) x = nextX;
+    const nextY = clamp(y + stepY, 120, WORLD.height - 100);
+    if (!expeditionIntersectsCollider(x, nextY, 23, unlocked) && unlocked.includes(expeditionRegionAt(x, nextY))) y = nextY;
+  }
+  return { ...player, x, y };
 }
 export function expeditionCameraFollow(cameraX,cameraY,playerX,playerY,viewW,viewH,dt) {
   let targetX=cameraX,targetY=cameraY;
@@ -124,7 +140,7 @@ export function nearestExpeditionObject(x,y,range=94) {
   return OBJECTS.filter((item)=>dist({x,y},item)<range).sort((a,b)=>dist({x,y},a)-dist({x,y},b))[0]||null;
 }
 
-/** A dependency-free top-down world runtime shared by all expedition regions. */
+/** Persistent gameplay state stays in legacy map coordinates; Three.js renders the 3D world with a 2D fallback. */
 export function mountExpedition(canvas, { character, characterAssets, backgrounds, initialState, save, onUpdate, onComplete }) {
   const ctx = canvas.getContext('2d');
   let threeScene = null;
