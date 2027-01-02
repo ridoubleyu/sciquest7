@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+export const EXPEDITION_AVATAR_MODEL_URL = '/assets/models/sciquest7-explorer.glb.b64';
 
 export const EXPEDITION_WORLD_SCALE = 0.04;
 export const expeditionMapToWorld = (x, y) => ({ x: Number(x) * EXPEDITION_WORLD_SCALE, z: -Number(y) * EXPEDITION_WORLD_SCALE });
@@ -192,8 +195,94 @@ function addFire(scene, x, y, materials, occluders) {
     puff.position.set((i % 2 ? .25 : -.2), 2.3 + i * .58, 0);
     group.add(puff); smoke.push(puff);
   }
+  const sparks = [];
+  const sparkMaterial = new THREE.MeshBasicMaterial({ color: '#ffc46d', transparent: true, opacity: .9, depthWrite: false });
+  for (let i = 0; i < 7; i += 1) {
+    const spark = new THREE.Mesh(new THREE.SphereGeometry(.035 + (i % 3) * .012, 6, 5), sparkMaterial);
+    spark.userData.phase = i / 7;
+    group.add(spark); sparks.push(spark);
+  }
   scene.add(group); registerOccluders(group, occluders);
-  return { outer, inner, light, smoke };
+  return { outer, inner, light, smoke, sparks };
+}
+
+function cylinderBetween(parent, start, end, radius, material, sides = 7) {
+  const from = new THREE.Vector3(...start), to = new THREE.Vector3(...end);
+  const direction = to.clone().sub(from);
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius * .82, radius, direction.length(), sides), material);
+  mesh.position.copy(from.add(to).multiplyScalar(.5));
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+  mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh);
+  return mesh;
+}
+
+function addCampLantern(scene, x, y, materials, occluders) {
+  const p = point(x, y), group = new THREE.Group();
+  group.position.set(p.x, heightAt(p.x, p.z), p.z);
+  cylinder(group, [0, 1.45, 0], .095, .13, 2.9, materials.woodDark, 8);
+  cylinder(group, [0, .12, 0], .28, .3, .22, materials.stone, 10);
+  cylinderBetween(group, [0, 2.75, 0], [.55, 2.75, 0], .055, materials.wood, 7);
+  const shade = new THREE.Mesh(new THREE.CylinderGeometry(.18, .28, .16, 8), materials.metal);
+  shade.position.set(.55, 2.57, 0); group.add(shade);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), materials.lantern);
+  lamp.position.set(.55, 2.39, 0); group.add(lamp);
+  const light = new THREE.PointLight('#ffc77e', 1.15, 8, 2);
+  light.position.set(.55, 2.38, 0); group.add(light);
+  scene.add(group); registerOccluders(group, occluders);
+  return { group, light, lamp };
+}
+
+function addCampFlag(scene, x, y, materials, occluders) {
+  const p = point(x, y), group = new THREE.Group();
+  group.position.set(p.x, heightAt(p.x, p.z), p.z);
+  cylinder(group, [0, 1.75, 0], .065, .085, 3.5, materials.woodDark, 8);
+  cylinder(group, [0, .12, 0], .28, .31, .22, materials.stone, 10);
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(.13, 8, 6), materials.gold);
+  finial.position.y = 3.58; group.add(finial);
+  const geometry = new THREE.PlaneGeometry(2.15, 1.18, 12, 6);
+  const position = geometry.attributes.position;
+  const base = new Float32Array(position.array);
+  const cloth = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: '#e1bd75', roughness: .88, side: THREE.DoubleSide }));
+  cloth.position.set(1.04, 2.85, .035); group.add(cloth);
+  const emblem = new THREE.Mesh(new THREE.TorusGeometry(.2, .045, 6, 18), materials.gold);
+  emblem.position.set(1.05, 2.86, .075); group.add(emblem);
+  scene.add(group); registerOccluders(group, occluders);
+  return { cloth, position, base };
+}
+
+function addCampRocks(scene, materials) {
+  const placements = [
+    [205, 1140, .72], [232, 1170, .52], [205, 1450, .62], [245, 1490, .86],
+    [775, 1075, .7], [820, 1110, .55], [820, 1480, .76], [775, 1515, .53],
+    [655, 1045, .4], [700, 1060, .48], [330, 1515, .42], [355, 1530, .36],
+    [860, 1280, .55], [845, 1325, .42], [190, 1290, .48], [225, 1325, .34],
+  ];
+  const mesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.62, 0), materials.stone, placements.length);
+  const dummy = new THREE.Object3D();
+  placements.forEach(([x, y, scale], index) => {
+    const p = point(x, y);
+    dummy.position.set(p.x, heightAt(p.x, p.z) + .25 * scale, p.z);
+    dummy.rotation.set(.16 + index * .07, index * 1.31, .08 * Math.sin(index));
+    dummy.scale.set(1.1 * scale, .74 * scale, .92 * scale);
+    dummy.updateMatrix(); mesh.setMatrixAt(index, dummy.matrix);
+  });
+  mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
+  return mesh;
+}
+
+function addCampDetails(scene, materials, occluders) {
+  const lanterns = [addCampLantern(scene, 245, 1210, materials, occluders), addCampLantern(scene, 785, 1360, materials, occluders)];
+  const flag = addCampFlag(scene, 790, 1080, materials, occluders);
+  const rocks = addCampRocks(scene, materials);
+  const fireflies = [];
+  const fireflyMaterial = new THREE.MeshBasicMaterial({ color: '#f6e9a0', transparent: true, opacity: .82 });
+  for (let i = 0; i < 11; i += 1) {
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(.035 + (i % 3) * .012, 6, 5), fireflyMaterial);
+    glow.userData.phase = i * .71;
+    glow.userData.radius = 2.2 + (i % 4) * .7;
+    scene.add(glow); fireflies.push(glow);
+  }
+  return { lanterns, flag, rocks, fireflies };
 }
 
 function makeAvatar(character, materials, mentor = false) {
