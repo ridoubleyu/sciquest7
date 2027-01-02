@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-export const EXPEDITION_AVATAR_MODEL_URL = '/assets/models/sciquest7-explorer.glb.b64';
+export const EXPEDITION_AVATAR_MODEL_URL = '/assets/models/sciquest7-explorer.glb.gz.b64';
 
 export const EXPEDITION_WORLD_SCALE = 0.04;
 export const expeditionMapToWorld = (x, y) => ({ x: Number(x) * EXPEDITION_WORLD_SCALE, z: -Number(y) * EXPEDITION_WORLD_SCALE });
@@ -667,10 +667,15 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
   }).then((encoded) => {
     if (disposed) return null;
     setLoading(72, 'MENYIAPKAN ANIMASI');
+    if (typeof DecompressionStream !== 'function') throw new Error('Browser gzip decompression is unavailable');
     const binary = atob(encoded.replace(/\s/g, ''));
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    return new Promise((resolve, reject) => avatarLoader.parse(bytes.buffer, '', resolve, reject));
+    const compressed = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(compressed).arrayBuffer();
+  }).then((buffer) => {
+    if (!buffer) return null;
+    return new Promise((resolve, reject) => avatarLoader.parse(buffer, '', resolve, reject));
   }).then((gltf) => {
     if (!gltf) return;
     if (disposed) {
