@@ -596,6 +596,94 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
   const minimap=buildMinimap(stage),look=new THREE.Vector3(),desired=new THREE.Vector3(),direction=new THREE.Vector3();
   const raycaster=new THREE.Raycaster();
   let cameraReady=false,disposed=false;
+  let quality = mobile ? 'low' : 'high';
+  const loading = stage.ownerDocument.createElement('div');
+  loading.className = 'sq-expedition-loading';
+  loading.setAttribute('role', 'status');
+  loading.innerHTML = '<span class="sq-expedition-loading-kicker">SCIQUEST7 · BASE CAMP</span><b data-expedition-loading-label>MEMUAT MODEL PENJELAJAH</b><span class="sq-expedition-loading-track"><i data-expedition-loading-progress></i></span>';
+  stage.append(loading);
+  let loadingTimer = 0;
+  const setLoading = (percent, label) => {
+    const bar = loading.querySelector('[data-expedition-loading-progress]');
+    const text = loading.querySelector('[data-expedition-loading-label]');
+    if (bar) bar.style.width = String(clamp(percent, 0, 100)) + '%';
+    if (text) text.textContent = label;
+  };
+  const finishLoading = (success) => {
+    if (loadingTimer) window.clearTimeout(loadingTimer);
+    setLoading(100, success ? 'PENJELAJAH SIAP' : 'MODE CADANGAN AKTIF');
+    loading.classList.add('is-finishing');
+    loadingTimer = window.setTimeout(() => loading.remove(), success ? 420 : 1100);
+  };
+  const avatarRigs = { player: null, mentor: null };
+  const avatarLoader = new GLTFLoader();
+  const createAvatarRig = (template, clips, fallback, mentorAvatar, avatarCharacter) => {
+    const model = template.clone(true);
+    model.name = mentorAvatar ? 'MentorRaka_GLTF' : 'ExplorerPlayer_GLTF';
+    model.scale.setScalar(.96);
+    model.traverse((object) => {
+      if (!object.isMesh) return;
+      object.castShadow = true; object.receiveShadow = true;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      const cloned = materials.map((source) => {
+        const next = source.clone();
+        if (next.color && next.name === 'Clothes') next.color.set(mentorAvatar ? '#6c895d' : avatarCharacter === 'girl' ? '#bc7890' : '#2d8a7f');
+        if (next.color && next.name === 'Pants' && mentorAvatar) next.color.set('#494e44');
+        if (next.color && next.name === 'Hair' && mentorAvatar) next.color.set('#6b604c');
+        return next;
+      });
+      object.material = Array.isArray(object.material) ? cloned : cloned[0];
+    });
+    const hat = model.getObjectByName('MentorHat'); if (hat) hat.visible = mentorAvatar;
+    const scarf = model.getObjectByName('MentorScarf'); if (scarf) scarf.visible = mentorAvatar;
+    const backpack = model.getObjectByName('Backpack'); if (backpack) backpack.visible = !mentorAvatar;
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(.72, 20), new THREE.MeshBasicMaterial({ color: '#12392c', transparent: true, opacity: .19, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = .035; model.add(shadow);
+    scene.add(model); fallback.visible = false;
+    const mixer = new THREE.AnimationMixer(model);
+    const actions = Object.fromEntries(clips.map((clip) => {
+      const action = mixer.clipAction(clip);
+      action.setLoop(clip.name === 'Interact' ? THREE.LoopOnce : THREE.LoopRepeat, clip.name === 'Interact' ? 1 : Infinity);
+      if (clip.name === 'Interact') action.clampWhenFinished = true;
+      return [clip.name, action];
+    }));
+    const rig = { model, mixer, actions, current: '' };
+    const idle = actions.Idle || Object.values(actions)[0];
+    idle?.play(); rig.current = idle ? 'Idle' : '';
+    return rig;
+  };
+  const setRigAction = (rig, name) => {
+    if (!rig) return;
+    const next = rig.actions[name] || rig.actions.Idle;
+    if (!next || rig.current === (next.getClip()?.name || name)) return;
+    Object.values(rig.actions).forEach((action) => { if (action !== next && action.isRunning()) action.fadeOut(.14); });
+    next.reset().fadeIn(.14).play();
+    rig.current = next.getClip()?.name || name;
+  };
+  fetch(EXPEDITION_AVATAR_MODEL_URL, { cache: 'force-cache' }).then((response) => {
+    if (!response.ok) throw new Error('Avatar model request failed (' + response.status + ')');
+    setLoading(34, 'MENGUNDUH MODEL 3D');
+    return response.text();
+  }).then((encoded) => {
+    if (disposed) return null;
+    setLoading(72, 'MENYIAPKAN ANIMASI');
+    const binary = atob(encoded.replace(/\s/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new Promise((resolve, reject) => avatarLoader.parse(bytes.buffer, '', resolve, reject));
+  }).then((gltf) => {
+    if (!gltf) return;
+    if (disposed) {
+      gltf.scene.traverse((object) => { object.geometry?.dispose?.(); if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach((material) => material.dispose()); });
+      return;
+    }
+    avatarRigs.player = createAvatarRig(gltf.scene, gltf.animations, player, false, character);
+    avatarRigs.mentor = createAvatarRig(gltf.scene, gltf.animations, mentor, true, 'boy');
+    finishLoading(true);
+  }).catch((error) => {
+    console.warn('[SciQuest7 Expedition] Original CC0 explorer model unavailable; procedural avatar fallback remains active.', error);
+    if (!disposed) finishLoading(false);
+  });
 
   function resize(){
     if(disposed)return;
