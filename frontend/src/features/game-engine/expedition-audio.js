@@ -129,6 +129,10 @@ export function createExpeditionAudio() {
   }
   if (typeof window !== 'undefined') window.addEventListener('sciquest7:audio-preferences', onPreferencesChange);
 
+  function suspend() {
+    if (context?.state === 'running') context.suspend().catch(() => {});
+  }
+
   function dispose() {
     if (disposed) return;
     disposed = true;
@@ -139,5 +143,5 @@ export function createExpeditionAudio() {
     context = null;
   }
 
-  return { unlock, setRegion, playStep, playInteraction, dispose };
+  return { unlock, setRegion, playStep, playInteraction, suspend, dispose };
 }
