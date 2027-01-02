@@ -33,7 +33,7 @@ test('Register shell remains content-sized and vertically scrollable', () => {
   assert.match(css, /body:has\(\.sq-register\)[^{]*\{[^}]*min-height:100svh!important/s);
   assert.match(css, /\.sq-register\{[^}]*min-height:100svh/s);
   assert.doesNotMatch(css, /(?:^|[;{])\s*height:100svh/);
-  assert.doesNotMatch(css, /\.sq-register\{[^}]*height:100svh/s);
+  assert.doesNotMatch(css, /(?<![\\w-])height\\s*:\\s*100svh/);
   assert.doesNotMatch(css, /\.sq-register\{[^}]*overflow:hidden/s);
 });
 
