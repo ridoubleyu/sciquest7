@@ -1,4 +1,5 @@
 import { createExpeditionThreeScene, expeditionCameraRelativeInput, EXPEDITION_TREE_LAYOUT } from './expedition-three.js';
+import { createExpeditionAudio } from './expedition-audio.js';
 
 const WORLD = Object.freeze({ width: 3800, height: 2600, regions: [
   { id: 'base', name: 'Explorer Base Camp', x: 520, y: 1290, color: '#d9b779' },
@@ -143,6 +144,8 @@ export function nearestExpeditionObject(x,y,range=94) {
 /** Persistent gameplay state stays in legacy map coordinates; Three.js renders the 3D world with a 2D fallback. */
 export function mountExpedition(canvas, { character, characterAssets, backgrounds, initialState, save, onUpdate, onComplete }) {
   const ctx = canvas.getContext('2d');
+  const expeditionAudio = createExpeditionAudio();
+  let stepPulse = 0;
   let threeScene = null;
   try { threeScene = createExpeditionThreeScene(canvas.parentElement, canvas, character); }
   catch (error) { console.warn('[SciQuest7 Expedition] Three.js renderer unavailable; using the 2D fallback.', error); }
@@ -207,6 +210,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
   const resize = () => { const rect = canvas.getBoundingClientRect(); viewW = Math.max(1, rect.width); viewH = Math.max(1, rect.height); dpr = Math.min(1.5, window.devicePixelRatio || 1); canvas.width = Math.round(viewW * dpr); canvas.height = Math.round(viewH * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); threeScene?.resize(); };
   const regionAt = (x,y) => WORLD.regions.find((region) => region.id === expeditionRegionAt(x,y)) || WORLD.regions[1];
   lastRegion = regionAt(state.player.x,state.player.y).id;
+  expeditionAudio.setRegion(lastRegion);
   const closestObject = () => nearestExpeditionObject(state.player.x,state.player.y);
   let completionSent = false;
   const emit = () => {
@@ -579,7 +583,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
     if (!state.paused && !state.panel) updatePlayer(dt);
     updateExperiment(dt);
     const currentRegion = regionAt(state.player.x,state.player.y);
-    if (currentRegion.id !== lastRegion) { lastRegion = currentRegion.id; emit(); }
+    if (currentRegion.id !== lastRegion) { lastRegion = currentRegion.id; expeditionAudio.setRegion(lastRegion); emit(); }
     if (time - lastSave > 1800) { save?.({ ...state, player: { ...state.player } }); lastSave = time; }
     if (!cameraReady) { cameraX=state.player.x-viewW/2;cameraY=state.player.y-viewH/2;cameraReady=true; }
     ({x:cameraX,y:cameraY}=expeditionCameraFollow(cameraX,cameraY,state.player.x,state.player.y,viewW,viewH,dt));
@@ -614,11 +618,22 @@ export function mountExpedition(canvas, { character, characterAssets, background
     const length = Math.hypot(dx, dy) || 1; dx /= length; dy /= length;
     state.player.direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     state.player.pose = 'walking';
+    const previousPosition = { x: state.player.x, y: state.player.y };
     state.player=moveExpeditionPlayer(state.player,dx,dy,dt,state.unlocked);
+    if (state.player.x !== previousPosition.x || state.player.y !== previousPosition.y) {
+      stepPulse += Math.max(0, Number(dt) || 0);
+      if (stepPulse >= .34) {
+        const surface = regionAt(state.player.x, state.player.y).id;
+        expeditionAudio.playStep(surface === 'base' ? 'wood' : surface === 'living' ? 'grass' : surface === 'matter' ? 'stone' : 'soil');
+        stepPulse = 0;
+      }
+    }
   }
   function interact() {
     if (state.paused || state.panel) return;
     const item = closestObject(); if (!item) return;
+    expeditionAudio.unlock();
+    expeditionAudio.playInteraction(item.kind === 'specimen' ? 'discovery' : 'soft');
     state.player.pose = 'interacting'; poseUntil = performance.now() + 900;
     if (item.id === 'mentor') {
       state.questStarted = true; state.quest = state.questDone ? 'Bawa sampel es ke meja eksperimen dan ubah menjadi air.' : 'Kumpulkan tiga spesimen alam di Living Kingdom.';
@@ -674,6 +689,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
     const target = event.target;
     const isEditable = target?.isContentEditable || target?.matches?.('input, textarea, select, [contenteditable="true"]');
     if (isEditable) return;
+    if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e',' '].includes(key)) expeditionAudio.unlock();
 
     if (key === 'escape') {
       clearMovementInput();
@@ -715,6 +731,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
   function keyUp(event) { keys.delete(String(event.key || '').toLowerCase()); }
   function touchStart(event) {
     if (joystick || state.paused || state.panel) return;
+    expeditionAudio.unlock();
     const rect = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - rect.left) / Math.max(1, rect.width);
     const y = (event.clientY - rect.top) / Math.max(1, rect.height);
@@ -747,7 +764,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
   }
   const onWindowBlur = () => clearMovementInput();
   const onVisibilityChange = () => {
-    if (typeof document !== 'undefined' && document.hidden) clearMovementInput();
+    if (typeof document !== 'undefined' && document.hidden) { clearMovementInput(); expeditionAudio.suspend(); }
   }
 
   function buttonClick(event) {
@@ -835,6 +852,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
       window.clearTimeout(saveTimer);
       observer?.disconnect();
       threeScene?.dispose();
+      expeditionAudio.dispose();
       if (!observer) window.removeEventListener('resize', resize);
       window.removeEventListener('blur', onWindowBlur);
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibilityChange);
