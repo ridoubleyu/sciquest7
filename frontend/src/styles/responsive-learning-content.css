@@ -1,0 +1,287 @@
+/*
+ * SciQuest 7 — responsive learning materials and subchapter experiences.
+ * Stage 4: Zat, Biology, Ecology, Experience Subchapter, video and visual interactives.
+ * Only container geometry and control sizing are changed.
+ */
+
+html body:has(.sq-zat-page) .sq-app,
+html body:has(.sq-klasifikasi-page) .sq-app,
+html body:has(.sq-ekologi-page) .sq-app,
+html body:has(.sq-learning-world) .sq-app,
+html body:has(.sq-materials-page) .sq-app {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100dvh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html body:has(.sq-zat-page) .sq-workspace,
+html body:has(.sq-klasifikasi-page) .sq-workspace,
+html body:has(.sq-ekologi-page) .sq-workspace,
+html body:has(.sq-learning-world) .sq-workspace,
+html body:has(.sq-materials-page) .sq-workspace,
+html body:has(.sq-zat-page) .sq-main,
+html body:has(.sq-klasifikasi-page) .sq-main,
+html body:has(.sq-ekologi-page) .sq-main,
+html body:has(.sq-learning-world) .sq-main,
+html body:has(.sq-materials-page) .sq-main,
+html body:has(.sq-zat-page) .sq-page-content,
+html body:has(.sq-klasifikasi-page) .sq-page-content,
+html body:has(.sq-ekologi-page) .sq-page-content,
+html body:has(.sq-learning-world) .sq-page-content,
+html body:has(.sq-materials-page) .sq-page-content {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world, .sq-world-shell, .sq-world-main-grid, .sq-zat-laboratory-layout) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) :is(.sq-container, .sq-world-content, .sq-world-book-pages, .sq-world-mini-book, .sq-zat-simulator-panel, .sq-zat-temperature-panel, .sq-zat-phase-container, .sq-zat-facts-container, .sq-ekologi-map-container, .sq-ekologi-components-container, .sq-ekologi-food-web-container, .sq-ekologi-simulation-container, .sq-museum-atlas, .sq-klasifikasi-organism-container) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body #app :is(.sq-materials-grid, .sq-zat-objectives-grid, .sq-zat-methods-grid, .sq-klasifikasi-organism-container, .sq-museum-organism-container, .sq-specimen-gallery, .sq-ekologi-objectives, .sq-ekologi-components-container) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+html body #app :is(.sq-material-card, .sq-zat-objective-card, .sq-zat-method-card, .sq-specimen-tile, .sq-ekologi-objective-card, .sq-ekologi-component-type) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body #app :is(.sq-materials-hero-content, .sq-zat-hero-content, .sq-museum-hero-layout, .sq-ekologi-hero-content, .sq-world-opening, .sq-world-main-grid, .sq-world-media-row) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) :is(p, li, small, label, figcaption, .sq-materials-eyebrow, .sq-world-eyebrow, .sq-world-kicker, .sq-world-book-footer, .sq-museum-exhibit-label, .sq-zat-eyebrow, .sq-ekologi-meta-item) {
+  font-size: max(12px, 1em);
+}
+
+html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) :is(a, button, [role="button"], summary, .sq-book-control, .sq-book-close, .sq-world-button, .sq-world-note-button, .sq-zat-start-button, .sq-zat-secondary-button, .sq-klasifikasi-start-button, .sq-klasifikasi-journal-link, .sq-ekologi-start-button, .sq-ekologi-material-button, .sq-specimen-zoom, .sq-zat-lumi-toggle) {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) :is(img, video, iframe, svg, canvas, picture) {
+  max-width: 100%;
+}
+
+html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) :is(img, video, canvas) {
+  height: auto;
+}
+
+html body #app .sq-learning-world :is(.sq-world-heat-diagram, .sq-world-compare-board, .sq-world-habitat-map, .sq-world-benefit-map, .sq-world-phase-path) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+html body #app .sq-learning-world .sq-world-server-content :is(table, pre) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+html body #app .sq-learning-world .sq-world-server-content :is(img, video, iframe, svg, canvas) {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+html body #app .sq-learning-world .sq-world-server-content :is(.sq-content-figure, .sq-content-video, .sq-content-simulation) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+html body #app .sq-learning-world :is(.sq-book-spread, .sq-book-open-view) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body #app .sq-learning-world .sq-book-leaf {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+html body #app .sq-learning-world .sq-world-video-slot,
+html body #app .sq-learning-video-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  overflow: hidden;
+}
+
+html body #app .sq-learning-world .sq-world-video-slot video,
+html body #app .sq-learning-video-element {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Tablet: content layouts collapse before interactive diagrams become cramped. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  html body #app .sq-zat-page :is(.sq-zat-hero-content, .sq-zat-laboratory-layout, .sq-zat-closing-inner),
+  html body #app .sq-ekologi-page :is(.sq-ekologi-hero, .sq-ekologi-map-container, .sq-ekologi-components-container, .sq-ekologi-food-web-container, .sq-ekologi-simulation-container),
+  html body #app .sq-klasifikasi-page :is(.sq-museum-hero-layout, .sq-field-notes-layout),
+  html body #app .sq-learning-world .sq-world-main-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body #app :is(.sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page) :is(.sq-zat-hero-visual, .sq-museum-hero-display, .sq-ekologi-hero-visual) {
+    width: min(100%, 620px);
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  html body #app .sq-learning-world .sq-book-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phone: single-column reading, touch-sized controls and bounded media. */
+@media (max-width: 599.98px) {
+  html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) {
+    padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  }
+
+  html body #app .sq-materials-grid,
+  html body #app .sq-zat-objectives-grid,
+  html body #app .sq-zat-methods-grid,
+  html body #app .sq-specimen-gallery,
+  html body #app .sq-ekologi-objectives {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
+    gap: 14px;
+  }
+
+  html body #app :is(.sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page) :is(.sq-zat-hero-title, .sq-klasifikasi-hero-title, .sq-ekologi-hero-heading) {
+    font-size: clamp(2rem, 9vw, 3.25rem);
+    overflow-wrap: anywhere;
+  }
+
+  html body #app .sq-learning-world :is(.sq-world-main-grid, .sq-world-media-row, .sq-book-spread, .sq-book-open-view) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body #app .sq-learning-world .sq-world-mini-book {
+    padding-left: 9px;
+  }
+
+  html body #app .sq-learning-world .sq-world-book-pages {
+    padding-inline: clamp(12px, 4vw, 20px);
+  }
+
+  html body #app .sq-learning-world .sq-world-server-content :is(table, pre) {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+
+  html body #app .sq-learning-world .sq-world-video-slot,
+  html body #app .sq-learning-video-shell {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+
+  html body #app .sq-learning-world .sq-world-video-slot video,
+  html body #app .sq-learning-video-element {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  html body #app :is(.sq-zat-page, .sq-ekologi-page, .sq-klasifikasi-page) :is(.sq-zat-simulator-container, .sq-zat-particle-stage, .sq-ekologi-map-canvas, .sq-food-diagram-canvas, .sq-eco-cycle-diagram, .sq-museum-display-scene) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+
+  html body #app :is(.sq-zat-page, .sq-ekologi-page) :is(canvas, svg) {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  html body #app .sq-klasifikasi-page .sq-museum-hero-display {
+    min-height: 260px;
+  }
+
+  html body #app .sq-klasifikasi-page .sq-specimen-zoom {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  html body #app .sq-zat-page .sq-zat-laboratory-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body #app .sq-zat-page :is(.sq-zat-simulator-panel, .sq-zat-temperature-panel, .sq-zat-phase-container, .sq-zat-facts-container) {
+    padding: clamp(12px, 4vw, 18px);
+  }
+}
+
+/* Touch devices: explicit press/focus states, never rely on hover to reveal controls. */
+@media (hover: none), (pointer: coarse) {
+  html body #app :is(.sq-material-card, .sq-zat-page .sq-interactive, .sq-specimen-tile, .sq-world-note-button, .sq-world-button):hover {
+    transform: none;
+  }
+
+  html body #app :is(.sq-material-card, .sq-zat-page .sq-interactive, .sq-specimen-tile, .sq-world-note-button, .sq-world-button):active {
+    filter: brightness(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) *,
+  html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) *::before,
+  html body #app :is(.sq-materials-page, .sq-zat-page, .sq-klasifikasi-page, .sq-ekologi-page, .sq-learning-world) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
