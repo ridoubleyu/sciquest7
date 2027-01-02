@@ -706,6 +706,37 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
     else{player.userData.arms[0].rotation.z=0;player.userData.arms[1].rotation.z=0;}
     mentor.position.y=heightAt(mentorP.x,mentorP.z)+Math.sin(now*1.7)*.024;
 
+    const playerRig = avatarRigs.player, mentorRig = avatarRigs.mentor;
+    if (playerRig) {
+      playerRig.model.position.set(p.x, groundY + bob, p.z);
+      playerRig.model.rotation.y = yawFor(snapshot.player.direction);
+      setRigAction(playerRig, moving ? 'Walk' : snapshot.player.pose === 'interacting' && !snapshot.paused ? 'Interact' : 'Idle');
+      playerRig.mixer.update(Math.max(0, Number(dt) || 0));
+    }
+    if (mentorRig) {
+      mentorRig.model.position.set(mentorP.x, heightAt(mentorP.x,mentorP.z) + Math.sin(now*1.7)*.024, mentorP.z);
+      mentorRig.model.rotation.y = -.35;
+      setRigAction(mentorRig, 'Idle');
+      mentorRig.mixer.update(Math.max(0, Number(dt) || 0));
+    }
+
+    if (grass.userData.windUniform) grass.userData.windUniform.value = now;
+    const flagPosition = campDetails.flag.position;
+    for (let i = 0; i < flagPosition.count; i += 1) {
+      const x = campDetails.flag.base[i * 3];
+      const y = campDetails.flag.base[i * 3 + 1];
+      flagPosition.setZ(i, campDetails.flag.base[i * 3 + 2] + Math.sin(now * 2.1 + x * 2.4 - y * .7) * Math.max(0, x) * .12);
+    }
+    flagPosition.needsUpdate = true;
+    campDetails.fireflies.forEach((glow, index) => {
+      const phase = now * .72 + glow.userData.phase;
+      glow.position.set(20.8 + Math.cos(phase) * glow.userData.radius + index * .035, 1.15 + Math.sin(phase * 1.7) * .45, -51.6 + Math.sin(phase) * glow.userData.radius * .68);
+      glow.visible = !snapshot.paused && !snapshot.panel;
+    });
+    campDetails.lanterns.forEach((lantern, index) => {
+      lantern.light.intensity = (quality === 'high' ? 1.15 : .65) + Math.sin(now * 2.1 + index) * .08;
+    });
+
     const yaw=Number.isFinite(Number(cameraYaw))?Number(cameraYaw):Math.PI;
     look.set(p.x,groundY+1.45,p.z);
     desired.set(p.x-Math.sin(yaw)*6.8,groundY+3.55,p.z-Math.cos(yaw)*6.8);
@@ -724,6 +755,7 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
     fire.outer.scale.set(1+Math.sin(now*11)*.08,1+Math.sin(now*14)*.12,1);
     fire.inner.scale.y=1+Math.sin(now*16)*.15;fire.light.intensity=2.7+Math.sin(now*9)*.4;
     fire.smoke.forEach((puff,i)=>{const phase=(now*.22+i*.19)%1;puff.position.y=2+phase*3.2;puff.position.x=Math.sin(now*.7+i)*(.25+phase*.5);puff.scale.setScalar(.65+phase*.7);puff.visible=!snapshot.paused;});
+    fire.sparks.forEach((spark,i)=>{const phase=(now*.42+spark.userData.phase)%1;spark.position.set(Math.sin(now*2.2+i)*(.22+phase*.44),.75+phase*2.1,Math.cos(now*1.8+i)*(.18+phase*.35));spark.visible=!snapshot.paused&&!snapshot.panel;spark.scale.setScalar(.72+Math.sin(now*9+i)*.22);});
     bars[0].visible=!(snapshot.unlocked||[]).includes('matter');bars[1].visible=!(snapshot.unlocked||[]).includes('eco');
     drawMinimap(minimap,snapshot,goal);
     renderer.render(scene,camera);
