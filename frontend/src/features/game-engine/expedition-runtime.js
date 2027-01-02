@@ -39,6 +39,10 @@ const WORLD_COLLIDERS = Object.freeze([
   { x: 660, y: 1410, w: 80, h: 40 },
   { x: 510, y: 1415, w: 70, h: 70 },
   { x: 268, y: 1304, w: 66, h: 34 },
+  // New Base Camp flag and lantern posts; preserve clear spawn and central path.
+  { x: 220, y: 1185, w: 50, h: 50 },
+  { x: 760, y: 1335, w: 50, h: 50 },
+  { x: 775, y: 1060, w: 30, h: 42 },
   // Gate bars block the route until the corresponding region is unlocked.
   { x: 2160, y: 888, w: 120, h: 24, target: 'matter' },
   { x: 2740, y: 1238, w: 120, h: 24, target: 'eco' },
