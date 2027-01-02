@@ -31,46 +31,24 @@ const cartoon = (file) => ({
   'pohon.png': ecologyCover,
 })[file] || matterCover;
 
-const MATERIALS = [
-  {
-    number: '01',
-    title: 'Zat dan Perubahannya',
-    category: 'MATERI · FISIKA',
-    description: 'Amati wujud zat, susunan partikel, dan perubahan yang terjadi di sekitar kita.',
-    image: cartoon('labu_erlenmeyer.png'),
-    detail: 'Eksperimen'
-  },
-  {
-    number: '02',
-    title: 'Klasifikasi Makhluk Hidup',
-    category: 'MATERI · BIOLOGI',
-    description: 'Kenali ciri organisme dan temukan cara mengelompokkan kehidupan.',
-    image: cartoon('kupu_kupu.png'),
-    detail: 'Observasi'
-  },
-  {
-    number: '03',
-    title: 'Ekologi dan Keanekaragaman Hayati',
-    category: 'MATERI · LINGKUNGAN',
-    description: 'Jelajahi hubungan antarmakhluk hidup dan keseimbangan ekosistem.',
-    image: cartoon('bumi_daun.png'),
-    detail: 'Eksplorasi'
-  }
+const WORLDS = [
+  { number:'01', title:'Zat dan Perubahannya', type:'LAB · EKSPERIMEN', theme:'matter', image:cartoon('labu_erlenmeyer.png'), alt:'Ilustrasi laboratorium dan materi', path:'/materi' },
+  { number:'02', title:'Klasifikasi Makhluk Hidup', type:'ARSIP · OBSERVASI', theme:'biology', image:cartoon('kupu_kupu.png'), alt:'Ilustrasi keanekaragaman makhluk hidup', path:'/materi' },
+  { number:'03', title:'Ekologi dan Keanekaragaman Hayati', type:'ALAM · EKSPLORASI', theme:'ecology', image:cartoon('bumi_daun.png'), alt:'Ilustrasi bumi dan tumbuhan', path:'/materi' },
 ];
 
-function materialCards() {
-  return MATERIALS.map((item) => `
-    <article class="sq-lp-topic sq-lp-topic--${item.number}">
-      <div class="sq-lp-topic-art">
-        <span class="sq-lp-topic-index">${item.number}</span>
-        <img src="${item.image}" alt="" loading="lazy" />
-        <span class="sq-lp-topic-detail">${item.detail}</span>
+function worldCards() {
+  return WORLDS.map((world) => `
+    <article class="sq-lp-level-card sq-lp-level-card--${world.theme}" data-lp-reveal>
+      <div class="sq-lp-level-art">
+        <span class="sq-lp-level-number">WORLD ${world.number}</span>
+        <span class="sq-lp-level-star" aria-hidden="true">☆</span>
+        <img src="${world.image}" alt="${world.alt}" loading="lazy">
+        <span class="sq-lp-level-type">${world.type}</span>
       </div>
-      <div class="sq-lp-topic-copy">
-        <p class="sq-lp-kicker">${item.category}</p>
-        <h3>${item.title}</h3>
-        <p>${item.description}</p>
-        <a href="/materi" data-landing-link="/materi" class="sq-lp-arrow-link">Jelajahi materi <span aria-hidden="true">↗</span></a>
+      <div class="sq-lp-level-copy">
+        <h3>${world.title}</h3>
+        <a class="sq-lp-game-button sq-lp-game-button--small" href="/materi" data-landing-link="/materi">Main <span aria-hidden="true">➜</span></a>
       </div>
     </article>
   `).join('');
@@ -79,58 +57,66 @@ function materialCards() {
 export function renderLandingPage({ navigate } = {}) {
   const html = `
     <div class="sq-landing sq-landing--bluegreen" data-sq-landing>
-      <div class="sq-lp-scroll-progress" data-lp-scroll-progress aria-hidden="true"></div>
+      <div class="sq-lp-scroll-progress" data-lp-scroll-progress aria-hidden="true">
+        <span class="sq-lp-progress-fill"></span>
+        <span class="sq-lp-progress-checkpoints" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <div class="sq-lp-level-toast" data-lp-level-toast role="status" aria-live="polite">★ LEVEL UP!</div>
+
       <section class="sq-lp-hero" id="hero" aria-labelledby="sq-lp-title">
         <div class="sq-lp-hero-sky" aria-hidden="true">
-          <span class="sq-lp-sky-orb sq-lp-sky-orb--one"></span>
-          <span class="sq-lp-sky-orb sq-lp-sky-orb--two"></span>
-          <span class="sq-lp-sky-line"></span>
+          <span class="sq-lp-cloud sq-lp-cloud--one"></span><span class="sq-lp-cloud sq-lp-cloud--two"></span>
+          <span class="sq-lp-hill sq-lp-hill--back"></span><span class="sq-lp-hill sq-lp-hill--middle"></span><span class="sq-lp-hill sq-lp-hill--front"></span>
+          <span class="sq-lp-fireflies"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="sq-container sq-lp-hero-inner">
           <div class="sq-lp-hero-copy" data-lp-reveal>
-            <p class="sq-lp-kicker"><span class="sq-lp-kicker-dot"></span> SCIQUEST7 · RUANG EKSPLORASI IPA KELAS VII</p>
-            <h1 id="sq-lp-title">Dunia sains<br/>ada di <em>sekelilingmu.</em></h1>
-            <p class="sq-lp-hero-description">Lihat lebih dekat, ajukan pertanyaan, dan temukan keajaiban di balik hal-hal sederhana. Belajar IPA dimulai dari rasa ingin tahu.</p>
+            <div class="sq-lp-hud" aria-label="Contoh tampilan status pemain">
+              <span class="sq-lp-hud-level">LV <b>1</b></span>
+              <span class="sq-lp-hud-xp"><small>XP</small><i><b></b></i></span>
+              <span class="sq-lp-hud-stars">★ <b>0</b></span>
+              <span class="sq-lp-example-label">Contoh tampilan</span>
+            </div>
+            <p class="sq-lp-kicker"><span></span> SCIENCE QUEST · PLAYER 01</p>
+            <h1 id="sq-lp-title">SciQuest<span>7</span></h1>
+            <p class="sq-lp-subtitle">Petualangan IPA Kelas VII</p>
+            <p class="sq-lp-hero-description">Pilih dunia, pecahkan tantangan, dan temukan sains lewat petualanganmu sendiri.</p>
             <div class="sq-lp-hero-actions">
-              <a href="/register" data-landing-link="/register" class="sq-lp-cta">Mulai eksplorasi <span aria-hidden="true">↗</span></a>
-              <a href="/materi" data-landing-link="/materi" class="sq-lp-quiet-link">Lihat koleksi materi <span aria-hidden="true">↓</span></a>
+              <a class="sq-lp-game-button" href="/register" data-landing-link="/register"><span aria-hidden="true">★</span> MULAI PETUALANGAN</a>
+              <a class="sq-lp-quiet-link" href="#materi">Lihat Dunia <span aria-hidden="true">↓</span></a>
             </div>
-            <div class="sq-lp-hero-meta"><span>01 / 03</span><span>AMATI · PELAJARI · TEMUKAN</span></div>
+            <p class="sq-lp-press-start" aria-hidden="true">— PRESS START —</p>
+            <div class="sq-lp-player-tags" aria-label="Karakter pemain">
+              <span><img src="${studentBoy}" alt="" fetchpriority="high"> PLAYER A</span>
+              <span><img src="${studentGirl}" alt="" fetchpriority="high"> PLAYER B</span>
+            </div>
           </div>
-
-          <div class="sq-lp-hero-stage" aria-label="Maskot kunang-kunang penjelajah dan koleksi alat sains" role="group">
-            <div class="sq-lp-stage-halo"></div>
-            <div class="sq-lp-stage-landscape"></div>
-            <div class="sq-lp-stage-globe"><img src="${explorer('globe_stand.png')}" alt="" /></div>
-            <div class="sq-lp-stage-mascot" data-lp-parallax="0.5"><img src="${character('maskot_kunang.png')}" alt="Maskot kunang-kunang SciQuest7" fetchpriority="high" /></div>
-            <div class="sq-lp-stage-students" data-lp-parallax="0.28" aria-hidden="true">
-              <img class="sq-lp-student sq-lp-student--boy" src="${studentBoy}" alt="" fetchpriority="high" />
-              <img class="sq-lp-student sq-lp-student--girl" src="${studentGirl}" alt="" fetchpriority="high" />
-              <span class="sq-lp-student-caption">MEET YOUR FELLOW EXPLORERS</span>
-            </div>
-            <div class="sq-lp-stage-note sq-lp-stage-note--top"><span class="sq-lp-note-number">FIELD NOTE 01</span><strong>Observe<br/>the wonder.</strong><span class="sq-lp-note-mark">✳</span></div>
-            <div class="sq-lp-stage-note sq-lp-stage-note--bottom" data-lp-float><img src="${explorer('mikroskop.png')}" alt="" /><span><b>Look closer.</b><small>Setiap detail punya cerita.</small></span></div>
-            <img class="sq-lp-stage-sticker sq-lp-stage-sticker--atom" src="${explorer('atom_stiker.png')}" alt="" />
-            <img class="sq-lp-stage-sticker sq-lp-stage-sticker--leaf" src="${explorer('daun_pakis.png')}" alt="" />
-            <span class="sq-lp-stage-caption">A LITTLE CURIOSITY GOES A LONG WAY</span>
+          <div class="sq-lp-hero-stage" role="group" aria-label="Maskot kunang-kunang dan koleksi sains">
+            <div class="sq-lp-stage-platform"></div>
+            <div class="sq-lp-stage-mascot" data-lp-parallax="0.45" data-lp-float><img src="${character('maskot_kunang.png')}" alt="Maskot kunang-kunang SciQuest7" fetchpriority="high"></div>
+            <div class="sq-lp-orbit-item sq-lp-orbit-item--globe" data-lp-float><img src="${explorer('globe_stand.png')}" alt="Globe koleksi sains" fetchpriority="high"></div>
+            <div class="sq-lp-orbit-item sq-lp-orbit-item--scope" data-lp-float><img src="${explorer('mikroskop.png')}" alt="Mikroskop koleksi sains" fetchpriority="high"></div>
+            <div class="sq-lp-orbit-item sq-lp-orbit-item--atom" data-lp-float><img src="${explorer('atom_stiker.png')}" alt="Ilustrasi atom" fetchpriority="high"></div>
+            <div class="sq-lp-orbit-item sq-lp-orbit-item--leaf" data-lp-float><img src="${explorer('daun_pakis.png')}" alt="Daun pakis koleksi sains" fetchpriority="high"></div>
+            <span class="sq-lp-stage-tag">YOUR SCIENCE ADVENTURE</span>
           </div>
         </div>
-        <a class="sq-lp-scroll-cue" href="#intro" aria-label="Gulir untuk mengenal SciQuest7"><span></span> SCROLL TO EXPLORE</a>
+        <a class="sq-lp-scroll-cue" href="#intro" aria-label="Lihat cara bermain">SCROLL TO PLAY <span>↓</span></a>
       </section>
 
       <section class="sq-lp-intro" id="intro" aria-labelledby="sq-lp-intro-title">
-        <div class="sq-container sq-lp-intro-grid">
-          <div class="sq-lp-intro-art" data-lp-reveal>
-            <div class="sq-lp-intro-image"><img src="${explorer('buku_herbarium.png')}" alt="Buku herbarium berisi koleksi tumbuhan" loading="lazy" /></div>
-            <img class="sq-lp-intro-sticker" src="${explorer('botol_spesimen.png')}" alt="" loading="lazy" />
-            <span class="sq-lp-art-label">COLLECTION Nº 01 · NATURE STUDY</span>
+        <div class="sq-container">
+          <div class="sq-lp-section-heading" data-lp-reveal>
+            <p class="sq-lp-kicker">HOW TO PLAY</p>
+            <h2 id="sq-lp-intro-title">Tiga langkah menuju <span>petualangan sains.</span></h2>
+            <p>Mulai dari memilih dunia hingga mengumpulkan hasil belajarmu.</p>
           </div>
-          <div class="sq-lp-intro-copy" data-lp-reveal>
-            <p class="sq-lp-kicker">A SPACE TO WONDER</p>
-            <h2 id="sq-lp-intro-title">Belajar bukan hanya membaca. <em>Ini tentang menemukan.</em></h2>
-            <p>SciQuest7 mengajak siswa kelas VII mengenal IPA melalui materi visual, aktivitas interaktif, kuis, dan pengalaman bermain yang membuat konsep lebih dekat dengan kehidupan sehari-hari.</p>
-            <div class="sq-lp-intro-stats"><div><strong>03</strong><span>TOPIK UTAMA</span></div><div><strong>08</strong><span>FORMAT TANTANGAN</span></div><div><strong>01</strong><span>DUNIA EKSPEDISI</span></div></div>
-            <a href="/tentang" data-landing-link="/tentang" class="sq-lp-arrow-link">Kenali SciQuest7 <span aria-hidden="true">↗</span></a>
+          <div class="sq-lp-steps">
+            <article class="sq-lp-step" data-lp-reveal><span class="sq-lp-step-number">01</span><span class="sq-lp-step-icon" aria-hidden="true">🗺️</span><h3>Pilih dunia</h3><p>Tentukan topik IPA yang ingin kamu jelajahi.</p></article>
+            <span class="sq-lp-step-link" aria-hidden="true">········➜</span>
+            <article class="sq-lp-step" data-lp-reveal><span class="sq-lp-step-number">02</span><span class="sq-lp-step-icon" aria-hidden="true">⚡</span><h3>Selesaikan misi</h3><p>Pelajari materi dan tuntaskan format tantangan.</p></article>
+            <span class="sq-lp-step-link" aria-hidden="true">········➜</span>
+            <article class="sq-lp-step" data-lp-reveal><span class="sq-lp-step-number">03</span><span class="sq-lp-step-icon" aria-hidden="true">⭐</span><h3>Kumpulkan XP & bintang</h3><p>XP dan bintang diperoleh dari misi Adventure Map.</p></article>
           </div>
         </div>
       </section>
@@ -138,43 +124,60 @@ export function renderLandingPage({ navigate } = {}) {
       <section class="sq-lp-materials" id="materi" aria-labelledby="sq-lp-materials-title">
         <div class="sq-container">
           <div class="sq-lp-section-heading" data-lp-reveal>
-            <div><p class="sq-lp-kicker">THE LEARNING COLLECTION · 01—03</p><h2 id="sq-lp-materials-title">Tiga dunia,<br/><em>banyak penemuan.</em></h2></div>
-            <p>Mulai dari perubahan materi hingga kehidupan dan lingkungan. Pilih pintu eksplorasi yang ingin kamu buka.</p>
+            <p class="sq-lp-kicker">WORLD SELECT · 01—03</p>
+            <h2 id="sq-lp-materials-title">Pilih duniamu.<br><span>Mulai misimu.</span></h2>
+            <p>Tiga topik utama IPA kelas VII siap menjadi pintu masuk petualangan.</p>
           </div>
-          <div class="sq-lp-topic-grid">${materialCards()}</div>
-          <div class="sq-lp-section-bottom"><span>SCIENCE IS EVERYWHERE</span><a href="/materi" data-landing-link="/materi">Buka semua materi <b aria-hidden="true">↗</b></a></div>
+          <div class="sq-lp-level-path" aria-hidden="true"></div>
+          <div class="sq-lp-level-grid">${worldCards()}</div>
+          <div class="sq-lp-section-bottom"><span>SELECT YOUR WORLD</span><a href="/materi" data-landing-link="/materi">Buka semua materi <b aria-hidden="true">↗</b></a></div>
         </div>
       </section>
 
       <section class="sq-lp-world" id="game-experience" aria-labelledby="sq-lp-world-title">
         <div class="sq-container">
-          <div class="sq-lp-world-heading" data-lp-reveal><p class="sq-lp-kicker">PLAY · DISCOVER · PROGRESS</p><h2 id="sq-lp-world-title">Sains juga bisa<br/><em>jadi petualangan.</em></h2><p>Belajar lewat tantangan atau menjelajahi dunia sains secara langsung. Kamu yang menentukan jalurnya.</p></div>
+          <div class="sq-lp-section-heading" data-lp-reveal>
+            <p class="sq-lp-kicker">CHOOSE YOUR GAME MODE</p>
+            <h2 id="sq-lp-world-title">Dua mode.<br><span>Satu dunia sains.</span></h2>
+          </div>
           <div class="sq-lp-world-grid">
             <article class="sq-lp-world-card sq-lp-world-card--map" data-lp-reveal>
-              <div class="sq-lp-world-art"><span class="sq-lp-world-index">01 / MISSION</span><img src="${cartoon('pohon.png')}" alt="" loading="lazy" /><img class="sq-lp-world-accent" src="${explorer('planet_cincin.png')}" alt="" loading="lazy" /></div>
-              <div class="sq-lp-world-copy"><p class="sq-lp-kicker">MISSION-BASED CHALLENGE</p><h3>Science Adventure Map</h3><p>Selesaikan misi di berbagai dunia, mainkan delapan jenis tantangan, dan kumpulkan XP serta bintang dari aktivitas yang berhasil kamu selesaikan.</p><a href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan">Masuk ke Adventure Map <span>↗</span></a></div>
+              <div class="sq-lp-world-art"><span class="sq-lp-world-index">MODE 01 · QUEST</span><img src="${cartoon('pohon.png')}" alt="Ilustrasi alam untuk Adventure Map" loading="lazy"><span class="sq-lp-world-icon" aria-hidden="true">🧭</span></div>
+              <div class="sq-lp-world-copy"><h3>Science Adventure Map</h3><p>Selesaikan misi di tiga topik utama dengan delapan format tantangan. Kumpulkan XP dan bintang dari tantangan yang berhasil diselesaikan.</p><div class="sq-lp-feature-chips"><span>MISSIONS</span><span>8 FORMAT</span><span>XP + STARS</span></div><a class="sq-lp-game-button sq-lp-game-button--small" href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan">MAIN DI ADVENTURE MAP <span>➜</span></a></div>
             </article>
             <article class="sq-lp-world-card sq-lp-world-card--expedition" data-lp-reveal>
-              <div class="sq-lp-world-art"><span class="sq-lp-world-index">02 / FREE ROAM</span><img src="${character('maskot_kaca_pembesar.png')}" alt="" loading="lazy" /><img class="sq-lp-world-accent" src="${explorer('jurnal_kulit.png')}" alt="" loading="lazy" /></div>
-              <div class="sq-lp-world-copy"><p class="sq-lp-kicker">OPEN WORLD EXPLORATION</p><h3>The Science Expedition</h3><p>Temui mentor, kumpulkan spesimen, lakukan eksperimen, dan bantu menjaga lingkungan dalam petualangan eksplorasi 2D.</p><a href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition">Masuk ke Expedition <span>↗</span></a></div>
+              <div class="sq-lp-world-art"><span class="sq-lp-world-index">MODE 02 · FREE ROAM</span><img src="${character('maskot_kaca_pembesar.png')}" alt="Maskot penjelajah sains" loading="lazy"><span class="sq-lp-world-icon" aria-hidden="true">🔎</span></div>
+              <div class="sq-lp-world-copy"><h3>The Science Expedition</h3><p>Jelajahi dunia eksplorasi 2D, temui mentor, kumpulkan spesimen, dan bantu memulihkan lingkungan.</p><div class="sq-lp-feature-chips"><span>FREE ROAM 2D</span><span>MENTOR</span><span>SPECIMENS</span></div><a class="sq-lp-game-button sq-lp-game-button--small" href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition">MAIN DI EXPEDITION <span>➜</span></a></div>
             </article>
           </div>
-          <p class="sq-lp-world-note">Progres XP dan bintang berasal dari tantangan Science Adventure Map. The Science Expedition menyimpan progres eksplorasi dan laporan, tetapi belum memberikan XP.</p>
+          <p class="sq-lp-world-note">Catatan: XP dan bintang berasal dari Science Adventure Map. The Science Expedition merupakan eksplorasi 2D dan belum memberikan XP.</p>
         </div>
       </section>
 
-      <section class="sq-lp-final">
+      <section class="sq-lp-progress-section" aria-labelledby="sq-lp-progress-title">
+        <div class="sq-container sq-lp-progress-layout">
+          <div data-lp-reveal><p class="sq-lp-kicker">PLAYER STATUS</p><h2 id="sq-lp-progress-title">Pantau progres<br><span>petualanganmu.</span></h2><p>Lihat perjalanan belajar, XP, bintang, dan misi yang terakhir kamu kerjakan.</p><a class="sq-lp-quiet-link" href="/login?returnTo=%2Ftantangan" data-landing-link="/login?returnTo=%2Ftantangan">Lihat progres setelah masuk ↗</a></div>
+          <div class="sq-lp-dashboard-mock" data-lp-reveal>
+            <span class="sq-lp-example-label">Contoh tampilan</span>
+            <div class="sq-lp-mock-top"><span>PLAYER PROFILE</span><b>LV 01</b></div>
+            <div class="sq-lp-mock-user"><span class="sq-lp-mock-avatar">SQ</span><div><b>Penjelajah Sains</b><small>Petualangan baru dimulai</small></div><strong>★ 0</strong></div>
+            <div class="sq-lp-mock-xp"><div><b>XP PROGRESS</b><span>0 XP</span></div><i><b></b></i></div>
+            <div class="sq-lp-mock-mission"><span>LAST MISSION</span><b>Belum ada misi diselesaikan</b><small>Mulai dari Science Adventure Map</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sq-lp-final" aria-labelledby="sq-lp-final-title">
         <div class="sq-container sq-lp-final-inner" data-lp-reveal>
-          <div><p class="sq-lp-kicker">YOUR NEXT DISCOVERY STARTS HERE</p><h2>Pertanyaan kecil.<br/><em>Penemuan besar.</em></h2><p>Siap memulai perjalanan sainsmu?</p><a href="/register" data-landing-link="/register" class="sq-lp-cta sq-lp-cta--light">Gabung dan mulai belajar <span>↗</span></a></div>
-          <img src="${character('robot_melambai.png')}" alt="Robot maskot SciQuest7 sedang melambai" loading="lazy" />
-          <span class="sq-lp-final-decoration" aria-hidden="true">S / 7</span>
+          <div><p class="sq-lp-kicker">READY PLAYER ONE?</p><h2 id="sq-lp-final-title">Siap main?</h2><p>Petualangan IPA kelas VII dimulai dari satu klik.</p><a class="sq-lp-game-button" href="/register" data-landing-link="/register">DAFTAR & MULAI <span>★</span></a><a class="sq-lp-final-login" href="/login" data-landing-link="/login">Sudah punya akun? Masuk</a></div>
+          <img src="${character('robot_melambai.png')}" alt="Robot maskot SciQuest7 sedang melambai" loading="lazy">
         </div>
       </section>
 
       <footer class="sq-lp-footer">
         <div class="sq-container">
-          <div class="sq-lp-footer-top"><a class="sq-lp-footer-brand" href="/" data-landing-link="/"><span>SQ</span><b>SciQuest7<small>JURNAL EKSPLORASI IPA</small></b></a><p>Ruang eksplorasi IPA untuk rasa ingin tahu tanpa batas.</p></div>
-          <div class="sq-lp-footer-links"><div><b>EXPLORE</b><a href="/materi" data-landing-link="/materi">Materi</a><a href="/tantangan" data-landing-link="/tantangan">Tantangan</a><a href="/quiz" data-landing-link="/quiz">Quiz</a></div><div><b>ACCOUNT</b><a href="/login" data-landing-link="/login">Login</a><a href="/register" data-landing-link="/register">Daftar</a></div><div><b>SCIQUEST7</b><a href="/tentang" data-landing-link="/tentang">Tentang</a><a href="#hero">Kembali ke atas ↑</a></div></div>
+          <div class="sq-lp-footer-top"><a class="sq-lp-footer-brand" href="/" data-landing-link="/"><span>SQ</span><b>SciQuest7<small>PETUALANGAN IPA KELAS VII</small></b></a><p>Belajar, bermain, dan menemukan hal baru.</p></div>
+          <div class="sq-lp-footer-links"><div><b>EXPLORE</b><a href="/materi" data-landing-link="/materi">Materi</a><a href="/tantangan" data-landing-link="/tantangan">Tantangan</a><a href="/quiz" data-landing-link="/quiz">Quiz</a><a href="/expedition" data-landing-link="/expedition">Expedition</a></div><div><b>ACCOUNT</b><a href="/login" data-landing-link="/login">Masuk</a><a href="/register" data-landing-link="/register">Daftar</a></div><div><b>SCIQUEST7</b><a href="/tentang" data-landing-link="/tentang">Tentang</a><a href="#hero">Kembali ke atas ↑</a></div></div>
           <div class="sq-lp-footer-bottom"><span>© ${new Date().getFullYear()} SciQuest7</span><span>AMATI · PELAJARI · TEMUKAN</span></div>
         </div>
       </footer>
@@ -185,117 +188,97 @@ export function renderLandingPage({ navigate } = {}) {
     mount({ outlet } = {}) {
       const page = outlet?.querySelector('[data-sq-landing]');
       if (!page) return;
-
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const revealItems = [...page.querySelectorAll('[data-lp-reveal]')];
       let observer;
       let motionContext;
-      const revealItems = [...page.querySelectorAll('[data-lp-reveal]')];
+      let scrollFrame = 0;
+      let toastTimer = 0;
+      let lastCheckpoint = 0;
+      let specimenCount = 0;
 
       if (reducedMotion) {
         revealItems.forEach((item) => item.classList.add('is-visible'));
       } else {
         try {
-          page.classList.add('has-gsap-motion');
           gsap.registerPlugin(ScrollTrigger);
           motionContext = gsap.context(() => {
             const hero = page.querySelector('.sq-lp-hero');
-            const heroTimeline = gsap.timeline({ defaults: { ease: 'power3.out' } });
-            heroTimeline
-              .from('.sq-lp-hero-copy > .sq-lp-kicker', { y: 24, autoAlpha: 0, duration: 0.65 })
-              .from('.sq-lp-hero h1', { y: 38, autoAlpha: 0, duration: 0.85 }, '-=0.3')
-              .from('.sq-lp-hero-description', { y: 22, autoAlpha: 0, duration: 0.65 }, '-=0.45')
-              .from('.sq-lp-hero-actions > *', { y: 18, autoAlpha: 0, stagger: 0.12, duration: 0.5 }, '-=0.35')
-              .from('.sq-lp-stage-mascot', { y: 56, rotate: -7, scale: 0.92, autoAlpha: 0, duration: 1.05 }, '-=0.75')
-              .from('.sq-lp-stage-students .sq-lp-student', { y: 46, rotate: 5, autoAlpha: 0, stagger: 0.14, duration: 0.8 }, '-=0.75')
-              .from('.sq-lp-stage-globe', { y: -28, rotate: 15, autoAlpha: 0, duration: 0.85 }, '-=0.8')
-              .from('.sq-lp-stage-note, .sq-lp-stage-sticker', { scale: 0.82, autoAlpha: 0, stagger: 0.08, duration: 0.55 }, '-=0.6');
-
-            if (hero) {
-              gsap.to('.sq-lp-stage-mascot', {
-                y: -38, rotate: 3, ease: 'none',
-                scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 }
-              });
-              gsap.to('.sq-lp-stage-students', {
-                y: -24, ease: 'none',
-                scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1.2 }
-              });
-              gsap.to('.sq-lp-stage-globe', {
-                y: 54, rotate: 22, ease: 'none',
-                scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1.4 }
-              });
-            }
-
-            revealItems.forEach((item) => {
-              gsap.fromTo(item, { autoAlpha: 0, y: 42 }, {
-                autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out',
-                onStart: () => item.classList.add('is-visible'),
-                scrollTrigger: { trigger: item, start: 'top 86%', once: true }
-              });
-            });
-
-            gsap.from('.sq-lp-topic', {
-              y: 72, rotate: (index) => index % 2 ? 2.5 : -2.5,
-              autoAlpha: 0, stagger: 0.16, duration: 0.85, ease: 'power3.out',
-              scrollTrigger: { trigger: '.sq-lp-topic-grid', start: 'top 82%', once: true }
-            });
-            gsap.from('.sq-lp-world-card', {
-              x: (index) => index % 2 ? 64 : -64, rotate: (index) => index % 2 ? 1.5 : -1.5,
-              autoAlpha: 0, stagger: 0.18, duration: 0.9, ease: 'power3.out',
-              scrollTrigger: { trigger: '.sq-lp-world-grid', start: 'top 82%', once: true }
-            });
-            gsap.to('[data-lp-float]', {
-              y: -12, rotate: -2, duration: 2.8, repeat: -1, yoyo: true, ease: 'sine.inOut'
-            });
-            gsap.to('[data-lp-scroll-progress]', {
-              scaleX: 1, ease: 'none',
-              scrollTrigger: { trigger: page, start: 'top top', end: 'bottom bottom', scrub: 0.25 }
-            });
-
-            if (window.matchMedia('(min-width: 1100px)').matches) {
-              const introArt = page.querySelector('.sq-lp-intro-art');
-              const introGrid = page.querySelector('.sq-lp-intro-grid');
-              if (introArt && introGrid) {
-                ScrollTrigger.create({
-                  trigger: introGrid, start: 'top top+=118', end: 'bottom bottom-=40',
-                  pin: introArt, pinSpacing: false, invalidateOnRefresh: true
-                });
-              }
-            }
+            const heroTimeline = gsap.timeline({ defaults: { ease: 'back.out(1.5)' } });
+            heroTimeline.from('.sq-lp-hero-copy', { y: 35, autoAlpha: 0, duration: .7 })
+              .from('.sq-lp-hero-stage', { y: 45, scale: .9, autoAlpha: 0, duration: .9 }, '-=.45');
+            gsap.to('.sq-lp-stage-mascot', { y: -13, duration: 2.8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            gsap.to('.sq-lp-orbit-item--globe', { y: -12, rotate: 8, duration: 3.4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            gsap.to('.sq-lp-orbit-item--scope', { y: 10, rotate: -7, duration: 2.7, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            gsap.to('.sq-lp-orbit-item--atom', { y: -9, rotate: -12, duration: 3.1, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            gsap.to('.sq-lp-orbit-item--leaf', { y: 11, rotate: 9, duration: 3.8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+            revealItems.forEach((item) => gsap.fromTo(item, { y: 34, autoAlpha: 0 }, {
+              y: 0, autoAlpha: 1, duration: .72, ease: 'power3.out',
+              onStart: () => item.classList.add('is-visible'),
+              scrollTrigger: { trigger: item, start: 'top 88%', once: true }
+            }));
+            gsap.to('.sq-lp-hero-sky', { yPercent: 9, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 1 } });
           }, page);
         } catch (error) {
-          page.classList.remove('has-gsap-motion');
-          console.warn('[SciQuest7] GSAP landing motion unavailable; using reveal fallback.', error);
+          console.warn('[SciQuest7] Landing animation fallback:', error);
           motionContext?.revert();
           motionContext = null;
+          revealItems.forEach((item) => item.classList.add('is-visible'));
         }
       }
 
       if (!motionContext && !reducedMotion && 'IntersectionObserver' in window) {
-        observer = new IntersectionObserver((entries, currentObserver) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible');
-              currentObserver.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
+        observer = new IntersectionObserver((entries, current) => entries.forEach((entry) => {
+          if (entry.isIntersecting) { entry.target.classList.add('is-visible'); current.unobserve(entry.target); }
+        }), { threshold: .12, rootMargin: '0px 0px -30px 0px' });
         revealItems.forEach((item) => observer.observe(item));
-      } else if (!motionContext) {
-        revealItems.forEach((item) => item.classList.add('is-visible'));
       }
+
+      const progress = page.querySelector('[data-lp-scroll-progress]');
+      const fill = progress?.querySelector('.sq-lp-progress-fill');
+      const toast = page.querySelector('[data-lp-level-toast]');
+      const sections = [...page.querySelectorAll('section[id]')];
+      const checkpoints = sections.map((section) => Math.round(section.offsetTop / Math.max(1, document.documentElement.scrollHeight - window.innerHeight)));
+      const updateScroll = () => {
+        scrollFrame = 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        if (fill) fill.style.transform = `scaleX(${ratio})`;
+        const checkpoint = Math.min(5, Math.floor(ratio * 6));
+        if (!reducedMotion && checkpoint > lastCheckpoint && checkpoint > 0) {
+          lastCheckpoint = checkpoint;
+          toast?.classList.add('is-visible');
+          window.clearTimeout(toastTimer);
+          toastTimer = window.setTimeout(() => toast?.classList.remove('is-visible'), 1250);
+        }
+      };
+      const onScroll = () => { if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScroll); };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      updateScroll();
 
       const onClick = (event) => {
         const link = event.target.closest('[data-landing-link]');
-        if (!link || !page.contains(link) || typeof navigate !== 'function') return;
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        navigate(link.dataset.landingLink);
+        if (link && page.contains(link) && typeof navigate === 'function') {
+          if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            navigate(link.dataset.landingLink);
+          }
+          return;
+        }
+        const specimen = event.target.closest('[data-lp-specimen]');
+        if (specimen && page.contains(specimen)) {
+          specimenCount += 1;
+          const output = page.querySelector('[data-lp-specimen-count]');
+          if (output) output.textContent = `+${specimenCount} spesimen`;
+        }
       };
       page.addEventListener('click', onClick);
       return () => {
         observer?.disconnect();
         motionContext?.revert();
-        page.classList.remove('has-gsap-motion');
+        window.removeEventListener('scroll', onScroll);
+        if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+        window.clearTimeout(toastTimer);
         page.removeEventListener('click', onClick);
       };
     }
