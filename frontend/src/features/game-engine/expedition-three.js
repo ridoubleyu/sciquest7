@@ -760,8 +760,22 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
     drawMinimap(minimap,snapshot,goal);
     renderer.render(scene,camera);
   }
+  function setQuality(next) {
+    quality = next === 'high' ? 'high' : 'low';
+    const ratioCap = quality === 'high' ? (mobile ? 1.25 : 1.5) : 1;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ratioCap));
+    renderer.shadowMap.enabled = quality === 'high';
+    sun.castShadow = quality === 'high';
+    const shadowSize = quality === 'high' ? (mobile ? 768 : 1280) : 512;
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
+    sun.shadow.needsUpdate = true;
+    renderer.setSize(Math.max(1, stage.clientWidth), Math.max(1, stage.clientHeight), false);
+    return quality;
+  }
   function dispose(){
     if(disposed)return;disposed=true;
+    if (loadingTimer) window.clearTimeout(loadingTimer);
+    loading.remove();
     scene.traverse((object)=>{
       if(object.geometry)object.geometry.dispose();
       if(object.material){const list=Array.isArray(object.material)?object.material:[object.material];list.forEach((material)=>{Object.values(material).forEach((value)=>{if(value?.isTexture)value.dispose();});material.dispose();});}
@@ -770,6 +784,7 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
     fallbackCanvas.classList.remove('sq-expedition-fallback-canvas');
     fallbackCanvas.style.opacity='';fallbackCanvas.style.position='';fallbackCanvas.style.inset='';fallbackCanvas.style.zIndex='';
   }
+  setQuality(quality);
   resize();
-  return {update,resize,dispose,renderer,scene,camera};
+  return {update,resize,dispose,setQuality,getQuality:()=>quality,renderer,scene,camera};
 }
