@@ -35,3 +35,16 @@ SciQuest7 has two separate game routes and one reusable mini-game layer:
 | Pause | Escape | Jeda |
 
 Expedition saves are stored locally and synchronized to the authenticated student's save endpoint when available. Its completion endpoint currently verifies completion but returns xpAwarded: 0 and badgeAwarded: false; do not display Expedition as an XP/badge reward source unless a server-side reward transaction is implemented. XP, stars, and badges described as rewards belong to the mission-based challenge flow.
+
+
+### Three.js implementation notes
+
+The free-roam route mounts the existing \`mountExpedition()\` runtime API. Player positions, object identifiers, quest ordering, unlock rules, and local/remote save payloads remain in the legacy map coordinate system. \`expedition-three.js\` maps those coordinates reversibly onto the 3D X-Z plane with one scale factor. The original 2D canvas remains available as a WebGL fallback.
+
+The scene includes a third-person follow camera with collider raycasting, camera-relative WASD/arrow movement, pointer camera rotation, touch joystick and interaction button, minimap, objective beacon, and locked gate colliders. The Base Camp uses a low-poly environment built from instanced trees/rocks/grass, textured canvas and timber surfaces, an animated flag, lanterns, fire/smoke/sparks, and fireflies. The scene lowers terrain and pixel-ratio costs on smaller displays and exposes a low/high quality control.
+
+The original SciQuest7 explorer model is included in \`frontend/public/assets/models/sciquest7-explorer.glb.gz.b64\`. It is a compact gzip-compressed GLB with \`Idle\`, \`Walk\`, and \`Interact\` animation clips. It is dedicated to the public domain under CC0 1.0; see the asset directory's README and license file. A procedural character remains available if the browser cannot decompress or load the GLB.
+
+Regional ambience and footstep/interaction sounds are synthesized locally with Web Audio, respect the shared audio preferences, and do not require remote audio assets. The ambience suspends when the document is hidden and the audio graph is disposed when the Expedition runtime unmounts.
+
+The focused runtime and model/audio tests live beside the Expedition engine files and run through the normal frontend \`npm test\` command.
