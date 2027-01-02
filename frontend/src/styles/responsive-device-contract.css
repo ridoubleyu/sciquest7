@@ -1,0 +1,316 @@
+/*
+ * SciQuest 7 — shared responsive device contract.
+ * Loaded after route styles so structural breakpoints are consistent.
+ * Keeps visual themes and page content untouched.
+ */
+
+:root {
+  --sq-breakpoint-phone-max: 599.98px;
+  --sq-breakpoint-tablet-min: 600px;
+  --sq-breakpoint-tablet-max: 1023.98px;
+  --sq-breakpoint-laptop-min: 1024px;
+  --sq-breakpoint-laptop-max: 1439.98px;
+  --sq-breakpoint-desktop-min: 1440px;
+}
+
+html,
+body,
+body > #app,
+#app {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-inline: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+body > #app,
+#app,
+#app > .sq-app,
+#app > .sq-app > .sq-workspace,
+#app > .sq-app > .sq-workspace > .sq-main,
+#app > .sq-app > .sq-workspace > .sq-main > .sq-page-content,
+#app > .sq-app > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  overflow-x: clip;
+}
+
+body:not(:has(.sq-expedition-stage:not([hidden]))),
+body:not(:has(.sq-expedition-stage:not([hidden]))) > #app,
+body:not(:has(.sq-expedition-stage:not([hidden]))) > #app > .sq-app,
+body:not(:has(.sq-expedition-stage:not([hidden]))) > #app > .sq-app > .sq-workspace,
+body:not(:has(.sq-expedition-stage:not([hidden]))) > #app > .sq-app > .sq-workspace > .sq-main,
+body:not(:has(.sq-expedition-stage:not([hidden]))) .sq-page-content,
+body:not(:has(.sq-expedition-stage:not([hidden]))) .sq-page-enter {
+  height: auto;
+  max-height: none;
+  overflow-y: visible;
+}
+
+body:not(:has(.sq-expedition-stage:not([hidden]))),
+body:not(:has(.sq-expedition-stage:not([hidden]))) > #app,
+body:not(:has(.sq-expedition-stage:not([hidden]))) > #app > .sq-app {
+  min-height: 100dvh;
+}
+
+/* Laptop and desktop: a persistent, independently scrollable sidebar. */
+@media (min-width: 1024px) {
+  html body #app > .sq-app.is-authenticated {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    position: sticky !important;
+    inset-block: 0 auto !important;
+    inset-inline-start: auto !important;
+    align-self: flex-start !important;
+    flex: 0 0 var(--sq-auth-nav-width, clamp(258px, 18.5vw, 304px)) !important;
+    width: var(--sq-auth-nav-width, clamp(258px, 18.5vw, 304px)) !important;
+    min-width: var(--sq-auth-nav-width, clamp(258px, 18.5vw, 304px)) !important;
+    max-width: var(--sq-auth-nav-width, clamp(258px, 18.5vw, 304px)) !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-header.is-authenticated .sq-navbar {
+    min-height: 100% !important;
+    height: auto !important;
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-workspace {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    flex-direction: column !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-workspace > .sq-main,
+  html body #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content,
+  html body #app > .sq-app.is-authenticated > .sq-workspace > .sq-main > .sq-page-content > .sq-page-enter {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+
+  html body #app > .sq-app.is-authenticated .sq-page-toolbar {
+    padding-block-start: max(9px, env(safe-area-inset-top, 0px)) !important;
+    padding-inline-start: max(14px, env(safe-area-inset-left, 0px)) !important;
+    padding-inline-end: max(14px, env(safe-area-inset-right, 0px)) !important;
+  }
+
+  html body #app > .sq-app.is-authenticated .sq-sidebar-toggle,
+  html body #app > .sq-app.is-authenticated .sq-menu-toggle {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+/* Phone and tablet: the exact same sidebar becomes a slide-in drawer. */
+@media (max-width: 1023.98px) {
+  html body #app > .sq-app.is-authenticated {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    position: fixed !important;
+    inset-block: 0 !important;
+    inset-inline-start: 0 !important;
+    z-index: 1300 !important;
+    display: block !important;
+    flex: 0 0 min(84vw, 320px) !important;
+    width: min(84vw, 320px) !important;
+    min-width: 0 !important;
+    max-width: min(84vw, 320px) !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    transform: translateX(-105%) !important;
+    transition: transform .28s cubic-bezier(.2, .75, .25, 1);
+    will-change: transform;
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-header.is-authenticated.is-mobile-open {
+    transform: translateX(0) !important;
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-header.is-authenticated .sq-navbar {
+    height: auto !important;
+    min-height: 100% !important;
+    padding-block-start: max(16px, env(safe-area-inset-top, 0px)) !important;
+    padding-block-end: max(16px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-workspace {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100dvh !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar:not([hidden]) {
+    position: sticky !important;
+    inset-block-start: 0 !important;
+    z-index: 1100 !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    min-height: 58px !important;
+    padding-block-start: max(8px, env(safe-area-inset-top, 0px)) !important;
+    padding-inline-start: max(12px, env(safe-area-inset-left, 0px)) !important;
+    padding-inline-end: max(12px, env(safe-area-inset-right, 0px)) !important;
+  }
+
+  html body #app > .sq-app.is-authenticated .sq-sidebar-toggle,
+  html body #app > .sq-app.is-authenticated .sq-global-back {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  html body #app > .sq-app.is-authenticated .sq-menu-toggle {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  html body #app > .sq-app.is-authenticated .sq-page-content,
+  html body #app > .sq-app.is-authenticated .sq-page-enter {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+  }
+}
+
+/* Tablet keeps the drawer generous; phone gutters include the safe area. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  html body #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    width: min(72vw, 340px) !important;
+    max-width: min(72vw, 340px) !important;
+  }
+
+  html body #app > .sq-app.is-authenticated .sq-page-toolbar {
+    gap: 10px !important;
+  }
+}
+
+@media (max-width: 599.98px) {
+  html body #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
+    width: min(88vw, 320px) !important;
+    max-width: min(88vw, 320px) !important;
+  }
+
+  html body #app > .sq-app.is-authenticated .sq-page-toolbar {
+    gap: 7px !important;
+    padding-inline-start: max(12px, env(safe-area-inset-left, 0px)) !important;
+    padding-inline-end: max(12px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+
+/* Tap-first navigation: do not rely on hover to expose or activate items. */
+html body #app .sq-header.is-authenticated .sq-nav-link,
+html body #app .sq-header:not(.is-authenticated) .sq-nav-link,
+html body #app .sq-page-toolbar :is(a, button),
+html body #app .sq-sidebar-toggle,
+html body #app .sq-menu-toggle {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (hover: none), (pointer: coarse) {
+  html body #app .sq-header.is-authenticated .sq-nav-link:hover {
+    transform: none !important;
+  }
+
+  html body #app .sq-header.is-authenticated .sq-nav-link:active {
+    filter: brightness(1.08);
+  }
+}
+
+/* Focus remains visible for keyboard and switch-control navigation. */
+html body #app :is(.sq-nav-link, .sq-sidebar-toggle, .sq-menu-toggle, .sq-global-back):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Avoid sub-12px typography in shared navigation controls. */
+html body #app :is(.sq-nav-link, .sq-nav-section-label, .sq-page-toolbar-caption, .sq-global-back) {
+  font-size: max(12px, 1em);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #app *,
+  html body #app *::before,
+  html body #app *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Expedition's active game stage intentionally owns its viewport and overflow. */
+html body:has(.sq-expedition-stage:not([hidden])) #app > .sq-app.is-authenticated,
+html body:has(.sq-expedition-stage:not([hidden])) #app > .sq-app.is-authenticated > .sq-workspace,
+html body:has(.sq-expedition-stage:not([hidden])) #app > .sq-app.is-authenticated > .sq-workspace > .sq-main,
+html body:has(.sq-expedition-stage:not([hidden])) #app > .sq-app.is-authenticated .sq-page-content,
+html body:has(.sq-expedition-stage:not([hidden])) #app > .sq-app.is-authenticated .sq-page-enter {
+  overflow: hidden !important;
+}

@@ -237,7 +237,7 @@ html body .sq-header.is-authenticated .sq-nav-online-dot{
 }
 
 /* Keep the desktop sidebar readable and stable on compact laptop widths. */
-@media(min-width:901px) and (max-width:1100px){
+@media(min-width: 1024px) and (max-width:1100px){
   :root{--sq-auth-nav-width:250px}
   html body .sq-header.is-authenticated .sq-navbar{padding-right:13px!important;padding-left:13px!important}
   html body .sq-header.is-authenticated .sq-nav-link{font-size:.8rem!important;gap:.68rem!important}
@@ -245,7 +245,7 @@ html body .sq-header.is-authenticated .sq-nav-online-dot{
 }
 
 /* Preserve the existing slide-in mobile drawer behavior, only strengthen its skin. */
-@media(max-width:900px){
+@media(max-width: 1023.98px){
   html body .sq-app.is-authenticated{display:block!important;min-height:100svh}
   html body .sq-header.is-authenticated{
     position:fixed!important;top:0!important;left:0!important;bottom:0!important;
@@ -404,7 +404,7 @@ html body .sq-app.is-authenticated .sq-sidebar-toggle[hidden]{
 }
 
 /* Mobile: one drawer, one backdrop, no page-specific drawer controls. */
-@media(max-width:900px){
+@media(max-width: 1023.98px){
   html body .sq-app.is-authenticated{
     display:block!important;
     min-height:100svh!important;
@@ -455,7 +455,7 @@ html body .sq-app.is-authenticated .sq-sidebar-toggle[hidden]{
    The same authenticated sidebar can shrink to an icon-only rail.
    Main workspace expands naturally because it shares the flex row.
 ========================================================= */
-@media(min-width:901px){
+@media(min-width: 1024px){
   html body .sq-header.is-authenticated{
     transition:width .28s cubic-bezier(.2,.75,.25,1),
       flex-basis .28s cubic-bezier(.2,.75,.25,1),
@@ -578,7 +578,7 @@ html body .sq-app.is-authenticated .sq-sidebar-toggle[hidden]{
 }
 
 /* Keep the same drawer width on mobile regardless of saved desktop mode. */
-@media(max-width:900px){
+@media(max-width: 1023.98px){
   html body .sq-app.is-authenticated.is-sidebar-collapsed .sq-header.is-authenticated{
     flex-basis:min(84vw,292px)!important;width:min(84vw,292px)!important;
     max-width:min(84vw,292px)!important;
@@ -592,7 +592,7 @@ html body .sq-app.is-authenticated .sq-sidebar-toggle[hidden]{
    causing the sidebar to overlay and crop the page content.
    This final, high-specificity layer restores a real flex workspace.
 ========================================================= */
-@media(min-width:901px){
+@media(min-width: 1024px){
   html body .sq-app.is-authenticated{
     display:flex!important;
     flex-direction:row!important;
@@ -879,7 +879,7 @@ html body .sq-header.is-authenticated .sq-nav-user-card{
 }
 
 /* Collapsed rail keeps icons centered and the main panel takes all free width. */
-@media(min-width:901px){
+@media(min-width: 1024px){
   html body .sq-app.is-authenticated.is-sidebar-collapsed .sq-header.is-authenticated{
     flex:0 0 86px!important;
     width:86px!important;
@@ -894,7 +894,7 @@ html body .sq-header.is-authenticated .sq-nav-user-card{
 }
 
 /* Mobile drawer remains a real overlay; it is not part of the desktop row. */
-@media(max-width:900px){
+@media(max-width: 1023.98px){
   html body .sq-app.is-authenticated{
     display:block!important;
     width:100%!important;
@@ -961,7 +961,7 @@ html body .sq-header.is-authenticated .sq-nav-user-card{
 }
 
 /* Full viewport: sidebar owns one track; workspace owns every remaining pixel. */
-@media (min-width: 901px) {
+@media (min-width: 1024px) {
   html body:has(.sq-profile-page),
   html body:has(.sq-profile-page) #app {
     width: 100vw !important;
@@ -1516,7 +1516,7 @@ html body:has(.sq-profile-page) .sq-profile-page {
   .sq-profile-pin-activity .sq-profile-shortcuts { gap: 6px !important; }
   .sq-profile-pin-activity .sq-profile-shortcut { flex-basis: 95px !important; }
 }
-@media (max-width: 620px) {
+@media (max-width: 599.98px) {
   .sq-profile-pin-details { border-radius: 21px 10px 21px 10px !important; }
   .sq-profile-pin-activity .sq-profile-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   .sq-profile-pin-activity .sq-profile-feature-card:nth-child(2) { border-right: 0 !important; }

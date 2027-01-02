@@ -98,7 +98,7 @@ body #app > .sq-app:not(.is-authenticated) > .sq-workspace {
 
 /* Authenticated desktop: one persistent sidebar + the exact remaining width.
    Flex-basis follows the live rail width, including its collapsed 86px state. */
-@media (min-width: 901px) {
+@media (min-width: 1024px) {
   html body #app > .sq-app.is-authenticated:not(:has(.sq-profile-page)) {
     display: flex !important;
     flex-flow: row nowrap !important;
@@ -268,7 +268,7 @@ html body #app > .sq-app.is-authenticated .sq-page-toolbar-caption {
 
 /* The dashboard already has its own integrated search/profile bar.
    Remove the duplicate app strip on desktop so content starts immediately. */
-@media (min-width: 901px) {
+@media (min-width: 1024px) {
   html body:has(.sq-student-layout) #app > .sq-app.is-authenticated > .sq-workspace > .sq-page-toolbar {
     display: none !important;
   }
@@ -429,7 +429,7 @@ html body:has(.sq-materials-layout) #app .sq-materials-layout > .sq-materials-co
 
 /* Expedition keeps its own game canvas, but it stays inside the actual
    workspace; the shared desktop sidebar remains available. */
-@media (min-width: 901px) {
+@media (min-width: 1024px) {
   html[data-sq-page="expedition"] body #app > .sq-app.is-authenticated > .sq-header.is-authenticated {
     display: block !important;
     position: sticky !important;
@@ -527,7 +527,7 @@ html body #app :is(.sq-polaroid-surface, .sq-specimen-tile, .sq-field-note-photo
 }
 
 /* Shared responsive guardrails for every learning and management screen. */
-@media (max-width: 900px) {
+@media (max-width: 1023.98px) {
   html body #app > .sq-app.is-authenticated:not(:has(.sq-profile-page)) {
     display: block !important;
     width: 100% !important;
@@ -593,7 +593,7 @@ html body #app :is(.sq-polaroid-surface, .sq-specimen-tile, .sq-field-note-photo
     min-height: 0 !important;
   }
 }
-@media (max-width: 620px) {
+@media (max-width: 599.98px) {
   html body #app .sq-page-content .sq-container:not(.sq-container--narrow):not(.sq-container--reading) {
     width: calc(100% - 28px);
   }

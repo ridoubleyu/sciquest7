@@ -514,7 +514,7 @@
 10. MOBILE MENU ANIMATION
 ========================================================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1023.98px) {
 
   .sq-navbar {
     min-height: var(--sq-navbar-height-mobile);
@@ -1074,7 +1074,7 @@
   .sq-header.is-authenticated .sq-navbar{padding-right:14px;padding-left:14px}
   .sq-header:not(.is-authenticated) .sq-nav-link{padding-right:.72rem;padding-left:.72rem}
 }
-@media(max-width:900px){
+@media(max-width: 1023.98px){
   .sq-app.is-authenticated{display:block;min-height:100vh;min-height:100svh}
   .sq-header.is-authenticated{
     position:fixed;top:0;left:0;bottom:0;width:min(84vw,292px);height:100vh;height:100dvh;
@@ -1100,7 +1100,7 @@
   }
   .sq-header.is-authenticated{z-index:1000}
 }
-@media(max-width:900px){
+@media(max-width: 1023.98px){
   .sq-header:not(.is-authenticated) .sq-navbar{min-height:66px;padding:8px 15px}
   .sq-header:not(.is-authenticated) .sq-nav-top{flex:1 0 auto}
   .sq-header:not(.is-authenticated) .sq-brand-wordmark{width:clamp(112px,28vw,145px)}

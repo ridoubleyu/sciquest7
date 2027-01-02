@@ -52,7 +52,7 @@ body,
 }
 
 /* One shared desktop shell: existing sidebar + flexible workspace. */
-@media (min-width:901px) {
+@media (min-width: 1024px) {
   html:root body #app > .sq-app.is-authenticated {
     display:flex!important;
     flex-flow:row nowrap!important;
@@ -171,7 +171,7 @@ html:root body:has(.sq-profile-page) .sq-profile-pin-layout {
   grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
 }
 html:root body:has(.sq-profile-page) .sq-profile-pin-layout > * { min-width:0!important; }
-@media (min-width:901px) and (max-width:1200px) {
+@media (min-width: 1024px) and (max-width:1200px) {
   html:root body:has(.sq-profile-page) .sq-profile-pin-layout {
     grid-template-columns:minmax(0,1fr)!important;
   }
@@ -351,7 +351,7 @@ html:root body:has(.sq-profile-page) .sq-profile-pin-layout > * { min-width:0!im
 
 /* Tablet: the global sidebar becomes an 86px icon rail; page grids
    switch to two columns and hero splits stack before columns get tight. */
-@media (max-width:1120px) and (min-width:901px) {
+@media (max-width:1120px) and (min-width: 1024px) {
   .sq-zat-page .sq-zat-hero-content,
   .sq-klasifikasi-page .sq-klasifikasi-hero-content,
   .sq-ekologi-page .sq-ekologi-hero-content,
@@ -380,7 +380,7 @@ html:root body:has(.sq-profile-page) .sq-profile-pin-layout > * { min-width:0!im
 
 /* Mobile drawer/header: one-column content, full-width toolbar,
    no horizontal spill from cards, diagrams or large display headings. */
-@media (max-width:900px) {
+@media (max-width: 1023.98px) {
   html,
   body,
   body > #app,
@@ -463,7 +463,7 @@ html:root body:has(.sq-profile-page) .sq-profile-pin-layout > * { min-width:0!im
     grid-template-columns: minmax(0,1fr)!important;
   }
 }
-@media (max-width:620px) {
+@media (max-width: 599.98px) {
   .sq-student-material-grid,
   .sq-organism-card-grid,
   .sq-profile-page .sq-profile-feature-grid {
@@ -494,7 +494,7 @@ html:root body:has(.sq-profile-page) .sq-profile-pin-layout > * { min-width:0!im
 
 /* Expedition workspace geometry: the stage is a child of the workspace,
    so never offset it by the sidebar width a second time. */
-@media(min-width:901px) {
+@media(min-width: 1024px) {
   html body:has(.sq-expedition-stage:not([hidden])) {
     width:100vw!important;
     height:100dvh!important;
@@ -574,7 +574,7 @@ html:root body:has(.sq-profile-page) .sq-profile-pin-layout > * { min-width:0!im
     transform:none!important;
   }
 }
-@media(max-width:900px) {
+@media(max-width: 1023.98px) {
   html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated,
   html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated>.sq-workspace,
   html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated>.sq-workspace>.sq-main,

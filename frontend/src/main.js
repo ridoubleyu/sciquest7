@@ -13,6 +13,7 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import './style.css';
 import './styles/editorial-universe.css';
 import './styles/global-page-polish.css';
+import './styles/responsive-device-contract.css';
 
 
 // 4. Main application
