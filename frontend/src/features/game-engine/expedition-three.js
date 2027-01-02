@@ -234,6 +234,7 @@ function makeAvatar(character, materials, mentor = false) {
 }
 
 function addTrees(scene, materials, occluders) {
+  const random = randomSource(20261231);
   const entries = EXPEDITION_TREE_LAYOUT.map(({ x, y, scale }) => {
     const p = point(x, y);
     return { x: p.x, z: p.z, scale };
