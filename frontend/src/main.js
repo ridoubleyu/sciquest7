@@ -14,6 +14,7 @@ import './style.css';
 import './styles/editorial-universe.css';
 import './styles/global-page-polish.css';
 import './styles/responsive-device-contract.css';
+import './styles/responsive-public-pages.css';
 
 
 // 4. Main application
