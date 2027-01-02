@@ -490,3 +490,115 @@ html:root body:has(.sq-profile-page) .sq-profile-pin-layout > * { min-width:0!im
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto!important; }
 }
+
+
+/* Expedition workspace geometry: the stage is a child of the workspace,
+   so never offset it by the sidebar width a second time. */
+@media(min-width:901px) {
+  html body:has(.sq-expedition-stage:not([hidden])) {
+    width:100vw!important;
+    height:100dvh!important;
+    overflow:hidden!important;
+  }
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated {
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:stretch!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    overflow:hidden!important;
+  }
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated>.sq-workspace {
+    display:flex!important;
+    flex:1 1 0!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    width:0!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated>.sq-workspace>.sq-main,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated .sq-page-content,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated .sq-page-content>.sq-page-enter {
+    display:block!important;
+    flex:1 1 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-app {
+    position:relative!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:100dvh!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-stage {
+    position:relative!important;
+    inset:auto!important;
+    left:auto!important;
+    right:auto!important;
+    top:auto!important;
+    bottom:auto!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    overflow:hidden!important;
+    transform:none!important;
+  }
+}
+@media(max-width:900px) {
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated>.sq-workspace,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated>.sq-workspace>.sq-main,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated .sq-page-content,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-app.is-authenticated .sq-page-content>.sq-page-enter,
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-app {
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  html body:has(.sq-expedition-stage:not([hidden])) .sq-expedition-stage {
+    position:fixed!important;
+    inset:0!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:0!important;
+    overflow:hidden!important;
+    transform:none!important;
+  }
+}
