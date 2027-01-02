@@ -352,7 +352,17 @@ function addTrees(scene, materials, occluders) {
 
 function addGrass(scene, materials, count) {
   const random = randomSource(90127);
-  const mesh = new THREE.InstancedMesh(new THREE.ConeGeometry(.065, .42, 3), materials.grass, count);
+  const grassMaterial = materials.grass.clone();
+  grassMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.uGrassWindTime = { value: 0 };
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nuniform float uGrassWindTime;');
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat grassPhase = uGrassWindTime + instanceMatrix[3].x * 0.42 + instanceMatrix[3].z * 0.36;\n#else\nfloat grassPhase = uGrassWindTime;\n#endif\ntransformed.x += sin(grassPhase + position.y * 2.2) * position.y * 0.075;'
+    );
+    grassMaterial.userData.windUniform = shader.uniforms.uGrassWindTime;
+  };
+  const mesh = new THREE.InstancedMesh(new THREE.ConeGeometry(.065, .42, 3), grassMaterial, count);
   const dummy = new THREE.Object3D();
   let i = 0;
   while (i < count) {
@@ -365,6 +375,7 @@ function addGrass(scene, materials, count) {
     mesh.setMatrixAt(i++, dummy.matrix);
   }
   scene.add(mesh);
+  return mesh;
 }
 
 function addBridge(scene, materials) {
