@@ -1,0 +1,364 @@
+/*
+ * SciQuest 7 — responsive authenticated learning pages.
+ * Stage 3: Student Dashboard, Progress, Profile and Settings.
+ * Layout-only overrides; data, routes, services and theme colors are unchanged.
+ */
+
+html body:has(.sq-student-layout) .sq-app,
+html body:has(.sq-progress-app) .sq-app,
+html body:has(.sq-profile-page) .sq-app,
+html body:has(.sq-settings) .sq-app {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100dvh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html body:has(.sq-student-layout) .sq-workspace,
+html body:has(.sq-progress-app) .sq-workspace,
+html body:has(.sq-profile-page) .sq-workspace,
+html body:has(.sq-settings) .sq-workspace,
+html body:has(.sq-student-layout) .sq-main,
+html body:has(.sq-progress-app) .sq-main,
+html body:has(.sq-profile-page) .sq-main,
+html body:has(.sq-settings) .sq-main,
+html body:has(.sq-student-layout) .sq-page-content,
+html body:has(.sq-progress-app) .sq-page-content,
+html body:has(.sq-profile-page) .sq-page-content,
+html body:has(.sq-settings) .sq-page-content {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout,
+html body:has(.sq-progress-app) .sq-progress-app,
+html body:has(.sq-profile-page) .sq-profile-page,
+html body:has(.sq-settings) .sq-settings {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  box-sizing: border-box;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout {
+  min-height: 100dvh !important;
+  overflow: visible !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-main,
+html body:has(.sq-student-layout) .sq-student-content {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-content {
+  padding-inline: clamp(12px, 2.5vw, 42px) !important;
+  padding-block-end: max(24px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html body:has(.sq-progress-app) .sq-progress-app,
+html body:has(.sq-progress-app) .sq-progress-main {
+  min-height: 100dvh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html body:has(.sq-progress-app) .sq-progress-content {
+  width: min(100%, 1560px) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+  padding-inline: clamp(12px, 2.5vw, 42px) !important;
+  padding-block-end: max(32px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html body:has(.sq-profile-page) .sq-profile-page {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 1560px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin-inline: auto !important;
+  padding-inline: clamp(12px, 2.5vw, 42px) !important;
+  padding-block-end: max(32px, env(safe-area-inset-bottom, 0px)) !important;
+  overflow: visible !important;
+}
+
+html body:has(.sq-settings) .sq-settings {
+  width: min(calc(100% - 2rem), 960px) !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: clamp(1rem, 3vw, 2.5rem) auto !important;
+  padding: clamp(1rem, 3vw, 2.6rem) !important;
+  overflow: visible !important;
+}
+
+html body:has(.sq-settings) .sq-settings :is(.sq-settings-card, .sq-settings-audio, .sq-settings-note, .sq-settings-audio-switches, .sq-settings-range) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout :is(.sq-student-hero, .sq-student-overview, .sq-student-continue-card, .sq-student-chapter-progress, .sq-student-material-grid, .sq-student-feature-grid),
+html body:has(.sq-progress-app) .sq-progress-app :is(.sq-progress-overview, .sq-progress-details-grid, .sq-progress-achievements-grid),
+html body:has(.sq-profile-page) .sq-profile-page :is(.sq-profile-shortcuts, .sq-profile-feature-grid, .sq-profile-statistics-grid) {
+  min-width: 0;
+}
+
+html body:has(.sq-student-layout) .sq-student-overview,
+html body:has(.sq-student-layout) .sq-student-material-grid,
+html body:has(.sq-progress-app) .sq-progress-overview,
+html body:has(.sq-progress-app) .sq-progress-achievements-grid,
+html body:has(.sq-profile-page) .sq-profile-feature-grid,
+html body:has(.sq-profile-page) .sq-profile-shortcuts,
+html body:has(.sq-profile-page) .sq-profile-statistics-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout :is(.sq-student-hero-copy, .sq-student-hero-art, .sq-student-section, .sq-student-material-card, .sq-student-feature-grid > *, .sq-student-continue-card > *),
+html body:has(.sq-progress-app) .sq-progress-app :is(.sq-progress-content > *, .sq-progress-section, .sq-progress-details, .sq-progress-material, .sq-progress-journey-section),
+html body:has(.sq-profile-page) .sq-profile-page :is(.sq-profile-identity > *, .sq-profile-panel, .sq-profile-feature-card, .sq-profile-challenge-copy, .sq-profile-settings-card) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout :is(.sq-student-search input, input, select, textarea),
+html body:has(.sq-progress-app) .sq-progress-app :is(input, select, textarea),
+html body:has(.sq-profile-page) .sq-profile-page :is(input, select, textarea),
+html body:has(.sq-settings) .sq-settings :is(input, select, textarea) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  font-size: 16px !important;
+  box-sizing: border-box;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout :is(a, button, [role="button"], .sq-student-nav-link, .sq-student-button, .sq-student-menu-toggle),
+html body:has(.sq-progress-app) .sq-progress-app :is(a, button, [role="button"], .sq-progress-action, .sq-progress-link-button),
+html body:has(.sq-profile-page) .sq-profile-page :is(a, button, [role="button"], .sq-profile-shortcut, .sq-profile-challenge-primary, .sq-profile-challenge-secondary, .sq-profile-footer-button),
+html body:has(.sq-settings) .sq-settings :is(a, button, [role="button"], .sq-settings-switch) {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  touch-action: manipulation;
+}
+
+html body:has(.sq-student-layout) .sq-student-layout :is(small, label, .sq-student-eyebrow, .sq-student-nav-caption),
+html body:has(.sq-progress-app) .sq-progress-app :is(small, label, .sq-progress-eyebrow, .sq-progress-section-head small),
+html body:has(.sq-profile-page) .sq-profile-page :is(small, label, .sq-profile-section-kicker, .sq-profile-section-eyebrow, .sq-profile-identity-topbar),
+html body:has(.sq-settings) .sq-settings :is(small, label, .sq-settings-kicker) {
+  font-size: max(12px, 1em) !important;
+}
+
+/* Tablet: content stays spacious, while nested dashboard layouts reflow. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-hero {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-height: 0 !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-hero-art {
+    min-height: clamp(210px, 34vw, 340px) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-overview,
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-chapter-progress,
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-feature-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-continue-card {
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-identity {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-height: 0 !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-identity-art {
+    display: none !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-content-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-settings-section {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-settings) .sq-settings-audio {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* Phone: stack content panels, preserve readable labels and prevent sideways spill. */
+@media (max-width: 599.98px) {
+  html body:has(.sq-student-layout) .sq-student-content,
+  html body:has(.sq-progress-app) .sq-progress-content,
+  html body:has(.sq-profile-page) .sq-profile-page {
+    padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-hero {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: clamp(14px, 4vw, 20px) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-hero-art {
+    min-height: clamp(180px, 65vw, 260px) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-continue-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-continue-art {
+    min-height: clamp(150px, 52vw, 220px) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-chapter-progress,
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-feature-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-topbar {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding-inline: 12px !important;
+    padding-block-start: max(8px, env(safe-area-inset-top, 0px)) !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout .sq-student-search {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    order: 3;
+  }
+
+  html body:has(.sq-progress-app) .sq-progress-scroll-paper {
+    grid-template-columns: minmax(56px, 72px) minmax(0, 1fr) !important;
+    gap: 8px !important;
+    padding-inline: clamp(12px, 4vw, 18px) !important;
+  }
+
+  html body:has(.sq-progress-app) .sq-progress-summary-xp {
+    grid-column: 1 / -1 !important;
+    min-width: 0;
+  }
+
+  html body:has(.sq-progress-app) .sq-progress-journey-stage {
+    width: min(100%, 430px) !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+  }
+
+  html body:has(.sq-progress-app) .sq-progress-details-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-progress-app) .sq-progress-list-heading,
+  html body:has(.sq-progress-app) .sq-progress-pagination {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-identity {
+    grid-template-columns: minmax(0, 1fr) !important;
+    min-height: 0 !important;
+    padding: clamp(14px, 4vw, 20px) !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-identity-art {
+    display: none !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-challenge-banner {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-content-grid,
+  html body:has(.sq-profile-page) .sq-profile-settings-section {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-profile-page) .sq-profile-feature-grid,
+  html body:has(.sq-profile-page) .sq-profile-shortcuts,
+  html body:has(.sq-profile-page) .sq-profile-statistics-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
+  }
+
+  html body:has(.sq-settings) .sq-settings {
+    width: calc(100% - max(1rem, env(safe-area-inset-left, 0px) + 8px) - max(1rem, env(safe-area-inset-right, 0px) + 8px)) !important;
+    padding: 1rem !important;
+    margin-block: .75rem !important;
+  }
+
+  html body:has(.sq-settings) .sq-settings-card {
+    align-items: flex-start !important;
+    gap: .8rem !important;
+  }
+
+  html body:has(.sq-settings) .sq-settings-audio {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  html body:has(.sq-settings) .sq-settings-audio-switches {
+    grid-column: 1 !important;
+    flex-wrap: wrap !important;
+  }
+}
+
+/* Use active/focus state as well as hover, so controls remain discoverable on touch. */
+@media (hover: none), (pointer: coarse) {
+  html body:has(.sq-student-layout) .sq-student-layout :is(.sq-student-material-card, .sq-student-button):hover,
+  html body:has(.sq-profile-page) .sq-profile-page :is(.sq-profile-shortcut, .sq-profile-challenge-primary, .sq-profile-challenge-secondary):hover {
+    transform: none !important;
+  }
+
+  html body:has(.sq-student-layout) .sq-student-layout :is(.sq-student-material-card, .sq-student-button):active,
+  html body:has(.sq-profile-page) .sq-profile-page :is(.sq-profile-shortcut, .sq-profile-challenge-primary, .sq-profile-challenge-secondary):active {
+    filter: brightness(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body:has(.sq-student-layout) .sq-student-layout *,
+  html body:has(.sq-progress-app) .sq-progress-app *,
+  html body:has(.sq-profile-page) .sq-profile-page *,
+  html body:has(.sq-settings) .sq-settings *,
+  html body:has(.sq-student-layout) .sq-student-layout *::before,
+  html body:has(.sq-progress-app) .sq-progress-app *::before,
+  html body:has(.sq-profile-page) .sq-profile-page *::before,
+  html body:has(.sq-settings) .sq-settings *::before,
+  html body:has(.sq-student-layout) .sq-student-layout *::after,
+  html body:has(.sq-progress-app) .sq-progress-app *::after,
+  html body:has(.sq-profile-page) .sq-profile-page *::after,
+  html body:has(.sq-settings) .sq-settings *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
