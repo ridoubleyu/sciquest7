@@ -758,7 +758,7 @@ export function renderPage({ state, navigate }) {
                   <ol><li><b>Jelajahi peta</b><span>Pilih zona sains.</span></li><li><b>Mainkan misi</b><span>Amati, susun, cocokkan, dan temukan.</span></li><li><b>Buka gerbang</b><span>Jawab kuis dan kumpulkan reward.</span></li></ol>
                   <div class="sq-student-expedition-actions">
                     <a class="sq-student-button sq-student-button--dark" href="/tantangan" data-dashboard-route>Mulai Ekspedisi Sains <span aria-hidden="true">↗</span></a>
-                    <a class="sq-student-text-link" href="/expedition" data-dashboard-route>Mode jelajah bebas 2D</a>
+                    <a class="sq-student-text-link" href="/expedition" data-dashboard-route>Mode jelajah bebas 3D</a>
                   </div>
                 </div>
               </article>
