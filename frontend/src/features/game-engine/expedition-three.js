@@ -39,7 +39,8 @@ function buildTreeLayout() {
     const y = 80 + random() * 2440;
     const baseDist = Math.hypot(x - 520, y - 1290);
     const roadCorridor = Math.abs(y - (1280 - (x - 520) * .12)) < 145;
-    if (baseDist < 420 || roadCorridor) continue;
+    const gateClearance = Math.hypot(x - 2220, y - 900) < 165 || Math.hypot(x - 2800, y - 1250) < 165;
+    if (baseDist < 420 || roadCorridor || gateClearance) continue;
     entries.push(Object.freeze({ x, y, scale: .68 + random() * .75 }));
   }
   return Object.freeze(entries);

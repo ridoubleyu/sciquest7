@@ -31,12 +31,14 @@ test('locked gate colliders disappear only after their matching region unlocks',
   assert.equal(expeditionIntersectsCollider(2220, 900, 23, ['base', 'living', 'matter']), false);
   assert.equal(expeditionIntersectsCollider(2800, 1250, 23, ['base', 'living', 'matter']), true);
   assert.equal(expeditionIntersectsCollider(2800, 1250, 23, ['base', 'living', 'matter', 'eco']), false);
+  assert.ok(EXPEDITION_TREE_LAYOUT.every((tree) => Math.hypot(tree.x - 2220, tree.y - 900) >= 165), 'Matter Lab gate corridor stays clear of trees');
+  assert.ok(EXPEDITION_TREE_LAYOUT.every((tree) => Math.hypot(tree.x - 2800, tree.y - 1250) >= 165), 'Eco gate corridor stays clear of trees');
 });
 
 test('player movement stops at locked regions and colliders while keeping free paths walkable', () => {
-  const start={x:500,y:1240};
-  assert.deepEqual(moveExpeditionPlayer({x:500,y:1180},1,0,.5,['base','living']),{x:625,y:1180});
-  assert.deepEqual(moveExpeditionPlayer({x:2210,y:900},1,0,.4,['base','living']),{x:2210,y:900});
+  const freeMove = moveExpeditionPlayer({x:500,y:1180},1,0,.5,['base','living']);
+  assert.ok(Math.abs(freeMove.x - 625) < 1e-8);
+  assert.equal(freeMove.y, 1180);
   assert.deepEqual(moveExpeditionPlayer({x:2210,y:900},1,0,.4,['base','living']),{x:2210,y:900});
   assert.deepEqual(moveExpeditionPlayer({x:2210,y:900},1,0,.4,['base','living','matter']),{x:2310,y:900});
 });
