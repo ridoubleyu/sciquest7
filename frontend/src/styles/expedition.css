@@ -910,3 +910,120 @@ html[data-sq-page="expedition"] body .sq-expedition-menu {
   .sq-expedition-dialogue { bottom:calc(env(safe-area-inset-bottom) + 145px)!important; }
 }
 @media(prefers-reduced-motion:reduce) { .sq-expedition-minimap { backdrop-filter:none; } }
+
+
+/* Expedition Base Camp loading state and compact quality/audio controls. */
+.sq-expedition-loading {
+  position:absolute;
+  z-index:5;
+  top:50%;
+  left:50%;
+  display:grid;
+  gap:8px;
+  width:min(280px,calc(100% - 32px));
+  padding:15px 18px;
+  border:1px solid rgba(255,238,192,.58);
+  border-radius:15px;
+  background:rgba(18,49,39,.88);
+  color:#fff8e4;
+  box-shadow:0 14px 36px rgba(9,29,22,.3);
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  backdrop-filter:blur(10px);
+  transition:opacity .35s ease,transform .35s ease;
+}
+.sq-expedition-loading-kicker {
+  color:#e8cb8b;
+  font:800 .58rem/1.2 var(--sq-font-mono,monospace);
+  letter-spacing:.16em;
+}
+.sq-expedition-loading b {
+  font-size:.78rem;
+  letter-spacing:.05em;
+}
+.sq-expedition-loading-track {
+  display:block;
+  height:5px;
+  overflow:hidden;
+  border-radius:999px;
+  background:rgba(255,255,255,.18);
+}
+.sq-expedition-loading-track i {
+  display:block;
+  width:12%;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,#d7b66d,#fff0b8);
+  transition:width .22s ease;
+}
+.sq-expedition-loading.is-finishing {
+  opacity:0;
+  transform:translate(-50%,-54%);
+}
+.sq-expedition-hud [data-expedition-quality],
+.sq-expedition-hud [data-expedition-audio],
+.sq-expedition-mobile-shortcuts [data-expedition-quality],
+.sq-expedition-mobile-shortcuts [data-expedition-audio] {
+  white-space:nowrap;
+  font-size:.68rem;
+}
+.sq-expedition-mobile-shortcuts [data-expedition-quality],
+.sq-expedition-mobile-shortcuts [data-expedition-audio] {
+  min-width:0;
+}
+
+/* The mobile game controls form one predictable lower control zone. */
+@media(max-width:900px) {
+  .sq-expedition-hud>button[data-expedition-quality],
+  .sq-expedition-hud>button[data-expedition-audio] { display:none!important; }
+  .sq-expedition-touch {
+    flex-direction:column-reverse!important;
+    align-items:flex-end!important;
+    gap:9px!important;
+    bottom:calc(env(safe-area-inset-bottom) + 14px)!important;
+  }
+  .sq-expedition-mobile-shortcuts {
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    width:min(214px,64vw)!important;
+    max-width:none!important;
+    gap:5px!important;
+  }
+  .sq-expedition-mobile-shortcuts button {
+    min-width:0!important;
+    min-height:30px!important;
+    padding:.28rem .35rem!important;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-size:.62rem!important;
+  }
+  .sq-expedition-touch>button {
+    min-width:116px!important;
+    min-height:50px!important;
+  }
+  .sq-expedition-joystick {
+    left:max(10px,env(safe-area-inset-left))!important;
+    bottom:calc(env(safe-area-inset-bottom) + 132px)!important;
+    width:112px!important;
+    height:112px!important;
+  }
+  .sq-expedition-joystick>span { width:86px!important;height:86px!important; }
+  .sq-expedition-dialogue {
+    bottom:calc(env(safe-area-inset-bottom) + 190px)!important;
+    max-height:min(24svh,178px)!important;
+  }
+  .sq-expedition-panel {
+    max-height:calc(100dvh - 230px)!important;
+  }
+}
+@media(max-width:420px) {
+  .sq-expedition-minimap { width:108px!important; }
+  .sq-expedition-quest { max-width:calc(100% - 126px)!important; }
+  .sq-expedition-mobile-shortcuts { width:min(202px,62vw)!important; }
+  .sq-expedition-touch>button { min-width:108px!important;min-height:48px!important; }
+  .sq-expedition-joystick { bottom:calc(env(safe-area-inset-bottom) + 122px)!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sq-expedition-loading,
+  .sq-expedition-loading-track i { transition:none!important; }
+}
