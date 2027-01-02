@@ -32,7 +32,7 @@ test('Register shell remains content-sized and vertically scrollable', () => {
   assert.match(css, /body:has\(\.sq-register\)[^{]*\{[^}]*overflow-y:auto!important/s);
   assert.match(css, /body:has\(\.sq-register\)[^{]*\{[^}]*min-height:100svh!important/s);
   assert.match(css, /\.sq-register\{[^}]*min-height:100svh/s);
-  assert.doesNotMatch(css, /body:has\(\.sq-register\)[^{]*\{[^}]*height:100svh/s);
+  assert.doesNotMatch(css, /(?:^|[;{])\s*height:100svh/);
   assert.doesNotMatch(css, /\.sq-register\{[^}]*height:100svh/s);
   assert.doesNotMatch(css, /\.sq-register\{[^}]*overflow:hidden/s);
 });
@@ -40,8 +40,8 @@ test('Register shell remains content-sized and vertically scrollable', () => {
 test('Form columns depend on panel width, not viewport width', () => {
   assert.match(css, /container-type:inline-size;container-name:register-panel/);
   assert.match(css, /@container\s+register-panel\s*\(min-width:\s*520px\)/);
-  assert.match(css, /\.sq-register-form-wrap form\{grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(css, /\.sq-register-form-wrap form\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /\.sq-register-form-wrap form\{[^}]*grid-template-columns:minmax\(0,1fr\)/s);
+  assert.match(css, /\.sq-register-form-wrap form\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/s);
 });
 
 test('Register preserves readable inputs and accessible touch targets', () => {
