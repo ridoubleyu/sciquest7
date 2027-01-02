@@ -636,8 +636,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
   function interact() {
     if (state.paused || state.panel) return;
     const item = closestObject(); if (!item) return;
-    expeditionAudio.unlock();
-    expeditionAudio.playInteraction(item.kind === 'specimen' ? 'discovery' : 'soft');
+    expeditionAudio.unlock().then(() => expeditionAudio.playInteraction(item.kind === 'specimen' ? 'discovery' : 'soft'));
     state.player.pose = 'interacting'; poseUntil = performance.now() + 900;
     if (item.id === 'mentor') {
       state.questStarted = true; state.quest = state.questDone ? 'Bawa sampel es ke meja eksperimen dan ubah menjadi air.' : 'Kumpulkan tiga spesimen alam di Living Kingdom.';
@@ -693,7 +692,7 @@ export function mountExpedition(canvas, { character, characterAssets, background
     const target = event.target;
     const isEditable = target?.isContentEditable || target?.matches?.('input, textarea, select, [contenteditable="true"]');
     if (isEditable) return;
-    if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','e',' '].includes(key)) expeditionAudio.unlock();
+    if (['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)) expeditionAudio.unlock();
 
     if (key === 'escape') {
       clearMovementInput();
