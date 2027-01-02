@@ -22,6 +22,9 @@ test('3D tree meshes and Base Camp props share accurate legacy-coordinate collis
   assert.equal(expeditionIntersectsCollider(700, 1430, 23), true, 'equipment bench');
   assert.equal(expeditionIntersectsCollider(545, 1450, 23), true, 'campfire');
   assert.equal(expeditionIntersectsCollider(300, 1320, 23), true, 'supply crates');
+  assert.equal(expeditionIntersectsCollider(245, 1210, 23), true, 'left lantern post');
+  assert.equal(expeditionIntersectsCollider(785, 1360, 23), true, 'right lantern post');
+  assert.equal(expeditionIntersectsCollider(790, 1080, 23), true, 'Base Camp flag');
   assert.equal(expeditionIntersectsCollider(500, 1240, 23), false, 'player spawn remains clear');
   assert.equal(expeditionIntersectsCollider(800, 1300, 23), false, 'main camp path remains clear');
 });
