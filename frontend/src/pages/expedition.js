@@ -22,7 +22,7 @@ const isModuleExpeditionComplete=(snapshot,moduleOrder)=>moduleOrder===1?Boolean
 
 export function renderPage({ navigate, state, embedded = false, moduleOrder = 0, missionId = null, onModuleComplete }) {
   let root, runtime, status = {}, active = true, startingGame = false, remoteSave = null, remoteLoaded = false, remoteAvailable = false, remoteTimer = 0, startFresh = false, xpAtStart = null, victoryBusy = false, completionVerified = false, reportSnapshot = null, returningToCamp = false, moduleCompleteSignaled = false, moduleCompletionTimer = 0, victoryTimer = 0;
-  let qualityLevel = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 780px)').matches ? 'low' : 'high';
+  let qualityLevel = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 1023.98px)').matches ? 'low' : 'high';
   let hasRenderedHud = false, lastQuestStarted = false, lastDiscoveredIds = new Set();
   const embeddedMode=Boolean(embedded&&[1,2,3].includes(Number(moduleOrder)));
   const embeddedWorldOrder=Number(moduleOrder)||0;

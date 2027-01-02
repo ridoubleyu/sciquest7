@@ -518,7 +518,7 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
       powerPreference: 'high-performance',
     });
   } catch (error) { return null; }
-  const mobile = Math.min(window.innerWidth || stage.clientWidth || 800, stage.clientWidth || 800) <= 780;
+  const mobile = Math.min(window.innerWidth || stage.clientWidth || 800, stage.clientWidth || 800) <= 1023.98;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.12 : 1.4));
   renderer.setSize(Math.max(1, stage.clientWidth), Math.max(1, stage.clientHeight), false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
