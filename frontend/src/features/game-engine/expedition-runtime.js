@@ -810,6 +810,12 @@ export function mountExpedition(canvas, { character, characterAssets, background
       const next = Number(value);
       state.experiment.target = clamp(Number.isFinite(next) ? next : 25, -20, 120);
     },
+    setQuality(level) {
+      return threeScene?.setQuality?.(level) || 'low';
+    },
+    getQuality() {
+      return threeScene?.getQuality?.() || 'low';
+    },
     returnToBaseCamp() {
       clearMovementInput();
       stopExperiment();
