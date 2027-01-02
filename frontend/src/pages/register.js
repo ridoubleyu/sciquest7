@@ -13,11 +13,11 @@ const styles = `
   body:has(.sq-register) .sq-page-content>.sq-page-enter{display:flex;flex:1 0 auto;width:100%;min-width:0;min-height:100svh;height:auto!important;overflow:visible!important}
 
   .sq-register,.sq-register *{box-sizing:border-box}
-  .sq-register{--reg-ink:#092f43;--reg-muted:#4c6e78;--reg-sage:#087f83;--reg-paper:#f2f8ef;--reg-line:rgba(7,82,104,.18);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;width:100%;min-width:0;min-height:100svh;flex:1 0 auto;color:var(--reg-ink);background:linear-gradient(135deg,#dcefe7,#d4edf1 56%,#edf4df);font-family:var(--sq-font-body,'DM Sans',sans-serif);font-size:16px;overflow:visible}
+  .sq-register{--reg-ink:#092f43;--reg-muted:#4c6e78;--reg-sage:#087f83;--reg-paper:#f2f8ef;--reg-line:rgba(7,82,104,.18);display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;min-height:100svh;flex:1 0 auto;color:var(--reg-ink);background:linear-gradient(135deg,#dcefe7,#d4edf1 56%,#edf4df);font-family:var(--sq-font-body,'DM Sans',sans-serif);font-size:16px;overflow:visible}
 
   /* Banner height follows its content rather than cropping the copy. */
   .sq-register-scene{position:relative;display:flex;min-width:0;min-height:clamp(248px,38svh,390px);flex-direction:column;justify-content:space-between;isolation:isolate;overflow:hidden;padding:clamp(1.15rem,3.5vw,2.6rem);color:#fffdf5;background:#06445f}
-  .sq-register-scene::before{content:'';position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,rgba(4,41,63,.64) 0%,rgba(4,74,89,.16) 43%,rgba(3,45,64,.8) 100%),url('\${discoveryArt}') center 52%/cover no-repeat;transform:scale(1.02);animation:sq-register-image .9s ease-out both}
+  .sq-register-scene::before{content:'';position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,rgba(4,41,63,.64) 0%,rgba(4,74,89,.16) 43%,rgba(3,45,64,.8) 100%),url('${discoveryArt}') center 52%/cover no-repeat;transform:scale(1.02);animation:sq-register-image .9s ease-out both}
   .sq-register-scene::after{content:'';position:absolute;inset:10px;z-index:-1;border:1px dashed rgba(208,248,232,.56);border-radius:4px 22px 5px 18px;pointer-events:none}
   .sq-register-grain{position:absolute;inset:0;z-index:-2;opacity:.15;background-image:radial-gradient(rgba(255,247,220,.6) .55px,transparent .7px);background-size:7px 7px;mix-blend-mode:soft-light;pointer-events:none}
   .sq-register-brand{display:inline-flex;align-items:center;gap:.75rem;width:max-content;min-height:44px;max-width:100%;color:#fffdf4;text-decoration:none}
@@ -111,7 +111,7 @@ const styles = `
 
   /* Stack banner above the form below 1024px, including landscape tablets. */
   @media(max-width:1023px){
-    .sq-register{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+    .sq-register{grid-template-columns:minmax(0,1fr)}
     .sq-register-scene{min-height:clamp(230px,38svh,360px);padding:clamp(1rem,3.2vw,2rem)}
     .sq-register-scene-copy{margin:auto 0 0;padding:1.2rem 0 .3rem}
     .sq-register-scene h1{font-size:clamp(2.3rem,7vw,4rem)}
@@ -161,7 +161,7 @@ const styles = `
 
   /* Desktop split view starts at 1024px; the page and form can still grow. */
   @media(min-width:1024px){
-    .sq-register{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);grid-template-rows:minmax(0,1fr);min-height:100svh}
+    .sq-register{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);min-height:100svh}
     .sq-register-scene{min-height:100svh;padding:clamp(1.35rem,3vw,3rem)}
     .sq-register-scene-copy{margin:auto 0;padding:1.4rem 0}
     .sq-register-scene h1{font-size:clamp(2.7rem,4.4vw,5rem)}
