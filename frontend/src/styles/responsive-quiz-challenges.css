@@ -1,0 +1,249 @@
+/*
+ * SciQuest 7 — responsive quiz and challenge routes.
+ * Stage 5: Quiz answer options, challenge workspaces and adventure map.
+ */
+
+html body:has(.sq-quiz-page) .sq-app,
+html body:has(.sq-quest-page) .sq-app {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 100dvh !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html body:has(.sq-quiz-page) .sq-workspace,
+html body:has(.sq-quest-page) .sq-workspace,
+html body:has(.sq-quiz-page) .sq-main,
+html body:has(.sq-quest-page) .sq-main,
+html body:has(.sq-quiz-page) .sq-page-content,
+html body:has(.sq-quest-page) .sq-page-content {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+}
+
+html body #app :is(.sq-quiz-page, .sq-quest-page, .sq-quiz-hub-shell, .sq-quest-main-content, .sq-adventure-map, .sq-world-journey, .sq-quest-workspace) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+html body #app .sq-quiz-page :is(.sq-quiz-main-content, .sq-quiz-hub-grid, .sq-quiz-picker-container, .sq-quiz-question-container, .sq-quiz-results-container, .sq-quiz-session-shell) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body #app .sq-quiz-page :is(.sq-quiz-hub-grid, .sq-quiz-picker-container, .sq-quiz-results-container) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+html body #app .sq-quiz-page .sq-quiz-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 14px);
+  min-width: 0;
+}
+
+html body #app .sq-quiz-page .sq-quiz-answer-option {
+  min-width: 0;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+}
+
+html body #app .sq-quiz-page :is(.sq-quiz-question-card, .sq-quiz-briefing-card, .sq-quiz-player-card, .sq-quiz-results-banner, .sq-quiz-session-hud, .sq-quiz-progress) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body #app .sq-quiz-page :is(.sq-quiz-question-image, .sq-quiz-question-content, .sq-quiz-question-description, .sq-quiz-question-instruction) {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html body #app .sq-quest-page :is(.sq-quest-topbar, .sq-quest-main-content, .sq-adventure-hero, .sq-adventure-howto, .sq-world-selection, .sq-world-journey, .sq-quest-lower, .sq-quest-workspace, .sq-quest-workspace-head, .sq-quest-workspace-nav) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+html body #app .sq-quest-page .sq-adventure-map,
+html body #app .sq-quest-page .sq-world-journey {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  overflow: visible !important;
+  padding-inline: clamp(8px, 2vw, 20px);
+  box-sizing: border-box;
+}
+
+html body #app .sq-quest-page :is(.sq-map-track, .sq-map-nodes, .sq-map-path, .sq-map-connector, .sq-world-map) {
+  max-width: 100%;
+  min-width: 0;
+}
+
+html body #app .sq-quest-page :is(.sq-map-node, .sq-map-node-pin, .sq-map-node-status, .sq-quest-option, .sq-quest-button, .sq-quest-close) {
+  min-width: 44px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+html body #app .sq-quest-page :is(.sq-quest-options, .sq-quest-answer-review-list, .sq-quest-shortcuts, .sq-world-card-grid) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+html body #app .sq-quest-page .sq-quest-option {
+  width: 100%;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html body #app :is(.sq-quiz-page, .sq-quest-page) :is(p, li, small, label, legend, .sq-quest-kicker, .sq-quiz-session-kicker, .sq-quiz-question-type, .sq-quiz-subsection-eyebrow) {
+  font-size: max(12px, 1em);
+}
+
+html body #app :is(.sq-quiz-page, .sq-quest-page) :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+/* Tablet: keep quiz panels and map stages within the available content width. */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  html body #app .sq-quiz-page .sq-quiz-answer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html body #app .sq-quest-page .sq-quest-topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  html body #app .sq-quest-page .sq-quest-workspace {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  html body #app .sq-quest-page .sq-adventure-map {
+    padding-inline: 10px;
+  }
+}
+
+/* Phone: answer choices become a simple vertical list; no cropped map nodes. */
+@media (max-width: 599.98px) {
+  html body #app .sq-quiz-page,
+  html body #app .sq-quest-page {
+    padding-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px));
+  }
+
+  html body #app .sq-quiz-page .sq-quiz-answer-grid,
+  html body #app .sq-quest-page .sq-quest-options {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px;
+  }
+
+  html body #app .sq-quiz-page .sq-quiz-answer-option,
+  html body #app .sq-quest-page .sq-quest-option {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    text-align: left;
+  }
+
+  html body #app .sq-quiz-page :is(.sq-quiz-session-hud, .sq-quiz-session-chips, .sq-quiz-question-navigation, .sq-quiz-submit-container) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  html body #app .sq-quiz-page :is(.sq-quiz-session-title, .sq-quiz-question-card-header, .sq-quiz-picker-heading) {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  html body #app .sq-quest-page .sq-quest-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-inline: max(12px, env(safe-area-inset-left, 0px));
+    padding-block-start: max(8px, env(safe-area-inset-top, 0px));
+  }
+
+  html body #app .sq-quest-page .sq-quest-user {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  html body #app .sq-quest-page :is(.sq-adventure-map, .sq-world-journey, .sq-world-selection) {
+    padding-inline: 6px;
+    overflow: visible !important;
+  }
+
+  html body #app .sq-quest-page :is(.sq-map-track, .sq-map-nodes, .sq-world-map) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    transform-origin: top center;
+  }
+
+  html body #app .sq-quest-page .sq-map-node-pin {
+    width: clamp(44px, 12vw, 54px);
+    height: clamp(44px, 12vw, 54px);
+  }
+
+  html body #app .sq-quest-page .sq-quest-workspace {
+    width: 100%;
+    padding-inline: 0;
+  }
+
+  html body #app .sq-quest-page :is(.sq-quest-workspace-head, .sq-quest-workspace-nav, .sq-quest-question-top, .sq-quest-shortcuts, .sq-quest-feedback) {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  html body #app .sq-quest-page .sq-quest-question-image {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  html body #app :is(.sq-quiz-answer-option, .sq-quest-option, .sq-map-node-pin, .sq-quest-button):hover {
+    transform: none;
+  }
+
+  html body #app :is(.sq-quiz-answer-option, .sq-quest-option, .sq-map-node-pin, .sq-quest-button):active {
+    filter: brightness(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #app :is(.sq-quiz-page, .sq-quest-page) *,
+  html body #app :is(.sq-quiz-page, .sq-quest-page) *::before,
+  html body #app :is(.sq-quiz-page, .sq-quest-page) *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
