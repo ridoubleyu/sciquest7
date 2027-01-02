@@ -725,7 +725,7 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
       mentorRig.mixer.update(Math.max(0, Number(dt) || 0));
     }
 
-    if (grass.userData.windUniform) grass.userData.windUniform.value = now;
+    if (grass.material.userData.windUniform) grass.material.userData.windUniform.value = now;
     const flagPosition = campDetails.flag.position;
     for (let i = 0; i < flagPosition.count; i += 1) {
       const x = campDetails.flag.base[i * 3];
