@@ -147,10 +147,10 @@ export function renderLandingPage({ navigate } = {}) {
             </article>
             <article class="sq-lp-world-card sq-lp-world-card--expedition" data-lp-reveal>
               <div class="sq-lp-world-art"><span class="sq-lp-world-index">MODE 02 · FREE ROAM</span><img src="${character('maskot_kaca_pembesar.png')}" alt="Maskot penjelajah sains" loading="lazy"><span class="sq-lp-world-icon" aria-hidden="true">🔎</span></div>
-              <div class="sq-lp-world-copy"><h3>The Science Expedition</h3><p>Jelajahi dunia eksplorasi 2D, temui mentor, kumpulkan spesimen, dan bantu memulihkan lingkungan.</p><div class="sq-lp-feature-chips"><span>FREE ROAM 2D</span><span>MENTOR</span><span>SPECIMENS</span></div><a class="sq-lp-game-button sq-lp-game-button--small" href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition">MAIN DI EXPEDITION <span>➜</span></a></div>
+              <div class="sq-lp-world-copy"><h3>The Science Expedition</h3><p>Jelajahi dunia eksplorasi 3D, temui mentor, kumpulkan spesimen, dan bantu memulihkan lingkungan.</p><div class="sq-lp-feature-chips"><span>FREE ROAM 3D</span><span>MENTOR</span><span>SPECIMENS</span></div><a class="sq-lp-game-button sq-lp-game-button--small" href="/login?returnTo=%2Fexpedition" data-landing-link="/login?returnTo=%2Fexpedition">MAIN DI EXPEDITION <span>➜</span></a></div>
             </article>
           </div>
-          <p class="sq-lp-world-note">Catatan: XP dan bintang berasal dari Science Adventure Map. The Science Expedition merupakan eksplorasi 2D dan belum memberikan XP.</p>
+          <p class="sq-lp-world-note">Catatan: XP dan bintang berasal dari Science Adventure Map. The Science Expedition merupakan eksplorasi 3D dan belum memberikan XP.</p>
         </div>
       </section>
 
