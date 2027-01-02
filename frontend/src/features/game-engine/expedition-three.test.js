@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import {
   EXPEDITION_WORLD_SCALE,
+  EXPEDITION_AVATAR_MODEL_URL,
   expeditionMapToWorld,
   expeditionWorldToMap,
   expeditionCameraRelativeInput,
@@ -28,4 +31,20 @@ test('camera-relative WASD vectors rotate with the third-person camera', () => {
 
 test('renderer safely declines headless environments', () => {
   assert.equal(createExpeditionThreeScene(null, null, 'boy'), null);
+});
+
+
+test('bundled CC0 explorer GLB is valid and includes idle, walk, and interaction clips', async () => {
+  assert.match(EXPEDITION_AVATAR_MODEL_URL, /sciquest7-explorer\.glb\.gz\.b64$/);
+  const encoded = await readFile(new URL('../../../public/assets/models/sciquest7-explorer.glb.gz.b64', import.meta.url), 'utf8');
+  assert.ok(encoded.length > 5000, 'compressed model is bundled with the frontend');
+  const glb = gunzipSync(Buffer.from(encoded.trim(), 'base64'));
+  assert.equal(glb.toString('ascii', 0, 4), 'glTF');
+  assert.equal(glb.readUInt32LE(8), glb.length, 'GLB header length matches the payload');
+  assert.equal(glb.toString('ascii', 16, 20), 'JSON');
+  const jsonLength = glb.readUInt32LE(12);
+  const model = JSON.parse(glb.subarray(20, 20 + jsonLength).toString('utf8'));
+  assert.deepEqual(model.animations.map((clip) => clip.name).sort(), ['Idle', 'Interact', 'Walk']);
+  assert.ok(model.nodes.some((node) => node.name === 'MentorHat'));
+  assert.ok(model.nodes.some((node) => node.name === 'Backpack'));
 });
