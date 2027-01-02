@@ -23,7 +23,7 @@ This document describes the intended role of each application area. Keep pages f
 | `/dashboard/siswa` | Student dashboard | Welcome, XP/progress snapshot, continue learning, materials, quiz, both game modes, and recent activity. |
 | `/tantangan` | Science Adventure Map | Three worlds, mission availability, prerequisites, mission briefing, and achievements. |
 | `/tantangan/dunia/:worldId` | World mission map | World story, progress, locked/available/completed missions, and mini-game entry. |
-| `/expedition` | The Science Expedition | Free-roam 2D exploration, objectives, controls, inventory, journal, map, pause, and field report. |
+| `/expedition` | The Science Expedition | Free-roam 3D exploration (with a 2D fallback when WebGL is unavailable), objectives, controls, inventory, journal, map, pause, and field report. |
 | `/progres` | Learning analytics | Detailed material progress, XP history, activities, quiz results, challenge results, and next steps. |
 | `/profil` | Student profile | Account identity, compact learning summary, badge collection, and expandable detail panels. |
 | `/pengaturan` | Settings | Account preferences and accessibility/audio controls. |
