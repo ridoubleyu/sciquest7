@@ -34,6 +34,51 @@ function randomSource(seed) {
   };
 }
 
+function makeSurfaceTexture(ownerDocument, kind, baseColor, accentColor, seed) {
+  const canvas = ownerDocument.createElement('canvas');
+  canvas.width = 256; canvas.height = 256;
+  const context = canvas.getContext('2d');
+  const random = randomSource(seed || 9137);
+  context.fillStyle = baseColor; context.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1800; i += 1) {
+    const alpha = .025 + random() * .075;
+    context.fillStyle = 'rgba(255,255,255,' + alpha.toFixed(3) + ')';
+    const size = 1 + random() * (kind === 'stone' ? 3.5 : 2);
+    context.fillRect(random() * 256, random() * 256, size, size);
+  }
+  if (kind === 'fabric') {
+    context.strokeStyle = 'rgba(112,84,49,.13)'; context.lineWidth = 1;
+    for (let y = 0; y < 256; y += 6) { context.beginPath(); context.moveTo(0, y); context.lineTo(256, y); context.stroke(); }
+    context.strokeStyle = 'rgba(255,250,226,.18)';
+    for (let x = 0; x < 256; x += 6) { context.beginPath(); context.moveTo(x, 0); context.lineTo(x, 256); context.stroke(); }
+  } else if (kind === 'wood') {
+    context.strokeStyle = 'rgba(64,39,22,.2)';
+    for (let i = 0; i < 34; i += 1) {
+      const y = random() * 256;
+      context.lineWidth = .5 + random() * 2;
+      context.beginPath(); context.moveTo(0, y); context.bezierCurveTo(80, y - 8, 176, y + 8, 256, y - 4); context.stroke();
+    }
+  } else if (kind === 'stone') {
+    for (let i = 0; i < 210; i += 1) {
+      context.fillStyle = random() > .5 ? 'rgba(35,55,43,.13)' : 'rgba(255,255,255,.15)';
+      context.beginPath(); context.arc(random() * 256, random() * 256, 1 + random() * 3.8, 0, Math.PI * 2); context.fill();
+    }
+  } else {
+    context.strokeStyle = 'rgba(72,61,42,.13)'; context.lineWidth = 2;
+    for (let i = 0; i < 42; i += 1) {
+      const y = random() * 256;
+      context.beginPath(); context.moveTo(0, y); context.bezierCurveTo(85, y + 12, 160, y - 12, 256, y + 6); context.stroke();
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping; texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(kind === 'fabric' ? 2.5 : 3.5, kind === 'wood' ? 1.4 : 2.5);
+  texture.generateMipmaps = true;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function buildTreeLayout() {
   const random = randomSource(20261230);
   const entries = [];
@@ -520,6 +565,16 @@ export function createExpeditionThreeScene(stage, fallbackCanvas, character = 'b
     pack: mat('#c18b4c'), shoe: mat('#453c34'), skin: mat('#e8bb94'), eye: mat('#20342e',.35),
     mentorCloth: mat('#6c895d'), mentorPants: mat('#494e44'), hairMentor: mat('#6b604c'), hat: mat('#c69d57'),
   };
+
+  const fabricTexture = makeSurfaceTexture(stage.ownerDocument, 'fabric', '#d9c08d', '#a9895f', 3101);
+  const woodTexture = makeSurfaceTexture(stage.ownerDocument, 'wood', '#9a744b', '#5e432e', 3102);
+  const stoneTexture = makeSurfaceTexture(stage.ownerDocument, 'stone', '#7b8877', '#40574a', 3103);
+  const trailTexture = makeSurfaceTexture(stage.ownerDocument, 'trail', '#c1a77d', '#78684e', 3104);
+  [m.tent, m.tentDark].forEach((material) => { material.map = fabricTexture; material.bumpMap = fabricTexture; material.bumpScale = .018; });
+  [m.wood, m.woodDark, m.woodTop].forEach((material) => { material.map = woodTexture; material.bumpMap = woodTexture; material.bumpScale = .035; });
+  m.stone.map = stoneTexture; m.stone.bumpMap = stoneTexture; m.stone.bumpScale = .055;
+  m.road.map = trailTexture; m.road.bumpMap = trailTexture; m.road.bumpScale = .025;
+  m.roadBank.map = stoneTexture; m.roadBank.bumpMap = stoneTexture; m.roadBank.bumpScale = .04;
 
   const worldWidth = MAP.width * EXPEDITION_WORLD_SCALE, worldDepth = MAP.height * EXPEDITION_WORLD_SCALE;
   const geometry = new THREE.PlaneGeometry(worldWidth, worldDepth, mobile ? 88 : 122, mobile ? 60 : 84);
