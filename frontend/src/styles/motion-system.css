@@ -701,14 +701,16 @@ html[data-sq-motion="off"] *::after {
 .sq-mascot-bee {
   position:absolute;
   z-index:8;
-  top:-17px;
-  right:14px;
+  top:-12px;
+  right:10px;
   display:block;
-  width:42px;
-  height:40px;
+  width:32px;
+  height:28px;
+  max-width:36px;
+  max-height:36px;
   pointer-events:none;
   transform-origin:50% 78%;
-  filter:drop-shadow(0 5px 6px rgba(36,48,35,.2));
+  filter:drop-shadow(0 3px 4px rgba(36,48,35,.18));
 }
 .sq-mascot-bee svg { display:block;width:100%;height:100%;overflow:visible; }
 .sq-mascot-bee__wing {
@@ -773,7 +775,14 @@ html[data-sq-motion="off"] *::after {
   70% { transform:rotate(5deg); }
 }
 @media(max-width:620px) {
-  .sq-mascot-bee { width:34px;height:33px;top:-14px;right:9px; }
+  .sq-mascot-bee {
+    width:26px;
+    height:24px;
+    max-width:30px;
+    max-height:30px;
+    top:-10px;
+    right:7px;
+  }
 }
 @media(prefers-reduced-motion:reduce) {
   .sq-mascot-bee,.sq-mascot-bee__wing,.sq-mascot-bee__head,
